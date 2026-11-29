@@ -35,6 +35,7 @@ class _LoginWebviewWidgetState extends FirkaState<LoginWebviewWidget>
     with TickerProviderStateMixin {
   late WebViewController _webViewController;
   bool _isLoading = true;
+  bool _completingLogin = false;
   AnimationController? _fadeAnimationController;
   Animation<double>? _fadeAnimation;
   late String _displayHost;
@@ -100,6 +101,7 @@ class _LoginWebviewWidgetState extends FirkaState<LoginWebviewWidget>
 
             if (uri.path == "/ellenorzo-student/prod/oauthredirect") {
               var code = uri.queryParameters["code"]!;
+              setState(() => _completingLogin = true);
 
               try {
                 var resp = await getAccessToken(code);
@@ -111,8 +113,15 @@ class _LoginWebviewWidgetState extends FirkaState<LoginWebviewWidget>
                 if (!mounted) return NavigationDecision.prevent;
 
                 if (mounted) {
+                  final router = appRouter;
                   Navigator.of(context).pop();
-                  appRouter?.go('/home');
+                  // swapping the pages while the sheet is still closing trips a debug-only navigator assertion
+                  unawaited(
+                    Future<void>.delayed(
+                      const Duration(milliseconds: 400),
+                      () => router?.go('/home'),
+                    ),
+                  );
                 }
               } catch (ex) {
                 if (ex is Error) {
@@ -163,10 +172,7 @@ class _LoginWebviewWidgetState extends FirkaState<LoginWebviewWidget>
               children: [
                 Padding(
                   padding: const EdgeInsets.only(left: 2),
-                  child: const DaveMascot.icon(
-                    width: 24,
-                    height: 24,
-                  ),
+                  child: const DaveMascot.icon(width: 24, height: 24),
                 ),
                 const SizedBox(width: 8),
                 Expanded(
@@ -241,6 +247,17 @@ class _LoginWebviewWidgetState extends FirkaState<LoginWebviewWidget>
                                 ),
                               ),
                             ),
+                          ),
+                        ),
+                      ),
+                    if (_completingLogin)
+                      Container(
+                        color: appStyle.colors.background,
+                        child: Center(
+                          child: Image.asset(
+                            "assets/images/logos/loading.gif",
+                            width: 50,
+                            height: 50,
                           ),
                         ),
                       ),

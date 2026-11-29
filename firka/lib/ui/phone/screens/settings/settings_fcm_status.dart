@@ -69,12 +69,19 @@ class _SettingsFcmStatusViewState extends State<SettingsFcmStatusView> {
       (LastSeenHelper.notifAbsences, l10n.s_notif_absences),
       (LastSeenHelper.notifLessons, l10n.s_notif_lessons),
       (LastSeenHelper.notifLessonsCancelled, l10n.s_notif_lessons_cancelled),
-      (LastSeenHelper.notifLessonsSubstituted, l10n.s_notif_lessons_substituted),
+      (
+        LastSeenHelper.notifLessonsSubstituted,
+        l10n.s_notif_lessons_substituted,
+      ),
       (LastSeenHelper.notifMessages, l10n.s_notif_messages),
     ];
   }
 
-  Widget _testButton(String kind, String label, {bool simulateMultiAccount = false}) {
+  Widget _testButton(
+    String kind,
+    String label, {
+    bool simulateMultiAccount = false,
+  }) {
     final scale = settingsScale(context);
 
     return GestureDetector(
@@ -153,7 +160,8 @@ class _SettingsFcmStatusViewState extends State<SettingsFcmStatusView> {
         _row(l10n.s_fcm_status_topic_label, FcmService.subscribedTopic),
         _row(
           l10n.s_fcm_status_last_refresh_label,
-          lastRefresh?.toIso8601String() ?? l10n.s_fcm_status_last_refresh_never,
+          lastRefresh?.toIso8601String() ??
+              l10n.s_fcm_status_last_refresh_never,
         ),
         GestureDetector(
           onTap: _loadPermissionStatus,
@@ -179,13 +187,17 @@ class _SettingsFcmStatusViewState extends State<SettingsFcmStatusView> {
         const SizedBox(height: 12),
         Text(
           l10n.s_fcm_test_notifications_title,
-          style: appStyle.fonts.B_16SB.apply(color: appStyle.colors.textPrimary),
+          style: appStyle.fonts.B_16SB.apply(
+            color: appStyle.colors.textPrimary,
+          ),
         ),
         for (final (kind, label) in _testKinds()) _testButton(kind, label),
         const SizedBox(height: 12),
         Text(
           l10n.s_fcm_test_notifications_multi_title,
-          style: appStyle.fonts.B_16SB.apply(color: appStyle.colors.textPrimary),
+          style: appStyle.fonts.B_16SB.apply(
+            color: appStyle.colors.textPrimary,
+          ),
         ),
         for (final (kind, label) in _testKinds())
           _testButton(kind, label, simulateMultiAccount: true),

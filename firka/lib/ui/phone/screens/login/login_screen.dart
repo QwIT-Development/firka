@@ -119,7 +119,9 @@ class _LoginScreenState extends FirkaState<LoginScreen> {
             TextButton(
               child: Text(
                 wasEnabled ? 'Disable' : 'Enable',
-                style: appStyle.fonts.B_14R.apply(color: appStyle.colors.accent),
+                style: appStyle.fonts.B_14R.apply(
+                  color: appStyle.colors.accent,
+                ),
               ),
               onPressed: () => Navigator.of(dialogContext).pop(true),
             ),

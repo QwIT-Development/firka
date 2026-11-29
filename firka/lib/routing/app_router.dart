@@ -16,6 +16,7 @@ import 'package:firka/ui/phone/pages/home/home_timetable_mo.dart';
 import 'package:firka/ui/phone/screens/debug/debug_screen.dart';
 import 'package:firka/ui/phone/screens/home/beta_screen.dart';
 import 'package:firka/ui/phone/pages/error/error_page.dart';
+import 'package:firka/ui/phone/screens/feedback/feedback_screen.dart';
 import 'package:firka/ui/phone/screens/login/login_screen.dart';
 import 'package:firka/ui/phone/screens/message/message_screen.dart';
 import 'package:firka/ui/phone/screens/home/home_screen.dart';
@@ -79,6 +80,17 @@ GoRouter createAppRouter() {
         builder: (context, state) => DefaultAssetBundle(
           bundle: FirkaBundle(),
           child: BetaScreen(initData, key: state.pageKey),
+        ),
+      ),
+      GoRoute(
+        path: '/feedback',
+        builder: (context, state) => DefaultAssetBundle(
+          bundle: FirkaBundle(),
+          child: FeedbackScreen(
+            initData,
+            error: state.extra as String?,
+            key: state.pageKey,
+          ),
         ),
       ),
       GoRoute(
@@ -251,6 +263,8 @@ String get _initialLocation {
 String? _redirect(BuildContext context, GoRouterState state) {
   if (!initDone) return null;
   final location = state.matchedLocation;
+  // people who can not log in need it the most
+  if (location == '/feedback') return null;
   final hasTokens = initData.client != null;
   final betaWarning = Settings.betaWarning.value;
 

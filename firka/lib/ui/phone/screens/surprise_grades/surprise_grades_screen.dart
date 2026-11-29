@@ -105,7 +105,7 @@ class _SurpriseGradesScreenState extends State<SurpriseGradesScreen> {
                     const SizedBox(width: 6),
                     Text(
                       "Főoldal",
-                      style: appStyle.fonts.B_16R.apply(
+                      style: appStyle.fonts.H_H2.apply(
                         color: appStyle.colors.textPrimary,
                       ),
                     ),

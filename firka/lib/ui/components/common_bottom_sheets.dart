@@ -91,7 +91,6 @@ Future<void> showFirkaBottomSheet(
   );
 }
 
-
 Future<void> showLessonBottomSheet(
   BuildContext context,
   AppInitialization data,
@@ -108,10 +107,9 @@ Future<void> showLessonBottomSheet(
 
   final y2k = DateTime(2000, 1);
 
-  String fmt(DateTime? dt) =>
-      (dt != null && dt.isAfter(y2k))
-          ? dt.format(data.l10n, FormatMode.yyyymmddhhmmss)
-          : 'N/A';
+  String fmt(DateTime? dt) => (dt != null && dt.isAfter(y2k))
+      ? dt.format(data.l10n, FormatMode.yyyymmddhhmmss)
+      : 'N/A';
 
   if (statsForNerdsEnabled) {
     final cg = lesson.classGroup.loadAndGet();
@@ -142,7 +140,12 @@ Future<void> showLessonBottomSheet(
       ('edu. order', cg?.educationalOrderName ?? 'N/A'),
       ('homework', hw != null ? 'Yes (id: ${hw.cacheKey})' : 'None'),
       ('test', tst != null ? '${tst.method}: ${tst.topic ?? "N/A"}' : 'None'),
-      ('omission', omission != null ? '${omission.state.name}${omission.lateMins != null ? " (${omission.lateMins}m)" : ""}' : 'None'),
+      (
+        'omission',
+        omission != null
+            ? '${omission.state.name}${omission.lateMins != null ? " (${omission.lateMins}m)" : ""}'
+            : 'None',
+      ),
     ];
     statsForNerds = StatsForNerdsTable(rows: rows);
   }
@@ -309,8 +312,6 @@ Future<void> showLessonBottomSheet(
     ),
   ]);
 }
-
-
 
 Future<void> showOmissionBottomSheet(
   BuildContext context,

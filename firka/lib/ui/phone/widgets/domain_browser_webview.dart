@@ -119,10 +119,7 @@ class _DomainBrowserWebviewWidgetState
               children: [
                 Padding(
                   padding: const EdgeInsets.only(left: 2),
-                  child: const DaveMascot.icon(
-                    width: 24,
-                    height: 24,
-                  ),
+                  child: const DaveMascot.icon(width: 24, height: 24),
                 ),
                 const SizedBox(width: 8),
                 Expanded(

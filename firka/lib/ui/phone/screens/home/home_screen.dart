@@ -147,10 +147,7 @@ class _HomeScreenState extends FirkaState<HomeScreen>
                 child: SizedBox(
                   height: MediaQuery.of(context).size.height,
                   child: Stack(
-                    children: [
-                      widget.child,
-                      ?(_toastOverlay(context)),
-                    ],
+                    children: [widget.child, ?(_toastOverlay(context))],
                   ),
                 ),
               ),

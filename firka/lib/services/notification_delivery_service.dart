@@ -60,14 +60,18 @@ class NotificationDeliveryService {
       return configured;
     }
     final gms = await isGmsAvailable();
-    return gms ? NotificationDeliveryMethod.fcm : NotificationDeliveryMethod.alarm;
+    return gms
+        ? NotificationDeliveryMethod.fcm
+        : NotificationDeliveryMethod.alarm;
   }
 
   static Future<void> initialize() async {
     if (!_isAndroid) return;
 
     final gms = await isGmsAvailable();
-    _logger.info('Initializing NotificationDeliveryService (GMS available: $gms)');
+    _logger.info(
+      'Initializing NotificationDeliveryService (GMS available: $gms)',
+    );
 
     await AlarmNotificationService.initialize();
 
@@ -83,14 +87,18 @@ class NotificationDeliveryService {
 
     try {
       if (!Settings.notifyAll.value) {
-        _logger.info('Push notifications disabled, tearing down delivery backends');
+        _logger.info(
+          'Push notifications disabled, tearing down delivery backends',
+        );
         await FcmService.handleEnabledChange(false);
         await AlarmNotificationService.cancel();
         return;
       }
 
       final effectiveMethod = await getEffectiveMethod();
-      _logger.info('Syncing delivery backend for effective method: $effectiveMethod');
+      _logger.info(
+        'Syncing delivery backend for effective method: $effectiveMethod',
+      );
 
       switch (effectiveMethod) {
         case NotificationDeliveryMethod.fcm:

@@ -71,12 +71,7 @@ class OmissionBar extends StatelessWidget {
       child: Row(
         children: segmentColors
             .map(
-              (color) => Expanded(
-                child: Container(
-                  height: 12,
-                  color: color,
-                ),
-              ),
+              (color) => Expanded(child: Container(height: 12, color: color)),
             )
             .toList(),
       ),

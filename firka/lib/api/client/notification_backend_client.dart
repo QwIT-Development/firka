@@ -125,9 +125,7 @@ class NotificationBackendClient {
         return true;
       }
 
-      _logger.warning(
-        'Failed to unregister FCM token: ${response.statusCode}',
-      );
+      _logger.warning('Failed to unregister FCM token: ${response.statusCode}');
       return false;
     } catch (e) {
       _logger.severe('Error unregistering FCM token: $e');

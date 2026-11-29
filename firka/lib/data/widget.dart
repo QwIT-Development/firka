@@ -212,7 +212,10 @@ class WidgetCacheHelper {
           .sortByStart()
           .findAll();
       if (lessons.isEmpty) {
-        lessons = await isarInit.lessonCacheModels.where().sortByStart().findAll();
+        lessons = await isarInit.lessonCacheModels
+            .where()
+            .sortByStart()
+            .findAll();
       }
       await updateWidgetCacheFromLessons(
         lessons,

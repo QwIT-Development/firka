@@ -32,6 +32,7 @@ class ThemeScreen extends StatefulWidget {
 
 class _ThemeScreenState extends State<ThemeScreen> {
   late final ThemePreviewData _preview;
+  bool _themeApplied = false;
 
   UserTheme get _theme => widget.args.theme;
 
@@ -47,7 +48,7 @@ class _ThemeScreenState extends State<ThemeScreen> {
 
   @override
   void dispose() {
-    initTheme(widget.data);
+    if (!_themeApplied) initTheme(widget.data);
     super.dispose();
   }
 
@@ -110,7 +111,7 @@ class _ThemeScreenState extends State<ThemeScreen> {
                           offset: const Offset(-4, 1),
                           child: Text(
                             l10n.s_c_theme_header,
-                            style: appStyle.fonts.B_16R.apply(
+                            style: appStyle.fonts.H_H2.apply(
                               color: appStyle.colors.textPrimary,
                             ),
                           ),
@@ -236,6 +237,7 @@ class _ThemeScreenState extends State<ThemeScreen> {
                     const SizedBox(height: 16),
                     GestureDetector(
                       onTap: () async {
+                        _themeApplied = true;
                         await widget.args.onUse(_theme.id);
                         if (!context.mounted) return;
                         context.pop();

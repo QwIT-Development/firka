@@ -163,10 +163,7 @@ class _HomeGradesSubjectScreen extends FirkaState<HomeGradesSubjectScreen> {
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          const DaveMascot(
-                            width: 48,
-                            height: 48,
-                          ),
+                          const DaveMascot(width: 48, height: 48),
                           SizedBox(height: 12),
                           Text(
                             initData.l10n.no_grades,

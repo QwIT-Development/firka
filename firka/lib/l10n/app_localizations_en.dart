@@ -24,19 +24,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String get title1 => 'Know everything at a glance';
 
   @override
-  String get subtitle1 => 'You can see useful info about your day on the top of your home screen.';
+  String get subtitle1 =>
+      'You can see useful info about your day on the top of your home screen.';
 
   @override
   String get title2 => 'Your classes fit here comfortably';
 
   @override
-  String get subtitle2 => 'See statistics, upcoming tests, and even your grades from previous school years.';
+  String get subtitle2 =>
+      'See statistics, upcoming tests, and even your grades from previous school years.';
 
   @override
   String get title3 => 'Customizable timetable';
 
   @override
-  String get subtitle3 => 'Decide what you want to see on your timetable page. Turn tests, assignments, breaks, and even free periods on or off.';
+  String get subtitle3 =>
+      'Decide what you want to see on your timetable page. Turn tests, assignments, breaks, and even free periods on or off.';
 
   @override
   String get title4 => 'Many extras you will never find in Kréta';
@@ -84,7 +87,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pairing => 'Pair your watch';
 
   @override
-  String get pairing_description => 'Would you like to pair this watch with the Firka app?\nAfter pairing, you will be able to see your timetable, new grades, tests and tasks.';
+  String get pairing_description =>
+      'Would you like to pair this watch with the Firka app?\nAfter pairing, you will be able to see your timetable, new grades, tests and tasks.';
 
   @override
   String get cancel => 'Cancel';
@@ -102,7 +106,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get beta_title => 'Firka - Public Beta';
 
   @override
-  String get beta_body => 'The application is still in development; some features may be unfinished, not work correctly, or be buggy.';
+  String get beta_body =>
+      'The application is still in development; some features may be unfinished, not work correctly, or be buggy.';
 
   @override
   String good_morning(String p) {
@@ -120,7 +125,8 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get suffering_almost_over_subtitle => 'You\'re almost free. Keep paying attention to your teacher.';
+  String get suffering_almost_over_subtitle =>
+      'You\'re almost free. Keep paying attention to your teacher.';
 
   @override
   String school_ending(String p) {
@@ -270,13 +276,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get s_shortened_timetable_end => 'Ends';
 
   @override
-  String get s_shortened_timetable_no_lessons => 'No lessons to show in the cache. Refresh the timetable and try again.';
+  String get s_shortened_timetable_no_lessons =>
+      'No lessons to show in the cache. Refresh the timetable and try again.';
 
   @override
   String get s_shortened_timetable_reset => 'Reset to original times';
 
   @override
-  String get s_shortened_timetable_invalid_time => 'The end must be after the start';
+  String get s_shortened_timetable_invalid_time =>
+      'The end must be after the start';
 
   @override
   String s_shortened_timetable_lesson(int n) {
@@ -335,10 +343,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get s_ci_icon_header => 'App icon';
 
   @override
-  String get s_ci_warning_header => '[!] Changing the app\'s icon in debug mode won\'t work';
+  String get s_ci_warning_header =>
+      '[!] Changing the app\'s icon in debug mode won\'t work';
 
   @override
-  String get s_ci_icon_subtitle => 'Choose a pretty app icon if you\'re already tired of the green one.';
+  String get s_ci_icon_subtitle =>
+      'Choose a pretty app icon if you\'re already tired of the green one.';
 
   @override
   String get s_ci_icon_g1 => 'Catboy domain';
@@ -524,7 +534,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get wear_phone_unpaired => 'Your watch isn\'t paired with your phone!';
 
   @override
-  String get wear_phone_disconnected => 'Your watch isn\'t connected to your phone!';
+  String get wear_phone_disconnected =>
+      'Your watch isn\'t connected to your phone!';
 
   @override
   String get wear_pairing_request_sent => 'Open the app on your phone';
@@ -572,7 +583,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get licensesLabel => 'Licenses';
 
   @override
-  String get licenseDescription => 'Licenses for external libraries used by the application';
+  String get licenseDescription =>
+      'Licenses for external libraries used by the application';
 
   @override
   String get view_subject_btn => 'View subject';
@@ -587,7 +599,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tt_settings_toast_lesson_ab_timetable => 'Two-week class schedule';
 
   @override
-  String get s_ag_navbar_desc => 'Choose which items appear in the navigation bar and arrange them. The other pages are accessible via the “More” button. You can display up to 4 pages.';
+  String get s_ag_navbar_desc =>
+      'Choose which items appear in the navigation bar and arrange them. The other pages are accessible via the “More” button. You can display up to 4 pages.';
 
   @override
   String get s_ag_navbar_home => 'Home';
@@ -675,16 +688,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get s_neptun_seed_hint => 'Authenticator key (optional)';
 
   @override
-  String get s_neptun_seed_help => 'Enter your 2FA authenticator\'s secret key. NOT the 6 digit code.';
+  String get s_neptun_seed_help =>
+      'Enter your 2FA authenticator\'s secret key. NOT the 6 digit code.';
 
   @override
   String get s_neptun_login_with_elte => 'Log in with ELTE Neptun';
 
   @override
-  String get s_neptun_seed_failed => 'Automatic 2FA code generation failed — check your authenticator key.';
+  String get s_neptun_seed_failed =>
+      'Automatic 2FA code generation failed — check your authenticator key.';
 
   @override
-  String get s_neptun_2fa_rejected => '2FA code rejected — if the code is correct, restart the login and enter a fresh code.';
+  String get s_neptun_2fa_rejected =>
+      '2FA code rejected — if the code is correct, restart the login and enter a fresh code.';
 
   @override
   String get s_neptun_login_failed => 'Login failed';
@@ -735,7 +751,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tt_last_instructional_day => 'Last instructional day';
 
   @override
-  String get tt_last_instructional_day_graduates => 'Last instructional day for graduates';
+  String get tt_last_instructional_day_graduates =>
+      'Last instructional day for graduates';
 
   @override
   String get tt_full_day_trip => 'Full-day trip';
@@ -811,64 +828,76 @@ class AppLocalizationsEn extends AppLocalizations {
   String get la_privacy_header => 'Live Activity privacy policy';
 
   @override
-  String get la_privacy_intro => 'We have to store and process certain data for use in the Live Activity function. Please, read the disclosure below.';
+  String get la_privacy_intro =>
+      'We have to store and process certain data for use in the Live Activity function. Please, read the disclosure below.';
 
   @override
   String get la_privacy_section1_title => 'What data do we store?';
 
   @override
-  String get la_privacy_section1_body => 'For the Live Activity to function, we store the below data with your device identifier:\n\n• Device Identifier (UUID)\n• Device token\n• Live Activity push token\n• APNs push token\n• Device hash\n• Language setting\n• Bell delay\n\nYour timetable data (lessons table) contains the following:\n• The subject and time of the lesson\n• The name of the teacher\n• The name of the classroom\n• Period number of the lesson\n• The topic of the lesson\n• Details of a substitution\n• Indication of dismissed lesson\n\nThe scheduled notifications (scheduled_notifications table) contains the following:\n• Identifier\n• Device identifier\n• Scheduled time\n• Status and time of notification\n• Time of creation and update';
+  String get la_privacy_section1_body =>
+      'For the Live Activity to function, we store the below data with your device identifier:\n\n• Device Identifier (UUID)\n• Device token\n• Live Activity push token\n• APNs push token\n• Device hash\n• Language setting\n• Bell delay\n\nYour timetable data (lessons table) contains the following:\n• The subject and time of the lesson\n• The name of the teacher\n• The name of the classroom\n• Period number of the lesson\n• The topic of the lesson\n• Details of a substitution\n• Indication of dismissed lesson\n\nThe scheduled notifications (scheduled_notifications table) contains the following:\n• Identifier\n• Device identifier\n• Scheduled time\n• Status and time of notification\n• Time of creation and update';
 
   @override
   String get la_privacy_section2_title => 'How do we protect your data?';
 
   @override
-  String get la_privacy_section2_body => 'We take the security of your data seriously:\n\n• The data in the \"devices\" and \"lessons\" tables are encrypted\n• We store the data on secure servers\n• We only store data for as long as we need it';
+  String get la_privacy_section2_body =>
+      'We take the security of your data seriously:\n\n• The data in the \"devices\" and \"lessons\" tables are encrypted\n• We store the data on secure servers\n• We only store data for as long as we need it';
 
   @override
   String get la_privacy_section3_title => 'How long do we store data for?';
 
   @override
-  String get la_privacy_section3_body => 'We store data for the least amount of time possible:\n\n• Live Activity push token: Only stored as long as you have lessons on the given day (including the 2-hour period before). If you don\'t have any lessons left, the value becomes zero.\n\n• Timetable data: Only stored for the length of the lessons and they\'re deleted automatically. On Fridays, the table containing the timetable will be completely empty after the last lesson.\n\n• Device data (token, identifiers): Stored for as long as the Live Activity function is enabled. This data gets deleted when disabling the function.';
+  String get la_privacy_section3_body =>
+      'We store data for the least amount of time possible:\n\n• Live Activity push token: Only stored as long as you have lessons on the given day (including the 2-hour period before). If you don\'t have any lessons left, the value becomes zero.\n\n• Timetable data: Only stored for the length of the lessons and they\'re deleted automatically. On Fridays, the table containing the timetable will be completely empty after the last lesson.\n\n• Device data (token, identifiers): Stored for as long as the Live Activity function is enabled. This data gets deleted when disabling the function.';
 
   @override
   String get la_privacy_section4_title => 'What do we use the data for?';
 
   @override
-  String get la_privacy_section4_body => 'We use the data exclusively for the Live Activity function:\n\n• Displaying a live timetable on your lockscreen\n• Sending push notifications when lessons change\n• Synchronizing the timetable on your device\n• Ensuring the Monday morning notifications get delivered even after the weekly database-clearing.\n\nWe don\'t share your data with third parties and we don\'t use them for marketing.';
+  String get la_privacy_section4_body =>
+      'We use the data exclusively for the Live Activity function:\n\n• Displaying a live timetable on your lockscreen\n• Sending push notifications when lessons change\n• Synchronizing the timetable on your device\n• Ensuring the Monday morning notifications get delivered even after the weekly database-clearing.\n\nWe don\'t share your data with third parties and we don\'t use them for marketing.';
 
   @override
   String get la_privacy_section5_title => 'Your rights';
 
   @override
-  String get la_privacy_section5_body => 'Under the GDPR, you have the following rights:\n\n• Right of access: You can view the type of data stored in this privacy policy.\n• Right to erasure: By disabling the Live Activity function, all data related to the function (device identifiers, timetable) will be immediately and permanently deleted from our servers.\n• Right to modification: The timetable data is modified in the Kréta system by authorized persons (e.g. teachers).\n• Right to object: You can object to data processing at any time by disabling the Live Activity function.';
+  String get la_privacy_section5_body =>
+      'Under the GDPR, you have the following rights:\n\n• Right of access: You can view the type of data stored in this privacy policy.\n• Right to erasure: By disabling the Live Activity function, all data related to the function (device identifiers, timetable) will be immediately and permanently deleted from our servers.\n• Right to modification: The timetable data is modified in the Kréta system by authorized persons (e.g. teachers).\n• Right to object: You can object to data processing at any time by disabling the Live Activity function.';
 
   @override
-  String get la_privacy_footer => 'This privacy policy was last updated on: November 2025';
+  String get la_privacy_footer =>
+      'This privacy policy was last updated on: November 2025';
 
   @override
-  String get la_privacy_contact => 'Do you have any questions? Contact us at support@firka.app.';
+  String get la_privacy_contact =>
+      'Do you have any questions? Contact us at support@firka.app.';
 
   @override
-  String get la_privacy_summary1 => 'Device tokens, Live Activity tokens, timetable data';
+  String get la_privacy_summary1 =>
+      'Device tokens, Live Activity tokens, timetable data';
 
   @override
   String get la_privacy_summary2 => 'Encrypted storage, secure servers';
 
   @override
-  String get la_privacy_summary3 => 'Data is automatically deleted when it is no longer needed.';
+  String get la_privacy_summary3 =>
+      'Data is automatically deleted when it is no longer needed.';
 
   @override
   String get la_title => 'Live Activity';
 
   @override
-  String get la_subtitle => 'Show your schedule live on your device\'s lock screen';
+  String get la_subtitle =>
+      'Show your schedule live on your device\'s lock screen';
 
   @override
   String get la_privacy_title => 'Privacy Policy';
 
   @override
-  String get la_privacy_required => 'To use Live Activity you must accept the privacy policy';
+  String get la_privacy_required =>
+      'To use Live Activity you must accept the privacy policy';
 
   @override
   String get la_learn_more => 'Learn More';
@@ -905,14 +934,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String omissions_count(String state, int count) {
-    String _temp0 = intl.Intl.selectLogic(
-      state,
-      {
-        'unexcused': '$count igazolatlan',
-        'pending': '$count igazolandó',
-        'other': '$count',
-      },
-    );
+    String _temp0 = intl.Intl.selectLogic(state, {
+      'unexcused': '$count igazolatlan',
+      'pending': '$count igazolandó',
+      'other': '$count',
+    });
     return '$_temp0 hiányzás';
   }
 
@@ -1082,7 +1108,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get s_c_themes_delete_title => 'Delete theme';
 
   @override
-  String get s_c_themes_delete_subtitle => 'Are you sure you want to delete this theme? This action can be undone.';
+  String get s_c_themes_delete_subtitle =>
+      'Are you sure you want to delete this theme? This action can be undone.';
 
   @override
   String get s_c_themes_delete_confirm => 'Delete';
@@ -1231,13 +1258,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get s_progress_notification => 'Progress-centric notification';
 
   @override
-  String get s_progress_notification_desc => 'Live progress notification for lessons and breaks throughout the school day';
+  String get s_progress_notification_desc =>
+      'Live progress notification for lessons and breaks throughout the school day';
 
   @override
   String get progress_notif_channel_name => 'School day progress';
 
   @override
-  String get progress_notif_channel_desc => 'Live progress notification for today\'s lessons and breaks';
+  String get progress_notif_channel_desc =>
+      'Live progress notification for today\'s lessons and breaks';
 
   @override
   String progress_notif_lesson_title(String number, String name) {
@@ -1248,12 +1277,24 @@ class AppLocalizationsEn extends AppLocalizations {
   String get progress_notif_substitution => ' (Substitution)';
 
   @override
-  String progress_notif_case1_text(String minutes, String timeRange, String room, String substitution, String remaining) {
+  String progress_notif_case1_text(
+    String minutes,
+    String timeRange,
+    String room,
+    String substitution,
+    String remaining,
+  ) {
     return 'In $minutes min ($timeRange)$room$substitution$remaining';
   }
 
   @override
-  String progress_notif_case2_lesson_text(String minutes, String timeRange, String room, String substitution, String remaining) {
+  String progress_notif_case2_lesson_text(
+    String minutes,
+    String timeRange,
+    String room,
+    String substitution,
+    String remaining,
+  ) {
     return '$minutes min left ($timeRange)$room$substitution$remaining';
   }
 
@@ -1346,4 +1387,63 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get s_n_by_subject => 'By subject';
+
+  @override
+  String get fb_intro =>
+      'Found a bug or have an idea? Tell us! If you add your e-mail address, we will reply.';
+
+  @override
+  String get fb_email => 'E-mail address (optional)';
+
+  @override
+  String get fb_message => 'Message';
+
+  @override
+  String get fb_attach_logs => 'Attach logs and debug data';
+
+  @override
+  String get fb_attach_logs_desc =>
+      'We send the app\'s log and your device details (model, Android and app version) so it is easier to find the problem. The log can contain personal data.';
+
+  @override
+  String get fb_send => 'Send feedback';
+
+  @override
+  String get fb_sending => 'Sending…';
+
+  @override
+  String get fb_sent => 'We got your message and will reply by e-mail soon.';
+
+  @override
+  String get fb_err_email_invalid =>
+      'Sorry, we can\'t reply to an invalid e-mail address yet.';
+
+  @override
+  String get fb_err_message_empty => 'Tell us how we can help.';
+
+  @override
+  String get fb_err_send =>
+      'The message could not be sent, please try again later.';
+
+  @override
+  String get fb_add_images => 'Attach pictures';
+
+  @override
+  String get fb_images_hint => 'Up to 5 pictures, 5 MB each.';
+
+  @override
+  String get fb_remove_image => 'Remove picture';
+
+  @override
+  String get fb_err_image_big => 'A picture can be 5 MB at most.';
+
+  @override
+  String get fb_err_images_total =>
+      'The pictures can be 8 MB together at most.';
+
+  @override
+  String get fb_sent_no_reply => 'We got your message, thank you!';
+
+  @override
+  String get fb_sent_title => 'Sent!';
 }

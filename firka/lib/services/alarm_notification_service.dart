@@ -41,7 +41,11 @@ class AlarmNotificationService {
       _isInitialized = true;
       _logger.info('AlarmNotificationService initialized');
     } catch (e, st) {
-      _logger.severe('Failed to initialize AlarmNotificationService: $e', e, st);
+      _logger.severe(
+        'Failed to initialize AlarmNotificationService: $e',
+        e,
+        st,
+      );
     }
   }
 

@@ -118,7 +118,7 @@ class _SettingsScreenState extends FirkaState<SettingsScreen> {
                         offset: const Offset(-8, 1),
                         child: Text(
                           item.title,
-                          style: appStyle.fonts.B_16R.apply(
+                          style: appStyle.fonts.H_H2.apply(
                             color: appStyle.colors.textPrimary,
                           ),
                         ),
@@ -226,11 +226,14 @@ class _SettingsScreenState extends FirkaState<SettingsScreen> {
                   item.redirectTo == "privacy") {
                 launchUrlString("https://firka.app/privacy");
                 return;
+              } else if (item.redirectTo == "feedback") {
+                context.push('/feedback');
+                return;
               } else {
                 context.push('/settings', extra: item.children);
               }
             },
-            child: item.redirectTo != null
+            child: item.redirectTo != null && item.redirectTo != "feedback"
                 ? FirkaCard(
                     height: settingsItemHeight * scale,
                     rounding: settingsItemRounding * scale,
@@ -318,7 +321,7 @@ class _SettingsScreenState extends FirkaState<SettingsScreen> {
             widgets.add(
               FirkaCard(
                 height: settingsItemHeight * scale,
-              rounding: settingsItemRounding * scale,
+                rounding: settingsItemRounding * scale,
                 left: [
                   Text(
                     k,
@@ -357,7 +360,7 @@ class _SettingsScreenState extends FirkaState<SettingsScreen> {
               GestureDetector(
                 child: FirkaCard(
                   height: settingsItemHeight * scale,
-              rounding: settingsItemRounding * scale,
+                  rounding: settingsItemRounding * scale,
                   left: [
                     Text(
                       k,
@@ -390,12 +393,7 @@ class _SettingsScreenState extends FirkaState<SettingsScreen> {
         continue;
       }
       if (item is SettingsUiPersonalization) {
-        widgets.add(
-          SettingsPersonalizationView(
-            data: widget.data,
-            item: item,
-          ),
-        );
+        widgets.add(SettingsPersonalizationView(data: widget.data, item: item));
 
         continue;
       }

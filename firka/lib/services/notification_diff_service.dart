@@ -44,7 +44,11 @@ class NotificationDiffService {
         final client = KretaClient(token);
         await _checkAccount(client, token.key, token.username);
       } catch (e, st) {
-        _logger.warning('checkAll: account ${token.username} failed: $e', e, st);
+        _logger.warning(
+          'checkAll: account ${token.username} failed: $e',
+          e,
+          st,
+        );
       }
     }
 
@@ -62,10 +66,18 @@ class NotificationDiffService {
       await _diffAndNotify(
         accountKey: accountKey,
         kind: LastSeenHelper.notifGrades,
-        items: _excludeMuted(await client.getGrades(), mutedSubjects, (g) => g.subject.value?.name),
-        title: (n) => n.length == 1 ? 'Új jegy érkezett' : '${n.length} új jegy érkezett',
+        items: _excludeMuted(
+          await client.getGrades(),
+          mutedSubjects,
+          (g) => g.subject.value?.name,
+        ),
+        title: (n) =>
+            n.length == 1 ? 'Új jegy érkezett' : '${n.length} új jegy érkezett',
         body: (n) => n
-            .map((g) => '${g.subject.value?.name ?? "?"}: ${g.textValue} (${_fmtDate(g.writtenAt)})')
+            .map(
+              (g) =>
+                  '${g.subject.value?.name ?? "?"}: ${g.textValue} (${_fmtDate(g.writtenAt)})',
+            )
             .take(5)
             .join(', '),
         notificationId: _notificationId(accountKey, LastSeenHelper.notifGrades),
@@ -76,17 +88,28 @@ class NotificationDiffService {
       await _diffAndNotify(
         accountKey: accountKey,
         kind: LastSeenHelper.notifHomework,
-        items: _excludeMuted(await client.getHomework(), mutedSubjects, (h) => h.subject.value?.name),
-        title: (n) => n.length == 1 ? 'Új házi feladat' : '${n.length} új házi feladat',
-        body: (n) => n.map((h) => h.subject.value?.name ?? "?").take(5).join(', '),
-        notificationId: _notificationId(accountKey, LastSeenHelper.notifHomework),
+        items: _excludeMuted(
+          await client.getHomework(),
+          mutedSubjects,
+          (h) => h.subject.value?.name,
+        ),
+        title: (n) =>
+            n.length == 1 ? 'Új házi feladat' : '${n.length} új házi feladat',
+        body: (n) =>
+            n.map((h) => h.subject.value?.name ?? "?").take(5).join(', '),
+        notificationId: _notificationId(
+          accountKey,
+          LastSeenHelper.notifHomework,
+        ),
       );
 
       await _diffAndNotify(
         accountKey: accountKey,
         kind: LastSeenHelper.notifTests,
         items: await client.getTests(),
-        title: (n) => n.length == 1 ? 'Új témazáró/dolgozat' : '${n.length} új témazáró/dolgozat',
+        title: (n) => n.length == 1
+            ? 'Új témazáró/dolgozat'
+            : '${n.length} új témazáró/dolgozat',
         body: (n) => n.map((t) => t.topic ?? t.method).take(5).join(', '),
         notificationId: _notificationId(accountKey, LastSeenHelper.notifTests),
       );
@@ -97,17 +120,26 @@ class NotificationDiffService {
         accountKey: accountKey,
         kind: LastSeenHelper.notifAbsences,
         items: await client.getOmissions(),
-        title: (n) => n.length == 1 ? 'Új hiányzás/késés' : '${n.length} új hiányzás/késés',
+        title: (n) => n.length == 1
+            ? 'Új hiányzás/késés'
+            : '${n.length} új hiányzás/késés',
         body: (n) => n.map((o) => o.state.name).take(5).join(', '),
-        notificationId: _notificationId(accountKey, LastSeenHelper.notifAbsences),
+        notificationId: _notificationId(
+          accountKey,
+          LastSeenHelper.notifAbsences,
+        ),
       );
     }
 
     final now = DateTime.now();
-    final lessons = await client.getLessons(now, now.add(const Duration(days: 7)));
+    final lessons = await client.getLessons(
+      now,
+      now.add(const Duration(days: 7)),
+    );
 
     final selectedToken = Settings.getSelectedToken();
-    final isActiveAccount = selectedToken == null || selectedToken.key == accountKey;
+    final isActiveAccount =
+        selectedToken == null || selectedToken.key == accountKey;
     if (isActiveAccount) {
       await _checkAndUpdateWidget(lessons);
     }
@@ -129,7 +161,8 @@ class NotificationDiffService {
         accountKey: accountKey,
         kind: LastSeenHelper.notifLessonsCancelled,
         items: cancelled,
-        title: (n) => n.length == 1 ? 'Elmaradt óra' : '${n.length} elmaradt óra',
+        title: (n) =>
+            n.length == 1 ? 'Elmaradt óra' : '${n.length} elmaradt óra',
         body: (n) => n
             .map(
               (l) =>
@@ -138,14 +171,18 @@ class NotificationDiffService {
             )
             .take(5)
             .join(', '),
-        notificationId: _notificationId(accountKey, LastSeenHelper.notifLessonsCancelled),
+        notificationId: _notificationId(
+          accountKey,
+          LastSeenHelper.notifLessonsCancelled,
+        ),
       );
 
       await _diffAndNotify(
         accountKey: accountKey,
         kind: LastSeenHelper.notifLessonsSubstituted,
         items: substituted,
-        title: (n) => n.length == 1 ? 'Helyettesítés' : '${n.length} helyettesítés',
+        title: (n) =>
+            n.length == 1 ? 'Helyettesítés' : '${n.length} helyettesítés',
         body: (n) => n
             .map(
               (l) =>
@@ -154,21 +191,29 @@ class NotificationDiffService {
             )
             .take(5)
             .join(', '),
-        notificationId: _notificationId(accountKey, LastSeenHelper.notifLessonsSubstituted),
+        notificationId: _notificationId(
+          accountKey,
+          LastSeenHelper.notifLessonsSubstituted,
+        ),
       );
 
       await _diffAndNotify(
         accountKey: accountKey,
         kind: LastSeenHelper.notifLessons,
         items: otherChanges,
-        title: (n) => n.length == 1
-            ? 'Órarendváltozás'
-            : '${n.length} órarendváltozás',
+        title: (n) =>
+            n.length == 1 ? 'Órarendváltozás' : '${n.length} órarendváltozás',
         body: (n) => n
-            .map((l) => '${l.subject.value?.name ?? l.name} (${l.roomName ?? "?"})')
+            .map(
+              (l) =>
+                  '${l.subject.value?.name ?? l.name} (${l.roomName ?? "?"})',
+            )
             .take(5)
             .join(', '),
-        notificationId: _notificationId(accountKey, LastSeenHelper.notifLessons),
+        notificationId: _notificationId(
+          accountKey,
+          LastSeenHelper.notifLessons,
+        ),
       );
     }
 
@@ -183,7 +228,10 @@ class NotificationDiffService {
         items: combined,
         title: (n) => n.length == 1 ? 'Új üzenet' : '${n.length} új üzenet',
         body: (n) => n.map((m) => m.title).take(5).join(', '),
-        notificationId: _notificationId(accountKey, LastSeenHelper.notifMessages),
+        notificationId: _notificationId(
+          accountKey,
+          LastSeenHelper.notifMessages,
+        ),
       );
     }
   }
@@ -249,7 +297,9 @@ class NotificationDiffService {
   static int _notificationId(int accountKey, String kind) =>
       Object.hash(accountKey, kind) & 0x7fffffff;
 
-  static Future<void> _checkAndUpdateWidget(List<LessonCacheModel> lessons) async {
+  static Future<void> _checkAndUpdateWidget(
+    List<LessonCacheModel> lessons,
+  ) async {
     try {
       final dataDir = await getApplicationDocumentsDirectory();
       final widgetFile = File(p.join(dataDir.path, "widget_state.json"));
@@ -262,7 +312,10 @@ class NotificationDiffService {
     }
   }
 
-  static bool _hasTimetableChanged(List<LessonCacheModel> lessons, File widgetFile) {
+  static bool _hasTimetableChanged(
+    List<LessonCacheModel> lessons,
+    File widgetFile,
+  ) {
     if (!widgetFile.existsSync()) return true;
     try {
       final content = jsonDecode(widgetFile.readAsStringSync());
@@ -344,7 +397,8 @@ class NotificationDiffService {
     LastSeenHelper.notifMessages: (
       titleSingle: 'Új üzeneted érkezett',
       titleMulti: 'Új üzenet érkezett',
-      body: 'Nulladik óra átnevezése első órára - Müller Attila (2026-01-15 07:42)',
+      body:
+          'Nulladik óra átnevezése első órára - Müller Attila (2026-01-15 07:42)',
     ),
   };
 

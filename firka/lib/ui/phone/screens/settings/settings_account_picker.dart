@@ -143,9 +143,7 @@ class SettingsAccountPickerView extends StatelessWidget {
     await initializeApp();
 
     if (data.client != null) {
-      await NotificationDeliveryService.onUserLogin(
-        client: data.client!,
-      );
+      await NotificationDeliveryService.onUserLogin(client: data.client!);
     }
 
     if (!context.mounted) return;

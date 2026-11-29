@@ -213,7 +213,10 @@ class KretaClient {
     // whenComplete() would return an unawaited derived future, so an
     // error here would get reported as unhandled even though real
     // callers already catch it via the returned `future`.
-    future.then((_) => _initInFlight = null, onError: (_) => _initInFlight = null);
+    future.then(
+      (_) => _initInFlight = null,
+      onError: (_) => _initInFlight = null,
+    );
     return future;
   }
 
@@ -390,18 +393,22 @@ class KretaClient {
     }).whenComplete(() => _tokenMutexCompleter = null);
   }
 
-  Future<Response> _authReq(String method, String url, [Object? data]) async {
+  Future<Response> _authReq(
+    String method,
+    String url, [
+    Object? data,
+    bool isRetry = false,
+  ]) async {
     var localToken = (await _lockAndRecoverToken()).accessToken;
 
     final headers = <String, String>{
-      // "content-type": "application/x-www-form-urlencoded; charset=UTF-8",
       "accept": "*/*",
       "user-agent": initData.userAgent,
       "authorization": "Bearer $localToken",
       "apiKey": "21ff6c25-d1da-4a68-a811-c881a6057463",
     };
 
-    return await dio.get(
+    final resp = await dio.get(
       MockBackend.rewrite(url),
       options: Options(
         method: method,
@@ -410,6 +417,16 @@ class KretaClient {
       ),
       data: data,
     );
+
+    if (resp.statusCode == 401 && !isRetry) {
+      logger.info("[AuthRetry] 401 on $url, forcing token refresh...");
+      if (cache.token.accessToken == localToken) {
+        cache.token.expiryDate = DateTime.now();
+      }
+      return _authReq(method, url, data, true);
+    }
+
+    return resp;
   }
 
   Future<(dynamic, int)> _authJson(
@@ -582,10 +599,14 @@ class KretaClient {
     }
     final existing = cache.findStudentOrNull();
     if (existing != null) {
-      logger.warning("getStudent returned empty, falling back to cached student");
+      logger.warning(
+        "getStudent returned empty, falling back to cached student",
+      );
       return existing;
     }
-    throw StateError("No student data returned from Kreta and no cached student found");
+    throw StateError(
+      "No student data returned from Kreta and no cached student found",
+    );
   }
 
   Future<List<ClassGroupCacheModel>> getClassGroups() async {
@@ -602,7 +623,9 @@ class KretaClient {
         .group(cache.isCurrentClassGroup)
         .findAllSync();
     if (existing.isNotEmpty) {
-      logger.warning("getClassGroups returned empty, falling back to cached class groups");
+      logger.warning(
+        "getClassGroups returned empty, falling back to cached class groups",
+      );
       return existing;
     }
     return list;

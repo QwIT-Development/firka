@@ -15,6 +15,7 @@ import 'package:firka/core/bloc/settings_cubit.dart';
 import 'package:firka/core/bloc/theme_cubit.dart';
 import 'package:firka/core/firka_bundle.dart';
 import 'package:firka/routing/app_router.dart';
+import 'package:firka/services/shake_detector.dart';
 import 'package:firka/services/wear_sync_helper.dart';
 import 'package:firka/ui/theme/style.dart';
 import 'package:firka/ui/phone/pages/extras/main_wear_pair.dart';
@@ -29,9 +30,44 @@ class InitializationScreen extends StatefulWidget {
   State<InitializationScreen> createState() => _InitializationScreenState();
 }
 
-class _InitializationScreenState extends State<InitializationScreen> {
+class _InitializationScreenState extends State<InitializationScreen>
+    with WidgetsBindingObserver {
   GoRouter? _router;
   final Future<void> _init = initializeApp();
+  late final _shake = ShakeDetector(_openFeedback);
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _shake.stop();
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (_router == null) return;
+    if (state == AppLifecycleState.resumed) {
+      _shake.start();
+    } else if (state == AppLifecycleState.paused) {
+      _shake.stop();
+    }
+  }
+
+  /// shaking the phone opens the feedback form, unless it is already open
+  void _openFeedback() {
+    final router = _router;
+    if (router == null) return;
+    if (router.routerDelegate.currentConfiguration.uri.path == '/feedback') {
+      return;
+    }
+    router.push('/feedback');
+  }
 
   ThemeData _buildTheme(FirkaStyle style) {
     return ThemeData(
@@ -156,6 +192,7 @@ class _InitializationScreenState extends State<InitializationScreen> {
           if (_router == null) {
             _router = createAppRouter();
             appRouter = _router;
+            _shake.start();
           }
 
           final themeCubit = initData.themeCubit;

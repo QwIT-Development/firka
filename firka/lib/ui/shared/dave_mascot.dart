@@ -33,10 +33,26 @@ ColorFilter? getDaveColorFilter([Color? targetColor]) {
   final double m22 = 1.0 - m21;
 
   return ColorFilter.matrix(<double>[
-    0.0, m01, m02, 0.0, 0.0,
-    0.0, m11, m12, 0.0, 0.0,
-    0.0, m21, m22, 0.0, 0.0,
-    0.0, 0.0, 0.0, 1.0, 0.0,
+    0.0,
+    m01,
+    m02,
+    0.0,
+    0.0,
+    0.0,
+    m11,
+    m12,
+    0.0,
+    0.0,
+    0.0,
+    m21,
+    m22,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
   ]);
 }
 
@@ -94,19 +110,14 @@ class DaveMascot extends StatelessWidget {
       );
 
       if (filter != null) {
-        image = ColorFiltered(
-          colorFilter: filter,
-          child: image,
-        );
+        image = ColorFiltered(colorFilter: filter, child: image);
       }
 
       return Container(
         width: width,
         height: height,
         clipBehavior: Clip.antiAlias,
-        decoration: const ShapeDecoration(
-          shape: ContinuousRectangleBorder(),
-        ),
+        decoration: const ShapeDecoration(shape: ContinuousRectangleBorder()),
         child: image,
       );
     }
@@ -119,10 +130,7 @@ class DaveMascot extends StatelessWidget {
     );
 
     if (filter != null) {
-      svg = ColorFiltered(
-        colorFilter: filter,
-        child: svg,
-      );
+      svg = ColorFiltered(colorFilter: filter, child: svg);
     }
 
     return svg;

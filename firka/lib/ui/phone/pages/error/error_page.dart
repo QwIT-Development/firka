@@ -23,10 +23,7 @@ class ErrorPage extends StatelessWidget {
             Column(
               children: [
                 SizedBox(height: 48),
-                const DaveMascot.error(
-                  width: 50,
-                  height: 50,
-                ),
+                const DaveMascot.error(width: 50, height: 50),
                 Padding(
                   padding: const EdgeInsets.symmetric(
                     vertical: 24,
@@ -115,8 +112,8 @@ class ErrorPage extends StatelessWidget {
                 ),
                 SizedBox(height: 20),
                 ElevatedButton(
-                  // TODO: report bug
-                  onPressed: () => Navigator.pop(context),
+                  onPressed: () =>
+                      appRouter?.push('/feedback', extra: exception),
                   style: ElevatedButton.styleFrom(
                     foregroundColor: appStyle.colors.textPrimary,
                     backgroundColor: appStyle.colors.accent,

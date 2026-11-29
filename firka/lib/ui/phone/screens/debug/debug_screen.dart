@@ -132,7 +132,9 @@ class _DebugScreen extends FirkaState<DebugScreen> {
                 padding: const EdgeInsets.symmetric(horizontal: 16),
                 child: TextField(
                   controller: _mockBackendUrlController,
-                  decoration: const InputDecoration(labelText: 'mock backend url'),
+                  decoration: const InputDecoration(
+                    labelText: 'mock backend url',
+                  ),
                   onSubmitted: (value) {
                     Settings.mockBackendUrl.set(value);
                   },
@@ -293,19 +295,23 @@ class _DebugScreen extends FirkaState<DebugScreen> {
 
                   Navigator.of(context).push(
                     MaterialPageRoute(
-                      builder: (context) =>
-                          SurpriseCardFaceDebugScreen(grades.first, widget.data.l10n),
+                      builder: (context) => SurpriseCardFaceDebugScreen(
+                        grades.first,
+                        widget.data.l10n,
+                      ),
                     ),
                   );
                 },
                 child: const Text('Epikus jegyszerzés (card face debug)'),
               ),
-                            ElevatedButton(
+              ElevatedButton(
                 onPressed: () async {
                   final token = widget.data.settings.getSelectedToken();
                   if (token == null) {
                     ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text('No token available to copy')),
+                      const SnackBar(
+                        content: Text('No token available to copy'),
+                      ),
                     );
                     return;
                   }
@@ -540,11 +546,7 @@ Widget _themeColorSwatch(BuildContext context, String name, Color color) {
           name,
           style: TextTheme.of(context).bodySmall?.copyWith(color: labelColor),
         ),
-        FilledCircle(
-          diameter: 40,
-          color: color,
-          child: const SizedBox(),
-        ),
+        FilledCircle(diameter: 40, color: color, child: const SizedBox()),
       ],
     ),
   );

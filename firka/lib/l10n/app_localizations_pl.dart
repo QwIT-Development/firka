@@ -24,22 +24,26 @@ class AppLocalizationsPl extends AppLocalizations {
   String get title1 => 'Poznaj wszystko na pierwszy rzut oka';
 
   @override
-  String get subtitle1 => 'Na górze strony głównej możesz zobaczyć przydatne informacje o swoim dniu.';
+  String get subtitle1 =>
+      'Na górze strony głównej możesz zobaczyć przydatne informacje o swoim dniu.';
 
   @override
   String get title2 => 'Twoje przedmioty wygodnie się tutaj mieszczą';
 
   @override
-  String get subtitle2 => 'Zobacz statystyki, nadchodzące sprawdziany, a nawet oceny z poprzednich lat szkolnych.';
+  String get subtitle2 =>
+      'Zobacz statystyki, nadchodzące sprawdziany, a nawet oceny z poprzednich lat szkolnych.';
 
   @override
   String get title3 => 'Personalizowany plan lekcji';
 
   @override
-  String get subtitle3 => 'Wybierz, co chcesz widzieć na stronie planu lekcji. Włącz lub wyłącz sprawdziany, prace domowe, przerwy oraz okienka.';
+  String get subtitle3 =>
+      'Wybierz, co chcesz widzieć na stronie planu lekcji. Włącz lub wyłącz sprawdziany, prace domowe, przerwy oraz okienka.';
 
   @override
-  String get title4 => 'Wiele dodatkowych rzeczy, których nigdy nie znajdziesz w Kréta.';
+  String get title4 =>
+      'Wiele dodatkowych rzeczy, których nigdy nie znajdziesz w Kréta.';
 
   @override
   String get subtitle4 => '';
@@ -84,7 +88,8 @@ class AppLocalizationsPl extends AppLocalizations {
   String get pairing => 'Łączenie lekcji';
 
   @override
-  String get pairing_description => 'Czy chcesz połączyć tę lekcję z aplikacją Firka?\nPo połączeniu zobaczysz plan lekcji oraz swoje najnowsze oceny, sprawdziany i zadania.';
+  String get pairing_description =>
+      'Czy chcesz połączyć tę lekcję z aplikacją Firka?\nPo połączeniu zobaczysz plan lekcji oraz swoje najnowsze oceny, sprawdziany i zadania.';
 
   @override
   String get cancel => 'Anuluj';
@@ -102,7 +107,8 @@ class AppLocalizationsPl extends AppLocalizations {
   String get beta_title => 'Firka – publiczna beta';
 
   @override
-  String get beta_body => 'Aplikacja jest w trakcie rozwoju; niektóre funkcje mogą działać nieprawidłowo, nie działać lub jeszcze nie być ukończone.';
+  String get beta_body =>
+      'Aplikacja jest w trakcie rozwoju; niektóre funkcje mogą działać nieprawidłowo, nie działać lub jeszcze nie być ukończone.';
 
   @override
   String good_morning(String p) {
@@ -120,7 +126,8 @@ class AppLocalizationsPl extends AppLocalizations {
   }
 
   @override
-  String get suffering_almost_over_subtitle => 'Już niedługo będziesz wolny. Uważaj na nauczyciela.';
+  String get suffering_almost_over_subtitle =>
+      'Już niedługo będziesz wolny. Uważaj na nauczyciela.';
 
   @override
   String school_ending(String p) {
@@ -270,13 +277,15 @@ class AppLocalizationsPl extends AppLocalizations {
   String get s_shortened_timetable_end => 'Ends';
 
   @override
-  String get s_shortened_timetable_no_lessons => 'No lessons to show in the cache. Refresh the timetable and try again.';
+  String get s_shortened_timetable_no_lessons =>
+      'No lessons to show in the cache. Refresh the timetable and try again.';
 
   @override
   String get s_shortened_timetable_reset => 'Reset to original times';
 
   @override
-  String get s_shortened_timetable_invalid_time => 'The end must be after the start';
+  String get s_shortened_timetable_invalid_time =>
+      'The end must be after the start';
 
   @override
   String s_shortened_timetable_lesson(int n) {
@@ -335,10 +344,12 @@ class AppLocalizationsPl extends AppLocalizations {
   String get s_ci_icon_header => 'Ikona aplikacji';
 
   @override
-  String get s_ci_warning_header => '[!] W trybie debug zmiana ikony nie będzie działać';
+  String get s_ci_warning_header =>
+      '[!] W trybie debug zmiana ikony nie będzie działać';
 
   @override
-  String get s_ci_icon_subtitle => 'Wybierz piękną ikonę aplikacji, jeśli znudził Ci się zielony kolor.';
+  String get s_ci_icon_subtitle =>
+      'Wybierz piękną ikonę aplikacji, jeśli znudził Ci się zielony kolor.';
 
   @override
   String get s_ci_icon_g1 => 'Catboy domain';
@@ -524,10 +535,12 @@ class AppLocalizationsPl extends AppLocalizations {
   String get wear_phone_unpaired => 'Az órád nincs párosítva a telefonoddal!';
 
   @override
-  String get wear_phone_disconnected => 'Az órád nincs csatlakoztatva a telefonoddal!';
+  String get wear_phone_disconnected =>
+      'Az órád nincs csatlakoztatva a telefonoddal!';
 
   @override
-  String get wear_pairing_request_sent => 'Párosítás folyamatban, nyisd meg az appot a telefonodon';
+  String get wear_pairing_request_sent =>
+      'Párosítás folyamatban, nyisd meg az appot a telefonodon';
 
   @override
   String get wear_pairing_check_phone => 'Folytasd a párosítást a telefonodon';
@@ -566,7 +579,8 @@ class AppLocalizationsPl extends AppLocalizations {
   String get licensesLabel => 'Licencek';
 
   @override
-  String get licenseDescription => 'Az alkalmazás által használt külső könyvtárak licencei';
+  String get licenseDescription =>
+      'Az alkalmazás által használt külső könyvtárak licencei';
 
   @override
   String get view_subject_btn => 'Zobacz przedmiot';
@@ -578,10 +592,12 @@ class AppLocalizationsPl extends AppLocalizations {
   String get tt_settings_toast_lesson_substitution => 'Zastępstwa';
 
   @override
-  String get tt_settings_toast_lesson_ab_timetable => 'Dwutygodniowy plan lekcji';
+  String get tt_settings_toast_lesson_ab_timetable =>
+      'Dwutygodniowy plan lekcji';
 
   @override
-  String get s_ag_navbar_desc => 'Wybierz, co ma się wyświetlać na pasku nawigacyjnym, i uporządkuj elementy. Pozostałe strony są dostępne przez przycisk „więcej”. Możesz przypiąć maksymalnie 4 strony.';
+  String get s_ag_navbar_desc =>
+      'Wybierz, co ma się wyświetlać na pasku nawigacyjnym, i uporządkuj elementy. Pozostałe strony są dostępne przez przycisk „więcej”. Możesz przypiąć maksymalnie 4 strony.';
 
   @override
   String get s_ag_navbar_home => 'Strona główna';
@@ -669,16 +685,19 @@ class AppLocalizationsPl extends AppLocalizations {
   String get s_neptun_seed_hint => 'Authenticator key (optional)';
 
   @override
-  String get s_neptun_seed_help => 'Enter your 2FA authenticator\'s secret key. NOT the 6 digit code.';
+  String get s_neptun_seed_help =>
+      'Enter your 2FA authenticator\'s secret key. NOT the 6 digit code.';
 
   @override
   String get s_neptun_login_with_elte => 'Log in with ELTE Neptun';
 
   @override
-  String get s_neptun_seed_failed => 'Automatic 2FA code generation failed — check your authenticator key.';
+  String get s_neptun_seed_failed =>
+      'Automatic 2FA code generation failed — check your authenticator key.';
 
   @override
-  String get s_neptun_2fa_rejected => '2FA code rejected — if the code is correct, restart the login and enter a fresh code.';
+  String get s_neptun_2fa_rejected =>
+      '2FA code rejected — if the code is correct, restart the login and enter a fresh code.';
 
   @override
   String get s_neptun_login_failed => 'Login failed';
@@ -729,7 +748,8 @@ class AppLocalizationsPl extends AppLocalizations {
   String get tt_last_instructional_day => 'Ostatni dzień nauki';
 
   @override
-  String get tt_last_instructional_day_graduates => 'Ostatni dzień zajęć dla klas kończących szkołę';
+  String get tt_last_instructional_day_graduates =>
+      'Ostatni dzień zajęć dla klas kończących szkołę';
 
   @override
   String get tt_full_day_trip => 'Całodniowa wycieczka';
@@ -796,7 +816,8 @@ class AppLocalizationsPl extends AppLocalizations {
   String get wearSyncNotificationText => 'Óra adatainak szinkronban tartása';
 
   @override
-  String get wear_sync_with_phone => 'Nyisd meg a telefonos appot a szinkronizáláshoz';
+  String get wear_sync_with_phone =>
+      'Nyisd meg a telefonos appot a szinkronizáláshoz';
 
   @override
   String get wear_syncing => 'Szinkronizálás...';
@@ -805,64 +826,77 @@ class AppLocalizationsPl extends AppLocalizations {
   String get la_privacy_header => 'Live Activity adatvédelmi tájékoztató';
 
   @override
-  String get la_privacy_intro => 'A Live Activity funkció használatához bizonyos adatokat kell tárolnunk és feldolgoznunk. Kérjük, olvasd el figyelmesen az alábbi tájékoztatót.';
+  String get la_privacy_intro =>
+      'A Live Activity funkció használatához bizonyos adatokat kell tárolnunk és feldolgoznunk. Kérjük, olvasd el figyelmesen az alábbi tájékoztatót.';
 
   @override
   String get la_privacy_section1_title => 'Milyen adatokat tárolunk?';
 
   @override
-  String get la_privacy_section1_body => 'A Live Activity működéséhez az alábbi adatokat tároljuk eszközazonosítóddal együtt:\n\n• Eszköz azonosító (UUID)\n• Eszköz token\n• Live Activity push token\n• APNs push token\n• Eszköz hash\n• Nyelvi beállítás\n• Csengő eltolódása\n\nAz órarendi adataid (lessons tábla) a következőket tartalmazzák:\n• Óra tárgya és időpontja\n• Tanár neve\n• Terem neve\n• Óra sorszáma\n• Óra témája\n• Helyettesítés adatai\n• Elmaradt óra jelzése\n\nAz időzített értesítések (scheduled_notifications tábla) a következőket tartalmazzák:\n• Azonosító\n• Eszköz azonosító\n• Időzített időpont\n• Küldés állapota és ideje\n• Létrehozás és frissítés ideje';
+  String get la_privacy_section1_body =>
+      'A Live Activity működéséhez az alábbi adatokat tároljuk eszközazonosítóddal együtt:\n\n• Eszköz azonosító (UUID)\n• Eszköz token\n• Live Activity push token\n• APNs push token\n• Eszköz hash\n• Nyelvi beállítás\n• Csengő eltolódása\n\nAz órarendi adataid (lessons tábla) a következőket tartalmazzák:\n• Óra tárgya és időpontja\n• Tanár neve\n• Terem neve\n• Óra sorszáma\n• Óra témája\n• Helyettesítés adatai\n• Elmaradt óra jelzése\n\nAz időzített értesítések (scheduled_notifications tábla) a következőket tartalmazzák:\n• Azonosító\n• Eszköz azonosító\n• Időzített időpont\n• Küldés állapota és ideje\n• Létrehozás és frissítés ideje';
 
   @override
   String get la_privacy_section2_title => 'Hogyan védjük az adataidat?';
 
   @override
-  String get la_privacy_section2_body => 'Komolyan vesszük az adataid biztonságát:\n\n• A devices és lessons táblákban lévő összes adat titkosítva van\n• Az adatokat biztonságos szerveren tároljuk\n• Csak a szükséges időtartamig tároljuk az adatokat';
+  String get la_privacy_section2_body =>
+      'Komolyan vesszük az adataid biztonságát:\n\n• A devices és lessons táblákban lévő összes adat titkosítva van\n• Az adatokat biztonságos szerveren tároljuk\n• Csak a szükséges időtartamig tároljuk az adatokat';
 
   @override
   String get la_privacy_section3_title => 'Meddig tároljuk az adatokat?';
 
   @override
-  String get la_privacy_section3_body => 'Az adatok tárolása minimális időtartamra korlátozódik:\n\n• Live Activity push token: Addig van tárolva, amíg óráid vannak az adott napon (beleértve az első óra előtti 2 órás időszakot is). Ha nincs több órád, az érték null lesz.\n\n• Órarendi adatok: Csak az órák időtartamára tárolódnak, majd automatikusan törlődnek. Pénteken az utolsó óra után az órarendet tartalmazó tábla teljesen üres lesz.\n\n• Eszközadatok (token, azonosítók): Addig van tárolva, amíg a Live Activity funkció engedélyezve van. A funkció kikapcsolásakor ezek az adatok azonnal törlésre kerülnek.';
+  String get la_privacy_section3_body =>
+      'Az adatok tárolása minimális időtartamra korlátozódik:\n\n• Live Activity push token: Addig van tárolva, amíg óráid vannak az adott napon (beleértve az első óra előtti 2 órás időszakot is). Ha nincs több órád, az érték null lesz.\n\n• Órarendi adatok: Csak az órák időtartamára tárolódnak, majd automatikusan törlődnek. Pénteken az utolsó óra után az órarendet tartalmazó tábla teljesen üres lesz.\n\n• Eszközadatok (token, azonosítók): Addig van tárolva, amíg a Live Activity funkció engedélyezve van. A funkció kikapcsolásakor ezek az adatok azonnal törlésre kerülnek.';
 
   @override
   String get la_privacy_section4_title => 'Mire használjuk az adatokat?';
 
   @override
-  String get la_privacy_section4_body => 'Az adatokat kizárólag a Live Activity funkció működtetésére használjuk:\n\n• Élő órarend megjelenítése a lezárási képernyőn\n• Push értesítések küldése óraváltásokkor\n• Az órarend szinkronizálása az eszközödön\n• A hétfő reggeli értesítések kézbesítésének biztosítása a heti adatbázis-ürítés után is\n\nAz adataidat nem adjuk át harmadik félnek, és nem használjuk marketing célokra.';
+  String get la_privacy_section4_body =>
+      'Az adatokat kizárólag a Live Activity funkció működtetésére használjuk:\n\n• Élő órarend megjelenítése a lezárási képernyőn\n• Push értesítések küldése óraváltásokkor\n• Az órarend szinkronizálása az eszközödön\n• A hétfő reggeli értesítések kézbesítésének biztosítása a heti adatbázis-ürítés után is\n\nAz adataidat nem adjuk át harmadik félnek, és nem használjuk marketing célokra.';
 
   @override
   String get la_privacy_section5_title => 'Jogaid';
 
   @override
-  String get la_privacy_section5_body => 'A GDPR alapján az alábbi jogokkal rendelkezel:\n\n• Hozzáférési jog: A tárolt adatok típusát ebben az adatvédelmi tájékoztatóban tekintheted meg.\n• Törlési jog: A Live Activity funkció kikapcsolásával minden, a funkcióhoz kapcsolódó adat (eszközazonosítók, órarend) azonnal és véglegesen törlődik a szervereinkről.\n• Módosítási jog: Az órarendi adatok módosítása a Kréta rendszerben történik, az arra jogosult személyek (pl. tanárok) által.\n• Tiltakozási jog: Az adatkezelés ellen bármikor tiltakozhatsz a Live Activity funkció kikapcsolásával.';
+  String get la_privacy_section5_body =>
+      'A GDPR alapján az alábbi jogokkal rendelkezel:\n\n• Hozzáférési jog: A tárolt adatok típusát ebben az adatvédelmi tájékoztatóban tekintheted meg.\n• Törlési jog: A Live Activity funkció kikapcsolásával minden, a funkcióhoz kapcsolódó adat (eszközazonosítók, órarend) azonnal és véglegesen törlődik a szervereinkről.\n• Módosítási jog: Az órarendi adatok módosítása a Kréta rendszerben történik, az arra jogosult személyek (pl. tanárok) által.\n• Tiltakozási jog: Az adatkezelés ellen bármikor tiltakozhatsz a Live Activity funkció kikapcsolásával.';
 
   @override
-  String get la_privacy_footer => 'Az adatvédelmi tájékoztató utolsó frissítése: 2025. november';
+  String get la_privacy_footer =>
+      'Az adatvédelmi tájékoztató utolsó frissítése: 2025. november';
 
   @override
-  String get la_privacy_contact => 'Kérdésed van? Keress minket a support @firka.app címen.';
+  String get la_privacy_contact =>
+      'Kérdésed van? Keress minket a support @firka.app címen.';
 
   @override
-  String get la_privacy_summary1 => 'Eszköz tokenek, Live Activity tokenek, órarendi adatok';
+  String get la_privacy_summary1 =>
+      'Eszköz tokenek, Live Activity tokenek, órarendi adatok';
 
   @override
-  String get la_privacy_summary2 => 'Titkosított tárolás, biztonságos szerverek';
+  String get la_privacy_summary2 =>
+      'Titkosított tárolás, biztonságos szerverek';
 
   @override
-  String get la_privacy_summary3 => 'Az adatok automatikusan törlődnek, ha már nincs rájuk szükség';
+  String get la_privacy_summary3 =>
+      'Az adatok automatikusan törlődnek, ha már nincs rájuk szükség';
 
   @override
   String get la_title => 'Live Activity';
 
   @override
-  String get la_subtitle => 'Az órarended élő megjelenítése az eszköz lezárási képernyőjén';
+  String get la_subtitle =>
+      'Az órarended élő megjelenítése az eszköz lezárási képernyőjén';
 
   @override
   String get la_privacy_title => 'Adatvédelmi tájékoztató';
 
   @override
-  String get la_privacy_required => 'A Live Activity használatához el kell fogadnod az adatvédelmi tájékoztatót';
+  String get la_privacy_required =>
+      'A Live Activity használatához el kell fogadnod az adatvédelmi tájékoztatót';
 
   @override
   String get la_learn_more => 'Bővebben';
@@ -899,14 +933,11 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String omissions_count(String state, int count) {
-    String _temp0 = intl.Intl.selectLogic(
-      state,
-      {
-        'unexcused': '$count igazolatlan',
-        'pending': '$count igazolandó',
-        'other': '$count',
-      },
-    );
+    String _temp0 = intl.Intl.selectLogic(state, {
+      'unexcused': '$count igazolatlan',
+      'pending': '$count igazolandó',
+      'other': '$count',
+    });
     return '$_temp0 hiányzás';
   }
 
@@ -914,7 +945,8 @@ class AppLocalizationsPl extends AppLocalizations {
   String get s_beta_warning => 'Ostrzeżenie beta';
 
   @override
-  String get s_ag_privacy_ever_declined => 'Wcześniej odrzucono politykę prywatności';
+  String get s_ag_privacy_ever_declined =>
+      'Wcześniej odrzucono politykę prywatności';
 
   @override
   String get s_c_tab_appearance => 'Wygląd aplikacji';
@@ -1076,7 +1108,8 @@ class AppLocalizationsPl extends AppLocalizations {
   String get s_c_themes_delete_title => 'Usuń motyw';
 
   @override
-  String get s_c_themes_delete_subtitle => 'Czy na pewno chcesz usunąć ten motyw? Tę czynność można cofnąć.';
+  String get s_c_themes_delete_subtitle =>
+      'Czy na pewno chcesz usunąć ten motyw? Tę czynność można cofnąć.';
 
   @override
   String get s_c_themes_delete_confirm => 'Usuń';
@@ -1225,13 +1258,15 @@ class AppLocalizationsPl extends AppLocalizations {
   String get s_progress_notification => 'Progress-centric notification';
 
   @override
-  String get s_progress_notification_desc => 'Live progress notification for lessons and breaks throughout the school day';
+  String get s_progress_notification_desc =>
+      'Live progress notification for lessons and breaks throughout the school day';
 
   @override
   String get progress_notif_channel_name => 'School day progress';
 
   @override
-  String get progress_notif_channel_desc => 'Live progress notification for today\'s lessons and breaks';
+  String get progress_notif_channel_desc =>
+      'Live progress notification for today\'s lessons and breaks';
 
   @override
   String progress_notif_lesson_title(String number, String name) {
@@ -1242,12 +1277,24 @@ class AppLocalizationsPl extends AppLocalizations {
   String get progress_notif_substitution => ' (Substitution)';
 
   @override
-  String progress_notif_case1_text(String minutes, String timeRange, String room, String substitution, String remaining) {
+  String progress_notif_case1_text(
+    String minutes,
+    String timeRange,
+    String room,
+    String substitution,
+    String remaining,
+  ) {
     return 'In $minutes min ($timeRange)$room$substitution$remaining';
   }
 
   @override
-  String progress_notif_case2_lesson_text(String minutes, String timeRange, String room, String substitution, String remaining) {
+  String progress_notif_case2_lesson_text(
+    String minutes,
+    String timeRange,
+    String room,
+    String substitution,
+    String remaining,
+  ) {
     return '$minutes min left ($timeRange)$room$substitution$remaining';
   }
 
@@ -1340,4 +1387,63 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get s_n_by_subject => 'By subject';
+
+  @override
+  String get fb_intro =>
+      'Found a bug or have an idea? Tell us! If you add your e-mail address, we will reply.';
+
+  @override
+  String get fb_email => 'E-mail address (optional)';
+
+  @override
+  String get fb_message => 'Message';
+
+  @override
+  String get fb_attach_logs => 'Attach logs and debug data';
+
+  @override
+  String get fb_attach_logs_desc =>
+      'We send the app\'s log and your device details (model, Android and app version) so it is easier to find the problem. The log can contain personal data.';
+
+  @override
+  String get fb_send => 'Send feedback';
+
+  @override
+  String get fb_sending => 'Sending…';
+
+  @override
+  String get fb_sent => 'We got your message and will reply by e-mail soon.';
+
+  @override
+  String get fb_err_email_invalid =>
+      'Sorry, we can\'t reply to an invalid e-mail address yet.';
+
+  @override
+  String get fb_err_message_empty => 'Tell us how we can help.';
+
+  @override
+  String get fb_err_send =>
+      'The message could not be sent, please try again later.';
+
+  @override
+  String get fb_add_images => 'Attach pictures';
+
+  @override
+  String get fb_images_hint => 'Up to 5 pictures, 5 MB each.';
+
+  @override
+  String get fb_remove_image => 'Remove picture';
+
+  @override
+  String get fb_err_image_big => 'A picture can be 5 MB at most.';
+
+  @override
+  String get fb_err_images_total =>
+      'The pictures can be 8 MB together at most.';
+
+  @override
+  String get fb_sent_no_reply => 'We got your message, thank you!';
+
+  @override
+  String get fb_sent_title => 'Sent!';
 }

@@ -64,7 +64,8 @@ import 'app_localizations_pl.dart';
 /// be consistent with the languages listed in the AppLocalizations.supportedLocales
 /// property.
 abstract class AppLocalizations {
-  AppLocalizations(String locale) : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+  AppLocalizations(String locale)
+    : localeName = intl.Intl.canonicalizedLocale(locale.toString());
 
   final String localeName;
 
@@ -72,7 +73,8 @@ abstract class AppLocalizations {
     return Localizations.of<AppLocalizations>(context, AppLocalizations);
   }
 
-  static const LocalizationsDelegate<AppLocalizations> delegate = _AppLocalizationsDelegate();
+  static const LocalizationsDelegate<AppLocalizations> delegate =
+      _AppLocalizationsDelegate();
 
   /// A list of this localizations delegate along with the default localizations
   /// delegates.
@@ -84,19 +86,20 @@ abstract class AppLocalizations {
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
   /// of delegates is preferred or required.
-  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates = <LocalizationsDelegate<dynamic>>[
-    delegate,
-    GlobalMaterialLocalizations.delegate,
-    GlobalCupertinoLocalizations.delegate,
-    GlobalWidgetsLocalizations.delegate,
-  ];
+  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
+      <LocalizationsDelegate<dynamic>>[
+        delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+      ];
 
   /// A list of this localizations delegate's supported locales.
   static const List<Locale> supportedLocales = <Locale>[
     Locale('de'),
     Locale('en'),
     Locale('hu'),
-    Locale('pl')
+    Locale('pl'),
   ];
 
   /// No description provided for @restart_title.
@@ -2485,13 +2488,25 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'In {minutes} min ({timeRange}){room}{substitution}{remaining}'**
-  String progress_notif_case1_text(String minutes, String timeRange, String room, String substitution, String remaining);
+  String progress_notif_case1_text(
+    String minutes,
+    String timeRange,
+    String room,
+    String substitution,
+    String remaining,
+  );
 
   /// No description provided for @progress_notif_case2_lesson_text.
   ///
   /// In en, this message translates to:
   /// **'{minutes} min left ({timeRange}){room}{substitution}{remaining}'**
-  String progress_notif_case2_lesson_text(String minutes, String timeRange, String room, String substitution, String remaining);
+  String progress_notif_case2_lesson_text(
+    String minutes,
+    String timeRange,
+    String room,
+    String substitution,
+    String remaining,
+  );
 
   /// No description provided for @progress_notif_case2_break_title.
   ///
@@ -2660,9 +2675,118 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'By subject'**
   String get s_n_by_subject;
+
+  /// No description provided for @fb_intro.
+  ///
+  /// In en, this message translates to:
+  /// **'Found a bug or have an idea? Tell us! If you add your e-mail address, we will reply.'**
+  String get fb_intro;
+
+  /// No description provided for @fb_email.
+  ///
+  /// In en, this message translates to:
+  /// **'E-mail address (optional)'**
+  String get fb_email;
+
+  /// No description provided for @fb_message.
+  ///
+  /// In en, this message translates to:
+  /// **'Message'**
+  String get fb_message;
+
+  /// No description provided for @fb_attach_logs.
+  ///
+  /// In en, this message translates to:
+  /// **'Attach logs and debug data'**
+  String get fb_attach_logs;
+
+  /// No description provided for @fb_attach_logs_desc.
+  ///
+  /// In en, this message translates to:
+  /// **'We send the app\'s log and your device details (model, Android and app version) so it is easier to find the problem. The log can contain personal data.'**
+  String get fb_attach_logs_desc;
+
+  /// No description provided for @fb_send.
+  ///
+  /// In en, this message translates to:
+  /// **'Send feedback'**
+  String get fb_send;
+
+  /// No description provided for @fb_sending.
+  ///
+  /// In en, this message translates to:
+  /// **'Sending…'**
+  String get fb_sending;
+
+  /// No description provided for @fb_sent.
+  ///
+  /// In en, this message translates to:
+  /// **'We got your message and will reply by e-mail soon.'**
+  String get fb_sent;
+
+  /// No description provided for @fb_err_email_invalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Sorry, we can\'t reply to an invalid e-mail address yet.'**
+  String get fb_err_email_invalid;
+
+  /// No description provided for @fb_err_message_empty.
+  ///
+  /// In en, this message translates to:
+  /// **'Tell us how we can help.'**
+  String get fb_err_message_empty;
+
+  /// No description provided for @fb_err_send.
+  ///
+  /// In en, this message translates to:
+  /// **'The message could not be sent, please try again later.'**
+  String get fb_err_send;
+
+  /// No description provided for @fb_add_images.
+  ///
+  /// In en, this message translates to:
+  /// **'Attach pictures'**
+  String get fb_add_images;
+
+  /// No description provided for @fb_images_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Up to 5 pictures, 5 MB each.'**
+  String get fb_images_hint;
+
+  /// No description provided for @fb_remove_image.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove picture'**
+  String get fb_remove_image;
+
+  /// No description provided for @fb_err_image_big.
+  ///
+  /// In en, this message translates to:
+  /// **'A picture can be 5 MB at most.'**
+  String get fb_err_image_big;
+
+  /// No description provided for @fb_err_images_total.
+  ///
+  /// In en, this message translates to:
+  /// **'The pictures can be 8 MB together at most.'**
+  String get fb_err_images_total;
+
+  /// No description provided for @fb_sent_no_reply.
+  ///
+  /// In en, this message translates to:
+  /// **'We got your message, thank you!'**
+  String get fb_sent_no_reply;
+
+  /// No description provided for @fb_sent_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent!'**
+  String get fb_sent_title;
 }
 
-class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {
+class _AppLocalizationsDelegate
+    extends LocalizationsDelegate<AppLocalizations> {
   const _AppLocalizationsDelegate();
 
   @override
@@ -2671,27 +2795,30 @@ class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> 
   }
 
   @override
-  bool isSupported(Locale locale) => <String>['de', 'en', 'hu', 'pl'].contains(locale.languageCode);
+  bool isSupported(Locale locale) =>
+      <String>['de', 'en', 'hu', 'pl'].contains(locale.languageCode);
 
   @override
   bool shouldReload(_AppLocalizationsDelegate old) => false;
 }
 
 AppLocalizations lookupAppLocalizations(Locale locale) {
-
-
   // Lookup logic when only language code is specified.
   switch (locale.languageCode) {
-    case 'de': return AppLocalizationsDe();
-    case 'en': return AppLocalizationsEn();
-    case 'hu': return AppLocalizationsHu();
-    case 'pl': return AppLocalizationsPl();
+    case 'de':
+      return AppLocalizationsDe();
+    case 'en':
+      return AppLocalizationsEn();
+    case 'hu':
+      return AppLocalizationsHu();
+    case 'pl':
+      return AppLocalizationsPl();
   }
 
   throw FlutterError(
     'AppLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
     'an issue with the localizations generation tool. Please file an issue '
     'on GitHub with a reproducible sample app and the gen-l10n configuration '
-    'that was used.'
+    'that was used.',
   );
 }

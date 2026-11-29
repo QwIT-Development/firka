@@ -206,12 +206,7 @@ class _HomeMainScreen extends FirkaState<HomeMainScreen> {
             _FadeInWhenLoaded(
               loaded: student != null,
               child: student != null
-                  ? WelcomeWidget(
-                      widget.data.l10n,
-                      now,
-                      student,
-                      todayLesson,
-                    )
+                  ? WelcomeWidget(widget.data.l10n, now, student, todayLesson)
                   : const SizedBox.shrink(),
             ),
             SizedBox(height: 48),
@@ -262,10 +257,7 @@ class _HomeMainScreen extends FirkaState<HomeMainScreen> {
 
 /// Fades in when [loaded] flips from false to true. First paint with data is instant.
 class _FadeInWhenLoaded extends StatelessWidget {
-  const _FadeInWhenLoaded({
-    required this.loaded,
-    required this.child,
-  });
+  const _FadeInWhenLoaded({required this.loaded, required this.child});
 
   final bool loaded;
   final Widget child;

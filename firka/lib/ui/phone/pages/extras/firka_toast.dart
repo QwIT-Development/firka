@@ -76,6 +76,7 @@ class FirkaToastWidget extends StatefulWidget {
     return FirkaToastWidget(
       backgroundColor: appStyle.colors.errorCard,
       onTap: () {
+        initData.toastCubit.clear();
         showReauthBottomSheet(context, initData, initData.l10n.reauth);
       },
       onDismiss: () {

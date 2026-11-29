@@ -140,8 +140,9 @@ class _SettingsPersonalizationViewState
   }
 
   Widget _coreThemePager() {
-    final isCustomTheme =
-        !isBuiltinThemeId(_settings.get(SettingsRegistry.selectedThemeId));
+    final isCustomTheme = !isBuiltinThemeId(
+      _settings.get(SettingsRegistry.selectedThemeId),
+    );
 
     if (isCustomTheme) {
       return IgnorePointer(

@@ -310,15 +310,9 @@ abstract class SettingsSchema {
   @StringSetting(id: 1086, defaultValue: "0xFF1E030F")
   String get customErrorCardColorDark;
 
-  @StringSetting(
-    id: 1087,
-    defaultValue: "[\"0xFFFAFFF0\",\"0xFFE8F7C8\"]",
-  )
+  @StringSetting(id: 1087, defaultValue: "[\"0xFFFAFFF0\",\"0xFFE8F7C8\"]")
   String get customBackgroundGradientLight;
 
-  @StringSetting(
-    id: 1088,
-    defaultValue: "[\"0xFF0D1202\",\"0xFF1A2405\"]",
-  )
+  @StringSetting(id: 1088, defaultValue: "[\"0xFF0D1202\",\"0xFF1A2405\"]")
   String get customBackgroundGradientDark;
 }

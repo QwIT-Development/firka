@@ -68,7 +68,11 @@ class TimeTableDayWidget extends StatelessWidget {
         onRefresh: onRefresh ?? () async {},
         child: ListView(
           physics: const AlwaysScrollableScrollPhysics(),
-          padding: const EdgeInsets.only(top: 70 + 16 + 20, left: 20, right: 20),
+          padding: const EdgeInsets.only(
+            top: 70 + 16 + 20,
+            left: 20,
+            right: 20,
+          ),
           children: [
             SizedBox(
               height: MediaQuery.sizeOf(context).height * 0.45,
@@ -76,10 +80,7 @@ class TimeTableDayWidget extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.center,
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
-                  const DaveMascot(
-                    width: 48,
-                    height: 48,
-                  ),
+                  const DaveMascot(width: 48, height: 48),
                   SizedBox(height: 12),
                   Text(
                     initData.l10n.tt_no_classes_l1,

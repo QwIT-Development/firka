@@ -25,10 +25,9 @@ class MessageScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final statsForNerdsEnabled = Settings.statsForNerds.value;
     final y2k = DateTime(2000, 1);
-    String fmt(DateTime? dt) =>
-        (dt != null && dt.isAfter(y2k))
-            ? dt.format(data.l10n, FormatMode.yyyymmddhhmmss)
-            : '-';
+    String fmt(DateTime? dt) => (dt != null && dt.isAfter(y2k))
+        ? dt.format(data.l10n, FormatMode.yyyymmddhhmmss)
+        : '-';
 
     Widget? statsForNerds;
     if (statsForNerdsEnabled) {
@@ -42,10 +41,8 @@ class MessageScreen extends StatelessWidget {
         ('date', fmt(message.createdAt)),
         if (message.itemCreatedAt != null)
           ('created at', fmt(message.itemCreatedAt)),
-        if (message.validFrom != null)
-          ('valid from', fmt(message.validFrom)),
-        if (message.validTo != null)
-          ('valid to', fmt(message.validTo)),
+        if (message.validFrom != null) ('valid from', fmt(message.validFrom)),
+        if (message.validTo != null) ('valid to', fmt(message.validTo)),
         ('student', student?.name ?? '-'),
         ('student id', student?.cacheKey.toString() ?? '-'),
         ('html length', '${message.contentHtml.length} chars'),
@@ -94,7 +91,7 @@ class MessageScreen extends StatelessWidget {
                               offset: const Offset(-4, 1),
                               child: Text(
                                 data.l10n.s_a,
-                                style: appStyle.fonts.B_16R.apply(
+                                style: appStyle.fonts.H_H2.apply(
                                   color: appStyle.colors.textPrimary,
                                 ),
                               ),
@@ -111,7 +108,9 @@ class MessageScreen extends StatelessWidget {
                                   mainAxisAlignment: MainAxisAlignment.center,
                                   children: [
                                     SizedBox(
-                                      width: MediaQuery.of(context).size.width * 0.85,
+                                      width:
+                                          MediaQuery.of(context).size.width *
+                                          0.85,
                                       child: Text(
                                         message.title,
                                         textAlign: TextAlign.center,
@@ -150,18 +149,24 @@ class MessageScreen extends StatelessWidget {
                                         width: 28,
                                         height: 28,
                                         child: Row(
-                                          mainAxisAlignment: MainAxisAlignment.center,
+                                          mainAxisAlignment:
+                                              MainAxisAlignment.center,
                                           children: [
                                             Padding(
-                                              padding: const EdgeInsets.only(bottom: 6),
+                                              padding: const EdgeInsets.only(
+                                                bottom: 6,
+                                              ),
                                               child: Text(
                                                 message.author.isNotEmpty
                                                     ? message.author[0]
                                                     : '?',
-                                                style: appStyle.fonts.H_18px.copyWith(
-                                                  fontSize: 20,
-                                                  color: appStyle.colors.textPrimary,
-                                                ),
+                                                style: appStyle.fonts.H_18px
+                                                    .copyWith(
+                                                      fontSize: 20,
+                                                      color: appStyle
+                                                          .colors
+                                                          .textPrimary,
+                                                    ),
                                               ),
                                             ),
                                           ],
@@ -170,14 +175,20 @@ class MessageScreen extends StatelessWidget {
                                     ),
                                     SizedBox(width: 8),
                                     Column(
-                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
                                       children: [
                                         SizedBox(
-                                          width: MediaQuery.of(context).size.width / 1.4,
+                                          width:
+                                              MediaQuery.of(
+                                                context,
+                                              ).size.width /
+                                              1.4,
                                           child: Text(
                                             message.author,
                                             style: appStyle.fonts.B_16SB.apply(
-                                              color: appStyle.colors.textPrimary,
+                                              color:
+                                                  appStyle.colors.textPrimary,
                                             ),
                                           ),
                                         ),
@@ -207,7 +218,8 @@ class MessageScreen extends StatelessWidget {
                                         style: {
                                           "*": Style.fromTextStyle(
                                             appStyle.fonts.B_16R.apply(
-                                              color: appStyle.colors.textPrimary,
+                                              color:
+                                                  appStyle.colors.textPrimary,
                                             ),
                                           ),
                                         },
@@ -223,12 +235,14 @@ class MessageScreen extends StatelessWidget {
                                       margin: EdgeInsets.all(0),
                                       padding: EdgeInsets.all(14),
                                       child: Column(
-                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
                                         children: [
                                           Text(
                                             'Debug info',
                                             style: appStyle.fonts.H_14px.apply(
-                                              color: appStyle.colors.textPrimary,
+                                              color:
+                                                  appStyle.colors.textPrimary,
                                             ),
                                           ),
                                           SizedBox(height: 10),

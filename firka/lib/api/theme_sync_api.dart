@@ -22,7 +22,7 @@ Future<({String code, String name, String shareId})?> fetchTheme(
     );
     final data = res.data as Map<String, dynamic>;
     return (
-      code: data['code'] as String,
+      code: (data['code'] as String?) ?? '',
       name: (data['name'] as String?) ?? '',
       shareId: (data['share_id'] as String?) ?? '',
     );

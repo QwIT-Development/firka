@@ -69,7 +69,8 @@ class FcmService {
   static Future<AuthorizationStatus?> permissionStatus() async {
     if (!_isInitialized) return null;
     try {
-      final settings = await FirebaseMessaging.instance.getNotificationSettings();
+      final settings = await FirebaseMessaging.instance
+          .getNotificationSettings();
       return settings.authorizationStatus;
     } catch (e) {
       _logger.warning('Error reading notification permission status: $e');
@@ -88,15 +89,14 @@ class FcmService {
         options: DefaultFirebaseOptions.currentPlatform,
       );
 
-      FirebaseMessaging.onBackgroundMessage(
-        firebaseMessagingBackgroundHandler,
-      );
+      FirebaseMessaging.onBackgroundMessage(firebaseMessagingBackgroundHandler);
 
-      await FirebaseMessaging.instance.setForegroundNotificationPresentationOptions(
-        alert: true,
-        badge: true,
-        sound: true,
-      );
+      await FirebaseMessaging.instance
+          .setForegroundNotificationPresentationOptions(
+            alert: true,
+            badge: true,
+            sound: true,
+          );
 
       FirebaseMessaging.instance.onTokenRefresh.listen((token) {
         _cachedToken = token;
@@ -147,7 +147,11 @@ class FcmService {
         body: '${DateTime.now().toIso8601String()} - ${_channelLabel(message)}',
       );
     } catch (e, st) {
-      _logger.warning('Failed to show debug FCM message notification: $e', e, st);
+      _logger.warning(
+        'Failed to show debug FCM message notification: $e',
+        e,
+        st,
+      );
     }
   }
 
@@ -218,7 +222,8 @@ class FcmService {
 
   static Future<void> _register({required String studentId}) async {
     try {
-      final token = _cachedToken ??= await FirebaseMessaging.instance.getToken();
+      final token = _cachedToken ??= await FirebaseMessaging.instance
+          .getToken();
       if (token == null) {
         _logger.warning('No FCM token available to register');
         return;
@@ -329,7 +334,11 @@ class FcmService {
         notifyMessages: Settings.notifyMessages.value,
       );
     } catch (e, st) {
-      _logger.severe('Failed to update FCM notification preferences: $e', e, st);
+      _logger.severe(
+        'Failed to update FCM notification preferences: $e',
+        e,
+        st,
+      );
     }
   }
 }

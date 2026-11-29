@@ -271,9 +271,7 @@ SettingsUiGroup buildSettingsTree(AppLocalizations l10n) {
       FirkaIconType.majesticons,
       Majesticon.flower2Solid,
       l10n.s_c,
-      [
-        SettingsUiPersonalization(appIconPickerTree, always),
-      ],
+      [SettingsUiPersonalization(appIconPickerTree, always)],
       always,
       null,
       l10n.s_c_desc,
@@ -300,18 +298,27 @@ SettingsUiGroup buildSettingsTree(AppLocalizations l10n) {
           SettingsRegistry.progressNotificationEnabled,
           isPushNotificationsEnabled,
         ),
-        SettingsUiHeaderSmall(l10n.s_notif_delivery_method_header, isPushNotificationsEnabled),
+        SettingsUiHeaderSmall(
+          l10n.s_notif_delivery_method_header,
+          isPushNotificationsEnabled,
+        ),
         SettingsUiEnum(SettingsRegistry.notificationDeliveryMethod, [
           l10n.s_notif_delivery_auto,
           l10n.s_notif_delivery_fcm,
           l10n.s_notif_delivery_alarm,
         ], isPushNotificationsEnabled),
-        SettingsUiHeaderSmall(l10n.s_notif_wakeup_interval_header, isPushNotificationsEnabled),
+        SettingsUiHeaderSmall(
+          l10n.s_notif_wakeup_interval_header,
+          isPushNotificationsEnabled,
+        ),
         SettingsUiEnum(SettingsRegistry.notifyWakeupInterval, [
           l10n.s_notif_wakeup_hourly,
           l10n.s_notif_wakeup_two_hourly,
         ], isPushNotificationsEnabled),
-        SettingsUiHeaderSmall(l10n.s_notif_categories_header, isPushNotificationsEnabled),
+        SettingsUiHeaderSmall(
+          l10n.s_notif_categories_header,
+          isPushNotificationsEnabled,
+        ),
         SettingsUiBoolean(
           null,
           null,
@@ -529,8 +536,7 @@ SettingsUiGroup buildSettingsTree(AppLocalizations l10n) {
       l10n.s_feedback,
       const [],
       always,
-      null,
-      l10n.s_todo,
+      "feedback",
     ),
     SettingsUiBoolean(
       null,

@@ -41,10 +41,7 @@ class ShellWithNavBar extends StatelessWidget {
           gradient: LinearGradient(
             begin: Alignment.bottomCenter,
             end: Alignment.topCenter,
-            colors: [
-              bottomBg,
-              bottomBg.withValues(alpha: 0.0),
-            ],
+            colors: [bottomBg, bottomBg.withValues(alpha: 0.0)],
             stops: const [0.0, 1.0],
           ),
         ),

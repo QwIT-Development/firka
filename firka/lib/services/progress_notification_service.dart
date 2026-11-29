@@ -18,7 +18,9 @@ import 'package:firka/services/notification_delivery_service.dart';
 
 class ProgressNotificationService {
   static final Logger _logger = Logger('ProgressNotificationService');
-  static const MethodChannel _channel = MethodChannel('app.firka/progress_notification');
+  static const MethodChannel _channel = MethodChannel(
+    'app.firka/progress_notification',
+  );
 
   @visibleForTesting
   static bool? isAndroidOverride;
@@ -34,7 +36,10 @@ class ProgressNotificationService {
       final strings = <String, String>{
         'progress_notif_channel_name': l10n.progress_notif_channel_name,
         'progress_notif_channel_desc': l10n.progress_notif_channel_desc,
-        'progress_notif_lesson_title': l10n.progress_notif_lesson_title('{number}', '{name}'),
+        'progress_notif_lesson_title': l10n.progress_notif_lesson_title(
+          '{number}',
+          '{name}',
+        ),
         'progress_notif_substitution': l10n.progress_notif_substitution,
         'progress_notif_case1_text': l10n.progress_notif_case1_text(
           '{minutes}',
@@ -43,26 +48,36 @@ class ProgressNotificationService {
           '{substitution}',
           '{remaining}',
         ),
-        'progress_notif_case2_lesson_text': l10n.progress_notif_case2_lesson_text(
-          '{minutes}',
-          '{timeRange}',
-          '{room}',
-          '{substitution}',
-          '{remaining}',
-        ),
-        'progress_notif_case2_break_title': l10n.progress_notif_case2_break_title,
+        'progress_notif_case2_lesson_text': l10n
+            .progress_notif_case2_lesson_text(
+              '{minutes}',
+              '{timeRange}',
+              '{room}',
+              '{substitution}',
+              '{remaining}',
+            ),
+        'progress_notif_case2_break_title':
+            l10n.progress_notif_case2_break_title,
         'progress_notif_case2_break_text': l10n.progress_notif_case2_break_text(
           '{minutes}',
           '{remaining}',
         ),
-        'progress_notif_critical_text': l10n.progress_notif_critical_text('{minutes}'),
-        'progress_notif_remaining_lessons_one': l10n.progress_notif_remaining_lessons_one,
-        'progress_notif_remaining_lessons_other': l10n.progress_notif_remaining_lessons_other('{count}'),
+        'progress_notif_critical_text': l10n.progress_notif_critical_text(
+          '{minutes}',
+        ),
+        'progress_notif_remaining_lessons_one':
+            l10n.progress_notif_remaining_lessons_one,
+        'progress_notif_remaining_lessons_other': l10n
+            .progress_notif_remaining_lessons_other('{count}'),
       };
       await _channel.invokeMethod<bool>('updateProgressStrings', strings);
       _logger.info('Synced progress notification strings to native platform');
     } catch (e, st) {
-      _logger.warning('Failed to sync progress notification strings: $e', e, st);
+      _logger.warning(
+        'Failed to sync progress notification strings: $e',
+        e,
+        st,
+      );
     }
   }
 
@@ -74,7 +89,11 @@ class ProgressNotificationService {
       _logger.info('Started ProgressNotificationForegroundService: $res');
       return res ?? true;
     } catch (e, st) {
-      _logger.warning('Failed to start ProgressNotificationForegroundService: $e', e, st);
+      _logger.warning(
+        'Failed to start ProgressNotificationForegroundService: $e',
+        e,
+        st,
+      );
       return false;
     }
   }
@@ -86,7 +105,11 @@ class ProgressNotificationService {
       _logger.info('Stopped ProgressNotificationForegroundService: $res');
       return res ?? true;
     } catch (e, st) {
-      _logger.warning('Failed to stop ProgressNotificationForegroundService: $e', e, st);
+      _logger.warning(
+        'Failed to stop ProgressNotificationForegroundService: $e',
+        e,
+        st,
+      );
       return false;
     }
   }
@@ -121,7 +144,11 @@ class ProgressNotificationService {
       final res = await _channel.invokeMethod<bool>('isProgressServiceRunning');
       return res ?? false;
     } catch (e, st) {
-      _logger.warning('Failed to check if progress service is running: $e', e, st);
+      _logger.warning(
+        'Failed to check if progress service is running: $e',
+        e,
+        st,
+      );
       return false;
     }
   }
@@ -132,15 +159,19 @@ class ProgressNotificationService {
 
     await syncStrings();
 
-    final isEnabled = Settings.progressNotificationEnabled.value && Settings.notifyAll.value;
+    final isEnabled =
+        Settings.progressNotificationEnabled.value && Settings.notifyAll.value;
     if (!isEnabled) {
-      _logger.info('Progress notifications disabled, stopping service and cancelling alarm');
+      _logger.info(
+        'Progress notifications disabled, stopping service and cancelling alarm',
+      );
       await stopService();
       await cancel6AmAlarm();
       return;
     }
 
-    final deliveryMethod = await NotificationDeliveryService.getEffectiveMethod();
+    final deliveryMethod =
+        await NotificationDeliveryService.getEffectiveMethod();
     if (deliveryMethod == NotificationDeliveryMethod.alarm) {
       await schedule6AmAlarm();
     } else {
@@ -155,7 +186,9 @@ class ProgressNotificationService {
   /// notification is not running, starts it up.
   static Future<void> checkAndStartOnAppOpen() async {
     if (!_isAndroid) return;
-    if (!Settings.progressNotificationEnabled.value || !Settings.notifyAll.value) return;
+    if (!Settings.progressNotificationEnabled.value ||
+        !Settings.notifyAll.value)
+      return;
 
     try {
       final now = timeNow();
@@ -177,7 +210,9 @@ class ProgressNotificationService {
       }
 
       if (lessons.isEmpty) {
-        _logger.info('No lessons for today; not starting progress service on app open');
+        _logger.info(
+          'No lessons for today; not starting progress service on app open',
+        );
         return;
       }
 
@@ -185,16 +220,21 @@ class ProgressNotificationService {
       final lastLesson = lessons.last;
       final startDate = firstLesson.start;
 
-      final isAboveStartDate = now.isAfter(startDate) || now.isAtSameMomentAs(startDate);
+      final isAboveStartDate =
+          now.isAfter(startDate) || now.isAtSameMomentAs(startDate);
       final isBelowLastLesson = now.isBefore(lastLesson.end);
 
       if (!isAboveStartDate) {
-        _logger.info('Current time ($now) is before start date ($startDate); not starting progress service');
+        _logger.info(
+          'Current time ($now) is before start date ($startDate); not starting progress service',
+        );
         return;
       }
 
       if (!isBelowLastLesson) {
-        _logger.info('Current time ($now) is after last lesson end (${lastLesson.end}); stopping/not starting progress service');
+        _logger.info(
+          'Current time ($now) is after last lesson end (${lastLesson.end}); stopping/not starting progress service',
+        );
         final running = await isRunning();
         if (running) {
           await stopService();
@@ -204,7 +244,9 @@ class ProgressNotificationService {
 
       final running = await isRunning();
       if (!running) {
-        _logger.info('Time is within school day and progress service is not running; starting up');
+        _logger.info(
+          'Time is within school day and progress service is not running; starting up',
+        );
         await WidgetCacheHelper.updateWidgetCacheFromIsar();
         await startService();
       } else {

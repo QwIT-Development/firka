@@ -15,7 +15,8 @@ class LocalNotificationService {
       FlutterLocalNotificationsPlugin();
   static bool _initialized = false;
 
-  static final List<({int id, String title, String body})> postedNotifications = [];
+  static final List<({int id, String title, String body})> postedNotifications =
+      [];
 
   static Future<void> init() async {
     if (_initialized) return;
