@@ -25,12 +25,12 @@ import 'package:firka/ui/phone/screens/themes/builtin_theme_id.dart';
 import 'package:firka/ui/theme/style.dart';
 import 'package:firka_common/ui/theme/core_theme.dart';
 import 'package:intl/intl.dart';
+import 'package:firka/core/theme_sync.dart';
 import 'package:logging/logging.dart';
 import 'package:path/path.dart' as p;
 import 'package:isar_community/isar.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:path_provider/path_provider.dart';
-
 
 Future<void> initLang(AppInitialization data) async {
   switch (Settings.language.value) {
@@ -143,11 +143,12 @@ void _applyCustomColors(
   colors.a10p = colors.accent.withAlpha(0x1a);
   colors.a15p = colors.accent.withAlpha(0x26);
 
-  final bgGrad = (isLight
-          ? Settings.customBackgroundGradientLight
-          : Settings.customBackgroundGradientDark)
-      .value
-      .toColorListFromHexSetting();
+  final bgGrad =
+      (isLight
+              ? Settings.customBackgroundGradientLight
+              : Settings.customBackgroundGradientDark)
+          .value
+          .toColorListFromHexSetting();
 
   if (bgGrad.isNotEmpty) {
     colors.backgroundGradient = bgGrad;
@@ -164,9 +165,7 @@ void _applyCustomColors(
   colors.background0p = colors.background.withAlpha(0);
 
   colors.card =
-      (isLight
-              ? Settings.customCardColorLight
-              : Settings.customCardColorDark)
+      (isLight ? Settings.customCardColorLight : Settings.customCardColorDark)
           .value
           .toColorFromHexSetting();
   colors.cardTranslucent = colors.card.withAlpha(0x80);
@@ -199,54 +198,58 @@ void _applyCustomColors(
 
   final customSecLight = Settings.customTextSecondaryColorLight.value;
   final customSecDark = Settings.customTextSecondaryColorDark.value;
-  final isCustomSecLight = customSecLight !=
+  final isCustomSecLight =
+      customSecLight !=
       SettingsRegistry.customTextSecondaryColorLight.defaultValue;
-  final isCustomSecDark = customSecDark !=
+  final isCustomSecDark =
+      customSecDark !=
       SettingsRegistry.customTextSecondaryColorDark.defaultValue;
 
   colors.textSecondary = isLight
       ? (isCustomSecLight
-          ? customSecLight.toColorFromHexSetting()
-          : (isCustomTextLight
-              ? textLight.withAlpha(0xCC)
-              : customSecLight.toColorFromHexSetting()))
+            ? customSecLight.toColorFromHexSetting()
+            : (isCustomTextLight
+                  ? textLight.withAlpha(0xCC)
+                  : customSecLight.toColorFromHexSetting()))
       : (isCustomSecDark
-          ? customSecDark.toColorFromHexSetting()
-          : (isCustomTextDark
-              ? textDark.withAlpha(0xB3)
-              : customSecDark.toColorFromHexSetting()));
+            ? customSecDark.toColorFromHexSetting()
+            : (isCustomTextDark
+                  ? textDark.withAlpha(0xB3)
+                  : customSecDark.toColorFromHexSetting()));
 
   final customTertLight = Settings.customTextTertiaryColorLight.value;
   final customTertDark = Settings.customTextTertiaryColorDark.value;
-  final isCustomTertLight = customTertLight !=
+  final isCustomTertLight =
+      customTertLight !=
       SettingsRegistry.customTextTertiaryColorLight.defaultValue;
-  final isCustomTertDark = customTertDark !=
+  final isCustomTertDark =
+      customTertDark !=
       SettingsRegistry.customTextTertiaryColorDark.defaultValue;
 
   colors.textTertiary = isLight
       ? (isCustomTertLight
-          ? customTertLight.toColorFromHexSetting()
-          : (isCustomTextLight
-              ? textLight.withAlpha(0x80)
-              : customTertLight.toColorFromHexSetting()))
+            ? customTertLight.toColorFromHexSetting()
+            : (isCustomTextLight
+                  ? textLight.withAlpha(0x80)
+                  : customTertLight.toColorFromHexSetting()))
       : (isCustomTertDark
-          ? customTertDark.toColorFromHexSetting()
-          : (isCustomTextDark
-              ? textDark.withAlpha(0x80)
-              : customTertDark.toColorFromHexSetting()));
+            ? customTertDark.toColorFromHexSetting()
+            : (isCustomTextDark
+                  ? textDark.withAlpha(0x80)
+                  : customTertDark.toColorFromHexSetting()));
   colors.textTeritary = colors.textTertiary;
 
   colors.textPrimaryLight = textLight;
   colors.textSecondaryLight = isCustomSecLight
       ? customSecLight.toColorFromHexSetting()
       : (isCustomTextLight
-          ? textLight.withAlpha(0xCC)
-          : customSecLight.toColorFromHexSetting());
+            ? textLight.withAlpha(0xCC)
+            : customSecLight.toColorFromHexSetting());
   colors.textTertiaryLight = isCustomTertLight
       ? customTertLight.toColorFromHexSetting()
       : (isCustomTextLight
-          ? textLight.withAlpha(0x80)
-          : customTertLight.toColorFromHexSetting());
+            ? textLight.withAlpha(0x80)
+            : customTertLight.toColorFromHexSetting());
 
   colors.shadowColor =
       (isLight
@@ -368,6 +371,9 @@ Future<void> _initData(AppInitialization init) async {
     init.client = null;
     return;
   }
+
+  // the owner of a shared theme keeps editing it, so catch up on app open
+  unawaited(refreshSharedThemes(init.settings));
 
   // _initData reruns on ordinary resumes too (Android can recreate the
   // Activity/engine without a real config change), and used to always

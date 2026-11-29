@@ -16,19 +16,35 @@ class UserTheme {
   final ThemeOrigin origin;
   List<Color> swatch;
 
+  /// the whole theme as a share code, see [UserThemeModel.code]
+  String code;
+
+  /// the server handle this theme is tied to, empty until it is shared or
+  /// imported, see [UserThemeModel.shareId]
+  String shareId;
+
   UserTheme({
     required this.id,
     required this.name,
     required this.origin,
     required this.swatch,
+    this.code = '',
+    this.shareId = '',
   });
 
-  bool get isBuiltin =>
-      origin == ThemeOrigin.builtin || isBuiltinThemeId(id);
+  bool get isBuiltin => origin == ThemeOrigin.builtin || isBuiltinThemeId(id);
   bool get isOwn => origin == ThemeOrigin.own && !isBuiltinThemeId(id);
   bool get isDownloaded => origin == ThemeOrigin.downloaded;
   bool get canRename => isOwn;
+  bool get canEdit => isOwn;
   bool get canDelete => !isBuiltin;
+
+  /// a copy of someone else's shared theme, so it follows their edits
+  bool get followsShare => isDownloaded && shareId.isNotEmpty;
+
+  /// builtins can always be shared (the code is computed on the fly),
+  /// custom themes can be shared once their code has been captured
+  bool get canShare => isBuiltin || code.isNotEmpty;
 
   static List<Color> swatchFromCore(CoreTheme core, {bool isLight = true}) {
     final colors = core.forBrightness(isLight);
@@ -68,6 +84,8 @@ class UserTheme {
         _ => ThemeOrigin.own,
       },
       swatch: model.swatchArgb.map(Color.new).toList(),
+      code: model.code,
+      shareId: model.shareId,
     );
   }
 
@@ -79,7 +97,9 @@ class UserTheme {
         ThemeOrigin.downloaded => "downloaded",
         ThemeOrigin.own || ThemeOrigin.builtin => "own",
       }
-      ..swatchArgb = swatch.map((c) => c.toARGB32()).toList();
+      ..swatchArgb = swatch.map((c) => c.toARGB32()).toList()
+      ..code = code
+      ..shareId = shareId;
   }
 }
 
@@ -98,29 +118,39 @@ class ThemeScreenArgs {
 }
 
 extension UserThemeShareExtension on UserTheme {
+  /// for builtins the code is computed from the core+grade themes,
+  /// for custom themes it comes from the stored code field
   String get shareCode {
     if (isBuiltin) {
-      final core = resolveCore(id);
-      return ThemeBinaryFormat.encodeToBase64(
-        ThemeBinaryFormat.decode(ThemeBinaryFormat.encodeCoreTheme(core)).colors,
+      final (coreId, gradeId) = parseBuiltinThemeId(id);
+      final core = resolveCore(coreId);
+      final grade = resolveGrade(gradeId);
+      final bytes = ThemeBinaryFormat.encodeCoreTheme(
+        core,
+        gradeColors: [
+          grade.light.grade1,
+          grade.light.grade2,
+          grade.light.grade3,
+          grade.light.grade4,
+          grade.light.grade5,
+        ],
       );
-    } else if (swatch.isNotEmpty) {
-      return ThemeBinaryFormat.encodeToBase64(swatch);
-    } else {
-      return ThemeBinaryFormat.encodeToBase64([
-        appStyle.colors.accent,
-        appStyle.colors.textPrimary,
-        appStyle.colors.background,
-      ]);
+      return ThemeBinaryFormat.toBase64(bytes);
     }
+    return code;
   }
 
-  String get shareUrl =>
-      "https://firka.app/?d=$shareCode&n=${Uri.encodeComponent(name)}";
+  /// carries the whole theme so it imports with no network at all, plus the
+  /// share id so the copy can follow the owner's later edits
+  String get shareUrl {
+    final url =
+        "https://firka.app/?d=$shareCode&n=${Uri.encodeComponent(name)}";
+    return shareId.isEmpty ? url : "$url&s=$shareId";
+  }
 }
 
 extension ThemeShareCodeStringExtension on String {
-  ({String code, String? name}) parseThemeSharePayload() {
+  ({String code, String? name, String shareId}) parseThemeSharePayload() {
     final trimmed = trim();
     if (trimmed.startsWith('firka://') || trimmed.startsWith('http')) {
       final uri = Uri.tryParse(trimmed);
@@ -128,10 +158,11 @@ extension ThemeShareCodeStringExtension on String {
         return (
           code: uri.queryParameters['d'] ?? trimmed,
           name: uri.queryParameters['n'],
+          shareId: uri.queryParameters['s'] ?? '',
         );
       }
     }
-    return (code: trimmed, name: null);
+    return (code: trimmed, name: null, shareId: '');
   }
 
   ThemeBinaryData? tryDecodeThemeData() {

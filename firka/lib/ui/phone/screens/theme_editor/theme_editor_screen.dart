@@ -10,6 +10,7 @@ import "package:firka/core/settings/settings_repository.dart";
 import "package:firka/core/settings/settings_schema.dart";
 import "package:firka/core/snowflake.dart";
 import "package:firka/ui/components/color_slider.dart";
+import "package:firka/core/theme_palette.dart";
 import "package:firka/ui/phone/screens/themes/builtin_theme_id.dart";
 import "package:firka/ui/phone/screens/themes/preview/theme_preview_data.dart";
 import "package:firka/ui/phone/screens/themes/preview/theme_preview_pages.dart";
@@ -19,6 +20,7 @@ import "package:firka/ui/theme/style.dart";
 import "package:firka_common/data/database.dart";
 import "package:firka_common/data/models/user_theme_model.dart";
 import "package:firka_common/ui/components/firka_card.dart";
+import "package:firka_common/ui/theme/theme_binary_format.dart";
 import "package:firka_common/ui/theme/style.dart";
 import "package:flutter/material.dart";
 import "package:flutter/services.dart";
@@ -80,90 +82,9 @@ const _defaultGradients = (
   dark: [Color(0xFF0D1202), Color(0xFF1A2405)],
 );
 
-(StringSetting, StringSetting) _settingsFor(_ThemeSlot slot) {
-  switch (slot) {
-    case _ThemeSlot.accent:
-      return (
-        SettingsRegistry.customAccentColorLight,
-        SettingsRegistry.customAccentColorDark,
-      );
-    case _ThemeSlot.background:
-      return (
-        SettingsRegistry.customBackgroundColorLight,
-        SettingsRegistry.customBackgroundColorDark,
-      );
-    case _ThemeSlot.card:
-      return (
-        SettingsRegistry.customCardColorLight,
-        SettingsRegistry.customCardColorDark,
-      );
-    case _ThemeSlot.button:
-      return (
-        SettingsRegistry.customButtonColorLight,
-        SettingsRegistry.customButtonColorDark,
-      );
-    case _ThemeSlot.secondary:
-      return (
-        SettingsRegistry.customSecondaryColorLight,
-        SettingsRegistry.customSecondaryColorDark,
-      );
-    case _ThemeSlot.text:
-      return (
-        SettingsRegistry.customTextColorLight,
-        SettingsRegistry.customTextColorDark,
-      );
-    case _ThemeSlot.textSecondary:
-      return (
-        SettingsRegistry.customTextSecondaryColorLight,
-        SettingsRegistry.customTextSecondaryColorDark,
-      );
-    case _ThemeSlot.textTertiary:
-      return (
-        SettingsRegistry.customTextTertiaryColorLight,
-        SettingsRegistry.customTextTertiaryColorDark,
-      );
-    case _ThemeSlot.shadow:
-      return (
-        SettingsRegistry.customShadowColorLight,
-        SettingsRegistry.customShadowColorDark,
-      );
-    case _ThemeSlot.success:
-      return (
-        SettingsRegistry.customSuccessColorLight,
-        SettingsRegistry.customSuccessColorDark,
-      );
-    case _ThemeSlot.warningAccent:
-      return (
-        SettingsRegistry.customWarningAccentColorLight,
-        SettingsRegistry.customWarningAccentColorDark,
-      );
-    case _ThemeSlot.warningText:
-      return (
-        SettingsRegistry.customWarningTextColorLight,
-        SettingsRegistry.customWarningTextColorDark,
-      );
-    case _ThemeSlot.warningCard:
-      return (
-        SettingsRegistry.customWarningCardColorLight,
-        SettingsRegistry.customWarningCardColorDark,
-      );
-    case _ThemeSlot.errorAccent:
-      return (
-        SettingsRegistry.customErrorAccentColorLight,
-        SettingsRegistry.customErrorAccentColorDark,
-      );
-    case _ThemeSlot.errorText:
-      return (
-        SettingsRegistry.customErrorTextColorLight,
-        SettingsRegistry.customErrorTextColorDark,
-      );
-    case _ThemeSlot.errorCard:
-      return (
-        SettingsRegistry.customErrorCardColorLight,
-        SettingsRegistry.customErrorCardColorDark,
-      );
-  }
-}
+/// delegates to [themeSlotSettings] via the matching [ThemeColorSlot]
+(StringSetting, StringSetting) _settingsFor(_ThemeSlot slot) =>
+    themeSlotSettings(ThemeColorSlot.values[slot.index]);
 
 void _applySlotColor(FirkaColors colors, _ThemeSlot slot, Color color) {
   switch (slot) {
@@ -232,9 +153,7 @@ class _ThemeEditorScreenState extends State<ThemeEditorScreen> {
     super.initState();
     _originalIsLight = appStyle.isLight;
     _preview = ThemePreviewData.build();
-    _hsv = HSVColor.fromColor(
-      _colorForSlotAndMode(_slot!, _mode),
-    );
+    _hsv = HSVColor.fromColor(_colorForSlotAndMode(_slot!, _mode));
     _syncHexField();
     _refreshPreviewStyle();
   }
@@ -288,8 +207,9 @@ class _ThemeEditorScreenState extends State<ThemeEditorScreen> {
       final editingLight = _mode != _BrightnessMode.dark;
       if (_mode == _BrightnessMode.both || editingLight == isLight) {
         if (slot == _ThemeSlot.background) {
-          final stops =
-              List<Color>.from(_currentGradient(isLightSource: isLight));
+          final stops = List<Color>.from(
+            _currentGradient(isLightSource: isLight),
+          );
           if (_bgStopIndex < stops.length) {
             stops[_bgStopIndex] = _hsv.toColor();
           } else {
@@ -346,8 +266,7 @@ class _ThemeEditorScreenState extends State<ThemeEditorScreen> {
       final color = _hsv.toColor();
       final hex = color.toHexSetting();
       _hexController.text =
-          (color.a >= 1.0 ? hex.substring(4) : hex.substring(2))
-              .toUpperCase();
+          (color.a >= 1.0 ? hex.substring(4) : hex.substring(2)).toUpperCase();
     }
   }
 
@@ -370,10 +289,12 @@ class _ThemeEditorScreenState extends State<ThemeEditorScreen> {
         final setting = isLightSource
             ? SettingsRegistry.customBackgroundGradientLight
             : SettingsRegistry.customBackgroundGradientDark;
-        final stops =
-            List<Color>.from(_currentGradient(isLightSource: isLightSource));
-        final idx =
-            _bgStopIndex.clamp(0, math.max(0, stops.length - 1)).toInt();
+        final stops = List<Color>.from(
+          _currentGradient(isLightSource: isLightSource),
+        );
+        final idx = _bgStopIndex
+            .clamp(0, math.max(0, stops.length - 1))
+            .toInt();
         if (stops.isNotEmpty) {
           stops[idx] = color;
         } else {
@@ -417,6 +338,7 @@ class _ThemeEditorScreenState extends State<ThemeEditorScreen> {
         name: widget.data.l10n.s_c_themes_own_label,
         origin: ThemeOrigin.own,
         swatch: UserTheme.swatchFromAppStyle(),
+        code: captureThemeCode(_settings),
       );
       await isarInit.writeTxn(() async {
         await isarInit.userThemeModels.putByThemeId(theme.toModel());
@@ -442,8 +364,9 @@ class _ThemeEditorScreenState extends State<ThemeEditorScreen> {
       _slot = slot;
       if (slot == _ThemeSlot.background) {
         final stops = _gradientForMode(_mode);
-        _bgStopIndex =
-            _bgStopIndex.clamp(0, math.max(0, stops.length - 1)).toInt();
+        _bgStopIndex = _bgStopIndex
+            .clamp(0, math.max(0, stops.length - 1))
+            .toInt();
       }
       _hsv = HSVColor.fromColor(_colorForSlotAndMode(slot, _mode));
       _refreshPreviewStyle();
@@ -458,8 +381,9 @@ class _ThemeEditorScreenState extends State<ThemeEditorScreen> {
       if (slot != null) {
         if (slot == _ThemeSlot.background) {
           final stops = _gradientForMode(mode);
-          _bgStopIndex =
-              _bgStopIndex.clamp(0, math.max(0, stops.length - 1)).toInt();
+          _bgStopIndex = _bgStopIndex
+              .clamp(0, math.max(0, stops.length - 1))
+              .toInt();
         }
         _hsv = HSVColor.fromColor(_colorForSlotAndMode(slot, mode));
       }
@@ -473,13 +397,14 @@ class _ThemeEditorScreenState extends State<ThemeEditorScreen> {
       final setting = isLightSource
           ? SettingsRegistry.customBackgroundGradientLight
           : SettingsRegistry.customBackgroundGradientDark;
-      final stops =
-          List<Color>.from(_currentGradient(isLightSource: isLightSource));
+      final stops = List<Color>.from(
+        _currentGradient(isLightSource: isLightSource),
+      );
       final lastColor = stops.isNotEmpty
           ? stops.last
           : (isLightSource
-              ? _defaultGradients.light.last
-              : _defaultGradients.dark.last);
+                ? _defaultGradients.light.last
+                : _defaultGradients.dark.last);
       stops.add(lastColor);
       await _settings.set(setting, stops.toHexSettingJson());
     }
@@ -513,8 +438,9 @@ class _ThemeEditorScreenState extends State<ThemeEditorScreen> {
       final setting = isLightSource
           ? SettingsRegistry.customBackgroundGradientLight
           : SettingsRegistry.customBackgroundGradientDark;
-      final stops =
-          List<Color>.from(_currentGradient(isLightSource: isLightSource));
+      final stops = List<Color>.from(
+        _currentGradient(isLightSource: isLightSource),
+      );
       if (stops.length > 1 && index < stops.length) {
         stops.removeAt(index);
         await _settings.set(setting, stops.toHexSettingJson());
@@ -629,15 +555,14 @@ class _ThemeEditorScreenState extends State<ThemeEditorScreen> {
 
     if (!mounted) return;
     setState(() {
-      _hsv = HSVColor.fromColor(
-        switch (_mode) {
-          _BrightnessMode.light => lightDefault,
-          _BrightnessMode.dark => darkDefault,
-          _BrightnessMode.both => lightDefault == darkDefault
+      _hsv = HSVColor.fromColor(switch (_mode) {
+        _BrightnessMode.light => lightDefault,
+        _BrightnessMode.dark => darkDefault,
+        _BrightnessMode.both =>
+          lightDefault == darkDefault
               ? lightDefault
               : (_originalIsLight ? lightDefault : darkDefault),
-        },
-      );
+      });
       _refreshPreviewStyle();
     });
     _syncHexField();
@@ -838,12 +763,7 @@ class _ThemeEditorScreenState extends State<ThemeEditorScreen> {
     final solid = _hsv.toColor().withAlpha(255);
     return ColorSlider(
       value: _hsv.alpha,
-      trackGradient: LinearGradient(
-        colors: [
-          solid.withAlpha(0),
-          solid,
-        ],
-      ),
+      trackGradient: LinearGradient(colors: [solid.withAlpha(0), solid]),
       thumbColor: _hsv.toColor(),
       onChanged: (t) => _applyHsv(_hsv.withAlpha(t.clamp(0.0, 1.0))),
     );

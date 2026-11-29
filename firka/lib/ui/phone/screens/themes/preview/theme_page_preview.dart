@@ -73,10 +73,7 @@ class ThemePagePreview extends StatelessWidget {
                         children: [
                           _PreviewStatusBar(),
                           Expanded(child: body),
-                          _PreviewBottomNav(
-                            data: data,
-                            activeTab: activeTab,
-                          ),
+                          _PreviewBottomNav(data: data, activeTab: activeTab),
                         ],
                       ),
                     ),
@@ -114,11 +111,7 @@ class _PreviewStatusBar extends StatelessWidget {
               color: appStyle.colors.textPrimary,
             ),
             const SizedBox(width: 4),
-            Icon(
-              Icons.wifi,
-              size: 12,
-              color: appStyle.colors.textPrimary,
-            ),
+            Icon(Icons.wifi, size: 12, color: appStyle.colors.textPrimary),
             const SizedBox(width: 4),
             Icon(
               Icons.battery_full,
@@ -136,10 +129,7 @@ class _PreviewBottomNav extends StatelessWidget {
   final AppInitialization data;
   final ThemePreviewNavTab activeTab;
 
-  const _PreviewBottomNav({
-    required this.data,
-    required this.activeTab,
-  });
+  const _PreviewBottomNav({required this.data, required this.activeTab});
 
   @override
   Widget build(BuildContext context) {

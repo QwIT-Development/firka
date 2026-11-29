@@ -25,46 +25,41 @@ enum ThemeColorSlot {
 
 /// Decoded theme binary data.
 class ThemeBinaryData {
-  /// Format version (e.g. 0).
+  /// format version, always [ThemeBinaryFormat.currentVersion].
   final int version;
 
-  /// Ordered list of colors stored as raw bytes.
+  /// the 32 slot colors: the 16 light slots, then the 16 dark slots.
   final List<Color> colors;
+
+  /// the five grade colors, grade 1 first.
+  final List<Color> gradeColors;
+
+  /// background gradient stops, empty when the theme has none.
+  final List<Color> gradientLight;
+  final List<Color> gradientDark;
 
   const ThemeBinaryData({
     required this.version,
     required this.colors,
+    required this.gradeColors,
+    required this.gradientLight,
+    required this.gradientDark,
   });
 
-  /// True if the payload contains both light (0..15) and dark (16..31) slots.
-  bool get isFullTheme => colors.length >= 32;
+  /// retrieves the color for [slot] in light mode.
+  Color lightSlot(ThemeColorSlot slot) => colors[slot.index];
 
-  /// Retrieves the color for [slot] in light mode, or null if out of range.
-  Color? lightSlot(ThemeColorSlot slot) {
-    final idx = slot.index;
-    return idx < colors.length ? colors[idx] : null;
-  }
-
-  /// Retrieves the color for [slot] in dark mode, or null if out of range.
-  Color? darkSlot(ThemeColorSlot slot) {
-    final idx = 16 + slot.index;
-    return idx < colors.length ? colors[idx] : null;
-  }
+  /// retrieves the color for [slot] in dark mode.
+  Color darkSlot(ThemeColorSlot slot) =>
+      colors[ThemeColorSlot.values.length + slot.index];
 
   /// Extracts the full theme mapping for light and dark modes.
-  ({Map<ThemeColorSlot, Color> light, Map<ThemeColorSlot, Color> dark}) toThemeSlots() {
-    final lightMap = <ThemeColorSlot, Color>{};
-    final darkMap = <ThemeColorSlot, Color>{};
-
-    for (final slot in ThemeColorSlot.values) {
-      final lColor = lightSlot(slot);
-      if (lColor != null) lightMap[slot] = lColor;
-
-      final dColor = darkSlot(slot) ?? lColor;
-      if (dColor != null) darkMap[slot] = dColor;
-    }
-
-    return (light: lightMap, dark: darkMap);
+  ({Map<ThemeColorSlot, Color> light, Map<ThemeColorSlot, Color> dark})
+  toThemeSlots() {
+    return (
+      light: {for (final slot in ThemeColorSlot.values) slot: lightSlot(slot)},
+      dark: {for (final slot in ThemeColorSlot.values) slot: darkSlot(slot)},
+    );
   }
 
   @override
@@ -74,12 +69,22 @@ class ThemeBinaryData {
 
 /// Binary encoder and decoder for Firka themes.
 ///
-/// Format specification:
-/// 1. Header: Varint storing the format version (e.g. `0x00` for version 0).
-/// 2. Colors: Raw 32-bit ARGB bytes (4 bytes per color: Alpha, Red, Green, Blue).
+/// format specification, one version only:
+/// 1. header: varint storing the format version, [currentVersion].
+/// 2. the 32 slot colors: 16 light, then 16 dark.
+/// 3. the 5 grade colors, grade 1 first.
+/// 4. the light background gradient: a varint stop count, then the stops.
+/// 5. the dark background gradient, the same way.
+///
+/// a color is 32-bit argb, 4 bytes: alpha, red, green, blue.
 class ThemeBinaryFormat {
-  /// Current binary format version.
-  static const int currentVersion = 0;
+  /// the only binary format version, anything else is refused.
+  static const int currentVersion = 1;
+
+  static const int gradeColorCount = 5;
+
+  /// more stops than the editor allows is not a theme.
+  static const int maxGradientStops = 16;
 
   /// Encodes [value] into a standard unsigned LEB128 varint.
   static void writeVarint(BytesBuilder builder, int value) {
@@ -96,7 +101,10 @@ class ThemeBinaryFormat {
 
   /// Reads a standard unsigned LEB128 varint from [bytes] starting at [offset].
   /// Returns a record of `(value, bytesRead)`.
-  static (int value, int bytesRead) readVarint(Uint8List bytes, [int offset = 0]) {
+  static (int value, int bytesRead) readVarint(
+    Uint8List bytes, [
+    int offset = 0,
+  ]) {
     var result = 0;
     var shift = 0;
     var index = offset;
@@ -112,94 +120,125 @@ class ThemeBinaryFormat {
         throw const FormatException('Varint overflow');
       }
     }
-    throw const FormatException('Unexpected end of buffer while reading varint');
+    throw const FormatException(
+      'Unexpected end of buffer while reading varint',
+    );
   }
 
-  /// Encodes a list of [colors] into the binary theme format.
-  ///
-  /// Prepends [version] as a varint (default 0), followed by 4 raw bytes per
-  /// color in 32-bit ARGB order (Alpha, Red, Green, Blue).
-  static Uint8List encode({
-    required List<Color> colors,
-    int version = currentVersion,
-  }) {
-    final builder = BytesBuilder(copy: false);
-
-    // 1. Version as varint
-    writeVarint(builder, version);
-
-    // 2. Colors as raw bytes (4 bytes each: A, R, G, B)
-    for (final color in colors) {
-      final argb = color.toARGB32();
-      builder.addByte((argb >> 24) & 0xFF);
-      builder.addByte((argb >> 16) & 0xFF);
-      builder.addByte((argb >> 8) & 0xFF);
-      builder.addByte(argb & 0xFF);
-    }
-
-    return builder.takeBytes();
+  static void _writeColor(BytesBuilder builder, Color color) {
+    final argb = color.toARGB32();
+    builder.addByte((argb >> 24) & 0xFF);
+    builder.addByte((argb >> 16) & 0xFF);
+    builder.addByte((argb >> 8) & 0xFF);
+    builder.addByte(argb & 0xFF);
   }
 
-  /// Decodes raw binary theme [bytes].
-  ///
-  /// Reads the leading varint version and parses the subsequent raw bytes as
-  /// 32-bit ARGB colors (4 bytes per color).
+  /// decodes raw binary theme [bytes], throws a [FormatException] for anything
+  /// that is not a complete theme of the current version.
   static ThemeBinaryData decode(Uint8List bytes) {
     if (bytes.isEmpty) {
       throw const FormatException('Cannot decode empty theme bytes');
     }
 
-    // 1. Read version varint
     final (version, headerLength) = readVarint(bytes, 0);
-
-    final colorByteLength = bytes.length - headerLength;
-    if (colorByteLength % 4 != 0) {
-      throw FormatException(
-        'Invalid color byte length ($colorByteLength). '
-        'Color bytes must be a multiple of 4.',
-      );
+    if (version != currentVersion) {
+      throw FormatException('Unsupported theme version $version');
     }
 
-    final colorCount = colorByteLength ~/ 4;
-    final colors = <Color>[];
+    var offset = headerLength;
 
-    for (var i = 0; i < colorCount; i++) {
-      final offset = headerLength + (i * 4);
-      final a = bytes[offset];
-      final r = bytes[offset + 1];
-      final g = bytes[offset + 2];
-      final b = bytes[offset + 3];
-      colors.add(Color.fromARGB(a, r, g, b));
+    List<Color> readColors(int count) {
+      if (offset + count * 4 > bytes.length) {
+        throw const FormatException('Theme data ends too early');
+      }
+      final colors = <Color>[];
+      for (var i = 0; i < count; i++) {
+        colors.add(
+          Color.fromARGB(
+            bytes[offset],
+            bytes[offset + 1],
+            bytes[offset + 2],
+            bytes[offset + 3],
+          ),
+        );
+        offset += 4;
+      }
+      return colors;
     }
 
-    return ThemeBinaryData(version: version, colors: colors);
+    List<Color> readGradient() {
+      final (count, read) = readVarint(bytes, offset);
+      offset += read;
+      if (count > maxGradientStops) {
+        throw FormatException('Too many gradient stops ($count)');
+      }
+      return readColors(count);
+    }
+
+    final colors = readColors(ThemeColorSlot.values.length * 2);
+    final gradeColors = readColors(gradeColorCount);
+    final gradientLight = readGradient();
+    final gradientDark = readGradient();
+    if (offset != bytes.length) {
+      throw const FormatException('Unexpected data after the theme');
+    }
+
+    return ThemeBinaryData(
+      version: version,
+      colors: colors,
+      gradeColors: gradeColors,
+      gradientLight: gradientLight,
+      gradientDark: gradientDark,
+    );
   }
 
-  /// Encodes a complete 32-color Firka theme (16 light slots + 16 dark slots).
+  /// encodes a complete theme: the 16 light and 16 dark slots, the grade
+  /// colors (grade 1 first) and the two background gradients.
   static Uint8List encodeFullTheme({
     required Map<ThemeColorSlot, Color> light,
     required Map<ThemeColorSlot, Color> dark,
-    int version = currentVersion,
+    required List<Color> gradeColors,
+    List<Color> gradientLight = const [],
+    List<Color> gradientDark = const [],
   }) {
-    final colors = <Color>[];
-
-    // Light slots (0..15)
-    for (final slot in ThemeColorSlot.values) {
-      colors.add(light[slot] ?? Colors.transparent);
+    if (gradeColors.length != gradeColorCount) {
+      throw ArgumentError.value(
+        gradeColors.length,
+        'gradeColors',
+        'A theme has $gradeColorCount grade colors',
+      );
+    }
+    if (gradientLight.length > maxGradientStops ||
+        gradientDark.length > maxGradientStops) {
+      throw ArgumentError('A gradient has at most $maxGradientStops stops');
     }
 
-    // Dark slots (16..31)
+    final builder = BytesBuilder(copy: false);
+    writeVarint(builder, currentVersion);
     for (final slot in ThemeColorSlot.values) {
-      colors.add(dark[slot] ?? light[slot] ?? Colors.transparent);
+      _writeColor(builder, light[slot] ?? Colors.transparent);
     }
-
-    return encode(colors: colors, version: version);
+    for (final slot in ThemeColorSlot.values) {
+      _writeColor(builder, dark[slot] ?? light[slot] ?? Colors.transparent);
+    }
+    for (final color in gradeColors) {
+      _writeColor(builder, color);
+    }
+    for (final stops in [gradientLight, gradientDark]) {
+      writeVarint(builder, stops.length);
+      for (final color in stops) {
+        _writeColor(builder, color);
+      }
+    }
+    return builder.takeBytes();
   }
 
   /// Encodes a [CoreTheme] (both light and dark colors) into binary.
   static Uint8List encodeCoreTheme(
     CoreTheme theme, {
-    int version = currentVersion,
+    required List<Color> gradeColors,
+    List<Color> gradientLight = const [],
+    List<Color> gradientDark = const [],
   }) {
     Color getSlot(CoreThemeColors c, ThemeColorSlot slot) => switch (slot) {
       ThemeColorSlot.accent => c.accent,
@@ -221,13 +260,20 @@ class ThemeBinaryFormat {
     };
 
     final lightMap = {
-      for (final slot in ThemeColorSlot.values) slot: getSlot(theme.light, slot),
+      for (final slot in ThemeColorSlot.values)
+        slot: getSlot(theme.light, slot),
     };
     final darkMap = {
       for (final slot in ThemeColorSlot.values) slot: getSlot(theme.dark, slot),
     };
 
-    return encodeFullTheme(light: lightMap, dark: darkMap, version: version);
+    return encodeFullTheme(
+      light: lightMap,
+      dark: darkMap,
+      gradeColors: gradeColors,
+      gradientLight: gradientLight,
+      gradientDark: gradientDark,
+    );
   }
 
   /// Encodes [bytes] to Base64 (URL-safe without padding by default).
@@ -244,16 +290,6 @@ class ThemeBinaryFormat {
       normalized += '=' * (4 - mod);
     }
     return base64Url.decode(normalized);
-  }
-
-  /// Convenience method: Encodes [colors] directly into a URL-safe Base64 string.
-  static String encodeToBase64(
-    List<Color> colors, {
-    int version = currentVersion,
-    bool urlSafe = true,
-  }) {
-    final bytes = encode(colors: colors, version: version);
-    return toBase64(bytes, urlSafe: urlSafe);
   }
 
   /// Convenience method: Decodes a URL-safe Base64 string into [ThemeBinaryData].

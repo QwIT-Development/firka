@@ -4,27 +4,18 @@ class ThemeSwatchIcon extends StatelessWidget {
   final List<Color> swatch;
   final double size;
 
-  const ThemeSwatchIcon({
-    required this.swatch,
-    this.size = 40,
-    super.key,
-  });
+  const ThemeSwatchIcon({required this.swatch, this.size = 40, super.key});
 
   @override
   Widget build(BuildContext context) {
     final colors = swatch.length >= 3
         ? swatch.take(3).toList()
-        : [
-            ...swatch,
-            ...List.filled(3 - swatch.length, Colors.grey),
-          ];
+        : [...swatch, ...List.filled(3 - swatch.length, Colors.grey)];
 
     return SizedBox(
       width: size,
       height: size,
-      child: CustomPaint(
-        painter: _SwatchPainter(colors: colors),
-      ),
+      child: CustomPaint(painter: _SwatchPainter(colors: colors)),
     );
   }
 }

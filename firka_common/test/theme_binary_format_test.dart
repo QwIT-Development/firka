@@ -33,59 +33,66 @@ void main() {
 
     test('throws on negative varint', () {
       final builder = BytesBuilder();
-      expect(() => ThemeBinaryFormat.writeVarint(builder, -1), throwsArgumentError);
+      expect(
+        () => ThemeBinaryFormat.writeVarint(builder, -1),
+        throwsArgumentError,
+      );
     });
   });
 
   group('ThemeBinaryFormat color encoding', () {
-    test('encodes empty list as only version varint', () {
-      final bytes = ThemeBinaryFormat.encode(colors: []);
-      expect(bytes, equals([0x00]));
+    final lightMap = {
+      for (final slot in ThemeColorSlot.values)
+        slot: Color((0xFF000000 + slot.index * 0x0F0F0F) & 0xFFFFFFFF),
+    };
+    final darkMap = {
+      for (final slot in ThemeColorSlot.values)
+        slot: Color((0xFF111111 + slot.index * 0x0E0E0E) & 0xFFFFFFFF),
+    };
+    const grades = [
+      Color(0xFFFF54A1),
+      Color(0xFFFFA046),
+      Color(0xFFF9CF00),
+      Color(0xFF92EA3B),
+      Color(0xFF22CCAD),
+    ];
+    const gradientLight = [Color(0xFFFAFFF0), Color(0xFFE8F7C8)];
+    const gradientDark = [
+      Color(0xFF0D1202),
+      Color(0xFF1A2405),
+      Color(0x80000000),
+    ];
 
-      final decoded = ThemeBinaryFormat.decode(bytes);
-      expect(decoded.version, 0);
-      expect(decoded.colors, isEmpty);
-    });
+    test('stores colors as 4 raw ARGB bytes after the version', () {
+      final bytes = ThemeBinaryFormat.encodeFullTheme(
+        light: {ThemeColorSlot.accent: const Color(0xFFFF0000)},
+        dark: {ThemeColorSlot.accent: const Color(0x8000FF00)},
+        gradeColors: grades,
+      );
 
-    test('stores colors as 4 raw ARGB bytes following version 0', () {
-      const red = Color(0xFFFF0000);
-      const semiGreen = Color(0x8000FF00);
-
-      final bytes = ThemeBinaryFormat.encode(colors: [red, semiGreen]);
-
-      expect(bytes[0], 0x00);
+      expect(bytes[0], ThemeBinaryFormat.currentVersion);
+      // the first light slot, then (after the other 15) the first dark slot
       expect(bytes.sublist(1, 5), equals([0xFF, 0xFF, 0x00, 0x00]));
-      expect(bytes.sublist(5, 9), equals([0x80, 0x00, 0xFF, 0x00]));
-      expect(bytes.length, 9);
-
-      final decoded = ThemeBinaryFormat.decode(bytes);
-      expect(decoded.version, 0);
-      expect(decoded.colors.length, 2);
-      expect(decoded.colors[0], red);
-      expect(decoded.colors[1], semiGreen);
+      expect(bytes.sublist(65, 69), equals([0x80, 0x00, 0xFF, 0x00]));
     });
 
-    test('round-trips full theme (32 colors)', () {
-      final lightMap = {
-        for (final slot in ThemeColorSlot.values)
-          slot: Color((0xFF000000 + slot.index * 0x0F0F0F) & 0xFFFFFFFF),
-      };
-      final darkMap = {
-        for (final slot in ThemeColorSlot.values)
-          slot: Color((0xFF111111 + slot.index * 0x0E0E0E) & 0xFFFFFFFF),
-      };
-
+    test('round-trips a complete theme', () {
       final bytes = ThemeBinaryFormat.encodeFullTheme(
         light: lightMap,
         dark: darkMap,
+        gradeColors: grades,
+        gradientLight: gradientLight,
+        gradientDark: gradientDark,
       );
 
-      expect(bytes.length, 129);
-      expect(bytes[0], 0x00);
+      // version, 32 slots, 5 grades, two counts and 2 + 3 stops
+      expect(bytes.length, 1 + 32 * 4 + 5 * 4 + 1 + 2 * 4 + 1 + 3 * 4);
 
       final decoded = ThemeBinaryFormat.decode(bytes);
-      expect(decoded.version, 0);
-      expect(decoded.isFullTheme, isTrue);
+      expect(decoded.version, ThemeBinaryFormat.currentVersion);
+      expect(decoded.gradeColors, equals(grades));
+      expect(decoded.gradientLight, equals(gradientLight));
+      expect(decoded.gradientDark, equals(gradientDark));
 
       final slots = decoded.toThemeSlots();
       for (final slot in ThemeColorSlot.values) {
@@ -94,39 +101,96 @@ void main() {
       }
     });
 
-    test('round-trips CoreTheme (firkaCore)', () {
-      final bytes = ThemeBinaryFormat.encodeCoreTheme(firkaCore);
-      expect(bytes.length, 129);
+    test('a theme without gradients round-trips with empty gradients', () {
+      final decoded = ThemeBinaryFormat.decode(
+        ThemeBinaryFormat.encodeFullTheme(
+          light: lightMap,
+          dark: darkMap,
+          gradeColors: grades,
+        ),
+      );
+      expect(decoded.gradientLight, isEmpty);
+      expect(decoded.gradientDark, isEmpty);
+    });
 
-      final decoded = ThemeBinaryFormat.decode(bytes);
-      expect(decoded.version, 0);
+    test('round-trips CoreTheme (firkaCore)', () {
+      final decoded = ThemeBinaryFormat.decode(
+        ThemeBinaryFormat.encodeCoreTheme(firkaCore, gradeColors: grades),
+      );
 
       final slots = decoded.toThemeSlots();
       expect(slots.light[ThemeColorSlot.accent], firkaCore.light.accent);
-      expect(slots.light[ThemeColorSlot.background], firkaCore.light.background);
+      expect(
+        slots.light[ThemeColorSlot.background],
+        firkaCore.light.background,
+      );
       expect(slots.dark[ThemeColorSlot.accent], firkaCore.dark.accent);
       expect(slots.dark[ThemeColorSlot.background], firkaCore.dark.background);
     });
 
-    test('throws on malformed binary data', () {
-      expect(() => ThemeBinaryFormat.decode(Uint8List(0)), throwsFormatException);
+    test('refuses a theme with the wrong number of grade colors', () {
       expect(
-        () => ThemeBinaryFormat.decode(Uint8List.fromList([0x00, 0xFF, 0x00, 0x00])),
+        () => ThemeBinaryFormat.encodeFullTheme(
+          light: lightMap,
+          dark: darkMap,
+          gradeColors: grades.take(3).toList(),
+        ),
+        throwsArgumentError,
+      );
+    });
+
+    test('refuses everything that is not a complete theme of this version', () {
+      final good = ThemeBinaryFormat.encodeFullTheme(
+        light: lightMap,
+        dark: darkMap,
+        gradeColors: grades,
+        gradientLight: gradientLight,
+      );
+
+      expect(
+        () => ThemeBinaryFormat.decode(Uint8List(0)),
+        throwsFormatException,
+      );
+      // an old three color code
+      expect(
+        () => ThemeBinaryFormat.decode(
+          Uint8List.fromList([0x00, 0xFF, 0x00, 0x00, 0xFF, 0xFF, 0xFF, 0xFF]),
+        ),
+        throwsFormatException,
+      );
+      // another version
+      expect(
+        () =>
+            ThemeBinaryFormat.decode(Uint8List.fromList([2, ...good.skip(1)])),
+        throwsFormatException,
+      );
+      // cut short and with extra bytes
+      expect(
+        () => ThemeBinaryFormat.decode(good.sublist(0, good.length - 2)),
+        throwsFormatException,
+      );
+      expect(
+        () => ThemeBinaryFormat.decode(Uint8List.fromList([...good, 0])),
         throwsFormatException,
       );
     });
 
     test('Base64 and URL-safe serialization', () {
-      final colors = [const Color(0xFFA7DC22), const Color(0xFFFAFFF0)];
-      final b64 = ThemeBinaryFormat.encodeToBase64(colors);
+      final bytes = ThemeBinaryFormat.encodeFullTheme(
+        light: lightMap,
+        dark: darkMap,
+        gradeColors: grades,
+        gradientLight: gradientLight,
+      );
+      final b64 = ThemeBinaryFormat.toBase64(bytes);
 
       expect(b64.contains('/'), isFalse);
       expect(b64.contains('+'), isFalse);
       expect(b64.contains('='), isFalse);
 
       final decoded = ThemeBinaryFormat.decodeFromBase64(b64);
-      expect(decoded.version, 0);
-      expect(decoded.colors, equals(colors));
+      expect(decoded.version, ThemeBinaryFormat.currentVersion);
+      expect(decoded.gradientLight, equals(gradientLight));
     });
   });
 }

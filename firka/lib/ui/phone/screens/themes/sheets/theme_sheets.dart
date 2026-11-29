@@ -68,7 +68,15 @@ Future<void> showThemeShareSheet(
   BuildContext context, {
   required UserTheme theme,
   required AppInitialization data,
-}) {
+  Future<void> Function()? onPublish,
+}) async {
+  // publish first so the link carries a share id and the people who scan it
+  // keep seeing this theme as it is edited
+  if (!theme.isBuiltin && theme.shareId.isEmpty) {
+    await onPublish?.call();
+    if (!context.mounted) return;
+  }
+
   return showModalBottomSheet<void>(
     context: context,
     elevation: 100,
@@ -103,10 +111,7 @@ Future<void> showThemeImportSheet(
         padding: EdgeInsets.only(
           bottom: MediaQuery.viewInsetsOf(context).bottom,
         ),
-        child: _ThemeImportSheet(
-          l10n: data.l10n,
-          onImport: onImport,
-        ),
+        child: _ThemeImportSheet(l10n: data.l10n, onImport: onImport),
       );
     },
   );
@@ -145,7 +150,8 @@ class _ThemeShareSheetState extends State<_ThemeShareSheet> {
     setState(() => _isSharing = true);
 
     try {
-      final boundary = _cardKey.currentContext?.findRenderObject() as RenderRepaintBoundary?;
+      final boundary =
+          _cardKey.currentContext?.findRenderObject() as RenderRepaintBoundary?;
       if (boundary == null) {
         throw Exception("RenderRepaintBoundary not found");
       }
@@ -158,23 +164,19 @@ class _ThemeShareSheetState extends State<_ThemeShareSheet> {
 
       final pngBytes = byteData.buffer.asUint8List();
       final tempDir = await getTemporaryDirectory();
-      final sanitizedName = widget.theme.name.replaceAll(RegExp(r'[^\w\s-]'), '').trim();
+      final sanitizedName = widget.theme.name
+          .replaceAll(RegExp(r'[^\w\s-]'), '')
+          .trim();
       final safeName = sanitizedName.isEmpty ? 'firka' : sanitizedName;
       final file = File('${tempDir.path}/firka_theme_$safeName.png');
       await file.writeAsBytes(pngBytes);
 
       await SharePlus.instance.share(
-        ShareParams(
-          files: [XFile(file.path)],
-          subject: widget.theme.name,
-        ),
+        ShareParams(files: [XFile(file.path)], subject: widget.theme.name),
       );
     } catch (e) {
       await SharePlus.instance.share(
-        ShareParams(
-          text: widget.shareUrl,
-          subject: widget.theme.name,
-        ),
+        ShareParams(text: widget.shareUrl, subject: widget.theme.name),
       );
     } finally {
       if (mounted) {
@@ -191,10 +193,7 @@ class _ThemeShareSheetState extends State<_ThemeShareSheet> {
         children: [
           RepaintBoundary(
             key: _cardKey,
-            child: ThemeQrCard(
-              theme: widget.theme,
-              shareData: widget.shareUrl,
-            ),
+            child: ThemeQrCard(theme: widget.theme, shareData: widget.shareUrl),
           ),
           const SizedBox(height: 20),
           _sheetButton(
@@ -221,10 +220,7 @@ class _ThemeImportSheet extends StatefulWidget {
   final AppLocalizations l10n;
   final Future<void> Function(UserTheme theme) onImport;
 
-  const _ThemeImportSheet({
-    required this.l10n,
-    required this.onImport,
-  });
+  const _ThemeImportSheet({required this.l10n, required this.onImport});
 
   @override
   State<_ThemeImportSheet> createState() => _ThemeImportSheetState();
@@ -234,6 +230,8 @@ class _ThemeImportSheetState extends State<_ThemeImportSheet> {
   _ImportMode _mode = _ImportMode.camera;
   final _controller = TextEditingController();
   ThemeBinaryData? _previewData;
+  String? _code;
+  String _shareId = '';
   String? _extractedName;
   String? _error;
   bool _isAnalyzingImage = false;
@@ -261,6 +259,8 @@ class _ThemeImportSheetState extends State<_ThemeImportSheet> {
       setState(() {
         _controller.text = trimmed;
         _previewData = decoded;
+        _code = payload.code;
+        _shareId = payload.shareId;
         _extractedName = payload.name;
         _error = null;
       });
@@ -280,6 +280,8 @@ class _ThemeImportSheetState extends State<_ThemeImportSheet> {
     if (raw.isEmpty) {
       setState(() {
         _previewData = null;
+        _code = null;
+        _shareId = '';
         _extractedName = null;
         _error = null;
       });
@@ -309,7 +311,9 @@ class _ThemeImportSheetState extends State<_ThemeImportSheet> {
         return;
       }
 
-      final capture = await MobileScannerPlatform.instance.analyzeImage(picked.path);
+      final capture = await MobileScannerPlatform.instance.analyzeImage(
+        picked.path,
+      );
       if (capture != null && capture.barcodes.isNotEmpty) {
         bool found = false;
         for (final barcode in capture.barcodes) {
@@ -345,32 +349,24 @@ class _ThemeImportSheetState extends State<_ThemeImportSheet> {
 
   Future<void> _import() async {
     final preview = _previewData;
-    if (preview == null) return;
+    final code = _code;
+    if (preview == null || code == null) return;
 
     final themeName = _extractedName != null && _extractedName!.isNotEmpty
         ? _extractedName!
         : widget.l10n.s_c_themes_imported_label;
 
-    final List<Color> swatch;
-    if (preview.isFullTheme) {
-      swatch = [
-        preview.lightSlot(ThemeColorSlot.accent) ?? appStyle.colors.accent,
-        preview.lightSlot(ThemeColorSlot.textPrimary) ?? appStyle.colors.textPrimary,
-        preview.lightSlot(ThemeColorSlot.background) ?? appStyle.colors.background,
-      ];
-    } else {
-      swatch = preview.colors.length >= 3
-          ? preview.colors.take(3).toList()
-          : (preview.colors.isNotEmpty
-              ? preview.colors
-              : [appStyle.colors.accent, appStyle.colors.textPrimary, appStyle.colors.background]);
-    }
-
     final theme = UserTheme(
       id: Snowflake.nextId(),
       name: themeName,
       origin: ThemeOrigin.downloaded,
-      swatch: swatch,
+      swatch: [
+        preview.lightSlot(ThemeColorSlot.accent),
+        preview.lightSlot(ThemeColorSlot.textPrimary),
+        preview.lightSlot(ThemeColorSlot.background),
+      ],
+      code: code,
+      shareId: _shareId,
     );
 
     await widget.onImport(theme);
@@ -397,9 +393,7 @@ class _ThemeImportSheetState extends State<_ThemeImportSheet> {
                 : appStyle.colors.card,
             borderRadius: BorderRadius.circular(16),
             border: Border.all(
-              color: selected
-                  ? appStyle.colors.accent
-                  : Colors.transparent,
+              color: selected ? appStyle.colors.accent : Colors.transparent,
               width: 1.5,
             ),
           ),
@@ -479,13 +473,11 @@ class _ThemeImportSheetState extends State<_ThemeImportSheet> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      for (final color in (_previewData!.isFullTheme
-                          ? [
-                              _previewData!.lightSlot(ThemeColorSlot.accent) ?? appStyle.colors.accent,
-                              _previewData!.lightSlot(ThemeColorSlot.textPrimary) ?? appStyle.colors.textPrimary,
-                              _previewData!.lightSlot(ThemeColorSlot.background) ?? appStyle.colors.background,
-                            ]
-                          : _previewData!.colors.take(4)))
+                      for (final color in [
+                        _previewData!.lightSlot(ThemeColorSlot.accent),
+                        _previewData!.lightSlot(ThemeColorSlot.textPrimary),
+                        _previewData!.lightSlot(ThemeColorSlot.background),
+                      ])
                         Container(
                           margin: const EdgeInsets.symmetric(horizontal: 4),
                           width: 20,
@@ -494,7 +486,9 @@ class _ThemeImportSheetState extends State<_ThemeImportSheet> {
                             color: color,
                             shape: BoxShape.circle,
                             border: Border.all(
-                              color: appStyle.colors.textPrimary.withValues(alpha: 0.25),
+                              color: appStyle.colors.textPrimary.withValues(
+                                alpha: 0.25,
+                              ),
                               width: 1.5,
                             ),
                           ),
@@ -503,9 +497,7 @@ class _ThemeImportSheetState extends State<_ThemeImportSheet> {
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    _previewData!.isFullTheme
-                        ? "Teljes téma (32 szín)"
-                        : "${_previewData!.colors.length} szín",
+                    "Teljes téma (32 szín)",
                     style: appStyle.fonts.B_12R.apply(
                       color: appStyle.colors.textSecondary,
                     ),
@@ -630,7 +622,9 @@ class _ThemeImportSheetState extends State<_ThemeImportSheet> {
                               Container(
                                 padding: const EdgeInsets.all(16),
                                 decoration: BoxDecoration(
-                                  color: appStyle.colors.accent.withValues(alpha: 0.15),
+                                  color: appStyle.colors.accent.withValues(
+                                    alpha: 0.15,
+                                  ),
                                   shape: BoxShape.circle,
                                 ),
                                 child: Majesticon(
@@ -661,7 +655,10 @@ class _ThemeImportSheetState extends State<_ThemeImportSheet> {
             ] else if (_mode == _ImportMode.text) ...[
               Container(
                 width: double.infinity,
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 4,
+                ),
                 decoration: BoxDecoration(
                   color: appStyle.colors.card,
                   borderRadius: BorderRadius.circular(24),

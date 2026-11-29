@@ -82,9 +82,7 @@ class ThemePreviewHomeMain extends StatelessWidget {
     for (final test in preview.tests) {
       noticeBoardWidgets.add((InfoCard.test(test), test.createdAt));
     }
-    noticeBoardWidgets.sort(
-      (a, b) => b.$2.difference(a.$2).inMilliseconds,
-    );
+    noticeBoardWidgets.sort((a, b) => b.$2.difference(a.$2).inMilliseconds);
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 20),
@@ -147,11 +145,7 @@ class ThemePreviewHomeGrades extends StatelessWidget {
         in preview.subjects.toList()
           ..sort((a, b) => a.name.compareTo(b.name))) {
       gradeCards.add(
-        GradeSmallCard(
-          allGrades.getAverageBySubject(subject),
-          null,
-          subject,
-        ),
+        GradeSmallCard(allGrades.getAverageBySubject(subject), null, subject),
       );
     }
 
@@ -237,9 +231,7 @@ class ThemePreviewHomeGrades extends StatelessWidget {
       height: 26,
       decoration: ShapeDecoration(
         color: filled ? getGradeColor(value).withAlpha(38) : Colors.transparent,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       ),
       child: Center(
         child: Text(
@@ -263,15 +255,9 @@ class ThemePreviewHomeTimetable extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final day = DateTime(
-      preview.now.year,
-      preview.now.month,
-      preview.now.day,
-    );
+    final day = DateTime(preview.now.year, preview.now.month, preview.now.day);
     final monday = day.getMonday();
-    final tabDays = [
-      for (var i = 0; i < 5; i++) monday.add(Duration(days: i)),
-    ];
+    final tabDays = [for (var i = 0; i < 5; i++) monday.add(Duration(days: i))];
 
     return Stack(
       children: [
@@ -392,17 +378,15 @@ class ThemePreviewHomeTimetableMonthly extends StatelessWidget {
     var omissionCountMonth = 0;
 
     for (var i = 0; i < 49; i++) {
-      final d = DateTime(
-        gridStart.year,
-        gridStart.month,
-        gridStart.day + i,
-      );
+      final d = DateTime(gridStart.year, gridStart.month, gridStart.day + i);
       final key = DateTime(d.year, d.month, d.day);
-      final meta = preview.monthDayMeta[key] ??
+      final meta =
+          preview.monthDayMeta[key] ??
           const ThemePreviewMonthDay(lessonCount: 0, hasTest: false);
       final outOfRange =
           d.isBefore(currentMonthStart) || d.isAfter(currentMonthEnd);
-      final isToday = !outOfRange &&
+      final isToday =
+          !outOfRange &&
           now.year == d.year &&
           now.day == d.day &&
           now.month == d.month;
@@ -422,11 +406,12 @@ class ThemePreviewHomeTimetableMonthly extends StatelessWidget {
           child: Text(
             meta.lessonCount.toString(),
             style: appStyle.fonts.H_16px.apply(
-              color: (todayAccent ??
-                      (meta.omission != null
-                          ? appStyle.colors.errorText
-                          : appStyle.colors.secondary))
-                  .withAlpha(outOfRange ? 77 : 255),
+              color:
+                  (todayAccent ??
+                          (meta.omission != null
+                              ? appStyle.colors.errorText
+                              : appStyle.colors.secondary))
+                      .withAlpha(outOfRange ? 77 : 255),
             ),
           ),
         );
@@ -528,9 +513,7 @@ class ThemePreviewHomeTimetableMonthly extends StatelessWidget {
                       color: appStyle.colors.accent,
                     ),
                     Text(
-                      now
-                          .format(data.l10n, FormatMode.yyyymmmm)
-                          .toLowerCase(),
+                      now.format(data.l10n, FormatMode.yyyymmmm).toLowerCase(),
                       style: appStyle.fonts.B_16R.apply(
                         color: appStyle.colors.textPrimary,
                       ),
@@ -548,7 +531,11 @@ class ThemePreviewHomeTimetableMonthly extends StatelessWidget {
           ),
         ),
         Padding(
-          padding: const EdgeInsets.only(top: 74 + 16 + 12, left: 20, right: 20),
+          padding: const EdgeInsets.only(
+            top: 74 + 16 + 12,
+            left: 20,
+            right: 20,
+          ),
           child: GridView.count(
             physics: const NeverScrollableScrollPhysics(),
             crossAxisCount: 7,
@@ -620,9 +607,7 @@ class _PreviewStatusToast extends StatelessWidget {
         color: active
             ? appStyle.colors.buttonSecondaryFill
             : appStyle.colors.cardTranslucent,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       ),
       child: Row(
         spacing: 6,

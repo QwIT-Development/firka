@@ -1,5 +1,6 @@
 import "package:firka/app/app_state.dart";
 import "package:firka/app/initialization.dart";
+import "package:firka/core/theme_sync.dart";
 import "package:firka/services/notification_delivery_service.dart";
 import "package:firka_common/data/models/token_model.dart";
 import "package:kreta_api/kreta_api.dart";
@@ -17,9 +18,10 @@ Future<void> completeLogin(
   await data.settings.setSelectedAccountKey(tokenModel.key);
   await initializeApp();
 
+  // this account may already have a theme stored server side
+  await syncThemeFromServer(data.settings);
+
   if (data.client != null) {
-    await NotificationDeliveryService.onUserLogin(
-      client: data.client!,
-    );
+    await NotificationDeliveryService.onUserLogin(client: data.client!);
   }
 }

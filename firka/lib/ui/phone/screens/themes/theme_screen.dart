@@ -10,6 +10,8 @@ import "package:firka/core/bloc/theme_cubit.dart";
 import "package:firka/ui/components/firka_icon_button.dart";
 import "package:firka/ui/phone/screens/themes/preview/theme_preview_data.dart";
 import "package:firka/ui/phone/screens/themes/preview/theme_preview_pages.dart";
+import "package:firka/core/theme_palette.dart";
+import "package:firka/core/theme_sync.dart";
 import "package:firka/ui/phone/screens/themes/sheets/theme_sheets.dart";
 import "package:firka/ui/phone/screens/themes/user_theme.dart";
 import "package:firka/ui/phone/screens/themes/widgets/theme_name_label.dart";
@@ -89,160 +91,175 @@ class _ThemeScreenState extends State<ThemeScreen> {
               child: Padding(
                 padding: const EdgeInsets.all(20),
                 child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Transform.translate(
-                        offset: const Offset(-4, 0),
-                        child: GestureDetector(
-                          onTap: () => context.pop(),
-                          child: FirkaIconWidget(
-                            FirkaIconType.majesticons,
-                            Majesticon.chevronLeftLine,
-                            color: appStyle.colors.textSecondary,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Transform.translate(
+                          offset: const Offset(-4, 0),
+                          child: GestureDetector(
+                            onTap: () => context.pop(),
+                            child: FirkaIconWidget(
+                              FirkaIconType.majesticons,
+                              Majesticon.chevronLeftLine,
+                              color: appStyle.colors.textSecondary,
+                            ),
                           ),
                         ),
-                      ),
-                      Transform.translate(
-                        offset: const Offset(-4, 1),
-                        child: Text(
-                          l10n.s_c_theme_header,
-                          style: appStyle.fonts.B_16R.apply(
-                            color: appStyle.colors.textPrimary,
+                        Transform.translate(
+                          offset: const Offset(-4, 1),
+                          child: Text(
+                            l10n.s_c_theme_header,
+                            style: appStyle.fonts.B_16R.apply(
+                              color: appStyle.colors.textPrimary,
+                            ),
                           ),
                         ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 20),
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      ThemeSwatchIcon(swatch: _theme.swatch, size: 48),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
+                      ],
+                    ),
+                    const SizedBox(height: 20),
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        ThemeSwatchIcon(swatch: _theme.swatch, size: 48),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              ThemeNameLabel(
+                                name: _theme.name,
+                                editable: _theme.canRename,
+                                style: appStyle.fonts.H_H2.apply(
+                                  color: appStyle.colors.textPrimary,
+                                ),
+                                onChanged: (value) {
+                                  setState(() => _theme.name = value);
+                                  widget.args.onChanged();
+                                },
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                _originLabel,
+                                style: appStyle.fonts.B_14R.apply(
+                                  color: appStyle.colors.textSecondary,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        Row(
+                          spacing: 8,
                           children: [
-                            ThemeNameLabel(
-                              name: _theme.name,
-                              editable: _theme.canRename,
-                              style: appStyle.fonts.H_H2.apply(
-                                color: appStyle.colors.textPrimary,
+                            if (_theme.canEdit)
+                              FirkaIconButton(
+                                onTap: () async {
+                                  // apply this theme before editing so the
+                                  // editor sees the right colors
+                                  await widget.args.onUse(_theme.id);
+                                  if (!mounted) return;
+                                  await context.push("/theme-editor");
+                                  if (!mounted) return;
+                                  setState(() {
+                                    _theme.swatch =
+                                        UserTheme.swatchFromAppStyle();
+                                    _theme.code = captureThemeCode(
+                                      widget.data.settings,
+                                    );
+                                    appStyle = buildStyleForBrightness(
+                                      appStyle.isLight,
+                                      isCustomTheme: true,
+                                    );
+                                  });
+                                  widget.args.onChanged();
+                                },
+                                child: FirkaIconWidget(
+                                  FirkaIconType.majesticons,
+                                  Majesticon.editPen4Line,
+                                  size: 18,
+                                  color: appStyle.colors.textPrimary,
+                                ),
                               ),
-                              onChanged: (value) {
-                                setState(() => _theme.name = value);
-                                widget.args.onChanged();
-                              },
-                            ),
-                            const SizedBox(height: 2),
-                            Text(
-                              _originLabel,
-                              style: appStyle.fonts.B_14R.apply(
-                                color: appStyle.colors.textSecondary,
+                            if (_theme.canShare)
+                              FirkaIconButton(
+                                onTap: () => showThemeShareSheet(
+                                  context,
+                                  theme: _theme,
+                                  data: widget.data,
+                                  onPublish: () async {
+                                    _theme.shareId = await publishTheme(
+                                      widget.data.settings,
+                                      _theme,
+                                    );
+                                    widget.args.onChanged();
+                                    if (mounted) setState(() {});
+                                  },
+                                ),
+                                child: FirkaIconWidget(
+                                  FirkaIconType.majesticons,
+                                  Majesticon.shareLine,
+                                  size: 18,
+                                  color: appStyle.colors.textPrimary,
+                                ),
                               ),
-                            ),
+                            if (_theme.canDelete)
+                              FirkaIconButton(
+                                onTap: _delete,
+                                color: appStyle.colors.accent,
+                                child: FirkaIconWidget(
+                                  FirkaIconType.majesticons,
+                                  Majesticon.deleteBinLine,
+                                  size: 18,
+                                  color: appStyle.colors.textPrimary,
+                                ),
+                              ),
                           ],
                         ),
-                      ),
-                      Row(
-                        spacing: 8,
-                        children: [
-                          if (_theme.isOwn) ...[
-                            FirkaIconButton(
-                              onTap: () async {
-                                await context.push("/theme-editor");
-                                if (!mounted) return;
-                                setState(() {
-                                  _theme.swatch =
-                                      UserTheme.swatchFromAppStyle();
-                                  appStyle = buildStyleForBrightness(
-                                    appStyle.isLight,
-                                    isCustomTheme: true,
-                                  );
-                                });
-                                widget.args.onChanged();
-                              },
-                              child: FirkaIconWidget(
-                                FirkaIconType.majesticons,
-                                Majesticon.editPen4Line,
-                                size: 18,
-                                color: appStyle.colors.textPrimary,
-                              ),
-                            ),
-                            FirkaIconButton(
-                              onTap: () => showThemeShareSheet(
-                                context,
-                                theme: _theme,
-                                data: widget.data,
-                              ),
-                              child: FirkaIconWidget(
-                                FirkaIconType.majesticons,
-                                Majesticon.shareLine,
-                                size: 18,
-                                color: appStyle.colors.textPrimary,
-                              ),
-                            ),
-                          ],
-                      if (_theme.canDelete)
-                        FirkaIconButton(
-                          onTap: _delete,
-                          color: appStyle.colors.accent,
-                          child: FirkaIconWidget(
-                            FirkaIconType.majesticons,
-                            Majesticon.deleteBinLine,
-                            size: 18,
-                            color: appStyle.colors.textPrimary,
-                          ),
+                      ],
+                    ),
+                    const SizedBox(height: 28),
+                    Expanded(
+                      child: CarouselSlider(
+                        options: CarouselOptions(
+                          height: double.infinity,
+                          viewportFraction: 0.72,
+                          enableInfiniteScroll: false,
+                          enlargeCenterPage: false,
+                          padEnds: false,
                         ),
-                    ],
-                  ),
-                ],
-              ),
-              const SizedBox(height: 28),
-              Expanded(
-                child: CarouselSlider(
-                  options: CarouselOptions(
-                    height: double.infinity,
-                    viewportFraction: 0.72,
-                    enableInfiniteScroll: false,
-                    enlargeCenterPage: false,
-                    padEnds: false,
-                  ),
-                  items: buildThemePreviewCarouselItems(
-                    data: widget.data,
-                    preview: _preview,
-                  ),
-                ),
-              ),
-              const SizedBox(height: 16),
-              GestureDetector(
-                onTap: () async {
-                  await widget.args.onUse(_theme.id);
-                  if (!context.mounted) return;
-                  context.pop();
-                },
-                child: FirkaCard(
-                  color: appStyle.colors.accent,
-                  left: const [],
-                  center: [
-                    Text(
-                      l10n.s_c_themes_use,
-                      style: appStyle.fonts.B_16SB.apply(
-                        color: appStyle.colors.textPrimary,
+                        items: buildThemePreviewCarouselItems(
+                          data: widget.data,
+                          preview: _preview,
+                        ),
                       ),
                     ),
+                    const SizedBox(height: 16),
+                    GestureDetector(
+                      onTap: () async {
+                        await widget.args.onUse(_theme.id);
+                        if (!context.mounted) return;
+                        context.pop();
+                      },
+                      child: FirkaCard(
+                        color: appStyle.colors.accent,
+                        left: const [],
+                        center: [
+                          Text(
+                            l10n.s_c_themes_use,
+                            style: appStyle.fonts.B_16SB.apply(
+                              color: appStyle.colors.textPrimary,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 8),
                   ],
                 ),
               ),
-              const SizedBox(height: 8),
-            ],
+            ),
           ),
-        ),
-      ),
-    ),
-  );
+        );
       },
     );
   }

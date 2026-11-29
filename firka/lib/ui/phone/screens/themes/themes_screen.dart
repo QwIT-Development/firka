@@ -8,6 +8,8 @@ import "package:firka/core/settings/settings_repository.dart";
 import "package:firka/core/settings/settings_schema.dart";
 import "package:firka/core/snowflake.dart";
 import "package:firka/ui/components/firka_icon_button.dart";
+import "package:firka/core/theme_palette.dart";
+import "package:firka/core/theme_sync.dart";
 import "package:firka/ui/phone/screens/themes/builtin_theme_id.dart";
 import "package:firka/ui/phone/screens/themes/sheets/theme_sheets.dart";
 import "package:firka/ui/phone/screens/themes/user_theme.dart";
@@ -49,6 +51,12 @@ class _ThemesScreenState extends State<ThemesScreen> {
   }
 
   Future<void> _loadThemes() async {
+    // pull this account's own theme, and catch up on any edits the owners of
+    // the imported ones have made since
+    await syncThemeFromServer(widget.data.settings);
+    await refreshSharedThemes(widget.data.settings);
+    if (!mounted) return;
+
     final stored = await isarInit.userThemeModels.where().findAll();
     if (!mounted) return;
 
@@ -60,10 +68,7 @@ class _ThemesScreenState extends State<ThemesScreen> {
     setState(() {
       _storedThemes = stored.map(UserTheme.fromModel).toList();
       _selectedId = normalized;
-      final knownIds = {
-        _builtin.id,
-        ..._storedThemes.map((t) => t.id),
-      };
+      final knownIds = {_builtin.id, ..._storedThemes.map((t) => t.id)};
       if (isBuiltinThemeId(_selectedId)) {
         // Always use the composed builtin id for the current core/grade.
         _selectedId = _builtin.id;
@@ -114,6 +119,13 @@ class _ThemesScreenState extends State<ThemesScreen> {
       final (coreId, gradeId) = parseBuiltinThemeId(next);
       await Settings.selectedCoreThemeId.set(coreId);
       await Settings.selectedGradeThemeId.set(gradeId);
+    } else {
+      // select it first, the colors written next are then saved to this theme
+      await Settings.selectedThemeId.setSilently(next);
+      final code = _storedThemes.where((t) => t.id == next).firstOrNull?.code;
+      if (code != null && code.isNotEmpty) {
+        await applyThemeCode(widget.data.settings, code);
+      }
     }
     setState(() => _selectedId = next);
     await Settings.selectedThemeId.set(next);
@@ -136,6 +148,7 @@ class _ThemesScreenState extends State<ThemesScreen> {
       name: name,
       origin: ThemeOrigin.own,
       swatch: UserTheme.swatchFromAppStyle(),
+      code: captureThemeCode(widget.data.settings),
     );
     await _persistTheme(theme);
     if (!mounted) return;
@@ -195,9 +208,7 @@ class _ThemesScreenState extends State<ThemesScreen> {
       padding: const EdgeInsets.only(left: 4, bottom: 8, top: 16),
       child: Text(
         text,
-        style: appStyle.fonts.B_16R.apply(
-          color: appStyle.colors.textPrimary,
-        ),
+        style: appStyle.fonts.B_16R.apply(color: appStyle.colors.textPrimary),
       ),
     );
   }
@@ -221,7 +232,7 @@ class _ThemesScreenState extends State<ThemesScreen> {
       onTap: () => _openTheme(theme),
       child: FirkaCard(
         left: [
-          ThemeSwatchIcon(swatch: theme.swatch, size: 36),
+          ThemeSwatchIcon(swatch: theme.swatch, size: 26),
           const SizedBox(width: 10),
           ThemeNameLabel(
             name: theme.name,
@@ -248,8 +259,8 @@ class _ThemesScreenState extends State<ThemesScreen> {
           FirkaIconWidget(
             FirkaIconType.majesticons,
             icon,
-            size: 20,
-            color: appStyle.colors.textPrimary,
+            size: 24,
+            color: appStyle.colors.accent,
           ),
           const SizedBox(width: 8),
           Text(
@@ -348,7 +359,7 @@ class _ThemesScreenState extends State<ThemesScreen> {
                         children: [
                           _sectionLabel(l10n.s_c_themes_current),
                           _themeRow(_selected, selected: true),
-                          if (!_selected.isBuiltin)
+                          if (_selected.canShare)
                             _actionRow(
                               icon: Majesticon.shareLine,
                               label: l10n.s_c_themes_share_current,
@@ -364,10 +375,7 @@ class _ThemesScreenState extends State<ThemesScreen> {
                             selected: isBuiltinThemeId(_selectedId),
                           ),
                           for (final theme in _ownThemes)
-                            _themeRow(
-                              theme,
-                              selected: theme.id == _selectedId,
-                            ),
+                            _themeRow(theme, selected: theme.id == _selectedId),
                           _actionRow(
                             icon: Majesticon.plusLine,
                             label: l10n.s_c_themes_create_new,
@@ -375,10 +383,7 @@ class _ThemesScreenState extends State<ThemesScreen> {
                           ),
                           _sectionLabel(l10n.s_c_themes_downloaded),
                           for (final theme in _downloadedThemes)
-                            _themeRow(
-                              theme,
-                              selected: theme.id == _selectedId,
-                            ),
+                            _themeRow(theme, selected: theme.id == _selectedId),
                           _actionRow(
                             icon: Majesticon.arrowDownCircleLine,
                             label: l10n.s_c_themes_import,

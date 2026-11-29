@@ -8,6 +8,7 @@ import "package:firka/services/fcm_service.dart";
 import "package:firka/services/notification_delivery_service.dart";
 import "package:firka/services/progress_notification_service.dart";
 import "package:firka/services/wear_sync_helper.dart";
+import "package:firka/core/theme_palette.dart";
 import "package:firka/ui/phone/screens/themes/builtin_theme_id.dart";
 import "package:firka_common/ui/theme/core_theme.dart";
 
@@ -73,6 +74,8 @@ void registerSettingsEffects(
     initTheme(initData);
     initData.themeCubit.refresh();
     initData.homeRefreshCubit.requestRefresh();
+    // persist the new colors into the selected user theme
+    scheduleActiveThemeSave(repo);
   }
 
   for (final setting in [
