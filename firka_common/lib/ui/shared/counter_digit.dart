@@ -5,21 +5,26 @@ import 'package:firka_common/ui/theme/style.dart';
 class CounterDigitWidget extends StatelessWidget {
   final String c;
 
-  const CounterDigitWidget(this.c, {super.key});
+  /// Renders from this style instead of the global one, so a preview can
+  /// show a theme the user has not applied.
+  final FirkaStyle? style;
+
+  const CounterDigitWidget(this.c, {this.style, super.key});
 
   @override
   Widget build(BuildContext context) {
+    final style = this.style ?? appStyle;
     return Container(
       width: 18,
       decoration: ShapeDecoration(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-        color: appStyle.colors.buttonSecondaryFill,
+        color: style.colors.buttonSecondaryFill,
       ),
       padding: EdgeInsets.symmetric(vertical: 2),
       child: Text(
         c,
         textAlign: TextAlign.center,
-        style: appStyle.fonts.H_16px.apply(color: appStyle.colors.textPrimary),
+        style: style.fonts.H_16px.apply(color: style.colors.textPrimary),
       ),
     );
   }

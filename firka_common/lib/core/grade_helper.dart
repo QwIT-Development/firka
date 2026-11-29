@@ -36,18 +36,20 @@ Color getGradeColor(
   double t2 = 0.5,
   double t3 = 0.5,
   double t4 = 0.5,
+  FirkaStyle? style,
 }) {
+  final colors = (style ?? appStyle).colors;
   switch (roundGrade(grade, t1: t1, t2: t2, t3: t3, t4: t4)) {
     case 2:
-      return appStyle.colors.grade2;
+      return colors.grade2;
     case 3:
-      return appStyle.colors.grade3;
+      return colors.grade3;
     case 4:
-      return appStyle.colors.grade4;
+      return colors.grade4;
     case 5:
-      return appStyle.colors.grade5;
+      return colors.grade5;
     default:
-      return appStyle.colors.grade1;
+      return colors.grade1;
   }
 }
 

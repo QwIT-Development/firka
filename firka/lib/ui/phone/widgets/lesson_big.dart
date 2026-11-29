@@ -20,34 +20,40 @@ class LessonBigWidget extends StatelessWidget {
   final LessonCacheModel lesson;
   final bool active;
 
+  /// Renders from this style instead of the global one, so a preview can
+  /// show a theme the user has not applied.
+  final FirkaStyle? style;
+
   const LessonBigWidget(
     this.data,
     this.lesson, {
     this.active = false,
+    this.style,
     super.key,
   });
 
   @override
   Widget build(BuildContext context) {
+    final style = this.style ?? appStyle;
     // we dont like events
     assert(lesson.type != TimetableConsts.event);
     final isSubstituted = lesson.substituteTeacher != null;
     final isDismissed = lesson.type == "UresOra";
     final test = lesson.test.loadAndGet();
 
-    var accent = appStyle.colors.accent;
-    var secondary = appStyle.colors.secondary;
-    var bgColor = appStyle.colors.a15p;
+    var accent = style.colors.accent;
+    var secondary = style.colors.secondary;
+    var bgColor = style.colors.a15p;
 
     if (isSubstituted) {
-      accent = appStyle.colors.warningAccent;
-      secondary = appStyle.colors.warningText;
-      bgColor = appStyle.colors.warning15p;
+      accent = style.colors.warningAccent;
+      secondary = style.colors.warningText;
+      bgColor = style.colors.warning15p;
     }
     if (isDismissed) {
-      accent = appStyle.colors.errorAccent;
-      secondary = appStyle.colors.errorText;
-      bgColor = appStyle.colors.error15p;
+      accent = style.colors.errorAccent;
+      secondary = style.colors.errorText;
+      bgColor = style.colors.error15p;
     }
 
     var subjectName = lesson.subject.loadAndGet()!.name.firstUpper();
@@ -68,14 +74,14 @@ class LessonBigWidget extends StatelessWidget {
                                   .timeLeft(initData.l10n)
                             : null) ??
                         lesson.start.format(data.l10n, FormatMode.hmm),
-                    style: appStyle.fonts.B_14R.apply(
-                      color: appStyle.colors.textSecondary,
+                    style: style.fonts.B_14R.apply(
+                      color: style.colors.textSecondary,
                     ),
                   ),
                   Text(
                     lesson.end.format(initData.l10n, FormatMode.hmm),
-                    style: appStyle.fonts.B_14R.apply(
-                      color: appStyle.colors.textSecondary,
+                    style: style.fonts.B_14R.apply(
+                      color: style.colors.textSecondary,
                     ),
                   ),
                 ],
@@ -86,8 +92,8 @@ class LessonBigWidget extends StatelessWidget {
                   value:
                       timeNow().difference(lesson.start).inMilliseconds /
                       lesson.end.difference(lesson.start).inMilliseconds,
-                  backgroundColor: appStyle.colors.a15p,
-                  color: appStyle.colors.accent,
+                  backgroundColor: style.colors.a15p,
+                  color: style.colors.accent,
                   minHeight: 8,
                 ),
               ),
@@ -100,7 +106,7 @@ class LessonBigWidget extends StatelessWidget {
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(14),
               ),
-              color: appStyle.colors.background,
+              color: style.colors.background,
             ),
             child: Row(
               children: [
@@ -108,14 +114,14 @@ class LessonBigWidget extends StatelessWidget {
                   FirkaIconType.majesticons,
                   Majesticon.editPen4Solid,
                   size: 12,
-                  color: appStyle.colors.accent,
+                  color: style.colors.accent,
                 ),
                 SizedBox(width: 8),
                 Expanded(
                   child: Text(
                     test.topic ?? "",
-                    style: appStyle.fonts.B_16R.apply(
-                      color: appStyle.colors.textPrimary,
+                    style: style.fonts.B_16R.apply(
+                      color: style.colors.textPrimary,
                     ),
                     overflow: TextOverflow.ellipsis,
                   ),
@@ -136,13 +142,14 @@ class LessonBigWidget extends StatelessWidget {
         );
       },
       child: FirkaCard.single(
+        style: style,
         height: 104,
-        borderColor: active ? appStyle.colors.accent : null,
+        borderColor: active ? style.colors.accent : null,
         margin: EdgeInsets.only(bottom: active ? 0 : 1),
         padding: EdgeInsets.only(left: 16, right: 16),
         color: isDismissed
-            ? appStyle.colors.cardTranslucent
-            : appStyle.colors.card,
+            ? style.colors.cardTranslucent
+            : style.colors.card,
         shadow: !isDismissed,
         child: Column(
           spacing: 12,
@@ -164,7 +171,7 @@ class LessonBigWidget extends StatelessWidget {
                       ),
                       Text(
                         lesson.dailyNth.toString(),
-                        style: appStyle.fonts.B_14SB.apply(color: secondary),
+                        style: style.fonts.B_14SB.apply(color: secondary),
                         textAlign: TextAlign.center,
                       ),
                     ],
@@ -193,18 +200,18 @@ class LessonBigWidget extends StatelessWidget {
                           children: [
                             Text(
                               subjectName,
-                              style: appStyle.fonts.B_16SB.apply(
+                              style: style.fonts.B_16SB.apply(
                                 color: !isDismissed
-                                    ? appStyle.colors.textPrimary
-                                    : appStyle.colors.textSecondary,
+                                    ? style.colors.textPrimary
+                                    : style.colors.textSecondary,
                               ),
                               overflow: TextOverflow.ellipsis,
                             ),
                             if (isSubstituted)
                               Text(
                                 lesson.substituteTeacher!.shortenName(),
-                                style: appStyle.fonts.B_14R.apply(
-                                  color: appStyle.colors.textSecondary,
+                                style: style.fonts.B_14R.apply(
+                                  color: style.colors.textSecondary,
                                 ),
                                 overflow: TextOverflow.ellipsis,
                               ),
@@ -215,7 +222,7 @@ class LessonBigWidget extends StatelessWidget {
                         fit: FlexFit.loose,
                         child: Card(
                           shadowColor: Colors.transparent,
-                          color: appStyle.colors.a15p,
+                          color: style.colors.a15p,
                           margin: EdgeInsets.all(0),
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(10),
@@ -224,8 +231,8 @@ class LessonBigWidget extends StatelessWidget {
                             padding: EdgeInsets.symmetric(horizontal: 6),
                             child: Text(
                               roomName ?? "",
-                              style: appStyle.fonts.B_14R.apply(
-                                color: appStyle.colors.secondary,
+                              style: style.fonts.B_14R.apply(
+                                color: style.colors.secondary,
                               ),
                               overflow: TextOverflow.ellipsis,
                               textAlign: TextAlign.center,
@@ -247,8 +254,8 @@ class LessonBigWidget extends StatelessWidget {
                           data.l10n,
                           FormatMode.hmm,
                         ),
-                        style: appStyle.fonts.B_14R.apply(
-                          color: appStyle.colors.textPrimary,
+                        style: style.fonts.B_14R.apply(
+                          color: style.colors.textPrimary,
                         ),
                       ),
                     ],

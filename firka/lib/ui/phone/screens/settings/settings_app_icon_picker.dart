@@ -205,8 +205,9 @@ class SettingsAppIconPickerView extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        SizedBox(
-          height: MediaQuery.of(context).size.height / 1.7,
+        // takes whatever height is left over, so the list is the only thing
+        // that scrolls and the buttons below stay on screen
+        Expanded(
           child: SingleChildScrollView(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -214,6 +215,15 @@ class SettingsAppIconPickerView extends StatelessWidget {
             ),
           ),
         ),
+        const SizedBox(height: 12),
+        // sits outside the scrolling grid so it is always visible
+        Text(
+          data.l10n.s_ci_restart_notice,
+          style: appStyle.fonts.B_14R.apply(
+            color: appStyle.colors.textSecondary,
+          ),
+        ),
+        const SizedBox(height: 12),
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [

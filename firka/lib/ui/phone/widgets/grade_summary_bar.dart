@@ -14,7 +14,12 @@ class GradeSummaryBar extends StatefulWidget {
   final AppLocalizations l10n;
   final bool showAverage;
 
+  /// Renders from this style instead of the global one, so a preview can
+  /// show a theme the user has not applied.
+  final FirkaStyle? style;
+
   const GradeSummaryBar({
+    this.style,
     super.key,
     required this.grades,
     required this.l10n,
@@ -30,6 +35,7 @@ class _GradeSummaryBarState extends State<GradeSummaryBar> {
 
   @override
   Widget build(BuildContext context) {
+    final style = widget.style ?? appStyle;
     final (total, countsByGrade) = widget.grades.getGradeDistribution();
     final averageText = widget.showAverage
         ? (widget.grades.getAverage() ?? 0).toStringAsFixed(2)
@@ -41,7 +47,7 @@ class _GradeSummaryBarState extends State<GradeSummaryBar> {
           final flex = total > 0 ? countsByGrade[i] : 1;
           return Expanded(
             flex: flex,
-            child: Container(height: 12, color: getGradeColor(i + 1)),
+            child: Container(height: 12, color: getGradeColor(i + 1, style: style)),
           );
         }),
       ),
@@ -50,6 +56,7 @@ class _GradeSummaryBarState extends State<GradeSummaryBar> {
     return GestureDetector(
       onTap: () => setState(() => _expanded = !_expanded),
       child: FirkaCard.single(
+        style: style,
         margin: EdgeInsets.zero,
         padding: EdgeInsets.symmetric(horizontal: 16),
         height: _expanded ? 115 : 52,
@@ -65,8 +72,8 @@ class _GradeSummaryBarState extends State<GradeSummaryBar> {
                   widget.showAverage
                       ? '${widget.l10n.gradesCount(total)} ($averageText)'
                       : widget.l10n.gradesCount(total),
-                  style: appStyle.fonts.B_16SB.apply(
-                    color: appStyle.colors.textPrimary,
+                  style: style.fonts.B_16SB.apply(
+                    color: style.colors.textPrimary,
                   ),
                 ),
                 Expanded(child: _expanded ? SizedBox() : bar),
@@ -75,7 +82,7 @@ class _GradeSummaryBarState extends State<GradeSummaryBar> {
                   _expanded
                       ? Majesticon.chevronUpLine
                       : Majesticon.chevronDownLine,
-                  color: appStyle.colors.textPrimary,
+                  color: style.colors.textPrimary,
                   size: 24,
                 ),
               ],
@@ -90,11 +97,12 @@ class _GradeSummaryBarState extends State<GradeSummaryBar> {
                     mainAxisSize: MainAxisSize.min,
                     spacing: 6,
                     children: [
-                      GradeWidget.gradeValue(grade, size: 27),
+                      GradeWidget.gradeValue(
+                        style: style,grade, size: 27),
                       Text(
                         countsByGrade[i].toString(),
-                        style: appStyle.fonts.B_16SB.apply(
-                          color: appStyle.colors.textPrimary,
+                        style: style.fonts.B_16SB.apply(
+                          color: style.colors.textPrimary,
                         ),
                       ),
                     ],

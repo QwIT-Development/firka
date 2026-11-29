@@ -16,11 +16,16 @@ class WelcomeWidget extends StatefulWidget {
   final List<LessonCacheModel> lessons;
   final DateTime now;
 
+  /// Renders from this style instead of the global one, so a preview can
+  /// show a theme the user has not applied.
+  final FirkaStyle? style;
+
   const WelcomeWidget(
     this.l10n,
     this.now,
     this.student,
     this.lessons, {
+    this.style,
     super.key,
   });
 
@@ -29,6 +34,8 @@ class WelcomeWidget extends StatefulWidget {
 }
 
 class _WelcomeWidgetState extends State<WelcomeWidget> {
+  FirkaStyle get style => widget.style ?? appStyle;
+
   late ConfettiController _controllerCenter;
 
   @override
@@ -56,25 +63,25 @@ class _WelcomeWidgetState extends State<WelcomeWidget> {
         return FirkaIconWidget(
           FirkaIconType.majesticonsLocal,
           "sunSolid",
-          color: appStyle.colors.accent,
+          color: style.colors.accent,
         );
       case Cycle.day:
         return FirkaIconWidget(
           FirkaIconType.majesticonsLocal,
           "parkSolidSchool",
-          color: appStyle.colors.accent,
+          color: style.colors.accent,
         );
       case Cycle.afternoon:
         return FirkaIconWidget(
           FirkaIconType.majesticons,
           Majesticon.moonSolid,
-          color: appStyle.colors.accent,
+          color: style.colors.accent,
         );
       case Cycle.night:
         return FirkaIconWidget(
           FirkaIconType.majesticons,
           Majesticon.moonSolid,
-          color: appStyle.colors.accent,
+          color: style.colors.accent,
         );
     }
   }
@@ -161,15 +168,15 @@ class _WelcomeWidgetState extends State<WelcomeWidget> {
             const SizedBox(height: 16.0),
             Text(
               headingText(getTitle(dayCycle)),
-              style: appStyle.fonts.H_H2.copyWith(
-                color: appStyle.colors.textPrimary,
+              style: style.fonts.H_H2.copyWith(
+                color: style.colors.textPrimary,
               ),
             ),
             const SizedBox(height: 2.0),
             Text(
               getSubtitle(dayCycle),
-              style: appStyle.fonts.B_16R.copyWith(
-                color: appStyle.colors.textSecondary,
+              style: style.fonts.B_16R.copyWith(
+                color: style.colors.textSecondary,
               ),
             ),
           ],

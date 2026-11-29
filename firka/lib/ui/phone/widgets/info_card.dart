@@ -28,16 +28,25 @@ class InfoCard extends StatelessWidget {
   final List<String> texts;
   final List<Widget> right;
 
-  final List<TextStyle> textSyles = [
-    appStyle.fonts.B_16SB.apply(color: appStyle.colors.textPrimary),
-    appStyle.fonts.B_14R.apply(color: appStyle.colors.textSecondary),
-  ];
+  /// Renders from this style instead of the global one, so a preview can show
+  /// a theme the user has not applied.
+  final FirkaStyle? style;
 
-  InfoCard({
+  // a getter, not a field: a field initializer cannot read `style`
+  List<TextStyle> get textSyles {
+    final style = this.style ?? appStyle;
+    return [
+      style.fonts.B_16SB.apply(color: style.colors.textPrimary),
+      style.fonts.B_14R.apply(color: style.colors.textSecondary),
+    ];
+  }
+
+  const InfoCard({
     required this.icon,
     required this.texts,
     this.right = const [],
     this.onTap,
+    this.style,
     super.key,
   });
 
@@ -49,12 +58,14 @@ class InfoCard extends StatelessWidget {
     );
   }
 
-  factory InfoCard.test(TestCacheModel test) {
-    final color = appStyle.colors.accent;
+  factory InfoCard.test(TestCacheModel test, {FirkaStyle? style}) {
+    final s = style ?? appStyle;
+    final color = s.colors.accent;
 
     final subject = test.lesson.loadAndGet()!.subject.loadAndGet()!;
 
     return InfoCard(
+      style: style,
       icon: FilledCircle(
         diameter: 36,
         color: color.withAlpha(38),
@@ -74,16 +85,18 @@ class InfoCard extends StatelessWidget {
     );
   }
 
-  factory InfoCard.testDesc(TestCacheModel test) {
+  factory InfoCard.testDesc(TestCacheModel test, {FirkaStyle? style}) {
+    final s = style ?? appStyle;
     if (test.topic == null) {
-      return InfoCard.test(test);
+      return InfoCard.test(test, style: style);
     }
 
     final subject = test.lesson.loadAndGet()!.subject.loadAndGet()!;
 
-    final color = appStyle.colors.accent;
+    final color = s.colors.accent;
 
     return InfoCard(
+      style: style,
       icon: FilledCircle(
         diameter: 36,
         color: color.withAlpha(38),
@@ -100,14 +113,16 @@ class InfoCard extends StatelessWidget {
     );
   }
 
-  factory InfoCard.messageItem(MessageCacheModel item) {
+  factory InfoCard.messageItem(MessageCacheModel item, {FirkaStyle? style}) {
+    final s = style ?? appStyle;
     return InfoCard(
+      style: style,
       icon: FilledCircle(
         diameter: 36,
-        color: appStyle.colors.accent,
+        color: s.colors.accent,
         child: Text(
           item.author[0],
-          style: appStyle.fonts.H_H2.apply(color: appStyle.colors.textPrimary),
+          style: s.fonts.H_H2.apply(color: s.colors.textPrimary),
         ),
       ),
       texts: [item.title, item.author],
@@ -115,27 +130,28 @@ class InfoCard extends StatelessWidget {
     );
   }
 
-  factory InfoCard.omission(List<OmissionCacheModel> omissions) {
+  factory InfoCard.omission(List<OmissionCacheModel> omissions, {FirkaStyle? style}) {
+    final s = style ?? appStyle;
     String title = "-";
-    Color color = appStyle.colors.accent;
+    Color color = s.colors.accent;
     FirkaIconType iconType = FirkaIconType.majesticons;
     Object iconData = "check";
     for (final state in [
       (
         OmissionState.pending,
-        appStyle.colors.warningAccent,
+        s.colors.warningAccent,
         FirkaIconType.majesticons,
         Majesticon.timerSolid,
       ),
       (
         OmissionState.unexcused,
-        appStyle.colors.errorAccent,
+        s.colors.errorAccent,
         FirkaIconType.majesticons,
         Majesticon.restrictedLine,
       ),
       (
         OmissionState.excused,
-        appStyle.colors.accent,
+        s.colors.accent,
         FirkaIconType.majesticonsLocal,
         "check",
       ),
@@ -153,6 +169,7 @@ class InfoCard extends StatelessWidget {
       break;
     }
     return InfoCard(
+      style: style,
       icon: FilledCircle(
         diameter: 36,
         color: color.withAlpha(38),
@@ -169,39 +186,44 @@ class InfoCard extends StatelessWidget {
     );
   }
 
-  factory InfoCard.homework(HomeworkCacheModel homework) {
+  factory InfoCard.homework(HomeworkCacheModel homework, {FirkaStyle? style}) {
+    final s = style ?? appStyle;
     final subject = homework.subject.loadAndGet()!;
     return InfoCard(
+      style: style,
       icon: FilledCircle(
         diameter: 36,
-        color: appStyle.colors.accent.withAlpha(38),
+        color: s.colors.accent.withAlpha(38),
         child: homework.isDone
             ? FirkaIconWidget(
                 FirkaIconType.majesticonsLocal,
                 "homeWithMark",
-                color: appStyle.colors.accent,
+                color: s.colors.accent,
                 size: 24,
               )
             : FirkaIconWidget(
                 FirkaIconType.majesticons,
                 Majesticon.homeSolid,
-                color: appStyle.colors.accent,
+                color: s.colors.accent,
                 size: 24,
               ),
       ),
       texts: [initData.l10n.homework, subject.name],
-      right: [buildSubject(appStyle.colors.accent, subject)],
+      right: [buildSubject(s.colors.accent, subject)],
       onTap: (context) => showHomeworkBottomSheet(context, initData, homework),
     );
   }
 
   factory InfoCard.gradeSubj(
     GradeCacheModel grade, {
+    FirkaStyle? style,
     void Function(BuildContext)? onTap,
   }) {
+    final s = style ?? appStyle;
     String? value = grade.numericValue == null ? grade.textValue : null;
     return InfoCard(
-      icon: GradeWidget(grade),
+      style: style,
+      icon: GradeWidget(grade, style: style),
       texts: [
         (value ?? grade.topic ?? grade.mode ?? grade.type).firstUpper(),
         grade.subject.loadAndGet()!.name.firstUpper(),
@@ -209,8 +231,8 @@ class InfoCard extends StatelessWidget {
       right: [
         buildSubject(
           grade.numericValue != null
-              ? getGradeColor(grade.numericValue!)
-              : appStyle.colors.accent,
+              ? getGradeColor(grade.numericValue!, style: style)
+              : s.colors.accent,
           grade.subject.loadAndGet()!,
         ),
       ],
@@ -222,10 +244,13 @@ class InfoCard extends StatelessWidget {
   factory InfoCard.gradeGhost(
     int gradeValue,
     int gradeWeigth, {
+    FirkaStyle? style,
     void Function(BuildContext)? onTap,
   }) {
     return InfoCard(
-      icon: GradeWidget.gradeValue(gradeValue, gradeWeight: gradeWeigth),
+      style: style,
+      icon: GradeWidget.gradeValue(
+        style: style,gradeValue, gradeWeight: gradeWeigth),
       texts: ["${initData.l10n.ghost_grade} ($gradeWeigth%)"],
       right: [],
       onTap: onTap,
@@ -234,8 +259,10 @@ class InfoCard extends StatelessWidget {
 
   factory InfoCard.gradeDesc(
     GradeCacheModel grade, {
+    FirkaStyle? style,
     void Function(BuildContext)? onTap,
   }) {
+    final s = style ?? appStyle;
     List<String> texts = [(grade.mode ?? grade.type).firstUpper()];
 
     if (grade.topic != null) {
@@ -243,10 +270,11 @@ class InfoCard extends StatelessWidget {
     }
 
     return InfoCard(
-      icon: GradeWidget(grade),
+      style: style,
+      icon: GradeWidget(grade, style: style),
       texts: texts,
       right: [
-        buildSubject(appStyle.colors.accent, grade.subject.loadAndGet()!),
+        buildSubject(s.colors.accent, grade.subject.loadAndGet()!),
       ],
       onTap:
           onTap ?? (context) => showGradeBottomSheet(context, initData, grade),
@@ -267,6 +295,7 @@ class InfoCard extends StatelessWidget {
     }
     return GestureDetector(
       child: FirkaCard.single(
+        style: style,
         height: 68,
         padding: EdgeInsets.symmetric(horizontal: 16),
         margin: EdgeInsets.all(0),

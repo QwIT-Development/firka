@@ -1,3 +1,4 @@
+import 'package:firka_common/data/isar_writes.dart';
 import "package:dart_jsonwebtoken/dart_jsonwebtoken.dart";
 import "package:firka/app/app_state.dart";
 import "package:firka/app/initialization.dart";
@@ -164,9 +165,9 @@ class SettingsAccountPickerView extends StatelessWidget {
         logger.warning('[Settings] Failed to clear cached data on logout: $e');
       }
 
-      await data.isar.writeTxn(() async {
-        await data.isar.tokenModels.delete(active);
-      });
+      await isarWrite(
+        () => data.isar.writeTxn(() => data.isar.tokenModels.delete(active)),
+      );
       await data.settings.setSelectedAccountKey(0);
 
       final accounts = await data.isar.tokenModels.where().findAll();

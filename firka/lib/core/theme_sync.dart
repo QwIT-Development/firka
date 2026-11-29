@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:firka_common/data/isar_writes.dart';
 import 'package:crypto/crypto.dart';
 import 'package:isar_community/isar.dart';
 
@@ -75,7 +76,11 @@ Future<void> syncThemeFromServer(SettingsRepository settings) async {
       ..shareId = remote.shareId
       ..swatchArgb = _swatchOf(remote.code) ?? stored?.swatchArgb ?? const [];
 
-    await isarInit.writeTxn(() => isarInit.userThemeModels.putByThemeId(model));
+    await isarWrite(
+      () => isarInit.writeTxn(
+        () => isarInit.userThemeModels.putByThemeId(model),
+      ),
+    );
 
     // applying the code makes the app save the theme, which would otherwise
     // push this very theme straight back up
@@ -111,8 +116,10 @@ Future<void> refreshSharedThemes(SettingsRepository settings) async {
 
       theme.code = remote.code;
       theme.swatchArgb = _swatchOf(remote.code) ?? theme.swatchArgb;
-      await isarInit.writeTxn(
-        () => isarInit.userThemeModels.putByThemeId(theme),
+      await isarWrite(
+        () => isarInit.writeTxn(
+          () => isarInit.userThemeModels.putByThemeId(theme),
+        ),
       );
       if (theme.themeId == selected) changedSelected = true;
     }
@@ -167,8 +174,10 @@ Future<String> publishTheme(
     );
 
     stored.shareId = shareId;
-    await isarInit.writeTxn(
-      () => isarInit.userThemeModels.putByThemeId(stored),
+    await isarWrite(
+      () => isarInit.writeTxn(
+        () => isarInit.userThemeModels.putByThemeId(stored),
+      ),
     );
     return shareId;
   } catch (e) {

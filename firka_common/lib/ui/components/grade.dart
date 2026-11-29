@@ -7,7 +7,7 @@ import 'package:firka_common/ui/theme/style.dart';
 import 'filled_circle.dart';
 
 class GradeWidget extends StatelessWidget {
-  const GradeWidget(this.grade, {this.size = 36, super.key})
+  const GradeWidget(this.grade, {this.size = 36, this.style, super.key})
     : gradeValue = null,
       gradeWeight = null;
 
@@ -15,6 +15,7 @@ class GradeWidget extends StatelessWidget {
     this.gradeValue, {
     this.gradeWeight = 100,
     this.size = 36,
+    this.style,
     super.key,
   }) : grade = null;
 
@@ -23,8 +24,13 @@ class GradeWidget extends StatelessWidget {
   final int? gradeValue;
   final int? gradeWeight;
 
+  /// Renders from this style instead of the global one, so a preview can
+  /// show a theme the user has not applied.
+  final FirkaStyle? style;
+
   @override
   Widget build(BuildContext context) {
+    final style = this.style ?? appStyle;
     if (gradeValue != null && gradeValue != null) {
       return _buildNumericCircle(gradeValue!, gradeWeight!);
     }
@@ -32,19 +38,19 @@ class GradeWidget extends StatelessWidget {
     final g = grade!;
 
     if (g.numericValue == null) {
-      final gradeColor = appStyle.colors.accent;
+      final gradeColor = style.colors.accent;
       return FilledCircle(
         diameter: size,
         color: gradeColor.withAlpha(38),
         child: Text(
           '❝❠',
-          style: appStyle.fonts.B_16SB.copyWith(color: gradeColor),
+          style: style.fonts.B_16SB.copyWith(color: gradeColor),
         ),
       );
     }
 
     if (g.isInPercentage()) {
-      final gradeColor = appStyle.colors.accent;
+      final gradeColor = style.colors.accent;
       return FilledCircle(
         diameter: size,
         color: gradeColor.withAlpha(38),
@@ -53,9 +59,9 @@ class GradeWidget extends StatelessWidget {
           children: [
             Text(
               g.numericValue!.toString(),
-              style: appStyle.fonts.P_14.copyWith(color: gradeColor),
+              style: style.fonts.P_14.copyWith(color: gradeColor),
             ),
-            Text('%', style: appStyle.fonts.P_12.copyWith(color: gradeColor)),
+            Text('%', style: style.fonts.P_12.copyWith(color: gradeColor)),
           ],
         ),
       );
@@ -65,8 +71,9 @@ class GradeWidget extends StatelessWidget {
   }
 
   Widget _buildNumericCircle(int value, int weight) {
-    final gradeColor = getGradeColor(value);
-    final textStyle = appStyle.fonts.H_H1.copyWith(
+    final style = this.style ?? appStyle;
+    final gradeColor = getGradeColor(value, style: style);
+    final textStyle = style.fonts.H_H1.copyWith(
       color: gradeColor,
       fontSize: size * 0.75,
     );

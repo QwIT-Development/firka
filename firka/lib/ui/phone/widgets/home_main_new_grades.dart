@@ -25,13 +25,25 @@ class NewGradesWidget extends StatelessWidget {
   final List<GradeCacheModel> grades;
   final VoidCallback? onTap;
 
-  const NewGradesWidget(this.l10n, this.grades, {this.onTap, super.key});
+  /// Renders from this style instead of the global one, so a preview can
+  /// show a theme the user has not applied.
+  final FirkaStyle? style;
+
+  const NewGradesWidget(
+    this.l10n,
+    this.grades, {
+    this.onTap,
+    this.style,
+    super.key,
+  });
 
   @override
   Widget build(BuildContext context) {
+    final style = this.style ?? appStyle;
     return GestureDetector(
       onTap: onTap,
       child: FirkaCard.single(
+        style: style,
         margin: EdgeInsets.only(bottom: 1),
         padding: EdgeInsets.zero,
         child: ClipRRect(
@@ -63,8 +75,8 @@ class NewGradesWidget extends StatelessWidget {
                     top: 67 * s,
                     child: Text(
                       l10n.new_grades_card,
-                      style: appStyle.fonts.B_16SB.apply(
-                        color: appStyle.colors.textPrimary,
+                      style: style.fonts.B_16SB.apply(
+                        color: style.colors.textPrimary,
                       ),
                     ),
                   ),
@@ -78,11 +90,12 @@ class NewGradesWidget extends StatelessWidget {
   }
 
   Widget _icon(double s) {
+    final style = this.style ?? appStyle;
     return Container(
       width: 32 * s,
       height: 32 * s,
       decoration: BoxDecoration(
-        color: appStyle.colors.a15p,
+        color: style.colors.a15p,
         borderRadius: BorderRadius.circular(16 * s),
       ),
       alignment: Alignment.center,
@@ -90,7 +103,7 @@ class NewGradesWidget extends StatelessWidget {
         _cardIcon,
         width: 20 * s,
         height: 20 * s,
-        color: appStyle.colors.accent,
+        color: style.colors.accent,
       ),
     );
   }

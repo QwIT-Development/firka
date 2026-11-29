@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:firka_common/data/isar_writes.dart';
 import 'package:firka/core/extensions.dart';
 import 'package:firka/core/settings/setting.dart';
 import 'package:firka/core/settings/settings_repository.dart';
@@ -161,6 +162,32 @@ Future<void> applyThemeCode(SettingsRepository settings, String code) async {
   );
 }
 
+/// Decodes [code] into the override map [buildStyleForBrightness] renders
+/// from, so a theme can be previewed without writing it to the settings.
+/// Keyed by [Setting.id]. Throws a [FormatException] when the code is not a
+/// theme, same as [applyThemeCode].
+Map<int, String> themeCodeOverrides(String code) {
+  final data = ThemeBinaryFormat.decodeFromBase64(code);
+  final slots = data.toThemeSlots();
+
+  final overrides = <int, String>{};
+  for (final slot in ThemeColorSlot.values) {
+    final (light, dark) = themeSlotSettings(slot);
+    overrides[light.id] = slots.light[slot]!.toHexSetting();
+    overrides[dark.id] = slots.dark[slot]!.toHexSetting();
+  }
+  for (var i = 0; i < _gradeSettings.length; i++) {
+    overrides[_gradeSettings[i].id] = data.gradeColors[i].toHexSetting();
+  }
+  overrides[SettingsRegistry.customBackgroundGradientLight.id] = data
+      .gradientLight
+      .toHexSettingJson();
+  overrides[SettingsRegistry.customBackgroundGradientDark.id] = data
+      .gradientDark
+      .toHexSettingJson();
+  return overrides;
+}
+
 /// writes the colors being edited back into the selected theme, so each theme
 /// keeps its own. nothing to do while a built-in theme is selected.
 Future<void> saveActiveThemeCode(SettingsRepository settings) async {
@@ -174,7 +201,10 @@ Future<void> saveActiveThemeCode(SettingsRepository settings) async {
   stored.swatchArgb = [
     for (final color in UserTheme.swatchFromAppStyle()) color.toARGB32(),
   ];
-  await isarInit.writeTxn(() => isarInit.userThemeModels.putByThemeId(stored));
+  await isarWrite(
+    () =>
+        isarInit.writeTxn(() => isarInit.userThemeModels.putByThemeId(stored)),
+  );
   await pushThemeToServer(settings);
 }
 

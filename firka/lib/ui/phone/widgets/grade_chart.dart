@@ -14,7 +14,12 @@ class GradeChart extends StatefulWidget {
   final List<GradeCacheModel> grades;
   final bool halfYearFallback;
   final bool plotRawValues;
+  /// Renders from this style instead of the global one, so a preview can
+  /// show a theme the user has not applied.
+  final FirkaStyle? style;
+
   GradeChart({
+    this.style,
     super.key,
     required List<GradeCacheModel> grades,
     this.halfYearFallback = true,
@@ -37,6 +42,8 @@ class DateSpot extends FlSpot {
 }
 
 class _GradeChartState extends State<GradeChart> {
+  FirkaStyle get style => widget.style ?? appStyle;
+
   double? _tooltipY;
   int? _touchedIndex;
   DateFormat tooltipFormat = DateFormat("MM.dd.");
@@ -124,6 +131,7 @@ class _GradeChartState extends State<GradeChart> {
   Widget build(BuildContext context) {
     return FirkaCard.single(
       margin: EdgeInsets.all(0),
+      style: widget.style,
       child: ClipRRect(
         borderRadius: BorderRadius.circular(16),
         child: AspectRatio(aspectRatio: 1.82, child: LineChart(avgData())),
@@ -154,7 +162,7 @@ class _GradeChartState extends State<GradeChart> {
 
     final text = Text(
       content,
-      style: appStyle.fonts.B_12R.apply(color: appStyle.colors.textSecondary),
+      style: style.fonts.B_12R.apply(color: style.colors.textSecondary),
     );
 
     return SideTitleWidget(
@@ -168,7 +176,7 @@ class _GradeChartState extends State<GradeChart> {
           ? Container(
               padding: EdgeInsets.symmetric(vertical: 4, horizontal: 8),
               decoration: ShapeDecoration(
-                color: appStyle.colors.background,
+                color: style.colors.background,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(27),
                 ),
@@ -190,13 +198,13 @@ class _GradeChartState extends State<GradeChart> {
       child: Text(
         text,
         textAlign: TextAlign.center,
-        style: appStyle.fonts.H_14px.copyWith(color: textColor),
+        style: style.fonts.H_14px.copyWith(color: textColor),
       ),
     );
   }
 
   Color colorForY(double y) {
-    return y == 0 ? appStyle.colors.card : initData.settings.getGradeColor(y);
+    return y == 0 ? style.colors.card : initData.settings.getGradeColor(y, style: style);
   }
 
   Widget leftTitleWidgets(double value, TitleMeta meta) {
@@ -210,7 +218,7 @@ class _GradeChartState extends State<GradeChart> {
     final isActive = value == currentValue;
 
     if (isActive) {
-      final gradeColor = getGradeColor(value);
+      final gradeColor = getGradeColor(value, style: style);
       return buildCircle(
         text: value.toStringAsFixed(0),
         bgColor: gradeColor.withAlpha(38),
@@ -220,8 +228,8 @@ class _GradeChartState extends State<GradeChart> {
 
     return buildCircle(
       text: value.toStringAsFixed(0),
-      bgColor: appStyle.colors.card,
-      textColor: appStyle.colors.textTertiary,
+      bgColor: style.colors.card,
+      textColor: style.colors.textTertiary,
     );
 
     // return Text(text, style: style, textAlign: TextAlign.left);
@@ -250,7 +258,7 @@ class _GradeChartState extends State<GradeChart> {
         },
         touchTooltipData: LineTouchTooltipData(
           tooltipMargin: 4,
-          getTooltipColor: (touchedSpot) => appStyle.colors.buttonSecondaryFill,
+          getTooltipColor: (touchedSpot) => style.colors.buttonSecondaryFill,
           tooltipBorderRadius: BorderRadius.circular(27),
           tooltipPadding: EdgeInsets.symmetric(vertical: 2, horizontal: 6),
           fitInsideHorizontally: true,
@@ -262,7 +270,7 @@ class _GradeChartState extends State<GradeChart> {
                 return null;
               }
               final spot = spots[touchedSpot.spotIndex];
-              final textStyle = appStyle.fonts.B_14SB.apply(
+              final textStyle = style.fonts.B_14SB.apply(
                 color: colorForY(spot.y),
               );
               return LineTooltipItem(spot.y.toStringAsFixed(2), textStyle);
@@ -364,11 +372,13 @@ class _GradeChartState extends State<GradeChart> {
 class GradeChartWithInteraction extends StatelessWidget {
   final List<GradeCacheModel> grades;
   final bool halfYearFallback;
+  final FirkaStyle? style;
 
   const GradeChartWithInteraction({
     super.key,
     required this.grades,
     this.halfYearFallback = true,
+    this.style,
   });
 
   @override
@@ -378,7 +388,11 @@ class GradeChartWithInteraction extends StatelessWidget {
       onPointerDown: (_) => ChartInteractionScope.of(context).value = true,
       onPointerUp: (_) => ChartInteractionScope.of(context).value = false,
       onPointerCancel: (_) => ChartInteractionScope.of(context).value = false,
-      child: GradeChart(grades: grades, halfYearFallback: halfYearFallback),
+      child: GradeChart(
+        grades: grades,
+        halfYearFallback: halfYearFallback,
+        style: style,
+      ),
     );
   }
 }

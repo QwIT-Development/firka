@@ -16,10 +16,15 @@ class TimeTableDayWidget extends StatelessWidget {
   final List<LessonCacheModel> events;
   final Future<void> Function()? onRefresh;
 
+  /// Renders from this style instead of the global one, so a preview can
+  /// show a theme the user has not applied.
+  final FirkaStyle? style;
+
   const TimeTableDayWidget(
     this.lessons,
     this.events, {
     this.onRefresh,
+    this.style,
     super.key,
   });
 
@@ -63,6 +68,7 @@ class TimeTableDayWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final style = this.style ?? appStyle;
     if (lessons.isEmpty) {
       return RefreshIndicator(
         onRefresh: onRefresh ?? () async {},
@@ -84,14 +90,14 @@ class TimeTableDayWidget extends StatelessWidget {
                   SizedBox(height: 12),
                   Text(
                     initData.l10n.tt_no_classes_l1,
-                    style: appStyle.fonts.B_16R.apply(
-                      color: appStyle.colors.textSecondary,
+                    style: style.fonts.B_16R.apply(
+                      color: style.colors.textSecondary,
                     ),
                   ),
                   Text(
                     initData.l10n.tt_no_classes_l2,
-                    style: appStyle.fonts.B_16R.apply(
-                      color: appStyle.colors.textSecondary,
+                    style: style.fonts.B_16R.apply(
+                      color: style.colors.textSecondary,
                     ),
                   ),
                   if (events.isNotEmpty)
@@ -99,8 +105,8 @@ class TimeTableDayWidget extends StatelessWidget {
                       (event) => Center(
                         child: Text(
                           simplifyEventName(event.name),
-                          style: appStyle.fonts.B_16R.apply(
-                            color: appStyle.colors.textSecondary,
+                          style: style.fonts.B_16R.apply(
+                            color: style.colors.textSecondary,
                           ),
                         ),
                       ),
@@ -117,12 +123,13 @@ class TimeTableDayWidget extends StatelessWidget {
     for (final event in events) {
       ttLessons.add(
         FirkaCard.single(
+          style: style,
           margin: EdgeInsets.zero,
           padding: EdgeInsets.all(16),
           child: Text(
             simplifyEventName(event.name),
-            style: appStyle.fonts.B_16R.apply(
-              color: appStyle.colors.textPrimary,
+            style: style.fonts.B_16R.apply(
+              color: style.colors.textPrimary,
             ),
           ),
         ),
@@ -142,6 +149,7 @@ class TimeTableDayWidget extends StatelessWidget {
         LessonWidget(
           initData,
           lesson,
+          style: this.style,
           active: timeNow().isBetween(
             i > 0 ? lessons[i - 1].end : lesson.start,
             lesson.end,
@@ -156,23 +164,24 @@ class TimeTableDayWidget extends StatelessWidget {
       var breakMins = nextLesson.start.difference(lesson.end).inMinutes;
       ttLessons.add(
         FirkaCard(
-          color: appStyle.colors.cardTranslucent,
+          style: style,
+          color: style.colors.cardTranslucent,
           margin: EdgeInsets.all(0),
           padding: EdgeInsets.symmetric(vertical: 11, horizontal: 16),
           shadow: false,
           left: [
             Text(
               initData.l10n.breakTxt,
-              style: appStyle.fonts.B_14SB.copyWith(
-                color: appStyle.colors.textSecondary,
+              style: style.fonts.B_14SB.copyWith(
+                color: style.colors.textSecondary,
               ),
             ),
           ],
           right: [
             Text(
               "$breakMins ${breakMins > 1 ? initData.l10n.starting_min_plural : initData.l10n.starting_min}",
-              style: appStyle.fonts.B_14R.copyWith(
-                color: appStyle.colors.textSecondary,
+              style: style.fonts.B_14R.copyWith(
+                color: style.colors.textSecondary,
               ),
             ),
           ],

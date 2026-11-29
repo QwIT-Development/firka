@@ -4,6 +4,7 @@ import "package:isar_community/isar.dart";
 import "package:firka/core/bloc/settings_cubit.dart";
 import "package:firka_common/core/grade_helper.dart" as grade_helper;
 import "package:firka_common/data/database.dart";
+import "package:firka_common/data/isar_writes.dart";
 import "package:firka_common/data/models/app_settings_model.dart";
 import "package:firka_common/data/models/token_model.dart";
 import "package:firka_common/ui/theme/style.dart";
@@ -32,6 +33,10 @@ class SilentlySettable<T> {
   final Setting<T> _setting;
 
   const SilentlySettable(this._repo, this._setting);
+
+  /// The typed key behind this accessor, so callers can identify the setting
+  /// (by [Setting.id]) without reaching for the registry entry separately.
+  Setting<T> get setting => _setting;
 
   T get value => _repo.get(_setting);
 
@@ -80,9 +85,7 @@ class SettingsRepository {
       case String v:
         row.valueString = v;
     }
-    await isar.writeTxn(() async {
-      await box.put(row);
-    });
+    await isarWrite(() => isar.writeTxn(() => box.put(row)));
 
     cubit?.notifyChanged();
   }
@@ -116,13 +119,14 @@ class SettingsRepository {
     );
   }
 
-  Color getGradeColor(num grade) {
+  Color getGradeColor(num grade, {FirkaStyle? style}) {
+    final colors = (style ?? appStyle).colors;
     return switch (roundGrade(grade)) {
-      2 => appStyle.colors.grade2,
-      3 => appStyle.colors.grade3,
-      4 => appStyle.colors.grade4,
-      5 => appStyle.colors.grade5,
-      _ => appStyle.colors.grade1,
+      2 => colors.grade2,
+      3 => colors.grade3,
+      4 => colors.grade4,
+      5 => colors.grade5,
+      _ => colors.grade1,
     };
   }
 
@@ -130,13 +134,15 @@ class SettingsRepository {
       box.getSync(_selectedAccountId)?.valueIndex ?? 0;
 
   Future<void> setSelectedAccountKey(int key) async {
-    await isar.writeTxn(() async {
-      await box.put(
-        AppSettingsModel()
-          ..id = _selectedAccountId
-          ..valueIndex = key,
-      );
-    });
+    await isarWrite(
+      () => isar.writeTxn(
+        () => box.put(
+          AppSettingsModel()
+            ..id = _selectedAccountId
+            ..valueIndex = key,
+        ),
+      ),
+    );
   }
 
   TokenModel? getSelectedToken() {

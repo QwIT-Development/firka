@@ -16,34 +16,40 @@ class OmissionBar extends StatelessWidget {
   /// When set, draws these segments instead of reading the Isar cache.
   final List<OmissionState?>? previewSegments;
 
-  const OmissionBar({super.key, this.previewSegments});
+  /// Renders from this style instead of the global one, so a preview can
+  /// show a theme the user has not applied.
+  final FirkaStyle? style;
 
-  static Color stateToColor(OmissionCacheModel? o) {
-    return stateColor(o?.state);
+  const OmissionBar({super.key, this.previewSegments, this.style});
+
+  static Color stateToColor(OmissionCacheModel? o, [FirkaStyle? style]) {
+    return stateColor(o?.state, style);
   }
 
-  static Color stateColor(OmissionState? state) {
+  static Color stateColor(OmissionState? state, [FirkaStyle? style]) {
+    final s = style ?? appStyle;
     if (state == null) {
-      return appStyle.colors.a15p;
+      return s.colors.a15p;
     }
     switch (state) {
       case OmissionState.excused:
-        return appStyle.colors.accent;
+        return s.colors.accent;
       case OmissionState.unexcused:
-        return appStyle.colors.errorAccent;
+        return s.colors.errorAccent;
       default:
-        return appStyle.colors.warningAccent;
+        return s.colors.warningAccent;
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final style = this.style ?? appStyle;
     DateTime now = timeNow();
     DateTime startOfTheYear = now.getFirstSchoolDay();
 
     late final List<Color> segmentColors;
     if (previewSegments != null) {
-      segmentColors = previewSegments!.map(stateColor).toList();
+      segmentColors = previewSegments!.map((s) => stateColor(s, style)).toList();
     } else {
       final dates = initData.client!.cache
           .getTimeTable()
@@ -58,12 +64,12 @@ class OmissionBar extends StatelessWidget {
           .groupList((o) => o.lesson.loadAndGet()!.start);
 
       segmentColors = dates
-          .map((i) => stateToColor(omittedDates[i]?.firstOrNull))
+          .map((i) => stateToColor(omittedDates[i]?.firstOrNull, style))
           .toList();
     }
 
     if (segmentColors.isEmpty) {
-      segmentColors.add(stateColor(null));
+      segmentColors.add(stateColor(null, style));
     }
 
     final bar = ClipRRect(
@@ -78,6 +84,7 @@ class OmissionBar extends StatelessWidget {
     );
 
     return FirkaCard.single(
+      style: style,
       margin: EdgeInsets.zero,
       padding: EdgeInsets.only(left: 16, right: 16, top: 16, bottom: 8),
       child: Column(
@@ -93,14 +100,14 @@ class OmissionBar extends StatelessWidget {
                 DateFormat.MMMM(
                   initData.l10n.localeName,
                 ).format(startOfTheYear).firstUpper(),
-                style: appStyle.fonts.B_14R.copyWith(
-                  color: appStyle.colors.textSecondary,
+                style: style.fonts.B_14R.copyWith(
+                  color: style.colors.textSecondary,
                 ),
               ),
               Text(
                 initData.l10n.now,
-                style: appStyle.fonts.B_14R.copyWith(
-                  color: appStyle.colors.textSecondary,
+                style: style.fonts.B_14R.copyWith(
+                  color: style.colors.textSecondary,
                 ),
               ),
             ],

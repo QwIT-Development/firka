@@ -25,40 +25,65 @@ import "package:flutter/material.dart";
 import "package:kreta_api/kreta_api.dart";
 import "package:majesticons_flutter/majesticons_flutter.dart";
 
+/// [style] is what the pages render with, so a theme can be shown without
+/// being applied. Callers that genuinely did apply it pass the global style.
 List<Widget> buildThemePreviewCarouselItems({
   required AppInitialization data,
   required ThemePreviewData preview,
+  required FirkaStyle style,
 }) {
   return [
     ThemePagePreview(
       data: data,
+      style: style,
       activeTab: ThemePreviewNavTab.home,
-      body: ThemePreviewHomeMain(data: data, preview: preview),
+      body: ThemePreviewHomeMain(data: data, preview: preview, style: style),
     ),
     ThemePagePreview(
       data: data,
+      style: style,
       activeTab: ThemePreviewNavTab.grades,
-      body: ThemePreviewHomeGrades(data: data, preview: preview),
+      body: ThemePreviewHomeGrades(data: data, preview: preview, style: style),
     ),
     ThemePagePreview(
       data: data,
+      style: style,
       activeTab: ThemePreviewNavTab.timetable,
-      body: ThemePreviewHomeTimetable(data: data, preview: preview),
+      body: ThemePreviewHomeTimetable(
+        data: data,
+        preview: preview,
+        style: style,
+      ),
     ),
     ThemePagePreview(
       data: data,
+      style: style,
       activeTab: ThemePreviewNavTab.timetable,
-      body: ThemePreviewHomeTimetableMonthly(data: data, preview: preview),
+      body: ThemePreviewHomeTimetableMonthly(
+        data: data,
+        preview: preview,
+        style: style,
+      ),
     ),
     ThemePagePreview(
       data: data,
+      style: style,
       activeTab: ThemePreviewNavTab.omissions,
-      body: ThemePreviewHomeOmissions(data: data, preview: preview),
+      body: ThemePreviewHomeOmissions(
+        data: data,
+        preview: preview,
+        style: style,
+      ),
     ),
     ThemePagePreview(
       data: data,
+      style: style,
       activeTab: ThemePreviewNavTab.grades,
-      body: ThemePreviewHomeGradesSubject(data: data, preview: preview),
+      body: ThemePreviewHomeGradesSubject(
+        data: data,
+        preview: preview,
+        style: style,
+      ),
     ),
   ];
 }
@@ -66,21 +91,29 @@ List<Widget> buildThemePreviewCarouselItems({
 class ThemePreviewHomeMain extends StatelessWidget {
   final AppInitialization data;
   final ThemePreviewData preview;
+  final FirkaStyle style;
 
   const ThemePreviewHomeMain({
     super.key,
     required this.data,
     required this.preview,
+    required this.style,
   });
 
   @override
   Widget build(BuildContext context) {
     final noticeBoardWidgets = <(Widget, DateTime)>[];
     for (final item in preview.messages) {
-      noticeBoardWidgets.add((InfoCard.messageItem(item), item.createdAt));
+      noticeBoardWidgets.add((
+        InfoCard.messageItem(item, style: style),
+        item.createdAt,
+      ));
     }
     for (final test in preview.tests) {
-      noticeBoardWidgets.add((InfoCard.test(test), test.createdAt));
+      noticeBoardWidgets.add((
+        InfoCard.test(test, style: style),
+        test.createdAt,
+      ));
     }
     noticeBoardWidgets.sort((a, b) => b.$2.difference(a.$2).inMilliseconds);
 
@@ -95,9 +128,10 @@ class ThemePreviewHomeMain extends StatelessWidget {
             preview.now,
             preview.student,
             preview.homeLessons,
+            style: style,
           ),
           const SizedBox(height: 48),
-          LessonSlider(preview.homeLessons, 0),
+          LessonSlider(preview.homeLessons, 0, style: style),
           const SizedBox(height: 24),
           ...noticeBoardWidgets
               .groupList((e) => e.$2)
@@ -109,8 +143,8 @@ class ThemePreviewHomeMain extends StatelessWidget {
                   children: [
                     Text(
                       e.key.format(data.l10n, FormatMode.main),
-                      style: appStyle.fonts.B_16R.apply(
-                        color: appStyle.colors.textSecondary,
+                      style: style.fonts.B_16R.apply(
+                        color: style.colors.textSecondary,
                       ),
                     ),
                     ...e.value.map((v) => v.$1),
@@ -127,11 +161,13 @@ class ThemePreviewHomeMain extends StatelessWidget {
 class ThemePreviewHomeGrades extends StatelessWidget {
   final AppInitialization data;
   final ThemePreviewData preview;
+  final FirkaStyle style;
 
   const ThemePreviewHomeGrades({
     super.key,
     required this.data,
     required this.preview,
+    required this.style,
   });
 
   @override
@@ -145,7 +181,12 @@ class ThemePreviewHomeGrades extends StatelessWidget {
         in preview.subjects.toList()
           ..sort((a, b) => a.name.compareTo(b.name))) {
       gradeCards.add(
-        GradeSmallCard(allGrades.getAverageBySubject(subject), null, subject),
+        GradeSmallCard(
+          allGrades.getAverageBySubject(subject),
+          null,
+          subject,
+          style: style,
+        ),
       );
     }
 
@@ -156,14 +197,20 @@ class ThemePreviewHomeGrades extends StatelessWidget {
         children: [
           Text(
             headingText(data.l10n.subjects),
-            style: appStyle.fonts.H_H2.apply(
-              color: appStyle.colors.textPrimary,
-            ),
+            style: style.fonts.H_H2.apply(color: style.colors.textPrimary),
           ),
           const SizedBox(height: 20),
-          GradeChart(grades: preview.chartGrades, plotRawValues: true),
+          GradeChart(
+            grades: preview.chartGrades,
+            plotRawValues: true,
+            style: style,
+          ),
           const SizedBox(height: 10),
-          GradeSummaryBar(grades: preview.chartGrades, l10n: data.l10n),
+          GradeSummaryBar(
+            grades: preview.chartGrades,
+            l10n: data.l10n,
+            style: style,
+          ),
           const SizedBox(height: 20),
           Expanded(
             child: ListView(
@@ -171,8 +218,8 @@ class ThemePreviewHomeGrades extends StatelessWidget {
               children: [
                 Text(
                   data.l10n.your_subjects,
-                  style: appStyle.fonts.H_14px.apply(
-                    color: appStyle.colors.textSecondary,
+                  style: style.fonts.H_14px.apply(
+                    color: style.colors.textSecondary,
                   ),
                 ),
                 const SizedBox(height: 16),
@@ -184,8 +231,8 @@ class ThemePreviewHomeGrades extends StatelessWidget {
                 const SizedBox(height: 16),
                 Text(
                   data.l10n.data,
-                  style: appStyle.fonts.B_16SB.apply(
-                    color: appStyle.colors.textSecondary,
+                  style: style.fonts.B_16SB.apply(
+                    color: style.colors.textSecondary,
                   ),
                 ),
                 const SizedBox(height: 16),
@@ -193,8 +240,8 @@ class ThemePreviewHomeGrades extends StatelessWidget {
                   left: [
                     Text(
                       data.l10n.subject_avg,
-                      style: appStyle.fonts.B_16SB.apply(
-                        color: appStyle.colors.textPrimary,
+                      style: style.fonts.B_16SB.apply(
+                        color: style.colors.textPrimary,
                       ),
                     ),
                   ],
@@ -202,13 +249,14 @@ class ThemePreviewHomeGrades extends StatelessWidget {
                     if (subjectAverage != null)
                       _avgPill(subjectAverage, filled: true),
                   ],
+                  style: style,
                 ),
                 FirkaCard(
                   left: [
                     Text(
                       data.l10n.subject_avg_rounded,
-                      style: appStyle.fonts.B_16SB.apply(
-                        color: appStyle.colors.textPrimary,
+                      style: style.fonts.B_16SB.apply(
+                        color: style.colors.textPrimary,
                       ),
                     ),
                   ],
@@ -216,6 +264,7 @@ class ThemePreviewHomeGrades extends StatelessWidget {
                     if (roundedSubjectAverage != null)
                       _avgPill(roundedSubjectAverage, filled: true),
                   ],
+                  style: style,
                 ),
               ],
             ),
@@ -236,7 +285,7 @@ class ThemePreviewHomeGrades extends StatelessWidget {
       child: Center(
         child: Text(
           value.toStringAsFixed(2),
-          style: appStyle.fonts.B_16R.apply(color: getGradeColor(value)),
+          style: style.fonts.B_16R.apply(color: getGradeColor(value)),
         ),
       ),
     );
@@ -246,11 +295,13 @@ class ThemePreviewHomeGrades extends StatelessWidget {
 class ThemePreviewHomeTimetable extends StatelessWidget {
   final AppInitialization data;
   final ThemePreviewData preview;
+  final FirkaStyle style;
 
   const ThemePreviewHomeTimetable({
     super.key,
     required this.data,
     required this.preview,
+    required this.style,
   });
 
   @override
@@ -265,7 +316,11 @@ class ThemePreviewHomeTimetable extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Expanded(
-              child: TimeTableDayWidget(preview.timetableLessons, const []),
+              child: TimeTableDayWidget(
+                preview.timetableLessons,
+                const [],
+                style: style,
+              ),
             ),
             Padding(
               padding: const EdgeInsets.only(bottom: 2),
@@ -279,6 +334,7 @@ class ThemePreviewHomeTimetable extends StatelessWidget {
                         () {},
                         d.isAtSameMomentAs(day),
                         d,
+                        style: style,
                       ),
                   ],
                 ),
@@ -297,8 +353,8 @@ class ThemePreviewHomeTimetable extends StatelessWidget {
                   children: [
                     Text(
                       headingText(data.l10n.timetable),
-                      style: appStyle.fonts.H_H2.apply(
-                        color: appStyle.colors.textPrimary,
+                      style: style.fonts.H_H2.apply(
+                        color: style.colors.textPrimary,
                       ),
                     ),
                     Row(
@@ -308,13 +364,13 @@ class ThemePreviewHomeTimetable extends StatelessWidget {
                           FirkaIconType.majesticons,
                           Majesticon.tableSolid,
                           size: 20,
-                          color: appStyle.colors.accent,
+                          color: style.colors.accent,
                         ),
                         FirkaIconWidget(
                           FirkaIconType.majesticons,
                           Majesticon.settingsCogSolid,
                           size: 20,
-                          color: appStyle.colors.accent,
+                          color: style.colors.accent,
                         ),
                       ],
                     ),
@@ -328,19 +384,19 @@ class ThemePreviewHomeTimetable extends StatelessWidget {
                       FirkaIconType.icons,
                       "dropdownLeft",
                       size: 24,
-                      color: appStyle.colors.accent,
+                      color: style.colors.accent,
                     ),
                     Text(
                       monday.format(data.l10n, FormatMode.yyyymmddwedd),
-                      style: appStyle.fonts.B_16R.apply(
-                        color: appStyle.colors.textPrimary,
+                      style: style.fonts.B_16R.apply(
+                        color: style.colors.textPrimary,
                       ),
                     ),
                     FirkaIconWidget(
                       FirkaIconType.icons,
                       "dropdownRight",
                       size: 24,
-                      color: appStyle.colors.accent,
+                      color: style.colors.accent,
                     ),
                   ],
                 ),
@@ -356,11 +412,13 @@ class ThemePreviewHomeTimetable extends StatelessWidget {
 class ThemePreviewHomeTimetableMonthly extends StatelessWidget {
   final AppInitialization data;
   final ThemePreviewData preview;
+  final FirkaStyle style;
 
   const ThemePreviewHomeTimetableMonthly({
     super.key,
     required this.data,
     required this.preview,
+    required this.style,
   });
 
   @override
@@ -397,42 +455,42 @@ class ThemePreviewHomeTimetableMonthly extends StatelessWidget {
         if (meta.omission != null) omissionCountMonth++;
       }
 
-      Color bodyBgColor = appStyle.colors.a15p;
+      Color bodyBgColor = style.colors.a15p;
       Widget body = const SizedBox();
-      final todayAccent = isToday ? appStyle.colors.textPrimaryLight : null;
+      final todayAccent = isToday ? style.colors.textPrimaryLight : null;
 
       if (meta.lessonCount > 0) {
         body = Center(
           child: Text(
             meta.lessonCount.toString(),
-            style: appStyle.fonts.H_16px.apply(
+            style: style.fonts.H_16px.apply(
               color:
                   (todayAccent ??
                           (meta.omission != null
-                              ? appStyle.colors.errorText
-                              : appStyle.colors.secondary))
+                              ? style.colors.errorText
+                              : style.colors.secondary))
                       .withAlpha(outOfRange ? 77 : 255),
             ),
           ),
         );
         if (meta.omission != null) {
-          bodyBgColor = appStyle.colors.error15p;
+          bodyBgColor = style.colors.error15p;
         }
       }
 
       if (isToday) {
-        bodyBgColor = appStyle.colors.accent;
+        bodyBgColor = style.colors.accent;
       }
       if (outOfRange) {
-        bodyBgColor = appStyle.colors.cardTranslucent;
+        bodyBgColor = style.colors.cardTranslucent;
       }
 
       final isWeekend = d.weekday > 5 && meta.lessonCount == 0;
       var textColor = isWeekend
-          ? appStyle.colors.errorText
+          ? style.colors.errorText
           : isToday
-          ? appStyle.colors.textPrimary
-          : appStyle.colors.textTertiary;
+          ? style.colors.textPrimary
+          : style.colors.textTertiary;
       if (outOfRange) {
         textColor = textColor.withAlpha(77);
       } else if (isWeekend) {
@@ -458,8 +516,9 @@ class ThemePreviewHomeTimetableMonthly extends StatelessWidget {
             const SizedBox(height: 4),
             Text(
               d.format(data.l10n, FormatMode.d),
-              style: (isToday ? appStyle.fonts.B_14SB : appStyle.fonts.B_14R)
-                  .apply(color: textColor),
+              style: (isToday ? style.fonts.B_14SB : style.fonts.B_14R).apply(
+                color: textColor,
+              ),
             ),
           ],
         ),
@@ -479,8 +538,8 @@ class ThemePreviewHomeTimetableMonthly extends StatelessWidget {
                   children: [
                     Text(
                       headingText(data.l10n.timetable),
-                      style: appStyle.fonts.H_H2.apply(
-                        color: appStyle.colors.textPrimary,
+                      style: style.fonts.H_H2.apply(
+                        color: style.colors.textPrimary,
                       ),
                     ),
                     Row(
@@ -490,13 +549,13 @@ class ThemePreviewHomeTimetableMonthly extends StatelessWidget {
                           FirkaIconType.majesticons,
                           Majesticon.tableSolid,
                           size: 20,
-                          color: appStyle.colors.accent,
+                          color: style.colors.accent,
                         ),
                         FirkaIconWidget(
                           FirkaIconType.majesticons,
                           Majesticon.settingsCogSolid,
                           size: 20,
-                          color: appStyle.colors.accent,
+                          color: style.colors.accent,
                         ),
                       ],
                     ),
@@ -510,19 +569,19 @@ class ThemePreviewHomeTimetableMonthly extends StatelessWidget {
                       FirkaIconType.icons,
                       "dropdownLeft",
                       size: 24,
-                      color: appStyle.colors.accent,
+                      color: style.colors.accent,
                     ),
                     Text(
                       now.format(data.l10n, FormatMode.yyyymmmm).toLowerCase(),
-                      style: appStyle.fonts.B_16R.apply(
-                        color: appStyle.colors.textPrimary,
+                      style: style.fonts.B_16R.apply(
+                        color: style.colors.textPrimary,
                       ),
                     ),
                     FirkaIconWidget(
                       FirkaIconType.icons,
                       "dropdownRight",
                       size: 24,
-                      color: appStyle.colors.accent,
+                      color: style.colors.accent,
                     ),
                   ],
                 ),
@@ -556,31 +615,34 @@ class ThemePreviewHomeTimetableMonthly extends StatelessWidget {
                   FirkaIconWidget(
                     FirkaIconType.majesticons,
                     Majesticon.clockSolid,
-                    color: appStyle.colors.accent,
+                    color: style.colors.accent,
                     size: 16,
                   ),
                   lessonCountMonth,
                   true,
+                  style: style,
                 ),
                 _PreviewStatusToast(
                   FirkaIconWidget(
                     FirkaIconType.majesticons,
                     Majesticon.editPen4Solid,
-                    color: appStyle.colors.accent,
+                    color: style.colors.accent,
                     size: 16,
                   ),
                   testCountMonth,
                   false,
+                  style: style,
                 ),
                 _PreviewStatusToast(
                   FirkaIconWidget(
                     FirkaIconType.majesticons,
                     Majesticon.timerLine,
-                    color: appStyle.colors.accent,
+                    color: style.colors.accent,
                     size: 16,
                   ),
                   omissionCountMonth,
                   false,
+                  style: style,
                 ),
               ],
             ),
@@ -595,8 +657,14 @@ class _PreviewStatusToast extends StatelessWidget {
   final FirkaIconWidget icon;
   final int count;
   final bool active;
+  final FirkaStyle style;
 
-  const _PreviewStatusToast(this.icon, this.count, this.active);
+  const _PreviewStatusToast(
+    this.icon,
+    this.count,
+    this.active, {
+    required this.style,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -605,8 +673,8 @@ class _PreviewStatusToast extends StatelessWidget {
       clipBehavior: Clip.antiAlias,
       decoration: ShapeDecoration(
         color: active
-            ? appStyle.colors.buttonSecondaryFill
-            : appStyle.colors.cardTranslucent,
+            ? style.colors.buttonSecondaryFill
+            : style.colors.cardTranslucent,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       ),
       child: Row(
@@ -615,10 +683,10 @@ class _PreviewStatusToast extends StatelessWidget {
           icon,
           Text(
             count.toString(),
-            style: appStyle.fonts.H_16px.apply(
+            style: style.fonts.H_16px.apply(
               color: active
-                  ? appStyle.colors.textPrimary
-                  : appStyle.colors.textSecondary,
+                  ? style.colors.textPrimary
+                  : style.colors.textSecondary,
             ),
           ),
         ],
@@ -630,11 +698,13 @@ class _PreviewStatusToast extends StatelessWidget {
 class ThemePreviewHomeOmissions extends StatelessWidget {
   final AppInitialization data;
   final ThemePreviewData preview;
+  final FirkaStyle style;
 
   const ThemePreviewHomeOmissions({
     super.key,
     required this.data,
     required this.preview,
+    required this.style,
   });
 
   @override
@@ -651,9 +721,7 @@ class ThemePreviewHomeOmissions extends StatelessWidget {
         children: [
           Text(
             headingText(data.l10n.omissions),
-            style: appStyle.fonts.H_H2.apply(
-              color: appStyle.colors.textPrimary,
-            ),
+            style: style.fonts.H_H2.apply(color: style.colors.textPrimary),
           ),
           const SizedBox(height: 20),
           Row(
@@ -661,6 +729,7 @@ class ThemePreviewHomeOmissions extends StatelessWidget {
             children: [
               Expanded(
                 child: FirkaCard.single(
+                  style: style,
                   padding: const EdgeInsets.symmetric(vertical: 16),
                   child: Column(
                     children: [
@@ -672,20 +741,20 @@ class ThemePreviewHomeOmissions extends StatelessWidget {
                             FirkaIconType.majesticonsLocal,
                             "checkSolid",
                             size: 12,
-                            color: appStyle.colors.accent,
+                            color: style.colors.accent,
                           ),
                           Text(
                             overallExcused.toString(),
-                            style: appStyle.fonts.H_18px.copyWith(
-                              color: appStyle.colors.textPrimary,
+                            style: style.fonts.H_18px.copyWith(
+                              color: style.colors.textPrimary,
                             ),
                           ),
                         ],
                       ),
                       Text(
                         data.l10n.omission_state_excused,
-                        style: appStyle.fonts.B_16R.copyWith(
-                          color: appStyle.colors.textSecondary,
+                        style: style.fonts.B_16R.copyWith(
+                          color: style.colors.textSecondary,
                         ),
                       ),
                     ],
@@ -694,6 +763,7 @@ class ThemePreviewHomeOmissions extends StatelessWidget {
               ),
               Expanded(
                 child: FirkaCard.single(
+                  style: style,
                   padding: const EdgeInsets.symmetric(vertical: 16),
                   child: Column(
                     children: [
@@ -705,20 +775,20 @@ class ThemePreviewHomeOmissions extends StatelessWidget {
                             FirkaIconType.majesticons,
                             Majesticon.timerSolid,
                             size: 12,
-                            color: appStyle.colors.warningAccent,
+                            color: style.colors.warningAccent,
                           ),
                           Text(
                             overallPending.toString(),
-                            style: appStyle.fonts.H_18px.copyWith(
-                              color: appStyle.colors.warningAccent,
+                            style: style.fonts.H_18px.copyWith(
+                              color: style.colors.warningAccent,
                             ),
                           ),
                         ],
                       ),
                       Text(
                         data.l10n.omission_state_pending,
-                        style: appStyle.fonts.B_16R.copyWith(
-                          color: appStyle.colors.textSecondary,
+                        style: style.fonts.B_16R.copyWith(
+                          color: style.colors.textSecondary,
                         ),
                       ),
                     ],
@@ -727,6 +797,7 @@ class ThemePreviewHomeOmissions extends StatelessWidget {
               ),
               Expanded(
                 child: FirkaCard.single(
+                  style: style,
                   padding: const EdgeInsets.symmetric(vertical: 16),
                   child: Column(
                     children: [
@@ -738,20 +809,20 @@ class ThemePreviewHomeOmissions extends StatelessWidget {
                             FirkaIconType.majesticons,
                             Majesticon.restrictedSolid,
                             size: 12,
-                            color: appStyle.colors.errorAccent,
+                            color: style.colors.errorAccent,
                           ),
                           Text(
                             overallUnexcused.toString(),
-                            style: appStyle.fonts.H_18px.copyWith(
-                              color: appStyle.colors.errorAccent,
+                            style: style.fonts.H_18px.copyWith(
+                              color: style.colors.errorAccent,
                             ),
                           ),
                         ],
                       ),
                       Text(
                         data.l10n.omission_state_unexcused,
-                        style: appStyle.fonts.B_16R.copyWith(
-                          color: appStyle.colors.textSecondary,
+                        style: style.fonts.B_16R.copyWith(
+                          color: style.colors.textSecondary,
                         ),
                       ),
                     ],
@@ -761,7 +832,10 @@ class ThemePreviewHomeOmissions extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 10),
-          OmissionBar(previewSegments: preview.omissionBarSegments),
+          OmissionBar(
+            previewSegments: preview.omissionBarSegments,
+            style: style,
+          ),
           const SizedBox(height: 20),
           Expanded(
             child: ListView(
@@ -769,8 +843,8 @@ class ThemePreviewHomeOmissions extends StatelessWidget {
               children: [
                 Text(
                   data.l10n.subjects,
-                  style: appStyle.fonts.B_16SB.copyWith(
-                    color: appStyle.colors.textPrimary,
+                  style: style.fonts.B_16SB.copyWith(
+                    color: style.colors.textPrimary,
                   ),
                 ),
                 const SizedBox(height: 10),
@@ -802,6 +876,7 @@ class ThemePreviewHomeOmissions extends StatelessWidget {
                           .length;
 
                       return FirkaCard.single(
+                        style: style,
                         height: 64,
                         margin: const EdgeInsets.only(bottom: 10),
                         padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -810,7 +885,7 @@ class ThemePreviewHomeOmissions extends StatelessWidget {
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
                             InfoCard.buildSubject(
-                              appStyle.colors.accent,
+                              style.colors.accent,
                               entry.key,
                             ),
                             Expanded(
@@ -821,8 +896,8 @@ class ThemePreviewHomeOmissions extends StatelessWidget {
                                 children: [
                                   Text(
                                     entry.key.name,
-                                    style: appStyle.fonts.B_16SB.copyWith(
-                                      color: appStyle.colors.textPrimary,
+                                    style: style.fonts.B_16SB.copyWith(
+                                      color: style.colors.textPrimary,
                                     ),
                                     overflow: TextOverflow.ellipsis,
                                   ),
@@ -833,12 +908,12 @@ class ThemePreviewHomeOmissions extends StatelessWidget {
                                         FirkaIconType.majesticonsLocal,
                                         "checkSolid",
                                         size: 12,
-                                        color: appStyle.colors.accent,
+                                        color: style.colors.accent,
                                       ),
                                       Text(
                                         excused.toString(),
-                                        style: appStyle.fonts.B_14R.copyWith(
-                                          color: appStyle.colors.textSecondary,
+                                        style: style.fonts.B_14R.copyWith(
+                                          color: style.colors.textSecondary,
                                         ),
                                       ),
                                       const SizedBox(width: 4),
@@ -846,12 +921,12 @@ class ThemePreviewHomeOmissions extends StatelessWidget {
                                         FirkaIconType.majesticons,
                                         Majesticon.timerSolid,
                                         size: 12,
-                                        color: appStyle.colors.warningAccent,
+                                        color: style.colors.warningAccent,
                                       ),
                                       Text(
                                         pending.toString(),
-                                        style: appStyle.fonts.B_14R.copyWith(
-                                          color: appStyle.colors.textSecondary,
+                                        style: style.fonts.B_14R.copyWith(
+                                          color: style.colors.textSecondary,
                                         ),
                                       ),
                                       const SizedBox(width: 4),
@@ -859,12 +934,12 @@ class ThemePreviewHomeOmissions extends StatelessWidget {
                                         FirkaIconType.majesticons,
                                         Majesticon.restrictedLine,
                                         size: 12,
-                                        color: appStyle.colors.errorAccent,
+                                        color: style.colors.errorAccent,
                                       ),
                                       Text(
                                         unexcused.toString(),
-                                        style: appStyle.fonts.B_14R.copyWith(
-                                          color: appStyle.colors.textSecondary,
+                                        style: style.fonts.B_14R.copyWith(
+                                          color: style.colors.textSecondary,
                                         ),
                                       ),
                                     ],
@@ -888,11 +963,13 @@ class ThemePreviewHomeOmissions extends StatelessWidget {
 class ThemePreviewHomeGradesSubject extends StatelessWidget {
   final AppInitialization data;
   final ThemePreviewData preview;
+  final FirkaStyle style;
 
   const ThemePreviewHomeGradesSubject({
     super.key,
     required this.data,
     required this.preview,
+    required this.style,
   });
 
   @override
@@ -901,7 +978,7 @@ class ThemePreviewHomeGradesSubject extends StatelessWidget {
     final subject = preview.subjectDetailSubject;
 
     return Container(
-      color: appStyle.colors.background,
+      color: style.colors.background,
       padding: const EdgeInsets.symmetric(horizontal: 20),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -916,15 +993,15 @@ class ThemePreviewHomeGradesSubject extends StatelessWidget {
                     child: FirkaIconWidget(
                       FirkaIconType.majesticons,
                       Majesticon.chevronLeftLine,
-                      color: appStyle.colors.textSecondary,
+                      color: style.colors.textSecondary,
                     ),
                   ),
                   Transform.translate(
                     offset: const Offset(-4, 0),
                     child: Text(
                       data.l10n.subjects,
-                      style: appStyle.fonts.B_16R.apply(
-                        color: appStyle.colors.textPrimary,
+                      style: style.fonts.B_16R.apply(
+                        color: style.colors.textPrimary,
                       ),
                     ),
                   ),
@@ -934,7 +1011,7 @@ class ThemePreviewHomeGradesSubject extends StatelessWidget {
                 FirkaIconType.majesticons,
                 Majesticon.menuSolid,
                 size: 20,
-                color: appStyle.colors.accent,
+                color: style.colors.accent,
               ),
             ],
           ),
@@ -948,34 +1025,34 @@ class ThemePreviewHomeGradesSubject extends StatelessWidget {
                   children: [
                     FilledCircle(
                       diameter: 36,
-                      color: appStyle.colors.a15p,
+                      color: style.colors.a15p,
                       child: ClassIconWidget(
                         subject: subject,
-                        color: appStyle.colors.accent,
+                        color: style.colors.accent,
                         size: 24,
                       ),
                     ),
                     const SizedBox(height: 16),
                     Text(
                       subject.name,
-                      style: appStyle.fonts.H_H2.apply(
-                        color: appStyle.colors.textPrimary,
+                      style: style.fonts.H_H2.apply(
+                        color: style.colors.textPrimary,
                       ),
                     ),
                     const SizedBox(height: 4),
                     Text(
                       preview.subjectDetailTeacher,
                       textAlign: TextAlign.center,
-                      style: appStyle.fonts.B_16R.apply(
-                        color: appStyle.colors.textSecondary,
+                      style: style.fonts.B_16R.apply(
+                        color: style.colors.textSecondary,
                       ),
                     ),
                   ],
                 ),
                 const SizedBox(height: 24),
-                GradeChart(grades: grades),
+                GradeChart(grades: grades, style: style),
                 const SizedBox(height: 10),
-                GradeSummaryBar(grades: grades, l10n: data.l10n),
+                GradeSummaryBar(grades: grades, l10n: data.l10n, style: style),
                 const SizedBox(height: 20),
                 ...grades
                     .groupList((e) => e.writtenAt)
@@ -987,12 +1064,16 @@ class ThemePreviewHomeGradesSubject extends StatelessWidget {
                         children: [
                           Text(
                             e.key.format(data.l10n, FormatMode.main),
-                            style: appStyle.fonts.B_16R.apply(
-                              color: appStyle.colors.textSecondary,
+                            style: style.fonts.B_16R.apply(
+                              color: style.colors.textSecondary,
                             ),
                           ),
                           ...e.value.map(
-                            (v) => InfoCard.gradeDesc(v, onTap: (_) {}),
+                            (v) => InfoCard.gradeDesc(
+                              v,
+                              onTap: (_) {},
+                              style: style,
+                            ),
                           ),
                           const SizedBox(height: 10),
                         ],

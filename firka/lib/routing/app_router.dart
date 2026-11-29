@@ -122,7 +122,16 @@ GoRouter createAppRouter() {
       GoRoute(
         path: '/theme',
         builder: (context, state) {
-          final args = state.extra as ThemeScreenArgs;
+          // go_router drops `extra` on a rebuild without one (a hot restart,
+          // or toggling the inspector), and there is no theme to show without
+          // it — fall back to the list rather than throwing a type error.
+          final args = state.extra;
+          if (args is! ThemeScreenArgs) {
+            return DefaultAssetBundle(
+              bundle: FirkaBundle(),
+              child: ThemesScreen(initData, key: state.pageKey),
+            );
+          }
           return DefaultAssetBundle(
             bundle: FirkaBundle(),
             child: ThemeScreen(initData, args, key: state.pageKey),

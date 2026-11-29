@@ -24,22 +24,19 @@ class AppLocalizationsDe extends AppLocalizations {
   String get title1 => 'Alles auf einen Blick';
 
   @override
-  String get subtitle1 =>
-      'Oben auf der Startseite findest du nützliche Informationen zu deinem Tag.';
+  String get subtitle1 => 'Oben auf der Startseite findest du nützliche Informationen zu deinem Tag.';
 
   @override
   String get title2 => 'Hier finden deine Fächer Platz';
 
   @override
-  String get subtitle2 =>
-      'Hier findest du Statistiken, bevorstehende Prüfungen und sogar deine Noten aus früheren Schuljahren.';
+  String get subtitle2 => 'Hier findest du Statistiken, bevorstehende Prüfungen und sogar deine Noten aus früheren Schuljahren.';
 
   @override
   String get title3 => 'Individuell anpassbarer Stundenplan';
 
   @override
-  String get subtitle3 =>
-      'Wähle auf der Stundenplanseite aus, was du sehen möchtest, und schalte Tests, Hausaufgaben, Pausen und Freistunden ein oder aus.';
+  String get subtitle3 => 'Wähle auf der Stundenplanseite aus, was du sehen möchtest, und schalte Tests, Hausaufgaben, Pausen und Freistunden ein oder aus.';
 
   @override
   String get title4 => 'Viele Extras, die du in Kreta niemals finden wirst';
@@ -52,6 +49,9 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get today => 'Heute';
+
+  @override
+  String get runningInDomainBrowser => 'Domain-Browser';
 
   @override
   String get tomorrow => 'Morgen';
@@ -87,8 +87,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get pairing => 'Koppel deine Uhr';
 
   @override
-  String get pairing_description =>
-      'Möchtest du diese Uhr mit der Firka App koppeln?\nNach der Kopplung kannst du deinen Stundenplan, neue Noten, Tests und Aufgaben einsehen.';
+  String get pairing_description => 'Möchtest du diese Uhr mit der Firka App koppeln?\nNach der Kopplung kannst du deinen Stundenplan, neue Noten, Tests und Aufgaben einsehen.';
 
   @override
   String get cancel => 'Abbrechen';
@@ -106,12 +105,16 @@ class AppLocalizationsDe extends AppLocalizations {
   String get beta_title => 'Firka - öffentliche Beta';
 
   @override
-  String get beta_body =>
-      'Die Anwendung befindet sich noch in der Entwicklung; einige Funktionen sind möglicherweise noch nicht fertiggestellt, funktionieren nicht richtig oder weisen Fehler auf.';
+  String get beta_body => 'Die Anwendung befindet sich noch in der Entwicklung; einige Funktionen sind möglicherweise noch nicht fertiggestellt, funktionieren nicht richtig oder weisen Fehler auf.';
 
   @override
   String good_morning(String p) {
     return 'Guten Morgen, $p!';
+  }
+
+  @override
+  String happy_birthday(String p) {
+    return 'Alles Gute zum Geburtstag, $p!';
   }
 
   @override
@@ -125,8 +128,7 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get suffering_almost_over_subtitle =>
-      'Du hast es fast geschafft. Pass weiterhin bei deinem Lehrer gut auf.';
+  String get suffering_almost_over_subtitle => 'Du hast es fast geschafft. Pass weiterhin bei deinem Lehrer gut auf.';
 
   @override
   String school_ending(String p) {
@@ -145,6 +147,26 @@ class AppLocalizationsDe extends AppLocalizations {
   String good_night(String p) {
     return 'Guten Abend, $p!';
   }
+
+  @override
+  String tests_tomorrow(String tests) {
+    return 'Du hast $tests Prüfungen';
+  }
+
+  @override
+  String get no_tests_tomorrow => 'Du hast morgen keine Prüfungen';
+
+  @override
+  String get get_ready => 'Entspann dich und mach dich bereit für morgen';
+
+  @override
+  String get homework => 'Hausaufgaben';
+
+  @override
+  String get mark_as_done => 'Als erledigt markieren';
+
+  @override
+  String get mark_as_not_done => 'Als unvollständig markieren';
 
   @override
   String get starting_soon => 'Deine erste Unterrichtstunde beginnt gleich!';
@@ -189,31 +211,100 @@ class AppLocalizationsDe extends AppLocalizations {
   String get class_n => 'Wöchentliche Stundenzahl';
 
   @override
+  String get grade_teacherName => 'Name des Lehrers: ';
+
+  @override
+  String get grade_strValue => 'Textbasierte Bewertung: ';
+
+  @override
+  String get no_grades => 'Du hast noch keine Noten für dieses Fach.';
+
+  @override
+  String get unknown_teacher => 'Unbekannter Lehrer';
+
+  @override
   String get tt_no_classes_l1 => 'Diese Woche hast du keinen Unterricht!';
 
   @override
   String get tt_no_classes_l2 => 'Yippee!';
 
   @override
+  String get tt_non_instructional_day => 'Unterrichtsfreier Schultag';
+
+  @override
+  String get tt_public_holiday => 'Feiertag';
+
+  @override
+  String get tt_spring_break => 'Frühlingsferien';
+
+  @override
+  String get tt_winter_break => 'Winterferien';
+
+  @override
+  String get tt_autumn_break => 'Herbstferien';
+
+  @override
+  String get tt_instructional_day => 'Unterrichtstag';
+
+  @override
+  String get tt_first_semester_end => 'Ende des ersten Semesters';
+
+  @override
+  String get tt_holiday => 'Ferien';
+
+  @override
+  String get tt_rest_day => 'Ruhetag';
+
+  @override
+  String get tt_first_instructional_day => 'Erster Schultag';
+
+  @override
+  String get tt_last_instructional_day => 'Letzter Schultag';
+
+  @override
+  String get tt_last_instructional_day_graduates => 'Letzter Schultag für die Absolventen';
+
+  @override
+  String get tt_full_day_trip => 'Ganztägiger Ausflug';
+
+  @override
+  String get tt_quarter_end => 'Quartalsende';
+
+  @override
+  String get tt_added => 'Eingetragen: ';
+
+  @override
   String get class_dismissed => 'Abgesagte Unterrichtsstunde';
 
   @override
-  String get catalog_lesson_btn => 'Catalog lesson';
+  String get catalog_lesson_btn => 'Óra naplózása';
 
   @override
-  String get catalog_lesson_title => 'Catalog lesson';
+  String get catalog_lesson_title => 'Óra naplózása';
 
   @override
-  String get catalog_lesson_topic_hint => 'Topic covered';
+  String get catalog_lesson_topic_hint => 'Az óra témája';
 
   @override
-  String get catalog_lesson_submit_btn => 'Save';
+  String get catalog_lesson_submit_btn => 'Mentés';
 
   @override
   String get class_substitution => 'Vertretung';
 
   @override
   String get lesson_subject => 'Thema der Stunde';
+
+  @override
+  String get view_subject_btn => 'Fach anzeigen';
+
+  @override
+  String get view_lesson_btn => 'Stunde anzeigen';
+
+  @override
+  String get view_day_btn => 'Tag anzeigen';
+
+  @override
+  String get date => 'Datum';
 
   @override
   String get tt_settings_toast => 'Stundenplan Einstellungen';
@@ -226,6 +317,12 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get tt_settings_toast_lesson_breaks => 'Pausen';
+
+  @override
+  String get tt_settings_toast_lesson_substitution => 'Vertretungen';
+
+  @override
+  String get tt_settings_toast_lesson_ab_timetable => 'Zweiwöchiger Stundenplan';
 
   @override
   String get a_week => 'A Woche';
@@ -249,6 +346,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get s_stats_for_nerds => 'Statistiken für Nerds';
 
   @override
+  String get s_beta_warning => 'Beta-Warnung';
+
+  @override
   String get s_settings => 'Einstellungen';
 
   @override
@@ -264,31 +364,29 @@ class AppLocalizationsDe extends AppLocalizations {
   String get s_ag_rounding => 'Standardmäßige Rundung';
 
   @override
-  String get s_shortened_timetable => 'Shortened timetable';
+  String get s_shortened_timetable => 'Rövidített órák';
 
   @override
-  String get s_shortened_timetable_enable => 'Enable shortened timetable';
+  String get s_shortened_timetable_enable => 'Rövidített órák engedélyezése';
 
   @override
-  String get s_shortened_timetable_start => 'Starts';
+  String get s_shortened_timetable_start => 'Kezdete';
 
   @override
-  String get s_shortened_timetable_end => 'Ends';
+  String get s_shortened_timetable_end => 'Vége';
 
   @override
-  String get s_shortened_timetable_no_lessons =>
-      'No lessons to show in the cache. Refresh the timetable and try again.';
+  String get s_shortened_timetable_no_lessons => 'Nincs megjeleníthető óra a gyorsítótárban. Frissítsd az órarendet, majd próbáld újra.';
 
   @override
-  String get s_shortened_timetable_reset => 'Reset to original times';
+  String get s_shortened_timetable_reset => 'Eredeti időpontok visszaállítása';
 
   @override
-  String get s_shortened_timetable_invalid_time =>
-      'The end must be after the start';
+  String get s_shortened_timetable_invalid_time => 'A végének a kezdete után kell lennie';
 
   @override
   String s_shortened_timetable_lesson(int n) {
-    return 'Lesson $n';
+    return '$n. óra';
   }
 
   @override
@@ -313,7 +411,22 @@ class AppLocalizationsDe extends AppLocalizations {
   String get s_ag_navbar => 'Navigationsleiste';
 
   @override
+  String get s_ag_navbar_desc => 'Wähle aus, was in der Navigationsleiste angezeigt werden soll, und ordne die Elemente an. Die übrigen Seiten sind über die Schaltfläche „Mehr“ erreichbar. Du kannst maximal 4 Seiten festlegen.';
+
+  @override
+  String get s_ag_navbar_home => 'Startseite';
+
+  @override
+  String get s_ag_navbar_visible => 'Erscheint';
+
+  @override
+  String get s_ag_navbar_hidden => 'Versteckt';
+
+  @override
   String get s_ag_left_handed_mode => 'Linkshänder Modus';
+
+  @override
+  String get s_ag_privacy_ever_declined => 'Datenschutz zuvor abgelehnt';
 
   @override
   String get s_ag_language_header => 'Sprache';
@@ -343,12 +456,13 @@ class AppLocalizationsDe extends AppLocalizations {
   String get s_ci_icon_header => 'App Symbol';
 
   @override
-  String get s_ci_warning_header =>
-      '[!] Im Debug-Modus funktioniert das Ändern des Symbols nicht';
+  String get s_ci_restart_notice => 'Bei manchen Launchern erscheint das neue Symbol erst, wenn die App neu geöffnet wird.';
 
   @override
-  String get s_ci_icon_subtitle =>
-      'Such dir ein hübsches App-Symbol aus, wenn du das grüne satt hast.';
+  String get s_ci_warning_header => '[!] Im Debug-Modus funktioniert das Ändern des Symbols nicht';
+
+  @override
+  String get s_ci_icon_subtitle => 'Such dir ein hübsches App-Symbol aus, wenn du das grüne satt hast.';
 
   @override
   String get s_ci_icon_g1 => 'Catboy domain';
@@ -388,6 +502,171 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get s_c_theme_dark => 'Dunkel';
+
+  @override
+  String get s_c_tab_appearance => 'App-Design';
+
+  @override
+  String get s_c_tab_subjects => 'Fächer';
+
+  @override
+  String get s_c_tab_fonts => 'Schriftarten';
+
+  @override
+  String get s_c_my_themes => 'Meine Themes';
+
+  @override
+  String get s_c_manage_subjects => 'Fächer verwalten';
+
+  @override
+  String get s_c_change_app_icon => 'App-Icon ändern';
+
+  @override
+  String get s_c_colors_header => 'Farben';
+
+  @override
+  String get s_c_grade_colors_header => 'Notenfarben';
+
+  @override
+  String get s_c_colors_theme_header => 'Színek & téma';
+
+  @override
+  String get s_c_slot_accent => 'Accent';
+
+  @override
+  String get s_c_slot_background => 'Háttér';
+
+  @override
+  String get s_c_slot_cards => 'Kártyák';
+
+  @override
+  String get s_c_slot_buttons => 'Gombok';
+
+  @override
+  String get s_c_mode_both => 'Mindkettő';
+
+  @override
+  String get s_c_slot_secondary => 'Másodlagos';
+
+  @override
+  String get s_c_slot_text => 'Szöveg';
+
+  @override
+  String get s_c_slot_text_secondary => 'Másodlagos szöveg';
+
+  @override
+  String get s_c_slot_text_tertiary => 'Harmadlagos szöveg';
+
+  @override
+  String get s_c_slot_shadow => 'Árnyék';
+
+  @override
+  String get s_c_slot_success => 'Siker';
+
+  @override
+  String get s_c_slot_warning => 'Figyelmeztetés';
+
+  @override
+  String get s_c_slot_warning_text => 'Figyelmeztető szöveg';
+
+  @override
+  String get s_c_slot_warning_card => 'Figyelmeztető kártya';
+
+  @override
+  String get s_c_slot_error => 'Hiba';
+
+  @override
+  String get s_c_slot_error_text => 'Hiba szöveg';
+
+  @override
+  String get s_c_slot_error_card => 'Hiba kártya';
+
+  @override
+  String get s_c_title_style_header => 'Titelstil';
+
+  @override
+  String get s_c_title_weight_header => 'Titelstärke';
+
+  @override
+  String get s_c_title_weight_subtitle => 'Wird nicht von allen Schriftarten unterstützt';
+
+  @override
+  String get s_c_title_weight_thin => 'Dünn';
+
+  @override
+  String get s_c_title_weight_thick => 'Fett';
+
+  @override
+  String get s_c_capitalization_header => 'Groß-/Kleinschreibung';
+
+  @override
+  String get s_c_capitalization_lower => 'kleinbuchstaben';
+
+  @override
+  String get s_c_capitalization_normal => 'Normal';
+
+  @override
+  String get s_c_capitalization_upper => 'GROSSBUCHSTABEN';
+
+  @override
+  String get s_c_change => 'Ändern';
+
+  @override
+  String get s_c_customize => 'Anpassen';
+
+  @override
+  String get s_c_themes_current => 'Aktuell';
+
+  @override
+  String get s_c_themes_own => 'Eigene';
+
+  @override
+  String get s_c_themes_downloaded => 'Heruntergeladen';
+
+  @override
+  String get s_c_themes_share_current => 'Aktuelles Theme teilen';
+
+  @override
+  String get s_c_themes_create_new => 'Neues Theme erstellen';
+
+  @override
+  String get s_c_themes_import => 'Theme importieren';
+
+  @override
+  String get s_c_themes_use => 'Verwenden';
+
+  @override
+  String get s_c_themes_continue => 'Weiter';
+
+  @override
+  String get s_c_themes_own_label => 'Eigenes Theme';
+
+  @override
+  String get s_c_themes_imported_label => 'Importiertes Theme';
+
+  @override
+  String get s_c_themes_builtin_label => 'Integriertes Theme';
+
+  @override
+  String get s_c_themes_builtin_name => 'Standard';
+
+  @override
+  String get s_c_themes_create_title => 'Neues Theme erstellen';
+
+  @override
+  String get s_c_themes_create_subtitle => 'Gib einen Namen für das Theme ein';
+
+  @override
+  String get s_c_themes_create_placeholder => 'Themename';
+
+  @override
+  String get s_c_themes_delete_title => 'Theme löschen';
+
+  @override
+  String get s_c_themes_delete_subtitle => 'Möchtest du dieses Theme wirklich löschen? Diese Aktion kann rückgängig gemacht werden.';
+
+  @override
+  String get s_c_themes_delete_confirm => 'Löschen';
 
   @override
   String get s_ci_child_protection => 'Kinderschutz';
@@ -531,23 +810,91 @@ class AppLocalizationsDe extends AppLocalizations {
   String get ic_xmas3 => 'FirWeihnachten';
 
   @override
-  String get wear_phone_unpaired =>
-      'Deine Uhr ist nicht mit deinem Handy gekoppelt!';
+  String get s_your_account => 'Dein Konto';
 
   @override
-  String get wear_phone_disconnected =>
-      'Deine Uhr ist nicht mit deinem Handy verbunden!';
+  String get s_acc_kreta => 'eKRÉTA Konto';
 
   @override
-  String get wear_pairing_request_sent =>
-      'Die Kopplung läuft, öffne die App auf deinem Smartphone';
+  String get s_acc_accounts => 'Fiókok';
 
   @override
-  String get wear_pairing_check_phone =>
-      'Setze die Kopplung auf deinem Smartphone fort';
+  String get s_neptun_title => 'ELTE Neptun';
+
+  @override
+  String get s_neptun_user_hint => 'Azonosító (pl. abc123)';
+
+  @override
+  String get s_neptun_password_hint => 'Jelszó';
+
+  @override
+  String get s_neptun_totp_code_hint => 'Add meg a 6-jegyős kódot';
+
+  @override
+  String get s_neptun_code_by_email => 'e-mailben elküldve';
+
+  @override
+  String get s_neptun_confirm_code => 'Kód megerősítése';
+
+  @override
+  String get s_neptun_login_btn => 'Bejelentkezés';
+
+  @override
+  String get s_neptun_seed_hint => 'Hitelesítő kulcs (opcionális)';
+
+  @override
+  String get s_neptun_seed_help => 'Add meg a 2FA hitelesítőd titkos kulcsát. NEM a 6 jegyű kódot.';
+
+  @override
+  String get s_neptun_login_with_elte => 'Bejelentkezés ELTE Neptunnal';
+
+  @override
+  String get s_neptun_seed_failed => 'A 2FA automatikus kódgenerálás sikertelen — ellenőrizd a hitelesítő kulcsot.';
+
+  @override
+  String get s_neptun_2fa_rejected => 'A 2FA kódot elutasította a rendszer — ha a kód helyes, indítsd újra a bejelentkezést és adj meg egy friss kódot.';
+
+  @override
+  String get s_neptun_login_failed => 'Bejelentkezés sikertelen';
+
+  @override
+  String get s_acc_add => 'Neues Konto hinzufügen';
+
+  @override
+  String get s_acc_add_teacher => 'Új tanárfiók hozzáadása';
+
+  @override
+  String get s_acc_logout => 'Abmelden';
+
+  @override
+  String get close => 'Schließen';
+
+  @override
+  String get s_about => 'Über die App';
+
+  @override
+  String get licensesLabel => 'Lizenzen';
+
+  @override
+  String get licenseDescription => 'Lizenzen für die von der Applikation verwendeten externen Bibliotheken';
+
+  @override
+  String get wear_phone_unpaired => 'Deine Uhr ist nicht mit deinem Handy gekoppelt!';
+
+  @override
+  String get wear_phone_disconnected => 'Deine Uhr ist nicht mit deinem Handy verbunden!';
+
+  @override
+  String get wear_pairing_request_sent => 'Die Kopplung läuft, öffne die App auf deinem Smartphone';
+
+  @override
+  String get wear_pairing_check_phone => 'Setze die Kopplung auf deinem Smartphone fort';
 
   @override
   String get wear_try_again => 'Erneut versuchen';
+
+  @override
+  String get copied => 'Kopiert';
 
   @override
   String get breakTxt => 'Pause';
@@ -575,188 +922,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String wearTitle(num n) {
     return '$n. Stunde';
   }
-
-  @override
-  String get licensesLabel => 'Lizenzen';
-
-  @override
-  String get licenseDescription =>
-      'Lizenzen für die von der Applikation verwendeten externen Bibliotheken';
-
-  @override
-  String get view_subject_btn => 'Fach anzeigen';
-
-  @override
-  String get date => 'Datum';
-
-  @override
-  String get tt_settings_toast_lesson_substitution => 'Vertretungen';
-
-  @override
-  String get tt_settings_toast_lesson_ab_timetable =>
-      'Zweiwöchiger Stundenplan';
-
-  @override
-  String get s_ag_navbar_desc =>
-      'Wähle aus, was in der Navigationsleiste angezeigt werden soll, und ordne die Elemente an. Die übrigen Seiten sind über die Schaltfläche „Mehr“ erreichbar. Du kannst maximal 4 Seiten festlegen.';
-
-  @override
-  String get s_ag_navbar_home => 'Startseite';
-
-  @override
-  String get s_ag_navbar_visible => 'Erscheint';
-
-  @override
-  String happy_birthday(String p) {
-    return 'Alles Gute zum Geburtstag, $p!';
-  }
-
-  @override
-  String tests_tomorrow(String tests) {
-    return 'Du hast $tests Prüfungen';
-  }
-
-  @override
-  String get no_tests_tomorrow => 'Du hast morgen keine Prüfungen';
-
-  @override
-  String get get_ready => 'Entspann dich und mach dich bereit für morgen';
-
-  @override
-  String get homework => 'Hausaufgaben';
-
-  @override
-  String get mark_as_done => 'Als erledigt markieren';
-
-  @override
-  String get mark_as_not_done => 'Als unvollständig markieren';
-
-  @override
-  String get grade_teacherName => 'Name des Lehrers: ';
-
-  @override
-  String get grade_strValue => 'Textbasierte Bewertung: ';
-
-  @override
-  String get no_grades => 'Du hast noch keine Noten für dieses Fach.';
-
-  @override
-  String get unknown_teacher => 'Unbekannter Lehrer';
-
-  @override
-  String get tt_added => 'Eingetragen: ';
-
-  @override
-  String get view_lesson_btn => 'Stunde anzeigen';
-
-  @override
-  String get s_ag_navbar_hidden => 'Versteckt';
-
-  @override
-  String get s_your_account => 'Dein Konto';
-
-  @override
-  String get s_acc_kreta => 'eKRÉTA Konto';
-
-  @override
-  String get s_acc_accounts => 'Accounts';
-
-  @override
-  String get s_neptun_title => 'ELTE Neptun';
-
-  @override
-  String get s_neptun_user_hint => 'ID (e.g. abc123)';
-
-  @override
-  String get s_neptun_password_hint => 'Password';
-
-  @override
-  String get s_neptun_totp_code_hint => 'Enter the 6-digit code';
-
-  @override
-  String get s_neptun_code_by_email => 'code sent by e-mail';
-
-  @override
-  String get s_neptun_confirm_code => 'Confirm code';
-
-  @override
-  String get s_neptun_login_btn => 'Log in';
-
-  @override
-  String get s_neptun_seed_hint => 'Authenticator key (optional)';
-
-  @override
-  String get s_neptun_seed_help =>
-      'Enter your 2FA authenticator\'s secret key. NOT the 6 digit code.';
-
-  @override
-  String get s_neptun_login_with_elte => 'Log in with ELTE Neptun';
-
-  @override
-  String get s_neptun_seed_failed =>
-      'Automatic 2FA code generation failed — check your authenticator key.';
-
-  @override
-  String get s_neptun_2fa_rejected =>
-      '2FA code rejected — if the code is correct, restart the login and enter a fresh code.';
-
-  @override
-  String get s_neptun_login_failed => 'Login failed';
-
-  @override
-  String get s_acc_add => 'Neues Konto hinzufügen';
-
-  @override
-  String get s_acc_add_teacher => 'Add new teacher account';
-
-  @override
-  String get s_acc_logout => 'Abmelden';
-
-  @override
-  String get close => 'Schließen';
-
-  @override
-  String get tt_non_instructional_day => 'Unterrichtsfreier Schultag';
-
-  @override
-  String get tt_public_holiday => 'Feiertag';
-
-  @override
-  String get tt_spring_break => 'Frühlingsferien';
-
-  @override
-  String get tt_winter_break => 'Winterferien';
-
-  @override
-  String get tt_autumn_break => 'Herbstferien';
-
-  @override
-  String get tt_instructional_day => 'Unterrichtstag';
-
-  @override
-  String get tt_first_semester_end => 'Ende des ersten Semesters';
-
-  @override
-  String get tt_holiday => 'Ferien';
-
-  @override
-  String get tt_rest_day => 'Ruhetag';
-
-  @override
-  String get tt_first_instructional_day => 'Erster Schultag';
-
-  @override
-  String get tt_last_instructional_day => 'Letzter Schultag';
-
-  @override
-  String get tt_last_instructional_day_graduates =>
-      'Letzter Schultag für die Absolventen';
-
-  @override
-  String get tt_full_day_trip => 'Ganztägiger Ausflug';
-
-  @override
-  String get tt_quarter_end => 'Quartalsende';
 
   @override
   String lessons_tomorrow(String lessons) {
@@ -796,8 +961,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get s_n_morning => 'Morgendliche Benachrichtigung';
 
   @override
-  String get s_n_morning_time =>
-      'Zeitpunkt der Benachrichtigung vor Schulbeginn';
+  String get s_n_morning_time => 'Zeitpunkt der Benachrichtigung vor Schulbeginn';
 
   @override
   String get s_n_live_activity => 'Live Aktivität';
@@ -812,14 +976,19 @@ class AppLocalizationsDe extends AppLocalizations {
   String get s_wear_os_support => 'Wear OS Unterstützung';
 
   @override
+  String get s_extras => 'Extras';
+
+  @override
+  String get s_other => 'Sonstiges';
+
+  @override
   String get wearSyncNotificationTitle => 'Mit Uhr synchronisieren';
 
   @override
   String get wearSyncNotificationText => 'Daten mit Uhr synchronisieren';
 
   @override
-  String get wear_sync_with_phone =>
-      'Öffne die Smartphone App, um die Synchronisierung durchzuführen';
+  String get wear_sync_with_phone => 'Öffne die Smartphone App, um die Synchronisierung durchzuführen';
 
   @override
   String get wear_syncing => 'Synchronisieren...';
@@ -828,77 +997,64 @@ class AppLocalizationsDe extends AppLocalizations {
   String get la_privacy_header => 'Datenschutzerklärung für Live Aktivität';
 
   @override
-  String get la_privacy_intro =>
-      'Um die Funktion „Live Aktivität“ nutzen zu können, müssen wir bestimmte Daten speichern und verarbeiten. Bitte lies dir die folgenden Informationen sorgfältig durch.';
+  String get la_privacy_intro => 'Um die Funktion „Live Aktivität“ nutzen zu können, müssen wir bestimmte Daten speichern und verarbeiten. Bitte lies dir die folgenden Informationen sorgfältig durch.';
 
   @override
   String get la_privacy_section1_title => 'Welche Daten speichern wir?';
 
   @override
-  String get la_privacy_section1_body =>
-      'Für den Betrieb von Live Aktivität speichern wir die folgenden Daten zusammen mit deiner Gerätekennung:\n\n• Gerätekennung (UUID)\n• Gerätetoken\n• Live-Aktivität-Push-Token\n• APNs-Push-Token\n• Geräte-Hash\n• Spracheinstellung\n• Glockenverzögerung\n\nDeine Stundenplandaten (Tabelle „lessons“) enthalten Folgendes:\n• Fach und Uhrzeit der Unterrichtsstunde\n• Name des Lehrers\n• Name des Raums\n• Nummer der Unterrichtsstunde\n• Thema der Unterrichtsstunde\n• Daten zur Vertretung\n• Kennzeichnung einer ausgefallenen Unterrichtsstunde\n\nDie zeitgesteuerten Benachrichtigungen (Tabelle „scheduled_notifications“) enthalten Folgendes:\n• ID\n• Geräte-ID\n• Zeitpunkt der Benachrichtigung\n• Status und Zeitpunkt der Übermittlung\n• Erstellungs- und Aktualisierungszeitpunkt';
+  String get la_privacy_section1_body => 'Für den Betrieb von Live Aktivität speichern wir die folgenden Daten zusammen mit deiner Gerätekennung:\n\n• Gerätekennung (UUID)\n• Gerätetoken\n• Live-Aktivität-Push-Token\n• APNs-Push-Token\n• Geräte-Hash\n• Spracheinstellung\n• Glockenverzögerung\n\nDeine Stundenplandaten (Tabelle „lessons“) enthalten Folgendes:\n• Fach und Uhrzeit der Unterrichtsstunde\n• Name des Lehrers\n• Name des Raums\n• Nummer der Unterrichtsstunde\n• Thema der Unterrichtsstunde\n• Daten zur Vertretung\n• Kennzeichnung einer ausgefallenen Unterrichtsstunde\n\nDie zeitgesteuerten Benachrichtigungen (Tabelle „scheduled_notifications“) enthalten Folgendes:\n• ID\n• Geräte-ID\n• Zeitpunkt der Benachrichtigung\n• Status und Zeitpunkt der Übermittlung\n• Erstellungs- und Aktualisierungszeitpunkt';
 
   @override
   String get la_privacy_section2_title => 'Wie schützen wir deine Daten?';
 
   @override
-  String get la_privacy_section2_body =>
-      'Wir nehmen die Sicherheit deiner Daten ernst:\n\n• Alle Daten in den Tabellen „Geräte“ und „Stunden“ sind verschlüsselt\n• Die Daten werden auf einem sicheren Server gespeichert\n• Wir speichern die Daten nur so lange, wie es erforderlich ist';
+  String get la_privacy_section2_body => 'Wir nehmen die Sicherheit deiner Daten ernst:\n\n• Alle Daten in den Tabellen „Geräte“ und „Stunden“ sind verschlüsselt\n• Die Daten werden auf einem sicheren Server gespeichert\n• Wir speichern die Daten nur so lange, wie es erforderlich ist';
 
   @override
   String get la_privacy_section3_title => 'Wie lange speichern wir die Daten?';
 
   @override
-  String get la_privacy_section3_body =>
-      'Die Speicherung der Daten ist auf einen minimalen Zeitraum beschränkt:\n\n• Live-Aktivität-Push-Token: Wird so lange gespeichert, wie du an diesem Tag Stunden hast (einschließlich des Zeitraums von zwei Stunden vor der ersten Stunde). Wenn du keine Stunden mehr hast, wird der Wert auf Null gesetzt.\n\n• Stundenplan-Daten: Sie werden nur für die Dauer der Stunden gespeichert und anschließend automatisch gelöscht. Am Freitag nach der letzten Stunde ist die Tabelle mit dem Stundenplan vollständig leer.\n\n• Gerätedaten (Token, Identifikatoren): Sie werden so lange gespeichert, wie die Live-Aktivität-Funktion aktiviert ist. Beim Deaktivieren der Funktion werden diese Daten sofort gelöscht.';
+  String get la_privacy_section3_body => 'Die Speicherung der Daten ist auf einen minimalen Zeitraum beschränkt:\n\n• Live-Aktivität-Push-Token: Wird so lange gespeichert, wie du an diesem Tag Stunden hast (einschließlich des Zeitraums von zwei Stunden vor der ersten Stunde). Wenn du keine Stunden mehr hast, wird der Wert auf Null gesetzt.\n\n• Stundenplan-Daten: Sie werden nur für die Dauer der Stunden gespeichert und anschließend automatisch gelöscht. Am Freitag nach der letzten Stunde ist die Tabelle mit dem Stundenplan vollständig leer.\n\n• Gerätedaten (Token, Identifikatoren): Sie werden so lange gespeichert, wie die Live-Aktivität-Funktion aktiviert ist. Beim Deaktivieren der Funktion werden diese Daten sofort gelöscht.';
 
   @override
   String get la_privacy_section4_title => 'Wofür verwenden wir die Daten?';
 
   @override
-  String get la_privacy_section4_body =>
-      'Wir verwenden die Daten ausschließlich für den Betrieb der Live-Aktivität-Funktion:\n\n• Anzeige des Live-Stundenplans auf dem Sperrbildschirm\n• Versand von Push-Benachrichtigungen bei Stundenwechseln\n• Synchronisierung des Stundenplans auf deinem Gerät\n• Sicherstellung der Zustellung der Benachrichtigungen am Montagmorgen auch nach der wöchentlichen Datenbankbereinigung\n\nWir geben deine Daten nicht an Dritte weiter und verwenden sie nicht für Marketingzwecke.';
+  String get la_privacy_section4_body => 'Wir verwenden die Daten ausschließlich für den Betrieb der Live-Aktivität-Funktion:\n\n• Anzeige des Live-Stundenplans auf dem Sperrbildschirm\n• Versand von Push-Benachrichtigungen bei Stundenwechseln\n• Synchronisierung des Stundenplans auf deinem Gerät\n• Sicherstellung der Zustellung der Benachrichtigungen am Montagmorgen auch nach der wöchentlichen Datenbankbereinigung\n\nWir geben deine Daten nicht an Dritte weiter und verwenden sie nicht für Marketingzwecke.';
 
   @override
   String get la_privacy_section5_title => 'Deine Rechte';
 
   @override
-  String get la_privacy_section5_body =>
-      'Gemäß der DSGVO stehen dir folgende Rechte zu:\n\n• Recht auf Auskunft: Die Art der gespeicherten Daten kannst du in dieser Datenschutzerklärung einsehen.\n• Recht auf Löschung: Durch das Deaktivieren der Live-Aktivität-Funktion werden alle mit dieser Funktion verbundenen Daten (Geräte-IDs, Stundenplan) sofort und endgültig von unseren Servern gelöscht.\n• Recht auf Berichtigung: Die Änderung der Stundenplandaten erfolgt im Kréta-System durch die dazu berechtigten Personen (z. B. Lehrkräfte).\n• Widerspruchsrecht: Du kannst der Datenverarbeitung jederzeit widersprechen, indem du die Live-Aktivität-Funktion deaktivierst.';
+  String get la_privacy_section5_body => 'Gemäß der DSGVO stehen dir folgende Rechte zu:\n\n• Recht auf Auskunft: Die Art der gespeicherten Daten kannst du in dieser Datenschutzerklärung einsehen.\n• Recht auf Löschung: Durch das Deaktivieren der Live-Aktivität-Funktion werden alle mit dieser Funktion verbundenen Daten (Geräte-IDs, Stundenplan) sofort und endgültig von unseren Servern gelöscht.\n• Recht auf Berichtigung: Die Änderung der Stundenplandaten erfolgt im Kréta-System durch die dazu berechtigten Personen (z. B. Lehrkräfte).\n• Widerspruchsrecht: Du kannst der Datenverarbeitung jederzeit widersprechen, indem du die Live-Aktivität-Funktion deaktivierst.';
 
   @override
-  String get la_privacy_footer =>
-      'Letzte Aktualisierung der Datenschutzerklärung: November 2025';
+  String get la_privacy_footer => 'Letzte Aktualisierung der Datenschutzerklärung: November 2025';
 
   @override
-  String get la_privacy_contact =>
-      'Hast du eine Frage? Schreib uns an support@firka.app.';
+  String get la_privacy_contact => 'Hast du eine Frage? Schreib uns an support@firka.app.';
 
   @override
-  String get la_privacy_summary1 =>
-      'Gerätetoken, Live-Aktivität-Token, Stundenplandaten';
+  String get la_privacy_summary1 => 'Gerätetoken, Live-Aktivität-Token, Stundenplandaten';
 
   @override
-  String get la_privacy_summary2 =>
-      'Verschlüsselte Speicherung, sichere Server';
+  String get la_privacy_summary2 => 'Verschlüsselte Speicherung, sichere Server';
 
   @override
-  String get la_privacy_summary3 =>
-      'Die Daten werden automatisch gelöscht, sobald sie nicht mehr benötigt werden';
+  String get la_privacy_summary3 => 'Die Daten werden automatisch gelöscht, sobald sie nicht mehr benötigt werden';
 
   @override
   String get la_title => 'Live Aktivität';
 
   @override
-  String get la_subtitle =>
-      'Live-Anzeige des Stundenplans auf dem Sperrbildschirm des Geräts';
+  String get la_subtitle => 'Live-Anzeige des Stundenplans auf dem Sperrbildschirm des Geräts';
 
   @override
   String get la_privacy_title => 'Datenschutzerklärung';
 
   @override
-  String get la_privacy_required =>
-      'Um Live Aktivität nutzen zu können, musst du der Datenschutzerklärung zustimmen';
+  String get la_privacy_required => 'Um Live Aktivität nutzen zu können, musst du der Datenschutzerklärung zustimmen';
 
   @override
   String get la_learn_more => 'Mehr dazu';
@@ -908,15 +1064,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get la_decline => 'Ich lehne ab';
-
-  @override
-  String get runningInDomainBrowser => 'Domain-Browser';
-
-  @override
-  String get copied => 'Kopiert';
-
-  @override
-  String get view_day_btn => 'Tag anzeigen';
 
   @override
   String get omission => 'Abwesenheit';
@@ -935,195 +1082,16 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String omissions_count(String state, int count) {
-    String _temp0 = intl.Intl.selectLogic(state, {
-      'unexcused': '$count unentschuldigt',
-      'pending': '$count zu entschuldigen',
-      'other': '$count',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      state,
+      {
+        'unexcused': '$count unentschuldigt',
+        'pending': '$count zu entschuldigen',
+        'other': '$count',
+      },
+    );
     return '$_temp0 Fehlzeiten';
   }
-
-  @override
-  String get s_beta_warning => 'Beta-Warnung';
-
-  @override
-  String get s_ag_privacy_ever_declined => 'Datenschutz zuvor abgelehnt';
-
-  @override
-  String get s_c_tab_appearance => 'App-Design';
-
-  @override
-  String get s_c_tab_subjects => 'Fächer';
-
-  @override
-  String get s_c_tab_fonts => 'Schriftarten';
-
-  @override
-  String get s_c_my_themes => 'Meine Themes';
-
-  @override
-  String get s_c_manage_subjects => 'Fächer verwalten';
-
-  @override
-  String get s_c_change_app_icon => 'App-Icon ändern';
-
-  @override
-  String get s_c_colors_header => 'Farben';
-
-  @override
-  String get s_c_grade_colors_header => 'Notenfarben';
-
-  @override
-  String get s_c_colors_theme_header => 'Colors & Theme';
-
-  @override
-  String get s_c_slot_accent => 'Accent';
-
-  @override
-  String get s_c_slot_background => 'Background';
-
-  @override
-  String get s_c_slot_cards => 'Cards';
-
-  @override
-  String get s_c_slot_buttons => 'Buttons';
-
-  @override
-  String get s_c_mode_both => 'Both';
-
-  @override
-  String get s_c_slot_secondary => 'Secondary';
-
-  @override
-  String get s_c_slot_text => 'Text';
-
-  @override
-  String get s_c_slot_text_secondary => 'Secondary text';
-
-  @override
-  String get s_c_slot_text_tertiary => 'Tertiary text';
-
-  @override
-  String get s_c_slot_shadow => 'Shadow';
-
-  @override
-  String get s_c_slot_success => 'Success';
-
-  @override
-  String get s_c_slot_warning => 'Warning';
-
-  @override
-  String get s_c_slot_warning_text => 'Warning text';
-
-  @override
-  String get s_c_slot_warning_card => 'Warning card';
-
-  @override
-  String get s_c_slot_error => 'Error';
-
-  @override
-  String get s_c_slot_error_text => 'Error text';
-
-  @override
-  String get s_c_slot_error_card => 'Error card';
-
-  @override
-  String get s_c_title_style_header => 'Titelstil';
-
-  @override
-  String get s_c_title_weight_header => 'Titelstärke';
-
-  @override
-  String get s_c_title_weight_subtitle =>
-      'Wird nicht von allen Schriftarten unterstützt';
-
-  @override
-  String get s_c_title_weight_thin => 'Dünn';
-
-  @override
-  String get s_c_title_weight_thick => 'Fett';
-
-  @override
-  String get s_c_capitalization_header => 'Groß-/Kleinschreibung';
-
-  @override
-  String get s_c_capitalization_lower => 'kleinbuchstaben';
-
-  @override
-  String get s_c_capitalization_normal => 'Normal';
-
-  @override
-  String get s_c_capitalization_upper => 'GROSSBUCHSTABEN';
-
-  @override
-  String get s_c_change => 'Ändern';
-
-  @override
-  String get s_c_customize => 'Anpassen';
-
-  @override
-  String get s_c_themes_current => 'Aktuell';
-
-  @override
-  String get s_c_themes_own => 'Eigene';
-
-  @override
-  String get s_c_themes_downloaded => 'Heruntergeladen';
-
-  @override
-  String get s_c_themes_share_current => 'Aktuelles Theme teilen';
-
-  @override
-  String get s_c_themes_create_new => 'Neues Theme erstellen';
-
-  @override
-  String get s_c_themes_import => 'Theme importieren';
-
-  @override
-  String get s_c_themes_use => 'Verwenden';
-
-  @override
-  String get s_c_themes_continue => 'Weiter';
-
-  @override
-  String get s_c_themes_own_label => 'Eigenes Theme';
-
-  @override
-  String get s_c_themes_imported_label => 'Importiertes Theme';
-
-  @override
-  String get s_c_themes_builtin_label => 'Integriertes Theme';
-
-  @override
-  String get s_c_themes_builtin_name => 'Standard';
-
-  @override
-  String get s_c_themes_create_title => 'Neues Theme erstellen';
-
-  @override
-  String get s_c_themes_create_subtitle => 'Gib einen Namen für das Theme ein';
-
-  @override
-  String get s_c_themes_create_placeholder => 'Themename';
-
-  @override
-  String get s_c_themes_delete_title => 'Theme löschen';
-
-  @override
-  String get s_c_themes_delete_subtitle =>
-      'Möchtest du dieses Theme wirklich löschen? Diese Aktion kann rückgängig gemacht werden.';
-
-  @override
-  String get s_c_themes_delete_confirm => 'Löschen';
-
-  @override
-  String get s_about => 'Über die App';
-
-  @override
-  String get s_extras => 'Extras';
-
-  @override
-  String get s_other => 'Sonstiges';
 
   @override
   String get grade_weight_x1 => 'einfache Gewichtung';
@@ -1209,165 +1177,151 @@ class AppLocalizationsDe extends AppLocalizations {
   String get s_notifications_desc => 'Noten, Stundenplanänderungen, Fehlzeiten';
 
   @override
-  String get s_notif_push_enabled => 'Enable push notifications';
+  String get s_notif_push_enabled => 'Push értesítések engedélyezése';
 
   @override
-  String get s_notif_delivery_method_header => 'Delivery method';
+  String get s_notif_delivery_method_header => 'Kézbesítési mód';
 
   @override
-  String get s_notif_delivery_auto => 'Automatic';
+  String get s_notif_delivery_auto => 'Automatikus';
 
   @override
   String get s_notif_delivery_fcm => 'Firebase Cloud Messaging (FCM)';
 
   @override
-  String get s_notif_delivery_alarm => 'Alarm (background check)';
+  String get s_notif_delivery_alarm => 'Ébresztő (háttérellenőrzés)';
 
   @override
-  String get s_notif_wakeup_interval_header => 'Check frequency';
+  String get s_notif_wakeup_interval_header => 'Ellenőrzési gyakoriság';
 
   @override
-  String get s_notif_wakeup_hourly => 'Hourly';
+  String get s_notif_wakeup_hourly => 'Óránként';
 
   @override
-  String get s_notif_wakeup_two_hourly => 'Every 2 hours';
+  String get s_notif_wakeup_two_hourly => 'Kétóránként';
 
   @override
-  String get s_notif_categories_header => 'Categories';
+  String get s_notif_categories_header => 'Kategóriák';
 
   @override
-  String get s_notif_grades => 'Grades';
+  String get s_notif_grades => 'Jegyek';
 
   @override
-  String get s_notif_homework_tests => 'Homework & tests';
+  String get s_notif_homework_tests => 'Házi feladatok és dolgozatok';
 
   @override
-  String get s_notif_absences => 'Absences';
+  String get s_notif_absences => 'Hiányzások';
 
   @override
-  String get s_notif_lessons => 'Lesson changes';
+  String get s_notif_lessons => 'Órarendváltozások';
 
   @override
-  String get s_notif_lessons_cancelled => 'Cancelled lessons';
+  String get s_notif_lessons_cancelled => 'Elmaradt órák';
 
   @override
-  String get s_notif_lessons_substituted => 'Substitutions';
+  String get s_notif_lessons_substituted => 'Helyettesítések';
 
   @override
-  String get s_notif_messages => 'Messages';
+  String get s_notif_messages => 'Üzenetek';
 
   @override
-  String get s_progress_notification => 'Progress-centric notification';
+  String get s_progress_notification => 'Folyamatjelző értesítés';
 
   @override
-  String get s_progress_notification_desc =>
-      'Live progress notification for lessons and breaks throughout the school day';
+  String get s_progress_notification_desc => 'Élő folyamatjelző értesítés a tanítási nap óráiról és szüneteiről';
 
   @override
-  String get progress_notif_channel_name => 'School day progress';
+  String get progress_notif_channel_name => 'Tanítási nap folyamata';
 
   @override
-  String get progress_notif_channel_desc =>
-      'Live progress notification for today\'s lessons and breaks';
+  String get progress_notif_channel_desc => 'Élő értesítés a mai órák és szünetek állapotáról';
 
   @override
   String progress_notif_lesson_title(String number, String name) {
-    return 'Lesson $number: $name';
+    return '$number. óra: $name';
   }
 
   @override
-  String get progress_notif_substitution => ' (Substitution)';
+  String get progress_notif_substitution => ' (Helyettesítés)';
 
   @override
-  String progress_notif_case1_text(
-    String minutes,
-    String timeRange,
-    String room,
-    String substitution,
-    String remaining,
-  ) {
-    return 'In $minutes min ($timeRange)$room$substitution$remaining';
+  String progress_notif_case1_text(String minutes, String timeRange, String room, String substitution, String remaining) {
+    return '$minutes perc múlva ($timeRange)$room$substitution$remaining';
   }
 
   @override
-  String progress_notif_case2_lesson_text(
-    String minutes,
-    String timeRange,
-    String room,
-    String substitution,
-    String remaining,
-  ) {
-    return '$minutes min left ($timeRange)$room$substitution$remaining';
+  String progress_notif_case2_lesson_text(String minutes, String timeRange, String room, String substitution, String remaining) {
+    return '$minutes perc van hátra ($timeRange)$room$substitution$remaining';
   }
 
   @override
-  String get progress_notif_case2_break_title => 'Break';
+  String get progress_notif_case2_break_title => 'Szünet';
 
   @override
   String progress_notif_case2_break_text(String minutes, String remaining) {
-    return '$minutes min left$remaining';
+    return '$minutes perc van hátra$remaining';
   }
 
   @override
   String progress_notif_critical_text(String minutes) {
-    return '${minutes}m';
+    return '${minutes}p';
   }
 
   @override
-  String get progress_notif_remaining_lessons_one => ' - 1 lesson remaining';
+  String get progress_notif_remaining_lessons_one => ' - Még 1 óra van hátra';
 
   @override
   String progress_notif_remaining_lessons_other(String count) {
-    return ' - $count lessons remaining';
+    return ' - Még $count óra van hátra';
   }
 
   @override
-  String get s_fcm_status_title => 'FCM status';
+  String get s_fcm_status_title => 'FCM állapot';
 
   @override
-  String get s_fcm_status_initialized => 'Initialized';
+  String get s_fcm_status_initialized => 'Inicializálva';
 
   @override
-  String get s_fcm_status_not_initialized => 'Not initialized';
+  String get s_fcm_status_not_initialized => 'Nincs inicializálva';
 
   @override
-  String get s_fcm_status_token_present => 'Token present';
+  String get s_fcm_status_token_present => 'Token megvan';
 
   @override
-  String get s_fcm_status_token_missing => 'No token';
+  String get s_fcm_status_token_missing => 'Nincs token';
 
   @override
-  String get s_fcm_status_permission_label => 'Notification permission';
+  String get s_fcm_status_permission_label => 'Értesítési engedély';
 
   @override
-  String get s_fcm_status_permission_granted => 'Granted';
+  String get s_fcm_status_permission_granted => 'Engedélyezve';
 
   @override
-  String get s_fcm_status_permission_denied => 'Denied';
+  String get s_fcm_status_permission_denied => 'Elutasítva';
 
   @override
-  String get s_fcm_status_permission_unknown => 'Unknown';
+  String get s_fcm_status_permission_unknown => 'Ismeretlen';
 
   @override
-  String get s_fcm_status_topic_label => 'Subscribed topic';
+  String get s_fcm_status_topic_label => 'Feliratkozott téma';
 
   @override
-  String get s_fcm_status_last_refresh_label => 'Last token refresh';
+  String get s_fcm_status_last_refresh_label => 'Utolsó token frissítés';
 
   @override
-  String get s_fcm_status_last_refresh_never => 'Never';
+  String get s_fcm_status_last_refresh_never => 'Még nem történt';
 
   @override
-  String get s_fcm_status_refresh_button => 'Refresh';
+  String get s_fcm_status_refresh_button => 'Frissítés';
 
   @override
-  String get s_fcm_notify_on_message => 'Notify on FCM message';
+  String get s_fcm_notify_on_message => 'Értesítés FCM üzenetkor';
 
   @override
-  String get s_fcm_test_notifications_title => 'Test notifications';
+  String get s_fcm_test_notifications_title => 'Teszt értesítések';
 
   @override
-  String get s_fcm_test_notifications_multi_title => 'Simulate multi-account';
+  String get s_fcm_test_notifications_multi_title => 'Több fiók szimulálása';
 
   @override
   String get s_n_all => 'Alle';
@@ -1391,61 +1345,56 @@ class AppLocalizationsDe extends AppLocalizations {
   String get s_n_by_subject => 'Nach Fach';
 
   @override
-  String get fb_intro =>
-      'Found a bug or have an idea? Tell us! If you add your e-mail address, we will reply.';
+  String get fb_intro => 'Hibát találtál, vagy van egy ötleted? Írd meg nekünk! Ha megadod az e-mail címed, válaszolunk is rá.';
 
   @override
-  String get fb_email => 'E-mail address (optional)';
+  String get fb_email => 'E-mail cím (nem kötelező)';
 
   @override
-  String get fb_message => 'Message';
+  String get fb_message => 'Üzenet';
 
   @override
-  String get fb_attach_logs => 'Attach logs and debug data';
+  String get fb_attach_logs => 'Naplók és hibakeresési adatok csatolása';
 
   @override
-  String get fb_attach_logs_desc =>
-      'We send the app\'s log and your device details (model, Android and app version) so it is easier to find the problem. The log can contain personal data.';
+  String get fb_attach_logs_desc => 'Elküldjük az alkalmazás naplóját és az eszközöd adatait (modell, Android és app verzió), így könnyebben megtaláljuk a hibát. A naplóban személyes adatok is lehetnek.';
 
   @override
-  String get fb_send => 'Send feedback';
+  String get fb_send => 'Visszajelzés küldése';
 
   @override
-  String get fb_sending => 'Sending…';
+  String get fb_sending => 'Küldés…';
 
   @override
-  String get fb_sent => 'We got your message and will reply by e-mail soon.';
+  String get fb_sent => 'Megkaptuk az üzeneted, hamarosan válaszolunk e-mailben.';
 
   @override
-  String get fb_err_email_invalid =>
-      'Sorry, we can\'t reply to an invalid e-mail address yet.';
+  String get fb_err_email_invalid => 'Sajnos még nem tudunk hibás e-mail címre válaszolni.';
 
   @override
-  String get fb_err_message_empty => 'Tell us how we can help.';
+  String get fb_err_message_empty => 'Írd le, miben segíthetünk.';
 
   @override
-  String get fb_err_send =>
-      'The message could not be sent, please try again later.';
+  String get fb_err_send => 'Nem sikerült elküldeni az üzenetet, próbáld újra később.';
 
   @override
-  String get fb_add_images => 'Attach pictures';
+  String get fb_add_images => 'Képek csatolása';
 
   @override
-  String get fb_images_hint => 'Up to 5 pictures, 5 MB each.';
+  String get fb_images_hint => 'Legfeljebb 5 kép, egyenként 5 MB-ig.';
 
   @override
-  String get fb_remove_image => 'Remove picture';
+  String get fb_remove_image => 'Kép eltávolítása';
 
   @override
-  String get fb_err_image_big => 'A picture can be 5 MB at most.';
+  String get fb_err_image_big => 'Egy kép legfeljebb 5 MB lehet.';
 
   @override
-  String get fb_err_images_total =>
-      'The pictures can be 8 MB together at most.';
+  String get fb_err_images_total => 'A képek együtt legfeljebb 8 MB-ot tehetnek ki.';
 
   @override
-  String get fb_sent_no_reply => 'We got your message, thank you!';
+  String get fb_sent_no_reply => 'Megkaptuk az üzeneted, köszönjük!';
 
   @override
-  String get fb_sent_title => 'Sent!';
+  String get fb_sent_title => 'Elküldtük!';
 }

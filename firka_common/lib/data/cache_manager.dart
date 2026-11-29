@@ -1,3 +1,4 @@
+import 'isar_writes.dart';
 import 'dart:collection';
 
 import 'package:firka_common/data/database.dart';
@@ -108,23 +109,25 @@ class CacheManager {
   }
 
   Future<void> clearAccountData() async {
-    await isarInit.writeTxn(() async {
-      await getGrades().deleteAll();
-      await getHomeworks().deleteAll();
-      await getTests().deleteAll();
-      await getOmissions().deleteAll();
-      await getTimeTable().deleteAll();
-      await getClassAverages().deleteAll();
-      await getMessages().deleteAll();
-      await isarInit.classGroupCacheModels
-          .filter()
-          .group(isCurrentClassGroup)
-          .deleteAll();
-      await isarInit.studentCacheModels
-          .filter()
-          .group(isCurrentStudent)
-          .deleteAll();
-    });
+    await isarWrite(
+      () => isarInit.writeTxn(() async {
+        await getGrades().deleteAll();
+        await getHomeworks().deleteAll();
+        await getTests().deleteAll();
+        await getOmissions().deleteAll();
+        await getTimeTable().deleteAll();
+        await getClassAverages().deleteAll();
+        await getMessages().deleteAll();
+        await isarInit.classGroupCacheModels
+            .filter()
+            .group(isCurrentClassGroup)
+            .deleteAll();
+        await isarInit.studentCacheModels
+            .filter()
+            .group(isCurrentStudent)
+            .deleteAll();
+      }),
+    );
   }
 
   void resolveTeachers() {

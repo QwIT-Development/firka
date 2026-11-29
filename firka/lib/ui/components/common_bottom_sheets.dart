@@ -1,3 +1,4 @@
+import 'package:firka_common/data/isar_writes.dart';
 import 'package:firka_common/core/consts.dart';
 import 'package:firka/core/bloc/home_refresh_cubit.dart';
 import 'package:firka_common/core/grade_helper.dart';
@@ -609,11 +610,14 @@ Future<void> showHomeworkBottomSheet(
             ],
             color: appStyle.colors.accent,
           ),
-          onTap: () {
-            data.isar.writeTxnSync(() {
-              homework.isDone = true;
-              data.isar.homeworkCacheModels.putSync(homework);
+          onTap: () async {
+            await isarWrite(() {
+              data.isar.writeTxnSync(() {
+                homework.isDone = true;
+                data.isar.homeworkCacheModels.putSync(homework);
+              });
             });
+            if (!context.mounted) return;
             context.read<HomeRefreshCubit>().requestRefresh();
             Navigator.pop(context);
           },

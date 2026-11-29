@@ -399,11 +399,13 @@ class _SettingsScreenState extends FirkaState<SettingsScreen> {
       }
       if (item is SettingsUiAppIconPicker) {
         widgets.add(
-          SettingsAppIconPickerView(
-            data: widget.data,
-            item: item,
-            settings: settings,
-            setStateOuter: setState,
+          Expanded(
+            child: SettingsAppIconPickerView(
+              data: widget.data,
+              item: item,
+              settings: settings,
+              setStateOuter: setState,
+            ),
           ),
         );
 
@@ -470,6 +472,9 @@ class _SettingsScreenState extends FirkaState<SettingsScreen> {
   @override
   Widget build(BuildContext context) {
     var body = createWidgetTree(widget.items, widget.data.settings);
+    // The icon picker fills the screen and scrolls its own grid, so the page
+    // around it must not be a scroll view (two nested ones cut off the end).
+    final fillsScreen = widget.items.any((i) => i is SettingsUiAppIconPicker);
 
     return BlocProvider.value(
       value: appIconPickerCubit,
@@ -480,13 +485,22 @@ class _SettingsScreenState extends FirkaState<SettingsScreen> {
           body: SafeArea(
             child: Stack(
               children: [
-                SingleChildScrollView(
-                  padding: const EdgeInsets.fromLTRB(20, 20, 20, 40),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: body,
+                if (fillsScreen)
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(20, 20, 20, 20),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: body,
+                    ),
+                  )
+                else
+                  SingleChildScrollView(
+                    padding: const EdgeInsets.fromLTRB(20, 20, 20, 40),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: body,
+                    ),
                   ),
-                ),
               ],
             ),
           ),

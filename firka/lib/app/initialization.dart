@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 import 'dart:ui' as ui;
+import 'package:firka_common/data/isar_writes.dart';
 import 'package:firka_common/data/database.dart';
 import 'package:firka_common/data/models/lesson_cache_model.dart';
 import 'package:flutter/foundation.dart';
@@ -67,6 +68,7 @@ FirkaStyle buildStyleForBrightness(
   bool isLight, {
   bool? isCustomTheme,
   bool forceCustomColors = false,
+  Map<int, String>? colorOverrides,
 }) {
   final titleFont = Settings.titleFont.value;
   final titleWeight = Settings.titleWeight.value;
@@ -88,6 +90,7 @@ FirkaStyle buildStyleForBrightness(
     style,
     isCustomTheme: isCustomTheme,
     force: forceCustomColors,
+    colorOverrides: colorOverrides,
   );
   return style;
 }
@@ -117,14 +120,20 @@ void _applyCustomColors(
   FirkaStyle style, {
   bool? isCustomTheme,
   bool force = false,
+  Map<int, String>? colorOverrides,
 }) {
+  // colorOverrides lets a theme be rendered from its own share code without
+  // writing it into the settings first — see themeCodeOverrides().
+  String read(SilentlySettable<String> s) =>
+      colorOverrides?[s.setting.id] ?? s.value;
+
   final colors = style.colors;
 
-  colors.grade5 = Settings.customGradeColor5.value.toColorFromHexSetting();
-  colors.grade4 = Settings.customGradeColor4.value.toColorFromHexSetting();
-  colors.grade3 = Settings.customGradeColor3.value.toColorFromHexSetting();
-  colors.grade2 = Settings.customGradeColor2.value.toColorFromHexSetting();
-  colors.grade1 = Settings.customGradeColor1.value.toColorFromHexSetting();
+  colors.grade5 = read(Settings.customGradeColor5).toColorFromHexSetting();
+  colors.grade4 = read(Settings.customGradeColor4).toColorFromHexSetting();
+  colors.grade3 = read(Settings.customGradeColor3).toColorFromHexSetting();
+  colors.grade2 = read(Settings.customGradeColor2).toColorFromHexSetting();
+  colors.grade1 = read(Settings.customGradeColor1).toColorFromHexSetting();
 
   final customActive =
       isCustomTheme ?? !isBuiltinThemeId(Settings.selectedThemeId.value);
@@ -134,59 +143,49 @@ void _applyCustomColors(
 
   final isLight = style.isLight;
 
-  colors.accent =
-      (isLight
-              ? Settings.customAccentColorLight
-              : Settings.customAccentColorDark)
-          .value
-          .toColorFromHexSetting();
+  colors.accent = read(
+    isLight ? Settings.customAccentColorLight : Settings.customAccentColorDark,
+  ).toColorFromHexSetting();
   colors.a10p = colors.accent.withAlpha(0x1a);
   colors.a15p = colors.accent.withAlpha(0x26);
 
-  final bgGrad =
-      (isLight
-              ? Settings.customBackgroundGradientLight
-              : Settings.customBackgroundGradientDark)
-          .value
-          .toColorListFromHexSetting();
+  final bgGrad = read(
+    isLight
+        ? Settings.customBackgroundGradientLight
+        : Settings.customBackgroundGradientDark,
+  ).toColorListFromHexSetting();
 
   if (bgGrad.isNotEmpty) {
     colors.backgroundGradient = bgGrad;
     colors.background = bgGrad.first;
   } else {
-    colors.background =
-        (isLight
-                ? Settings.customBackgroundColorLight
-                : Settings.customBackgroundColorDark)
-            .value
-            .toColorFromHexSetting();
+    colors.background = read(
+      isLight
+          ? Settings.customBackgroundColorLight
+          : Settings.customBackgroundColorDark,
+    ).toColorFromHexSetting();
     colors.backgroundGradient = null;
   }
   colors.background0p = colors.background.withAlpha(0);
 
-  colors.card =
-      (isLight ? Settings.customCardColorLight : Settings.customCardColorDark)
-          .value
-          .toColorFromHexSetting();
+  colors.card = read(
+    isLight ? Settings.customCardColorLight : Settings.customCardColorDark,
+  ).toColorFromHexSetting();
   colors.cardTranslucent = colors.card.withAlpha(0x80);
 
-  colors.buttonSecondaryFill =
-      (isLight
-              ? Settings.customButtonColorLight
-              : Settings.customButtonColorDark)
-          .value
-          .toColorFromHexSetting();
+  colors.buttonSecondaryFill = read(
+    isLight ? Settings.customButtonColorLight : Settings.customButtonColorDark,
+  ).toColorFromHexSetting();
 
-  colors.secondary =
-      (isLight
-              ? Settings.customSecondaryColorLight
-              : Settings.customSecondaryColorDark)
-          .value
-          .toColorFromHexSetting();
+  colors.secondary = read(
+    isLight
+        ? Settings.customSecondaryColorLight
+        : Settings.customSecondaryColorDark,
+  ).toColorFromHexSetting();
   colors.buttonDisabledIcon = colors.secondary.withAlpha(0x80);
 
-  final customTextLight = Settings.customTextColorLight.value;
-  final customTextDark = Settings.customTextColorDark.value;
+  final customTextLight = read(Settings.customTextColorLight);
+  final customTextDark = read(Settings.customTextColorDark);
   final isCustomTextLight =
       customTextLight != SettingsRegistry.customTextColorLight.defaultValue;
   final isCustomTextDark =
@@ -196,8 +195,8 @@ void _applyCustomColors(
   final textDark = customTextDark.toColorFromHexSetting();
   colors.textPrimary = isLight ? textLight : textDark;
 
-  final customSecLight = Settings.customTextSecondaryColorLight.value;
-  final customSecDark = Settings.customTextSecondaryColorDark.value;
+  final customSecLight = read(Settings.customTextSecondaryColorLight);
+  final customSecDark = read(Settings.customTextSecondaryColorDark);
   final isCustomSecLight =
       customSecLight !=
       SettingsRegistry.customTextSecondaryColorLight.defaultValue;
@@ -217,8 +216,8 @@ void _applyCustomColors(
                   ? textDark.withAlpha(0xB3)
                   : customSecDark.toColorFromHexSetting()));
 
-  final customTertLight = Settings.customTextTertiaryColorLight.value;
-  final customTertDark = Settings.customTextTertiaryColorDark.value;
+  final customTertLight = read(Settings.customTextTertiaryColorLight);
+  final customTertDark = read(Settings.customTextTertiaryColorDark);
   final isCustomTertLight =
       customTertLight !=
       SettingsRegistry.customTextTertiaryColorLight.defaultValue;
@@ -251,63 +250,53 @@ void _applyCustomColors(
             ? textLight.withAlpha(0x80)
             : customTertLight.toColorFromHexSetting());
 
-  colors.shadowColor =
-      (isLight
-              ? Settings.customShadowColorLight
-              : Settings.customShadowColorDark)
-          .value
-          .toColorFromHexSetting();
+  colors.shadowColor = read(
+    isLight ? Settings.customShadowColorLight : Settings.customShadowColorDark,
+  ).toColorFromHexSetting();
 
-  colors.success =
-      (isLight
-              ? Settings.customSuccessColorLight
-              : Settings.customSuccessColorDark)
-          .value
-          .toColorFromHexSetting();
+  colors.success = read(
+    isLight
+        ? Settings.customSuccessColorLight
+        : Settings.customSuccessColorDark,
+  ).toColorFromHexSetting();
 
-  colors.warningAccent =
-      (isLight
-              ? Settings.customWarningAccentColorLight
-              : Settings.customWarningAccentColorDark)
-          .value
-          .toColorFromHexSetting();
+  colors.warningAccent = read(
+    isLight
+        ? Settings.customWarningAccentColorLight
+        : Settings.customWarningAccentColorDark,
+  ).toColorFromHexSetting();
   colors.warning15p = colors.warningAccent.withAlpha(0x26);
 
-  colors.warningText =
-      (isLight
-              ? Settings.customWarningTextColorLight
-              : Settings.customWarningTextColorDark)
-          .value
-          .toColorFromHexSetting();
+  colors.warningText = read(
+    isLight
+        ? Settings.customWarningTextColorLight
+        : Settings.customWarningTextColorDark,
+  ).toColorFromHexSetting();
 
-  colors.warningCard =
-      (isLight
-              ? Settings.customWarningCardColorLight
-              : Settings.customWarningCardColorDark)
-          .value
-          .toColorFromHexSetting();
+  colors.warningCard = read(
+    isLight
+        ? Settings.customWarningCardColorLight
+        : Settings.customWarningCardColorDark,
+  ).toColorFromHexSetting();
 
-  colors.errorAccent =
-      (isLight
-              ? Settings.customErrorAccentColorLight
-              : Settings.customErrorAccentColorDark)
-          .value
-          .toColorFromHexSetting();
+  colors.errorAccent = read(
+    isLight
+        ? Settings.customErrorAccentColorLight
+        : Settings.customErrorAccentColorDark,
+  ).toColorFromHexSetting();
   colors.error15p = colors.errorAccent.withAlpha(0x26);
 
-  colors.errorText =
-      (isLight
-              ? Settings.customErrorTextColorLight
-              : Settings.customErrorTextColorDark)
-          .value
-          .toColorFromHexSetting();
+  colors.errorText = read(
+    isLight
+        ? Settings.customErrorTextColorLight
+        : Settings.customErrorTextColorDark,
+  ).toColorFromHexSetting();
 
-  colors.errorCard =
-      (isLight
-              ? Settings.customErrorCardColorLight
-              : Settings.customErrorCardColorDark)
-          .value
-          .toColorFromHexSetting();
+  colors.errorCard = read(
+    isLight
+        ? Settings.customErrorCardColorLight
+        : Settings.customErrorCardColorDark,
+  ).toColorFromHexSetting();
 }
 
 DateTime? _lastInitDataAt;
@@ -316,12 +305,27 @@ String? _lastInitDataUsername;
 Future<void> _initData(AppInitialization init) async {
   await init.settings.loadAll();
 
+  // an update ships ".Default" enabled, which would leave anyone already on a
+  // custom icon with two launcher entries. Needs the settings, so it cannot
+  // run with the rest of the platform setup in initializeApp().
+  if (Platform.isAndroid) {
+    final icon = Settings.appIcon.value;
+    unawaited(
+      const MethodChannel("firka.app/main").invokeMethod("reconcile_icon", {
+        "icon": icon == "original" ? null : icon,
+      }).catchError((Object e) {
+        logger.warning("[Init] reconcile_icon failed: $e");
+        return null;
+      }),
+    );
+  }
+
   // Old cacheKey scheme could collide across dates; wipe once so stale
   // rows don't linger until their date range naturally resyncs.
   if (!Settings.lessonCacheKeyMigrationDone.value) {
-    await isarInit.writeTxn(() async {
-      await isarInit.lessonCacheModels.clear();
-    });
+    await isarWrite(
+      () => isarInit.writeTxn(() => isarInit.lessonCacheModels.clear()),
+    );
     await Settings.lessonCacheKeyMigrationDone.set(true);
     logger.info(
       "[Init] One-time migration: cleared the lesson cache to drop rows "
@@ -458,6 +462,7 @@ Future<void> initializeApp() async {
 
       devInfo = DeviceInfo(rawInfo[0], rawInfo[1], rawInfo[2]);
       devInfoFetched = true;
+
     }
   } catch (e) {
     if (e is Error) {

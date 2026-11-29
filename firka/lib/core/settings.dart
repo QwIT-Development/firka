@@ -124,7 +124,6 @@ SettingsUiGroup buildSettingsTree(AppLocalizations l10n) {
 
   final appIconPickerTree = <SettingsUiNode>[
     SettingsUiHeader(l10n.s_ci_icon_header, always),
-    SettingsUiHeader(l10n.s_ci_warning_header, isDebug),
     // s_ci_icon_subtitle is intentionally unrendered: the original renderer
     // never had a case for SettingsSubtitle either, so this was already dead.
     SettingsUiPadding(24, always),
@@ -138,7 +137,6 @@ SettingsUiGroup buildSettingsTree(AppLocalizations l10n) {
         l10n.s_ci_icon_g3: const ["old", "refilc", "filc", "szivacs"],
         l10n.s_ci_icon_g4: const [
           "modern",
-          "cc",
           "paper",
           "filco",
           "o1g",

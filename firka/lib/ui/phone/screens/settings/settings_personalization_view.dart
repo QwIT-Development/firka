@@ -222,16 +222,13 @@ class _SettingsPersonalizationViewState
   }
 
   Widget _checkMark() {
-    return SizedBox(
-      width: 16,
-      height: 16,
-      child: Checkbox(
-        value: true,
-        fillColor: WidgetStateProperty.resolveWith<Color>((_) {
-          return appStyle.colors.secondary;
-        }),
-        onChanged: (_) {},
-      ),
+    // the design marks the selection with a bare check glyph, not a
+    // Material checkbox (Figma majesticons:check, 16x16)
+    return FirkaIconWidget(
+      FirkaIconType.majesticonsLocal,
+      "check",
+      size: 16,
+      color: appStyle.colors.secondary,
     );
   }
 

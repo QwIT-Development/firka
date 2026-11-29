@@ -1,3 +1,4 @@
+import 'package:firka_common/data/isar_writes.dart';
 import "package:firka/app/app_state.dart";
 import "package:firka/app/initialization.dart";
 import "package:firka/core/theme_sync.dart";
@@ -11,9 +12,9 @@ Future<void> completeLogin(
 ) async {
   var tokenModel = TokenModel.fromResp(resp);
 
-  await data.isar.writeTxn(() async {
-    await data.isar.tokenModels.put(tokenModel);
-  });
+  await isarWrite(
+    () => data.isar.writeTxn(() => data.isar.tokenModels.put(tokenModel)),
+  );
 
   await data.settings.setSelectedAccountKey(tokenModel.key);
   await initializeApp();

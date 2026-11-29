@@ -6,15 +6,20 @@ import 'package:majesticons_flutter/majesticons_flutter.dart';
 import 'package:firka/ui/theme/style.dart';
 
 class BubbleTest extends StatelessWidget {
-  const BubbleTest({super.key});
+
+  /// Renders from this style instead of the global one, so a preview can
+  /// show a theme the user has not applied.
+  final FirkaStyle? style;
+  const BubbleTest({this.style, super.key});
 
   @override
   Widget build(BuildContext context) {
+    final style = this.style ?? appStyle;
     return Stack(
       children: [
         SvgPicture.asset(
           "assets/images/bubble.svg",
-          color: appStyle.colors.buttonSecondaryFill,
+          color: style.colors.buttonSecondaryFill,
           width: 24,
           height: 24,
         ),
@@ -23,7 +28,7 @@ class BubbleTest extends StatelessWidget {
           child: FirkaIconWidget(
             FirkaIconType.majesticons,
             Majesticon.editPen4Solid,
-            color: appStyle.colors.accent,
+            color: style.colors.accent,
             size: 16,
           ),
         ),

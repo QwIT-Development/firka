@@ -12,16 +12,23 @@ class GradeSmallCard extends StatelessWidget {
   final double? classAverage;
   final SubjectCacheModel subject;
 
+  /// Renders from this style instead of the global one, so a preview can
+  /// show a theme the user has not applied.
+  final FirkaStyle? style;
+
   GradeSmallCard(
     this.studentAverage,
     this.classAverage,
     this.subject, {
+    this.style,
     super.key,
   });
 
   @override
   Widget build(BuildContext context) {
+    final style = this.style ?? appStyle;
     return FirkaCard.single(
+      style: style,
       height: 52,
       padding: EdgeInsets.symmetric(horizontal: 16),
       margin: EdgeInsets.all(0),
@@ -30,14 +37,14 @@ class GradeSmallCard extends StatelessWidget {
         children: [
           ClassIconWidget(
             subject: subject,
-            color: appStyle.colors.accent,
+            color: style.colors.accent,
             size: 20,
           ),
           Expanded(
             child: Text(
               subject.name.firstUpper(),
-              style: appStyle.fonts.B_16SB.apply(
-                color: appStyle.colors.textPrimary,
+              style: style.fonts.B_16SB.apply(
+                color: style.colors.textPrimary,
               ),
               overflow: TextOverflow.ellipsis,
             ),
@@ -49,15 +56,15 @@ class GradeSmallCard extends StatelessWidget {
               decoration: ShapeDecoration(
                 color: Colors.transparent,
                 shape: RoundedRectangleBorder(
-                  side: BorderSide(color: getGradeColor(classAverage!)),
+                  side: BorderSide(color: getGradeColor(classAverage!, style: style)),
                   borderRadius: BorderRadius.circular(12),
                 ),
               ),
               child: Center(
                 child: Text(
                   classAverage!.toStringAsFixed(2),
-                  style: appStyle.fonts.B_16R.apply(
-                    color: getGradeColor(classAverage!),
+                  style: style.fonts.B_16R.apply(
+                    color: getGradeColor(classAverage!, style: style),
                   ),
                 ),
               ),
@@ -67,7 +74,7 @@ class GradeSmallCard extends StatelessWidget {
               width: 48,
               height: 26,
               decoration: ShapeDecoration(
-                color: getGradeColor(studentAverage!).withAlpha(38),
+                color: getGradeColor(studentAverage!, style: style).withAlpha(38),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(12),
                 ),
@@ -75,8 +82,8 @@ class GradeSmallCard extends StatelessWidget {
               child: Center(
                 child: Text(
                   studentAverage!.toStringAsFixed(2),
-                  style: appStyle.fonts.B_16R.apply(
-                    color: getGradeColor(studentAverage!),
+                  style: style.fonts.B_16R.apply(
+                    color: getGradeColor(studentAverage!, style: style),
                   ),
                 ),
               ),

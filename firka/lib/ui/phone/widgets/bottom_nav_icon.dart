@@ -11,17 +11,23 @@ class BottomNavIconWidget extends StatelessWidget {
   final String text;
   final bool isProfilePicture;
 
+  /// Renders from this style instead of the global one, so a preview can
+  /// show a theme the user has not applied.
+  final FirkaStyle? style;
+
   const BottomNavIconWidget(
     this.onTap,
     this.active,
     this.icon,
     this.text, {
     this.isProfilePicture = false,
+    this.style,
     super.key,
   });
 
   @override
   Widget build(BuildContext context) {
+    final style = this.style ?? appStyle;
     return Expanded(
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
@@ -49,8 +55,8 @@ class BottomNavIconWidget extends StatelessWidget {
                 FirkaIconType.majesticons,
                 icon as Uint8List,
                 color: active
-                    ? appStyle.colors.accent
-                    : appStyle.colors.secondary.withAlpha(128),
+                    ? style.colors.accent
+                    : style.colors.secondary.withAlpha(128),
                 size: 24,
               ),
             const SizedBox(height: 2),
@@ -60,10 +66,10 @@ class BottomNavIconWidget extends StatelessWidget {
               clipBehavior: Clip.none,
               child: Text(
                 text,
-                style: appStyle.fonts.B_14R.apply(
+                style: style.fonts.B_14R.apply(
                   color: active
-                      ? appStyle.colors.textPrimary
-                      : appStyle.colors.textSecondary,
+                      ? style.colors.textPrimary
+                      : style.colors.textSecondary,
                 ),
               ),
             ),

@@ -10,16 +10,22 @@ class BottomTimeTableNavIconWidget extends StatelessWidget {
   final bool active;
   final DateTime? date;
 
+  /// Renders from this style instead of the global one, so a preview can
+  /// show a theme the user has not applied.
+  final FirkaStyle? style;
+
   const BottomTimeTableNavIconWidget(
     this.l10n,
     this.onTap,
     this.active,
     this.date, {
+    this.style,
     super.key,
   });
 
   @override
   Widget build(BuildContext context) {
+    final style = this.style ?? appStyle;
     return GestureDetector(
       behavior: HitTestBehavior.translucent,
       onTap: () {
@@ -32,7 +38,7 @@ class BottomTimeTableNavIconWidget extends StatelessWidget {
           shadows: active
               ? [
                   BoxShadow(
-                    color: appStyle.colors.shadowColor,
+                    color: style.colors.shadowColor,
                     offset: const Offset(0, 1),
                   ),
                 ]
@@ -41,7 +47,7 @@ class BottomTimeTableNavIconWidget extends StatelessWidget {
             borderRadius: BorderRadius.circular(12),
           ),
           color: active
-              ? appStyle.colors.buttonSecondaryFill
+              ? style.colors.buttonSecondaryFill
               : Colors.transparent,
         ),
         child: Center(
@@ -51,18 +57,18 @@ class BottomTimeTableNavIconWidget extends StatelessWidget {
                 ? [
                     Text(
                       date!.format(l10n, FormatMode.da),
-                      style: appStyle.fonts.H_16px.apply(
+                      style: style.fonts.H_16px.apply(
                         color: active
-                            ? appStyle.colors.textPrimary
-                            : appStyle.colors.textTertiary,
+                            ? style.colors.textPrimary
+                            : style.colors.textTertiary,
                       ),
                     ),
                     Text(
                       date!.format(l10n, FormatMode.dd),
-                      style: appStyle.fonts.B_16R.apply(
+                      style: style.fonts.B_16R.apply(
                         color: active
-                            ? appStyle.colors.textSecondary
-                            : appStyle.colors.textTertiary,
+                            ? style.colors.textSecondary
+                            : style.colors.textTertiary,
                       ),
                     ),
                   ]

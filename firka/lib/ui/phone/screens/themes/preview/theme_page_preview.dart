@@ -18,11 +18,16 @@ class ThemePagePreview extends StatelessWidget {
   final ThemePreviewNavTab activeTab;
   final AppInitialization data;
 
+  /// Passed in rather than read from the global style: this frame shows a
+  /// theme the user is only looking at, which must not escape the preview.
+  final FirkaStyle style;
+
   const ThemePagePreview({
     super.key,
     required this.body,
     required this.activeTab,
     required this.data,
+    required this.style,
   });
 
   @override
@@ -30,14 +35,14 @@ class ThemePagePreview extends StatelessWidget {
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 6),
       decoration: BoxDecoration(
-        color: appStyle.colors.backgroundLinearGradient == null
-            ? appStyle.colors.background
+        color: style.colors.backgroundLinearGradient == null
+            ? style.colors.background
             : null,
-        gradient: appStyle.colors.backgroundLinearGradient,
+        gradient: style.colors.backgroundLinearGradient,
         borderRadius: BorderRadius.circular(20),
         boxShadow: [
           BoxShadow(
-            color: appStyle.colors.shadowColor,
+            color: style.colors.shadowColor,
             offset: const Offset(0, 1),
             blurRadius: 2,
           ),
@@ -64,16 +69,20 @@ class ThemePagePreview extends StatelessWidget {
                     bundle: FirkaBundle(),
                     child: Container(
                       decoration: BoxDecoration(
-                        color: appStyle.colors.backgroundLinearGradient == null
-                            ? appStyle.colors.background
+                        color: style.colors.backgroundLinearGradient == null
+                            ? style.colors.background
                             : null,
-                        gradient: appStyle.colors.backgroundLinearGradient,
+                        gradient: style.colors.backgroundLinearGradient,
                       ),
                       child: Column(
                         children: [
-                          _PreviewStatusBar(),
+                          _PreviewStatusBar(style: style),
                           Expanded(child: body),
-                          _PreviewBottomNav(data: data, activeTab: activeTab),
+                          _PreviewBottomNav(
+                            data: data,
+                            activeTab: activeTab,
+                            style: style,
+                          ),
                         ],
                       ),
                     ),
@@ -89,6 +98,10 @@ class ThemePagePreview extends StatelessWidget {
 }
 
 class _PreviewStatusBar extends StatelessWidget {
+  final FirkaStyle style;
+
+  const _PreviewStatusBar({required this.style});
+
   @override
   Widget build(BuildContext context) {
     final time = DateFormat("H:mm").format(DateTime.now());
@@ -100,23 +113,23 @@ class _PreviewStatusBar extends StatelessWidget {
           children: [
             Text(
               time,
-              style: appStyle.fonts.B_12SB.apply(
-                color: appStyle.colors.textPrimary,
+              style: style.fonts.B_12SB.apply(
+                color: style.colors.textPrimary,
               ),
             ),
             const Spacer(),
             Icon(
               Icons.signal_cellular_alt,
               size: 12,
-              color: appStyle.colors.textPrimary,
+              color: style.colors.textPrimary,
             ),
             const SizedBox(width: 4),
-            Icon(Icons.wifi, size: 12, color: appStyle.colors.textPrimary),
+            Icon(Icons.wifi, size: 12, color: style.colors.textPrimary),
             const SizedBox(width: 4),
             Icon(
               Icons.battery_full,
               size: 12,
-              color: appStyle.colors.textPrimary,
+              color: style.colors.textPrimary,
             ),
           ],
         ),
@@ -128,8 +141,13 @@ class _PreviewStatusBar extends StatelessWidget {
 class _PreviewBottomNav extends StatelessWidget {
   final AppInitialization data;
   final ThemePreviewNavTab activeTab;
+  final FirkaStyle style;
 
-  const _PreviewBottomNav({required this.data, required this.activeTab});
+  const _PreviewBottomNav({
+    required this.data,
+    required this.activeTab,
+    required this.style,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -167,10 +185,10 @@ class _PreviewBottomNav extends StatelessWidget {
           begin: Alignment.bottomCenter,
           end: Alignment.topCenter,
           colors: [
-            appStyle.colors.backgroundGradient?.last ??
-                appStyle.colors.background,
-            (appStyle.colors.backgroundGradient?.last ??
-                    appStyle.colors.background)
+            style.colors.backgroundGradient?.last ??
+                style.colors.background,
+            (style.colors.backgroundGradient?.last ??
+                    style.colors.background)
                 .withValues(alpha: 0.0),
           ],
           stops: const [0.0, 1.0],
@@ -188,7 +206,7 @@ class _PreviewBottomNav extends StatelessWidget {
                 active,
                 active ? nav.$3 : nav.$4,
                 nav.$2,
-              );
+              style: style,);
             }),
             BottomNavIconWidget(
               () {},
@@ -198,7 +216,7 @@ class _PreviewBottomNav extends StatelessWidget {
                   : Majesticon.menuLine,
               l10n.other,
               isProfilePicture: data.profilePicture != null,
-            ),
+            style: style,),
           ],
         ),
       ),

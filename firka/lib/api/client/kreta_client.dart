@@ -24,6 +24,7 @@ import 'package:firka/core/bloc/toast_cubit.dart';
 import 'package:firka/core/dev/mock_backend.dart';
 import 'package:firka_common/data/models/token_model.dart';
 import 'package:firka/core/debug_helper.dart';
+import 'package:firka_common/data/isar_writes.dart';
 import 'package:firka_common/data/util.dart';
 import '../token_grant.dart';
 
@@ -263,7 +264,7 @@ class KretaClient {
       // manual link
       await getOmissions();
 
-      cache.resolveTeachers();
+      await isarWrite(() => cache.resolveTeachers());
       _toastCubit.setActiveToast(.none);
     } catch (e) {
       if (!isTokenExpired(e)) {
@@ -298,7 +299,7 @@ class KretaClient {
       ]);
       // manual link
       await getOmissions();
-      cache.resolveTeachers();
+      await isarWrite(() => cache.resolveTeachers());
     });
   }
 
@@ -339,9 +340,9 @@ class KretaClient {
     try {
       var tokenModel = await _refreshModelWithCrossDeviceLease(cache.token);
 
-      await isarInit.writeTxn(() async {
-        await isarInit.tokenModels.put(tokenModel);
-      });
+      await isarWrite(
+        () => isarInit.writeTxn(() => isarInit.tokenModels.put(tokenModel)),
+      );
 
       cache.token = tokenModel;
       logger.info("[Recovery] Step 1 SUCCESS: Local refresh succeeded");
@@ -485,44 +486,49 @@ class KretaClient {
       var (resp, statusCode) = await _authJson("GET", url);
 
       var data = resp;
-      final caches = <C>[];
       if (data is Map<String, dynamic>) {
         data = [data];
       }
-      if (data is List) {
-        for (final e in data) {
-          if (e is Map<String, dynamic>) {
-            late I dto;
-            try {
-              dto = makeDto(e);
-            } catch (ex) {
-              logger.shout(
-                "failed to make dto for $C",
-                ex,
-                ex is Error ? ex.stackTrace : null,
-              );
-              continue;
-            }
+      // apply() creates missing subject rows in a sync transaction, so the
+      // whole loop queues as one unit — it has no await points of its own.
+      final caches = await isarWrite(() {
+        final caches = <C>[];
+        if (data is List) {
+          for (final e in data) {
+            if (e is Map<String, dynamic>) {
+              late I dto;
+              try {
+                dto = makeDto(e);
+              } catch (ex) {
+                logger.shout(
+                  "failed to make dto for $C",
+                  ex,
+                  ex is Error ? ex.stackTrace : null,
+                );
+                continue;
+              }
 
-            try {
-              caches.add(
-                makeCache()
-                  ..createdAt = DateTime.now()
-                  ..cacheKey = cache.genCacheKey(dto)
-                  ..apply(CacheContext(cache, dto)),
-              );
-            } catch (ex) {
-              logger.shout(
-                "failed to make cache $C: ${ex.toString()}",
-                ex,
-                ex is Error ? ex.stackTrace : null,
-              );
-              logger.shout("object: $e");
-              continue;
+              try {
+                caches.add(
+                  makeCache()
+                    ..createdAt = DateTime.now()
+                    ..cacheKey = cache.genCacheKey(dto)
+                    ..apply(CacheContext(cache, dto)),
+                );
+              } catch (ex) {
+                logger.shout(
+                  "failed to make cache $C: ${ex.toString()}",
+                  ex,
+                  ex is Error ? ex.stackTrace : null,
+                );
+                logger.shout("object: $e");
+                continue;
+              }
             }
           }
         }
-      }
+        return caches;
+      });
 
       return caches;
     } catch (ex) {
@@ -561,17 +567,21 @@ class KretaClient {
     List<C> caches,
     QueryBuilder<C, C, QAfterFilterCondition>? staleScope,
   ) async {
-    isarInit.writeTxnSync(() {
-      if (staleScope != null) {
-        final freshKeys = caches.map((c) => c.cacheKey).toSet();
-        final staleIds = staleScope
-            .findAllSync()
-            .map((c) => c.cacheKey)
-            .where((key) => !freshKeys.contains(key))
-            .toList();
-        isarInit.collection<C>().deleteAllSync(staleIds);
-      }
-      isarInit.collection<C>().putAllSync(caches);
+    // Must stay sync: the async putAll has no saveLinks parameter, so it
+    // writes the rows without their IsarLinks and the cache reads back empty.
+    await isarWrite(() {
+      isarInit.writeTxnSync(() {
+        if (staleScope != null) {
+          final freshKeys = caches.map((c) => c.cacheKey).toSet();
+          final staleIds = staleScope
+              .findAllSync()
+              .map((c) => c.cacheKey)
+              .where((key) => !freshKeys.contains(key))
+              .toList();
+          isarInit.collection<C>().deleteAllSync(staleIds);
+        }
+        isarInit.collection<C>().putAllSync(caches);
+      });
     });
     initData.homeRefreshCubit.requestRefresh();
     return caches;
@@ -683,18 +693,20 @@ class KretaClient {
   ) async {
     late int existingCount;
     late int deletedCount;
-    isarInit.writeTxnSync(() {
-      // NOT between(from, to): it's inclusive of `to`'s whole day, but
-      // `to` here is exclusive (matches what was actually fetched) — the
-      // inclusive version deleted a day beyond what `caches` covers.
-      final scope = cache.getTimeTable().and().startBetween(
-        from.getMidnight(),
-        to.getMidnight(),
-        includeUpper: false,
-      );
-      existingCount = scope.countSync();
-      deletedCount = scope.deleteAllSync();
-      isarInit.lessonCacheModels.putAllSync(caches);
+    await isarWrite(() {
+      isarInit.writeTxnSync(() {
+        // NOT between(from, to): it's inclusive of `to`'s whole day, but
+        // `to` here is exclusive (matches what was actually fetched) — the
+        // inclusive version deleted a day beyond what `caches` covers.
+        final scope = cache.getTimeTable().and().startBetween(
+          from.getMidnight(),
+          to.getMidnight(),
+          includeUpper: false,
+        );
+        existingCount = scope.countSync();
+        deletedCount = scope.deleteAllSync();
+        isarInit.lessonCacheModels.putAllSync(caches);
+      });
     });
 
     logger.fine(

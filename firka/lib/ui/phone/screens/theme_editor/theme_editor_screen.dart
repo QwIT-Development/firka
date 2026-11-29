@@ -1,3 +1,4 @@
+import 'package:firka_common/data/isar_writes.dart';
 import "dart:math" as math;
 
 import "package:carousel_slider/carousel_slider.dart";
@@ -340,9 +341,11 @@ class _ThemeEditorScreenState extends State<ThemeEditorScreen> {
         swatch: UserTheme.swatchFromAppStyle(),
         code: captureThemeCode(_settings),
       );
-      await isarInit.writeTxn(() async {
-        await isarInit.userThemeModels.putByThemeId(theme.toModel());
-      });
+      await isarWrite(
+        () => isarInit.writeTxn(
+          () => isarInit.userThemeModels.putByThemeId(theme.toModel()),
+        ),
+      );
       await Settings.selectedThemeId.set(id);
     }
 
@@ -674,6 +677,7 @@ class _ThemeEditorScreenState extends State<ThemeEditorScreen> {
       items: buildThemePreviewCarouselItems(
         data: widget.data,
         preview: _preview,
+        style: appStyle,
       ),
     );
   }

@@ -20,7 +20,6 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
-import kotlin.system.exitProcess
 
 class MainActivity : FlutterActivity() {
 
@@ -163,62 +162,81 @@ class MainActivity : FlutterActivity() {
                             "${Build.VERSION.RELEASE};" +
                             "${Build.VERSION.SDK_INT}")
                 }
+                // ".Default" ships enabled so a fresh install always has a
+                // launcher entry, which means an update lands with it on even
+                // for someone already using a custom icon — two icons. Called
+                // on startup to put that right.
+                "reconcile_icon" -> {
+                    try {
+                        val pn = context.packageName
+                        val ns = MainActivity::class.java.name.substringBeforeLast('.')
+                        val custom = call.argument<String?>("icon")
+                        val def = ComponentName(pn, "$ns.Default")
+                        val want = if (custom == null) {
+                            PackageManager.COMPONENT_ENABLED_STATE_ENABLED
+                        } else {
+                            PackageManager.COMPONENT_ENABLED_STATE_DISABLED
+                        }
+                        if (packageManager.getComponentEnabledSetting(def) != want) {
+                            Log.d("firka", "Reconciling $ns.Default -> $want")
+                            packageManager.setComponentEnabledSetting(
+                                def, want, PackageManager.DONT_KILL_APP
+                            )
+                        }
+                        result.success(true)
+                    } catch (e: Exception) {
+                        e.printStackTrace()
+                        result.success(false)
+                    }
+                }
                 "set_icon" -> {
                     try {
                         val pn = context.packageName
-                        if (pn.endsWith(".debug")) {
-                            result.success(true)
-                            return@setMethodCallHandler
-                        }
+                        // The aliases are declared relative to the manifest
+                        // namespace, not the applicationId, so on a build with
+                        // an id suffix (.debug) the two differ and the class
+                        // names have to come from the namespace.
+                        val ns = MainActivity::class.java.name.substringBeforeLast('.')
                         val icon = call.argument<String?>("icon")
                         val icons = call.argument<String>("icons")!!.split(",")
 
-                        if (icon != null) {
-                            for (ic in icons) {
-                                if (ic != icon) {
-                                    Log.d("firka", "Disabling activity: $pn.$ic")
-                                    packageManager.setComponentEnabledSetting(
-                                        ComponentName(pn, "$pn.$ic"),
-                                        PackageManager.COMPONENT_ENABLED_STATE_DISABLED,
-                                        PackageManager.DONT_KILL_APP
-                                    )
-                                }
+                        // ".Default" is the launcher entry used when no custom
+                        // icon is picked. MainActivity is never touched: it
+                        // hosts the running task, and disabling that kills it.
+                        val target = icon ?: "Default"
+
+                        // Enable the new entry before retiring the old ones, so
+                        // the package is never left with no launcher component.
+                        Log.d("firka", "Enabling activity: $ns.$target")
+                        packageManager.setComponentEnabledSetting(
+                            ComponentName(pn, "$ns.$target"),
+                            PackageManager.COMPONENT_ENABLED_STATE_ENABLED,
+                            PackageManager.DONT_KILL_APP
+                        )
+
+                        for (ic in icons + "Default") {
+                            if (ic == target) continue
+                            // The custom aliases ship as enabled="false", so
+                            // DEFAULT turns them off without an explicit
+                            // disable, which is what tends to take the task
+                            // down with it. ".Default" ships enabled, so that
+                            // one has to be disabled outright or the launcher
+                            // ends up showing two icons.
+                            val state = if (ic == "Default") {
+                                PackageManager.COMPONENT_ENABLED_STATE_DISABLED
+                            } else {
+                                PackageManager.COMPONENT_ENABLED_STATE_DEFAULT
                             }
-
-                            Log.d("firka", "Enabling acitvity: $pn.$icon")
+                            Log.d("firka", "Retiring activity: $ns.$ic")
                             packageManager.setComponentEnabledSetting(
-                                ComponentName(pn, "$pn.$icon"),
-                                PackageManager.COMPONENT_ENABLED_STATE_ENABLED,
-                                PackageManager.DONT_KILL_APP
-                            )
-
-                            Log.d("firka" ,"Disabling activity: $pn.MainActivity")
-                            packageManager.setComponentEnabledSetting(
-                                ComponentName(pn, "$pn.MainActivity"),
-                                PackageManager.COMPONENT_ENABLED_STATE_DISABLED,
-                                PackageManager.DONT_KILL_APP
-                            )
-                        } else {
-                            for (ic in icons) {
-                                Log.d("firka", "Disabling activity: $pn.$ic")
-                                packageManager.setComponentEnabledSetting(
-                                    ComponentName(pn, "$pn.$ic"),
-                                    PackageManager.COMPONENT_ENABLED_STATE_DISABLED,
-                                    PackageManager.DONT_KILL_APP
-                                )
-                            }
-
-                            Log.d("firka", "Enabling acitvity: $pn.MainActivity")
-                            packageManager.setComponentEnabledSetting(
-                                ComponentName(pn, "$pn.MainActivity"),
-                                PackageManager.COMPONENT_ENABLED_STATE_ENABLED,
+                                ComponentName(pn, "$ns.$ic"),
+                                state,
                                 PackageManager.DONT_KILL_APP
                             )
                         }
 
                         forceIconUpdate()
 
-                        exitProcess(-1)
                     } catch (e: Exception) {
                         e.printStackTrace()
                     }

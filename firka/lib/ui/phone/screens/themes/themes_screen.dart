@@ -1,3 +1,4 @@
+import 'package:firka_common/data/isar_writes.dart';
 import "package:flutter/material.dart";
 import "package:go_router/go_router.dart";
 import "package:isar_community/isar.dart";
@@ -102,15 +103,19 @@ class _ThemesScreenState extends State<ThemesScreen> {
 
   Future<void> _persistTheme(UserTheme theme) async {
     if (theme.isBuiltin) return;
-    await isarInit.writeTxn(() async {
-      await isarInit.userThemeModels.putByThemeId(theme.toModel());
-    });
+    await isarWrite(
+      () => isarInit.writeTxn(
+        () => isarInit.userThemeModels.putByThemeId(theme.toModel()),
+      ),
+    );
   }
 
   Future<void> _deleteTheme(String id) async {
-    await isarInit.writeTxn(() async {
-      await isarInit.userThemeModels.deleteByThemeId(id);
-    });
+    await isarWrite(
+      () => isarInit.writeTxn(
+        () => isarInit.userThemeModels.deleteByThemeId(id),
+      ),
+    );
   }
 
   Future<void> _setSelected(String id) async {
@@ -200,7 +205,8 @@ class _ThemesScreenState extends State<ThemesScreen> {
         },
       ),
     );
-    if (mounted) setState(() {});
+    if (!mounted) return;
+    setState(() {});
   }
 
   Widget _sectionLabel(String text) {
@@ -214,16 +220,13 @@ class _ThemesScreenState extends State<ThemesScreen> {
   }
 
   Widget _checkMark() {
-    return SizedBox(
-      width: 16,
-      height: 16,
-      child: Checkbox(
-        value: true,
-        fillColor: WidgetStateProperty.resolveWith<Color>((_) {
-          return appStyle.colors.secondary;
-        }),
-        onChanged: (_) {},
-      ),
+    // the design marks the selection with a bare check glyph, not a
+    // Material checkbox (Figma majesticons:check, 16x16)
+    return FirkaIconWidget(
+      FirkaIconType.majesticonsLocal,
+      "check",
+      size: 16,
+      color: appStyle.colors.secondary,
     );
   }
 

@@ -32,7 +32,10 @@ class ThemeScreen extends StatefulWidget {
 
 class _ThemeScreenState extends State<ThemeScreen> {
   late final ThemePreviewData _preview;
-  bool _themeApplied = false;
+
+  /// The carousel renders with this instead of the global style, so looking at
+  /// a theme never recolors the rest of the app.
+  late FirkaStyle _previewStyle;
 
   UserTheme get _theme => widget.args.theme;
 
@@ -40,16 +43,30 @@ class _ThemeScreenState extends State<ThemeScreen> {
   void initState() {
     super.initState();
     _preview = ThemePreviewData.build();
-    appStyle = buildStyleForBrightness(
+    _previewStyle = _buildPreviewStyle();
+  }
+
+  FirkaStyle _buildPreviewStyle() {
+    final overrides = _previewOverrides();
+    return buildStyleForBrightness(
       appStyle.isLight,
       isCustomTheme: !_theme.isBuiltin,
+      // the overrides already are this theme's colors, so they apply even
+      // when it is a builtin, which otherwise skips the custom slots
+      forceCustomColors: overrides != null,
+      colorOverrides: overrides,
     );
   }
 
-  @override
-  void dispose() {
-    if (!_themeApplied) initTheme(widget.data);
-    super.dispose();
+  Map<int, String>? _previewOverrides() {
+    // shareCode, not code: builtins keep no stored code, theirs is computed
+    final code = _theme.shareCode;
+    if (code.isEmpty) return null;
+    try {
+      return themeCodeOverrides(code);
+    } on FormatException {
+      return null;
+    }
   }
 
   String get _originLabel {
@@ -171,6 +188,9 @@ class _ThemeScreenState extends State<ThemeScreen> {
                                       appStyle.isLight,
                                       isCustomTheme: true,
                                     );
+                                    // _theme.code just changed, so rebuild the
+                                    // preview from the edited colors
+                                    _previewStyle = _buildPreviewStyle();
                                   });
                                   widget.args.onChanged();
                                 },
@@ -231,13 +251,13 @@ class _ThemeScreenState extends State<ThemeScreen> {
                         items: buildThemePreviewCarouselItems(
                           data: widget.data,
                           preview: _preview,
+                          style: _previewStyle,
                         ),
                       ),
                     ),
                     const SizedBox(height: 16),
                     GestureDetector(
                       onTap: () async {
-                        _themeApplied = true;
                         await widget.args.onUse(_theme.id);
                         if (!context.mounted) return;
                         context.pop();

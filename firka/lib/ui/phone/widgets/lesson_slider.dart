@@ -49,6 +49,7 @@ class _LessonSliderState extends State<LessonSlider> {
 
   @override
   Widget build(BuildContext context) {
+    final style = widget.style ?? appStyle;
     final hasNewGrades = widget.newGrades.isNotEmpty;
     final hasLessons = widget.lessons.isNotEmpty;
 
@@ -106,6 +107,7 @@ class _LessonSliderState extends State<LessonSlider> {
                   Padding(
                     padding: EdgeInsets.symmetric(horizontal: 5),
                     child: NewGradesWidget(
+                      style: widget.style,
                       initData.l10n,
                       widget.newGrades,
                       onTap: widget.onNewGradesTap,
@@ -118,6 +120,7 @@ class _LessonSliderState extends State<LessonSlider> {
                       initData.l10n,
                       now,
                       widget.lessons,
+                      style: widget.style,
                     ),
                   ),
                 ...widget.lessons.map(
@@ -127,6 +130,7 @@ class _LessonSliderState extends State<LessonSlider> {
                       initData,
                       entry,
                       active: currentLesson == entry,
+                      style: widget.style,
                     ),
                   ),
                 ),
@@ -134,6 +138,7 @@ class _LessonSliderState extends State<LessonSlider> {
                   Padding(
                     padding: EdgeInsets.symmetric(horizontal: 5),
                     child: FirkaCard.single(
+                      style: widget.style,
                       padding: EdgeInsets.all(16),
                       margin: EdgeInsets.only(bottom: 1),
                       child: Column(
@@ -144,12 +149,12 @@ class _LessonSliderState extends State<LessonSlider> {
                             children: [
                               FilledCircle(
                                 diameter: 32,
-                                color: appStyle.colors.a15p,
+                                color: style.colors.a15p,
                                 child: FirkaIconWidget(
                                   FirkaIconType.majesticons,
                                   Majesticon.moonSolid,
                                   size: 20,
-                                  color: appStyle.colors.accent,
+                                  color: style.colors.accent,
                                 ),
                               ),
                               SizedBox(width: 8),
@@ -157,8 +162,8 @@ class _LessonSliderState extends State<LessonSlider> {
                                 widget.tomorrowTestAmount == 0
                                     ? initData.l10n.tt_no_classes_l2
                                     : initData.l10n.get_ready,
-                                style: appStyle.fonts.B_16R.apply(
-                                  color: appStyle.colors.textPrimary,
+                                style: style.fonts.B_16R.apply(
+                                  color: style.colors.textPrimary,
                                 ),
                               ),
                             ],
@@ -170,7 +175,7 @@ class _LessonSliderState extends State<LessonSlider> {
                               shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(14),
                               ),
-                              color: appStyle.colors.background,
+                              color: style.colors.background,
                             ),
                             child: Row(
                               children: [
@@ -178,7 +183,7 @@ class _LessonSliderState extends State<LessonSlider> {
                                   FirkaIconType.majesticons,
                                   Majesticon.editPen4Solid,
                                   size: 12,
-                                  color: appStyle.colors.accent,
+                                  color: style.colors.accent,
                                 ),
                                 SizedBox(width: 8),
                                 Text(
@@ -187,8 +192,8 @@ class _LessonSliderState extends State<LessonSlider> {
                                       : initData.l10n.tests_tomorrow(
                                           widget.tomorrowTestAmount.toString(),
                                         ),
-                                  style: appStyle.fonts.B_16R.apply(
-                                    color: appStyle.colors.textPrimary,
+                                  style: style.fonts.B_16R.apply(
+                                    color: style.colors.textPrimary,
                                   ),
                                 ),
                               ],
@@ -231,8 +236,8 @@ class _LessonSliderState extends State<LessonSlider> {
                   FirkaIconType.majesticons,
                   Majesticon.shootingStarSolid,
                   color: centeredPageIndex == 0
-                      ? appStyle.colors.accent
-                      : appStyle.colors.accent.withAlpha(128),
+                      ? style.colors.accent
+                      : style.colors.accent.withAlpha(128),
                   size: centeredPageIndex == 0 ? 16 : 12,
                 ),
               if (hasLessons) ...[
@@ -240,16 +245,16 @@ class _LessonSliderState extends State<LessonSlider> {
                   FirkaIconType.majesticonsLocal,
                   "sunSolid",
                   color: centeredPageIndex == offset
-                      ? appStyle.colors.accent
-                      : appStyle.colors.accent.withAlpha(128),
+                      ? style.colors.accent
+                      : style.colors.accent.withAlpha(128),
                   size: centeredPageIndex == offset ? 16 : 12,
                 ),
                 ...widget.lessons.indexed.map(
                   (i) => FilledCircle(
                     diameter: centeredPageIndex == i.$1 + 1 + offset ? 10 : 8,
                     color: centeredPageIndex == i.$1 + 1 + offset
-                        ? appStyle.colors.accent
-                        : appStyle.colors.accent.withAlpha(128),
+                        ? style.colors.accent
+                        : style.colors.accent.withAlpha(128),
                     child: SizedBox(),
                   ),
                 ),
@@ -257,8 +262,8 @@ class _LessonSliderState extends State<LessonSlider> {
                   FirkaIconType.majesticons,
                   Majesticon.moonSolid,
                   color: centeredPageIndex == widget.lessons.length + 1 + offset
-                      ? appStyle.colors.accent
-                      : appStyle.colors.accent.withAlpha(128),
+                      ? style.colors.accent
+                      : style.colors.accent.withAlpha(128),
                   size: centeredPageIndex == widget.lessons.length + 1 + offset
                       ? 16
                       : 12,
@@ -278,11 +283,16 @@ class LessonSlider extends StatefulWidget {
   final List<GradeCacheModel> newGrades;
   final VoidCallback? onNewGradesTap;
 
+  /// Renders from this style instead of the global one, so a preview can
+  /// show a theme the user has not applied.
+  final FirkaStyle? style;
+
   LessonSlider(
     Iterable<LessonCacheModel> lessons,
     this.tomorrowTestAmount, {
     this.newGrades = const [],
     this.onNewGradesTap,
+    this.style,
     super.key,
   }) : lessons = lessons
            .where(((l) => l.type != TimetableConsts.event))

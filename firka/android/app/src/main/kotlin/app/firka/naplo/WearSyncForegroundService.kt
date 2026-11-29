@@ -124,7 +124,15 @@ class WearSyncForegroundService : Service(), MessageClient.OnMessageReceivedList
         val pendingIntent = PendingIntent.getActivity(
             this,
             0,
-            packageManager.getLaunchIntentForPackage(packageName),
+            // MainActivity directly, not getLaunchIntentForPackage: that
+            // resolves to whichever alias is enabled now, and the icon picker
+            // retires that alias later, leaving a tap that opens nothing.
+            Intent(this, MainActivity::class.java).apply {
+                action = Intent.ACTION_MAIN
+                addCategory(Intent.CATEGORY_LAUNCHER)
+                flags = Intent.FLAG_ACTIVITY_NEW_TASK or
+                    Intent.FLAG_ACTIVITY_CLEAR_TOP
+            },
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
         return NotificationCompat.Builder(this, channelId)
