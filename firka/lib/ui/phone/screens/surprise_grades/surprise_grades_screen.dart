@@ -13,6 +13,8 @@ import "package:flutter/material.dart";
 import "package:flutter_svg/flutter_svg.dart";
 import "package:majesticons_flutter/majesticons_flutter.dart";
 import "package:vibration/vibration.dart";
+import "package:firka/ui/shared/back_header.dart";
+import "package:firka_common/core/subject_overrides.dart";
 
 const _starLarge = "assets/images/surprise_grades/star_large.svg";
 const _starMedium = "assets/images/surprise_grades/star_medium.svg";
@@ -82,6 +84,28 @@ class SurpriseGradesScreen extends StatefulWidget {
 class _SurpriseGradesScreenState extends State<SurpriseGradesScreen> {
   int _page = 0;
 
+  static const _maxDots = 9;
+
+  /// With many new grades only the dots around the current card fit, so a
+  /// window of them follows the deck
+  List<int> _visibleDots() {
+    final count = widget.grades.length;
+    if (count <= _maxDots) return List.generate(count, (i) => i);
+    final start = (_page - _maxDots ~/ 2).clamp(0, count - _maxDots);
+    return List.generate(_maxDots, (i) => start + i);
+  }
+
+  /// The current card is largest, and the end dots shrink when the deck
+  /// carries on past them
+  double _dotSize(int i) {
+    if (i == _page) return 10;
+    final dots = _visibleDots();
+    final more =
+        (i == dots.first && i > 0) ||
+        (i == dots.last && i < widget.grades.length - 1);
+    return more ? 4 : 8;
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -91,39 +115,10 @@ class _SurpriseGradesScreenState extends State<SurpriseGradesScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Padding(
-              padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
-              child: GestureDetector(
-                onTap: () => Navigator.of(context).pop(),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Majesticon(
-                      Majesticon.chevronLeftLine,
-                      color: appStyle.colors.textPrimary,
-                      size: 20,
-                    ),
-                    const SizedBox(width: 6),
-                    Text(
-                      "Főoldal",
-                      style: appStyle.fonts.H_H2.apply(
-                        color: appStyle.colors.textPrimary,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
+              padding: const EdgeInsets.fromLTRB(20, 25, 20, 0),
+              child: BackHeader("Új jegyek!"),
             ),
-            const SizedBox(height: 12),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20),
-              child: Text(
-                "Új jegyek!",
-                style: appStyle.fonts.H_H2.apply(
-                  color: appStyle.colors.textPrimary,
-                ),
-              ),
-            ),
-            const SizedBox(height: 16),
+            const SizedBox(height: 32),
             Expanded(
               child: Container(
                 margin: const EdgeInsets.symmetric(horizontal: 20),
@@ -139,27 +134,26 @@ class _SurpriseGradesScreenState extends State<SurpriseGradesScreen> {
                 ),
               ),
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: 32),
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
-              children: List.generate(widget.grades.length, (i) {
-                final active = i == _page;
-                return AnimatedContainer(
-                  duration: const Duration(milliseconds: 200),
-                  margin: const EdgeInsets.symmetric(horizontal: 4),
-                  width: active ? 10 : 8,
-                  height: active ? 10 : 8,
-                  decoration: BoxDecoration(
-                    color: active
-                        ? appStyle.colors.accent
-                        : appStyle.colors.accent.withAlpha(90),
-                    shape: BoxShape.circle,
+              children: [
+                for (final i in _visibleDots())
+                  AnimatedContainer(
+                    duration: const Duration(milliseconds: 200),
+                    margin: const EdgeInsets.symmetric(horizontal: 4),
+                    width: _dotSize(i),
+                    height: _dotSize(i),
+                    decoration: BoxDecoration(
+                      color: appStyle.colors.accent,
+                      shape: BoxShape.circle,
+                    ),
                   ),
-                );
-              }),
+              ],
             ),
-            const SizedBox(height: 16),
-            Padding(
+            const SizedBox(height: 24),
+            Container(
+              width: double.infinity,
               padding: const EdgeInsets.symmetric(horizontal: 20),
               child: Text(
                 "Tartsd lenyomva a kártyát, hogy megfordítsd.",
@@ -413,6 +407,12 @@ class _CardDeckState extends State<_CardDeck> with TickerProviderStateMixin {
         ? widget.grades[_index + 1]
         : null;
     final prev = _index > 0 ? widget.grades[_index - 1] : null;
+    // The cards two away wait just off screen and slide in during a swipe,
+    // landing where the new side card rests once the deck settles
+    final afterNext = _index + 2 < widget.grades.length
+        ? widget.grades[_index + 2]
+        : null;
+    final beforePrev = _index > 1 ? widget.grades[_index - 2] : null;
 
     final restOffset = _restOffset;
 
@@ -426,6 +426,24 @@ class _CardDeckState extends State<_CardDeck> with TickerProviderStateMixin {
           alignment: Alignment.center,
           clipBehavior: Clip.none,
           children: [
+            if (afterNext != null)
+              _buildPeek(
+                afterNext,
+                progress: progress,
+                fromRight: true,
+                restOffset: restOffset,
+                isRevealed: _revealedIndices.contains(_index + 2),
+                distance: 2,
+              ),
+            if (beforePrev != null)
+              _buildPeek(
+                beforePrev,
+                progress: progress,
+                fromRight: false,
+                restOffset: restOffset,
+                isRevealed: _revealedIndices.contains(_index - 2),
+                distance: 2,
+              ),
             AnimatedBuilder(
               animation: Listenable.merge([
                 _shakeController,
@@ -533,11 +551,15 @@ class _CardDeckState extends State<_CardDeck> with TickerProviderStateMixin {
     required bool fromRight,
     required double restOffset,
     required bool isRevealed,
+    int distance = 1,
   }) {
     final side = fromRight ? 1.0 : -1.0;
     final tt = (fromRight ? progress : -progress).clamp(0.0, 1.0);
-    final dx = restOffset * (side - progress);
-    final angle = _peekCornerAngle * (1 - tt) * side;
+    final dx = restOffset * (side * distance - progress);
+    // A card two away only ever reaches the side spot, so it keeps that tilt
+    final angle = distance == 1
+        ? _peekCornerAngle * (1 - tt) * side
+        : _peekCornerAngle * side;
 
     return Transform.translate(
       offset: Offset(dx, 0),
@@ -725,55 +747,63 @@ class _SurpriseCardFace extends StatelessWidget {
         alignment: Alignment.center,
         children: [
           const Positioned.fill(child: _TexturedGridBox()),
-          Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Container(
-                width: 40,
-                height: 40,
-                decoration: BoxDecoration(
-                  color: appStyle.colors.a15p,
-                  borderRadius: BorderRadius.circular(20),
+          // 20 in from the card like the design, so text never meets the
+          // grid's border
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 8),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Container(
+                  width: 40,
+                  height: 40,
+                  decoration: BoxDecoration(
+                    color: appStyle.colors.a15p,
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  alignment: Alignment.center,
+                  child: subject == null
+                      ? null
+                      : ClassIconWidget(
+                          subject: subject,
+                          color: appStyle.colors.accent,
+                          size: 24,
+                        ),
                 ),
-                alignment: Alignment.center,
-                child: subject == null
-                    ? null
-                    : ClassIconWidget(
-                        subject: subject,
-                        color: appStyle.colors.accent,
-                        size: 24,
-                      ),
-              ),
-              const SizedBox(height: 20),
-              Text(
-                headline,
-                textAlign: TextAlign.center,
-                style: appStyle.fonts.H_H2.apply(
-                  color: appStyle.colors.textPrimary,
-                ),
-              ),
-              if (subject != null) ...[
-                const SizedBox(height: 4),
+                const SizedBox(height: 20),
                 Text(
-                  subject.name,
+                  headline,
                   textAlign: TextAlign.center,
+                  maxLines: 3,
+                  overflow: TextOverflow.ellipsis,
+                  style: appStyle.fonts.H_H2.apply(
+                    color: appStyle.colors.textPrimary,
+                  ),
+                ),
+                if (subject != null) ...[
+                  const SizedBox(height: 4),
+                  Text(
+                    subject.displayName,
+                    textAlign: TextAlign.center,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: appStyle.fonts.B_14R.apply(
+                      color: appStyle.colors.textSecondary,
+                    ),
+                  ),
+                ],
+                const SizedBox(height: 20),
+                Text(
+                  _describeGradeWeight(l10n, grade),
+                  textAlign: TextAlign.center,
+                  maxLines: 3,
+                  overflow: TextOverflow.ellipsis,
                   style: appStyle.fonts.B_14R.apply(
                     color: appStyle.colors.textSecondary,
                   ),
                 ),
               ],
-              const SizedBox(height: 20),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 12),
-                child: Text(
-                  _describeGradeWeight(l10n, grade),
-                  textAlign: TextAlign.center,
-                  style: appStyle.fonts.B_14R.apply(
-                    color: appStyle.colors.textSecondary,
-                  ),
-                ),
-              ),
-            ],
+            ),
           ),
         ],
       ),
@@ -793,21 +823,25 @@ class _SurpriseCardFace extends StatelessWidget {
           ),
         ),
         Positioned(
-          left: 16,
-          top: 16,
-          right: 16,
+          left: 20,
+          top: 20,
+          right: 20,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
                 headline,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
                 style: appStyle.fonts.B_16SB.apply(
                   color: appStyle.colors.textPrimary,
                 ),
               ),
               if (subject != null)
                 Text(
-                  subject.name,
+                  subject.displayName,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: appStyle.fonts.B_14R.apply(
                     color: appStyle.colors.textSecondary,
                   ),
@@ -816,11 +850,13 @@ class _SurpriseCardFace extends StatelessWidget {
           ),
         ),
         Positioned(
-          left: 16,
-          right: 16,
-          bottom: 16,
+          left: 20,
+          right: 20,
+          bottom: 20,
           child: Text(
             _describeGradeWeight(l10n, grade),
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
             style: appStyle.fonts.B_14R.apply(
               color: appStyle.colors.textTertiary,
             ),
