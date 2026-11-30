@@ -22,8 +22,15 @@ class ThemePagePreview extends StatelessWidget {
   /// theme the user is only looking at, which must not escape the preview.
   final FirkaStyle style;
 
+  /// The theme screen pages through cards 8 apart, the editor shows one
+  /// wide card, so each sets its own spacing and corners
+  final EdgeInsets margin;
+  final double radius;
+
   const ThemePagePreview({
     super.key,
+    this.margin = const EdgeInsets.only(right: 8),
+    this.radius = 24,
     required this.body,
     required this.activeTab,
     required this.data,
@@ -33,13 +40,13 @@ class ThemePagePreview extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 6),
+      margin: margin,
       decoration: BoxDecoration(
         color: style.colors.backgroundLinearGradient == null
             ? style.colors.background
             : null,
         gradient: style.colors.backgroundLinearGradient,
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(radius),
         boxShadow: [
           BoxShadow(
             color: style.colors.shadowColor,
@@ -113,9 +120,7 @@ class _PreviewStatusBar extends StatelessWidget {
           children: [
             Text(
               time,
-              style: style.fonts.B_12SB.apply(
-                color: style.colors.textPrimary,
-              ),
+              style: style.fonts.B_12SB.apply(color: style.colors.textPrimary),
             ),
             const Spacer(),
             Icon(
@@ -126,11 +131,7 @@ class _PreviewStatusBar extends StatelessWidget {
             const SizedBox(width: 4),
             Icon(Icons.wifi, size: 12, color: style.colors.textPrimary),
             const SizedBox(width: 4),
-            Icon(
-              Icons.battery_full,
-              size: 12,
-              color: style.colors.textPrimary,
-            ),
+            Icon(Icons.battery_full, size: 12, color: style.colors.textPrimary),
           ],
         ),
       ),
@@ -185,19 +186,19 @@ class _PreviewBottomNav extends StatelessWidget {
           begin: Alignment.bottomCenter,
           end: Alignment.topCenter,
           colors: [
-            style.colors.backgroundGradient?.last ??
-                style.colors.background,
-            (style.colors.backgroundGradient?.last ??
-                    style.colors.background)
+            style.colors.backgroundGradient?.last ?? style.colors.background,
+            style.colors.backgroundGradient?.last ?? style.colors.background,
+            (style.colors.backgroundGradient?.last ?? style.colors.background)
                 .withValues(alpha: 0.0),
           ],
-          stops: const [0.0, 1.0],
+          stops: const [0.0, 0.66, 1.0],
         ),
       ),
       child: Padding(
         padding: const EdgeInsets.fromLTRB(16, 16, 16, 12),
         child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          mainAxisAlignment: MainAxisAlignment.center,
+          spacing: 20,
           children: [
             ...tabs.map((nav) {
               final active = activeTab == nav.$1;
@@ -206,7 +207,8 @@ class _PreviewBottomNav extends StatelessWidget {
                 active,
                 active ? nav.$3 : nav.$4,
                 nav.$2,
-              style: style,);
+                style: style,
+              );
             }),
             BottomNavIconWidget(
               () {},
@@ -216,7 +218,8 @@ class _PreviewBottomNav extends StatelessWidget {
                   : Majesticon.menuLine,
               l10n.other,
               isProfilePicture: data.profilePicture != null,
-            style: style,),
+              style: style,
+            ),
           ],
         ),
       ),

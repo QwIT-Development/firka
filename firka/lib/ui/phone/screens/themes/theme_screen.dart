@@ -16,6 +16,7 @@ import "package:firka/ui/phone/screens/themes/sheets/theme_sheets.dart";
 import "package:firka/ui/phone/screens/themes/user_theme.dart";
 import "package:firka/ui/phone/screens/themes/widgets/theme_name_label.dart";
 import "package:firka/ui/phone/screens/themes/widgets/theme_swatch_icon.dart";
+import "package:firka/ui/shared/back_header.dart";
 import "package:firka/ui/shared/firka_icon.dart";
 import "package:firka/ui/theme/style.dart";
 import "package:firka_common/ui/components/firka_card.dart";
@@ -51,7 +52,7 @@ class _ThemeScreenState extends State<ThemeScreen> {
     return buildStyleForBrightness(
       appStyle.isLight,
       isCustomTheme: !_theme.isBuiltin,
-      // the overrides already are this theme's colors, so they apply even
+      // The overrides already are this theme's colors, so they apply even
       // when it is a builtin, which otherwise skips the custom slots
       forceCustomColors: overrides != null,
       colorOverrides: overrides,
@@ -107,39 +108,15 @@ class _ThemeScreenState extends State<ThemeScreen> {
             ),
             child: SafeArea(
               child: Padding(
-                padding: const EdgeInsets.all(20),
+                padding: const EdgeInsets.fromLTRB(20, 20, 20, 20),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
+                    BackHeader.link(l10n.s_c_theme_header),
+                    const SizedBox(height: 13),
                     Row(
                       children: [
-                        Transform.translate(
-                          offset: const Offset(-4, 0),
-                          child: GestureDetector(
-                            onTap: () => context.pop(),
-                            child: FirkaIconWidget(
-                              FirkaIconType.majesticons,
-                              Majesticon.chevronLeftLine,
-                              color: appStyle.colors.textSecondary,
-                            ),
-                          ),
-                        ),
-                        Transform.translate(
-                          offset: const Offset(-4, 1),
-                          child: Text(
-                            l10n.s_c_theme_header,
-                            style: appStyle.fonts.H_H2.apply(
-                              color: appStyle.colors.textPrimary,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 20),
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        ThemeSwatchIcon(swatch: _theme.swatch, size: 48),
+                        ThemeSwatchIcon(swatch: _theme.swatch, size: 26),
                         const SizedBox(width: 12),
                         Expanded(
                           child: Column(
@@ -148,7 +125,7 @@ class _ThemeScreenState extends State<ThemeScreen> {
                               ThemeNameLabel(
                                 name: _theme.name,
                                 editable: _theme.canRename,
-                                style: appStyle.fonts.H_H2.apply(
+                                style: appStyle.fonts.H_18px.apply(
                                   color: appStyle.colors.textPrimary,
                                 ),
                                 onChanged: (value) {
@@ -156,7 +133,6 @@ class _ThemeScreenState extends State<ThemeScreen> {
                                   widget.args.onChanged();
                                 },
                               ),
-                              const SizedBox(height: 2),
                               Text(
                                 _originLabel,
                                 style: appStyle.fonts.B_14R.apply(
@@ -196,8 +172,8 @@ class _ThemeScreenState extends State<ThemeScreen> {
                                 },
                                 child: FirkaIconWidget(
                                   FirkaIconType.majesticons,
-                                  Majesticon.editPen4Line,
-                                  size: 18,
+                                  Majesticon.editPen2Solid,
+                                  size: 20,
                                   color: appStyle.colors.textPrimary,
                                 ),
                               ),
@@ -218,8 +194,8 @@ class _ThemeScreenState extends State<ThemeScreen> {
                                 ),
                                 child: FirkaIconWidget(
                                   FirkaIconType.majesticons,
-                                  Majesticon.shareLine,
-                                  size: 18,
+                                  Majesticon.shareSolid,
+                                  size: 20,
                                   color: appStyle.colors.textPrimary,
                                 ),
                               ),
@@ -229,8 +205,8 @@ class _ThemeScreenState extends State<ThemeScreen> {
                                 color: appStyle.colors.accent,
                                 child: FirkaIconWidget(
                                   FirkaIconType.majesticons,
-                                  Majesticon.deleteBinLine,
-                                  size: 18,
+                                  Majesticon.deleteBinSolid,
+                                  size: 20,
                                   color: appStyle.colors.textPrimary,
                                 ),
                               ),
@@ -238,12 +214,13 @@ class _ThemeScreenState extends State<ThemeScreen> {
                         ),
                       ],
                     ),
-                    const SizedBox(height: 28),
+                    const SizedBox(height: 24),
                     Expanded(
                       child: CarouselSlider(
                         options: CarouselOptions(
                           height: double.infinity,
-                          viewportFraction: 0.72,
+                          // 258 wide cards plus the 8 between them, on 335
+                          viewportFraction: (258 + 8) / 335,
                           enableInfiniteScroll: false,
                           enlargeCenterPage: false,
                           padEnds: false,
@@ -255,7 +232,7 @@ class _ThemeScreenState extends State<ThemeScreen> {
                         ),
                       ),
                     ),
-                    const SizedBox(height: 16),
+                    const SizedBox(height: 24),
                     GestureDetector(
                       onTap: () async {
                         await widget.args.onUse(_theme.id);
@@ -263,19 +240,22 @@ class _ThemeScreenState extends State<ThemeScreen> {
                         context.pop();
                       },
                       child: FirkaCard(
+                        height: 48,
+                        rounding: 12,
+                        margin: EdgeInsets.zero,
+                        padding: EdgeInsets.zero,
                         color: appStyle.colors.accent,
                         left: const [],
                         center: [
                           Text(
                             l10n.s_c_themes_use,
-                            style: appStyle.fonts.B_16SB.apply(
-                              color: appStyle.colors.textPrimary,
+                            style: appStyle.fonts.H_18px.apply(
+                              color: appStyle.colors.textPrimaryLight,
                             ),
                           ),
                         ],
                       ),
                     ),
-                    const SizedBox(height: 8),
                   ],
                 ),
               ),

@@ -1,4 +1,4 @@
-import 'package:firka_common/data/isar_writes.dart';
+import "dart:async";
 import "dart:math" as math;
 
 import "package:carousel_slider/carousel_slider.dart";
@@ -9,18 +9,16 @@ import "package:firka/core/extensions.dart";
 import "package:firka/core/settings/setting.dart";
 import "package:firka/core/settings/settings_repository.dart";
 import "package:firka/core/settings/settings_schema.dart";
-import "package:firka/core/snowflake.dart";
 import "package:firka/ui/components/color_slider.dart";
+import "package:firka/ui/components/firka_icon_button.dart";
 import "package:firka/core/theme_palette.dart";
-import "package:firka/ui/phone/screens/themes/builtin_theme_id.dart";
 import "package:firka/ui/phone/screens/themes/preview/theme_preview_data.dart";
 import "package:firka/ui/phone/screens/themes/preview/theme_preview_pages.dart";
-import "package:firka/ui/phone/screens/themes/user_theme.dart";
+import "package:firka/ui/shared/back_header.dart";
 import "package:firka/ui/shared/firka_icon.dart";
 import "package:firka/ui/theme/style.dart";
-import "package:firka_common/data/database.dart";
-import "package:firka_common/data/models/user_theme_model.dart";
 import "package:firka_common/ui/components/firka_card.dart";
+import "package:firka_common/ui/theme/core_theme.dart";
 import "package:firka_common/ui/theme/theme_binary_format.dart";
 import "package:firka_common/ui/theme/style.dart";
 import "package:flutter/material.dart";
@@ -133,7 +131,17 @@ void _applySlotColor(FirkaColors colors, _ThemeSlot slot, Color color) {
 }
 
 class _ThemeEditorScreenState extends State<ThemeEditorScreen> {
-  _ThemeSlot? _slot = _ThemeSlot.accent;
+  /// Nothing is being edited until a pill is picked, as in the design
+  _ThemeSlot? _slot;
+
+  /// "Téma": one seed color the whole palette is generated from
+  bool _seedMode = false;
+
+  /// Whether the strip shows the single slots or just "Saját színek"
+  bool _customOpen = false;
+  String? _seedCode;
+  Timer? _seedSaveTimer;
+  final _pillKeys = <Object?, GlobalKey>{};
   _BrightnessMode _mode = _BrightnessMode.both;
   int _bgStopIndex = 0;
   late HSVColor _hsv;
@@ -154,13 +162,17 @@ class _ThemeEditorScreenState extends State<ThemeEditorScreen> {
     super.initState();
     _originalIsLight = appStyle.isLight;
     _preview = ThemePreviewData.build();
-    _hsv = HSVColor.fromColor(_colorForSlotAndMode(_slot!, _mode));
+    _hsv = HSVColor.fromColor(appStyle.colors.accent);
     _syncHexField();
     _refreshPreviewStyle();
   }
 
   @override
   void dispose() {
+    if (_seedSaveTimer?.isActive ?? false) {
+      _seedSaveTimer!.cancel();
+      _saveSeed();
+    }
     initTheme(widget.data);
     _hexController.dispose();
     super.dispose();
@@ -202,6 +214,15 @@ class _ThemeEditorScreenState extends State<ThemeEditorScreen> {
   // what's already saved.
   void _refreshPreviewStyle() {
     final isLight = _previewIsLight;
+    if (_seedMode && _seedCode != null) {
+      appStyle = buildStyleForBrightness(
+        isLight,
+        isCustomTheme: true,
+        forceCustomColors: true,
+        colorOverrides: themeCodeOverrides(_seedCode!),
+      );
+      return;
+    }
     final style = buildStyleForBrightness(isLight, isCustomTheme: true);
     final slot = _slot;
     if (slot != null) {
@@ -271,7 +292,76 @@ class _ThemeEditorScreenState extends State<ThemeEditorScreen> {
     }
   }
 
+  /// The palette ColorScheme.fromSeed builds for [seed], with the grade
+  /// colors kept as they are, as a share code
+  String _seedThemeCode(Color seed) {
+    CoreThemeColors colors(Brightness brightness) => coreColorsFromColorScheme(
+      ColorScheme.fromSeed(seedColor: seed, brightness: brightness),
+    );
+    final bytes = ThemeBinaryFormat.encodeCoreTheme(
+      CoreTheme(
+        id: "seed",
+        light: colors(Brightness.light),
+        dark: colors(Brightness.dark),
+      ),
+      gradeColors: [
+        for (final setting in [
+          SettingsRegistry.customGradeColor1,
+          SettingsRegistry.customGradeColor2,
+          SettingsRegistry.customGradeColor3,
+          SettingsRegistry.customGradeColor4,
+          SettingsRegistry.customGradeColor5,
+        ])
+          _settings.get(setting).toColorFromHexSetting(),
+      ],
+    );
+    return ThemeBinaryFormat.toBase64(bytes);
+  }
+
+  Future<void> _saveSeed() async {
+    final code = _seedCode;
+    if (code == null) return;
+    await applyThemeCode(_settings, code);
+    await forkBuiltinTheme(_settings, widget.data.l10n.s_c_themes_own_label);
+  }
+
+  /// The preview follows the sliders at once, the forty-odd settings are
+  /// written once the user stops dragging
+  void _applySeed(HSVColor hsv) {
+    setState(() {
+      _hsv = hsv;
+      _seedCode = _seedThemeCode(hsv.toColor());
+      _refreshPreviewStyle();
+    });
+    _syncHexField();
+    _seedSaveTimer?.cancel();
+    _seedSaveTimer = Timer(const Duration(milliseconds: 300), () async {
+      await _saveSeed();
+      if (!mounted) return;
+      setState(_refreshPreviewStyle);
+      context.read<ThemeCubit>().refresh();
+    });
+  }
+
+  void _selectSeed() {
+    setState(() {
+      _seedMode = !_seedMode;
+      _slot = null;
+      if (_seedMode) {
+        _hsv = HSVColor.fromColor(appStyle.colors.accent).withValue(1);
+      }
+      _refreshPreviewStyle();
+    });
+    _syncHexField();
+  }
+
+  void _openCustom() {
+    setState(() => _customOpen = true);
+    _selectSlot(_ThemeSlot.accent);
+  }
+
   Future<void> _applyHsv(HSVColor hsv) async {
+    if (_seedMode) return _applySeed(hsv);
     final slot = _slot;
     if (slot == null) return;
 
@@ -332,22 +422,7 @@ class _ThemeEditorScreenState extends State<ThemeEditorScreen> {
       }
     }
 
-    if (isBuiltinThemeId(Settings.selectedThemeId.value)) {
-      final id = Snowflake.nextId();
-      final theme = UserTheme(
-        id: id,
-        name: widget.data.l10n.s_c_themes_own_label,
-        origin: ThemeOrigin.own,
-        swatch: UserTheme.swatchFromAppStyle(),
-        code: captureThemeCode(_settings),
-      );
-      await isarWrite(
-        () => isarInit.writeTxn(
-          () => isarInit.userThemeModels.putByThemeId(theme.toModel()),
-        ),
-      );
-      await Settings.selectedThemeId.set(id);
-    }
+    await forkBuiltinTheme(_settings, widget.data.l10n.s_c_themes_own_label);
 
     if (!mounted) return;
     // Persisting re-triggers initTheme via the settings effect, which
@@ -359,6 +434,7 @@ class _ThemeEditorScreenState extends State<ThemeEditorScreen> {
 
   void _selectSlot(_ThemeSlot slot) {
     setState(() {
+      _seedMode = false;
       if (_slot == slot) {
         _slot = null;
         _refreshPreviewStyle();
@@ -479,6 +555,10 @@ class _ThemeEditorScreenState extends State<ThemeEditorScreen> {
   }
 
   Future<void> _reset() async {
+    if (_seedMode) {
+      _applySeed(HSVColor.fromColor(_defaults[_ThemeSlot.accent]!.$1));
+      return;
+    }
     final slot = _slot;
     if (slot == null) return;
 
@@ -614,11 +694,21 @@ class _ThemeEditorScreenState extends State<ThemeEditorScreen> {
                   child: Column(
                     children: [
                       Padding(
-                        padding: const EdgeInsets.all(20),
+                        padding: const EdgeInsets.fromLTRB(20, 20, 20, 20),
                         child: _header(context),
                       ),
-                      Expanded(child: _previewCarousel()),
-                      _bottomEditor(),
+                      // The controls float over the bottom of the preview
+                      Expanded(
+                        child: Stack(
+                          children: [
+                            Positioned.fill(child: _previewCarousel()),
+                            Align(
+                              alignment: Alignment.bottomCenter,
+                              child: _bottomEditor(),
+                            ),
+                          ],
+                        ),
+                      ),
                     ],
                   ),
                 ),
@@ -634,32 +724,12 @@ class _ThemeEditorScreenState extends State<ThemeEditorScreen> {
     final l10n = widget.data.l10n;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: 8,
       children: [
-        Row(
-          children: [
-            Transform.translate(
-              offset: const Offset(-4, 0),
-              child: GestureDetector(
-                onTap: _popAndRestore,
-                child: FirkaIconWidget(
-                  FirkaIconType.majesticons,
-                  Majesticon.chevronLeftLine,
-                  color: appStyle.colors.textSecondary,
-                ),
-              ),
-            ),
-            Text(
-              l10n.s_customization,
-              style: appStyle.fonts.B_16R.apply(
-                color: appStyle.colors.textSecondary,
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 4),
+        BackHeader.link(l10n.s_customization, onTap: _popAndRestore),
         Text(
           headingText(l10n.s_c_colors_theme_header),
-          style: appStyle.fonts.H_H1.apply(color: appStyle.colors.textPrimary),
+          style: appStyle.fonts.H_H2.apply(color: appStyle.colors.textPrimary),
         ),
       ],
     );
@@ -678,46 +748,58 @@ class _ThemeEditorScreenState extends State<ThemeEditorScreen> {
         data: widget.data,
         preview: _preview,
         style: appStyle,
+        margin: const EdgeInsets.symmetric(horizontal: 16),
+        radius: 32,
       ),
     );
   }
 
   Widget _bottomEditor() {
+    final fadeTo =
+        appStyle.colors.backgroundGradient?.last ?? appStyle.colors.background;
     return Container(
-      padding: const EdgeInsets.fromLTRB(20, 16, 20, 20),
+      padding: const EdgeInsets.fromLTRB(20, 64, 20, 20),
       decoration: BoxDecoration(
-        color: appStyle.colors.card,
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
-        boxShadow: [
-          BoxShadow(
-            color: appStyle.colors.shadowColor,
-            blurRadius: 16,
-            offset: const Offset(0, -4),
-          ),
-        ],
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [fadeTo.withAlpha(0), fadeTo],
+          stops: const [0, 0.3],
+        ),
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          if (_seedMode) ...[
+            Column(
+              spacing: 12,
+              children: [_hueSlider(), _seedSaturationSlider()],
+            ),
+            const SizedBox(height: 24),
+            _hexRow(),
+            const SizedBox(height: 20),
+          ],
           if (_slot != null) ...[
             if (_slot == _ThemeSlot.background) ...[
-              _backgroundGradientBar(),
-              const SizedBox(height: 12),
+              Center(child: _backgroundGradientBar()),
+              const SizedBox(height: 20),
             ],
-            _hueSlider(),
-            const SizedBox(height: 8),
-            _saturationSlider(),
-            const SizedBox(height: 8),
-            _valueSlider(),
-            const SizedBox(height: 8),
-            _opacitySlider(),
-            const SizedBox(height: 12),
+            Column(
+              spacing: 12,
+              children: [
+                _hueSlider(),
+                _saturationSlider(),
+                _valueSlider(),
+                _opacitySlider(),
+              ],
+            ),
+            const SizedBox(height: 24),
             _hexRow(),
-            const SizedBox(height: 12),
+            const SizedBox(height: 20),
           ],
           _slotBar(),
-          const SizedBox(height: 12),
+          const SizedBox(height: 22),
           _modeBar(),
         ],
       ),
@@ -744,22 +826,37 @@ class _ThemeEditorScreenState extends State<ThemeEditorScreen> {
   }
 
   Widget _saturationSlider() {
+    final grey = _hsv.withSaturation(0).toColor();
+    final full = _hsv.withSaturation(1).toColor();
+    return ColorSlider(
+      value: _hsv.saturation,
+      trackGradient: LinearGradient(colors: [grey, full]),
+      thumbColor: _hsv.toColor(),
+      onChanged: (t) => _applyHsv(_hsv.withSaturation(t)),
+    );
+  }
+
+  Widget _seedSaturationSlider() {
     final fullSat = _hsv.withSaturation(1).withValue(1).toColor();
     return ColorSlider(
       value: _hsv.saturation,
       trackGradient: LinearGradient(colors: [Colors.white, fullSat]),
-      thumbColor: _hsv.withValue(1).toColor(),
+      thumbColor: _hsv.toColor(),
       onChanged: (t) => _applyHsv(_hsv.withSaturation(t)),
     );
   }
 
   Widget _valueSlider() {
-    final fullV = _hsv.withValue(1).toColor();
+    final hsl = HSLColor.fromColor(_hsv.toColor());
     return ColorSlider(
-      value: _hsv.value,
-      trackGradient: LinearGradient(colors: [Colors.black, fullV]),
+      value: hsl.lightness,
+      trackGradient: const LinearGradient(colors: [Colors.black, Colors.white]),
       thumbColor: _hsv.toColor(),
-      onChanged: (t) => _applyHsv(_hsv.withValue(t)),
+      onChanged: (t) => _applyHsv(
+        HSVColor.fromColor(
+          hsl.withLightness(t.clamp(0.0, 1.0)).toColor(),
+        ).withAlpha(_hsv.alpha),
+      ),
     );
   }
 
@@ -774,35 +871,36 @@ class _ThemeEditorScreenState extends State<ThemeEditorScreen> {
   }
 
   Widget _hexRow() {
-    return FirkaCard(
-      left: [
-        _iconCircle(icon: Majesticon.reloadLine, onTap: _reset, faded: true),
-        const SizedBox(width: 12),
+    return Row(
+      children: [
+        _iconButton(Majesticon.reloadLine, _reset),
+        const Spacer(),
         Container(
-          width: 28,
-          height: 28,
+          width: 26,
+          height: 26,
           decoration: BoxDecoration(
             shape: BoxShape.circle,
             color: _hsv.toColor(),
-            boxShadow: [
-              BoxShadow(
-                color: appStyle.colors.shadowColor,
-                blurRadius: appStyle.isLight ? 3 : 0,
-                offset: const Offset(0, 1),
-              ),
-            ],
           ),
         ),
-        const SizedBox(width: 10),
+        const SizedBox(width: 12),
         Text(
           "HEX",
-          style: appStyle.fonts.B_14R.apply(
-            color: appStyle.colors.textSecondary,
+          style: appStyle.fonts.B_12R.copyWith(
+            color: appStyle.colors.textPrimary,
+            fontVariations: const [FontVariation("wght", 500)],
           ),
         ),
-        const SizedBox(width: 8),
-        SizedBox(
-          width: 96,
+        const SizedBox(width: 12),
+        Container(
+          width: 108,
+          height: 40,
+          padding: const EdgeInsets.symmetric(horizontal: 14),
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            color: appStyle.colors.card,
+            borderRadius: BorderRadius.circular(12),
+          ),
           child: Focus(
             onFocusChange: (focused) => setState(() => _hexFocused = focused),
             child: TextField(
@@ -814,7 +912,7 @@ class _ThemeEditorScreenState extends State<ThemeEditorScreen> {
                 FilteringTextInputFormatter.allow(RegExp(r'[0-9a-fA-F]')),
               ],
               onSubmitted: _onHexSubmit,
-              style: appStyle.fonts.B_16SB.apply(
+              style: appStyle.fonts.H_16px.apply(
                 color: appStyle.colors.textPrimary,
               ),
               decoration: InputDecoration(
@@ -822,63 +920,32 @@ class _ThemeEditorScreenState extends State<ThemeEditorScreen> {
                 border: InputBorder.none,
                 isDense: true,
                 contentPadding: EdgeInsets.zero,
+                prefixText: "#",
+                prefixStyle: appStyle.fonts.H_16px.apply(
+                  color: appStyle.colors.textPrimary,
+                ),
                 hintText: "FFFFFF",
-                hintStyle: appStyle.fonts.B_16SB.apply(
+                hintStyle: appStyle.fonts.H_16px.apply(
                   color: appStyle.colors.textTertiary,
                 ),
               ),
             ),
           ),
         ),
-      ],
-      right: [
-        _iconCircle(
-          icon: Majesticon.repeatCircleLine,
-          onTap: _randomize,
-          accent: true,
-        ),
-        const SizedBox(width: 4),
+        const Spacer(),
+        _iconButton(Majesticon.repeatCircleSolid, _randomize),
       ],
     );
   }
 
-  Widget _iconCircle({
-    required Object icon,
-    required VoidCallback onTap,
-    bool faded = false,
-    bool accent = false,
-  }) {
-    final bgColor = accent
-        ? appStyle.colors.accent
-        : appStyle.colors.buttonSecondaryFill;
-    final iconColor = accent
-        ? appStyle.colors.textPrimary
-        : appStyle.colors.textSecondary;
-
-    return GestureDetector(
+  Widget _iconButton(Object icon, VoidCallback onTap) {
+    return FirkaIconButton(
       onTap: onTap,
-      child: Container(
-        width: 36,
-        height: 36,
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          color: bgColor,
-          boxShadow: [
-            BoxShadow(
-              color: appStyle.colors.shadowColor,
-              blurRadius: appStyle.isLight ? 2 : 0,
-              offset: const Offset(0, 1),
-            ),
-          ],
-        ),
-        child: Center(
-          child: FirkaIconWidget(
-            FirkaIconType.majesticons,
-            icon,
-            size: 18,
-            color: iconColor,
-          ),
-        ),
+      child: FirkaIconWidget(
+        FirkaIconType.majesticons,
+        icon,
+        size: 20,
+        color: appStyle.colors.accent,
       ),
     );
   }
@@ -904,18 +971,41 @@ class _ThemeEditorScreenState extends State<ThemeEditorScreen> {
       _ThemeSlot.errorCard: l10n.s_c_slot_error_card,
     };
 
+    // The picked pill is scrolled to the middle of the strip
+    final selectedKey = _seedMode ? _pillKeys["seed"] : _pillKeys[_slot];
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final ctx = selectedKey?.currentContext;
+      if (ctx == null) return;
+      Scrollable.ensureVisible(
+        ctx,
+        alignment: 0.5,
+        duration: const Duration(milliseconds: 250),
+        curve: Curves.easeOutCubic,
+      );
+    });
+
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
       child: Row(
+        spacing: 8,
         children: [
-          for (final slot in _ThemeSlot.values) ...[
-            _pill(
-              labels[slot]!,
-              selected: slot == _slot,
-              onTap: () => _selectSlot(slot),
-            ),
-            const SizedBox(width: 8),
-          ],
+          _pill(
+            l10n.s_c_theme_header,
+            key: _pillKeys.putIfAbsent("seed", GlobalKey.new),
+            selected: _seedMode,
+            onTap: _selectSeed,
+          ),
+          Container(width: 1, height: 8, color: appStyle.colors.a15p),
+          if (!_customOpen)
+            _pill(l10n.s_c_custom_colors, selected: false, onTap: _openCustom)
+          else
+            for (final slot in _ThemeSlot.values)
+              _pill(
+                labels[slot]!,
+                key: _pillKeys.putIfAbsent(slot, GlobalKey.new),
+                selected: slot == _slot,
+                onTap: () => _selectSlot(slot),
+              ),
         ],
       ),
     );
@@ -930,10 +1020,19 @@ class _ThemeEditorScreenState extends State<ThemeEditorScreen> {
     };
 
     return FirkaCard.single(
-      padding: const EdgeInsets.all(4),
+      height: 52,
+      margin: EdgeInsets.zero,
+      padding: const EdgeInsets.all(6),
       child: Row(
         children: [
-          for (final mode in _BrightnessMode.values)
+          for (final mode in _BrightnessMode.values) ...[
+            if (mode != _BrightnessMode.both)
+              Container(
+                width: 1,
+                height: 12,
+                margin: const EdgeInsets.symmetric(horizontal: 2),
+                color: appStyle.colors.a15p,
+              ),
             Expanded(
               child: _segment(
                 labels[mode]!,
@@ -941,6 +1040,7 @@ class _ThemeEditorScreenState extends State<ThemeEditorScreen> {
                 onTap: () => _selectMode(mode),
               ),
             ),
+          ],
         ],
       ),
     );
@@ -953,6 +1053,7 @@ class _ThemeEditorScreenState extends State<ThemeEditorScreen> {
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
       child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
         children: [
           for (var i = 0; i < stops.length; i++) ...[
             _pill(
@@ -992,18 +1093,18 @@ class _ThemeEditorScreenState extends State<ThemeEditorScreen> {
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        height: 40,
-        width: 44,
+        height: 34,
+        width: 34,
         decoration: BoxDecoration(
           color: appStyle.colors.buttonSecondaryFill,
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(8),
         ),
         child: Center(
           child: FirkaIconWidget(
             FirkaIconType.majesticons,
             icon,
             size: 20,
-            color: appStyle.colors.secondary,
+            color: appStyle.colors.accent,
           ),
         ),
       ),
@@ -1012,28 +1113,34 @@ class _ThemeEditorScreenState extends State<ThemeEditorScreen> {
 
   Widget _pill(
     String label, {
+    Key? key,
     required bool selected,
     required VoidCallback onTap,
   }) {
     return GestureDetector(
+      key: key,
       onTap: onTap,
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 180),
         curve: Curves.easeOut,
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+        height: 36,
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        alignment: Alignment.center,
         decoration: BoxDecoration(
           color: selected
               ? appStyle.colors.accent
               : appStyle.colors.buttonSecondaryFill,
-          borderRadius: BorderRadius.circular(20),
+          borderRadius: BorderRadius.circular(22),
         ),
         child: Text(
           label,
-          style: appStyle.fonts.B_14SB.apply(
-            color: selected
-                ? appStyle.colors.textPrimary
-                : appStyle.colors.textSecondary,
-          ),
+          style: selected
+              ? appStyle.fonts.B_14SB.apply(
+                  color: appStyle.colors.textPrimaryLight,
+                )
+              : appStyle.fonts.B_14R.apply(
+                  color: appStyle.colors.textPrimary.withAlpha(204),
+                ),
         ),
       ),
     );
@@ -1049,19 +1156,17 @@ class _ThemeEditorScreenState extends State<ThemeEditorScreen> {
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 180),
         curve: Curves.easeOut,
-        padding: const EdgeInsets.symmetric(vertical: 10),
+        height: 40,
         decoration: BoxDecoration(
-          color: selected ? appStyle.colors.card : Colors.transparent,
-          borderRadius: BorderRadius.circular(16),
+          color: selected
+              ? appStyle.colors.buttonSecondaryFill
+              : Colors.transparent,
+          borderRadius: BorderRadius.circular(8),
         ),
         alignment: Alignment.center,
         child: Text(
           label,
-          style: appStyle.fonts.B_14SB.apply(
-            color: selected
-                ? appStyle.colors.textPrimary
-                : appStyle.colors.textTertiary,
-          ),
+          style: appStyle.fonts.B_16R.apply(color: appStyle.colors.textPrimary),
         ),
       ),
     );

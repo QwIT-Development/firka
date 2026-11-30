@@ -5,11 +5,13 @@ import 'package:firka/core/extensions.dart';
 import 'package:firka/core/settings/setting.dart';
 import 'package:firka/core/settings/settings_repository.dart';
 import 'package:firka/core/settings/settings_schema.dart';
+import 'package:firka/core/snowflake.dart';
 import 'package:firka/core/theme_sync.dart';
 import 'package:firka/ui/phone/screens/themes/builtin_theme_id.dart';
 import 'package:firka/ui/phone/screens/themes/user_theme.dart';
 import 'package:firka_common/data/database.dart';
 import 'package:firka_common/data/models/user_theme_model.dart';
+import 'package:firka_common/ui/theme/grade_theme.dart';
 import 'package:firka_common/ui/theme/theme_binary_format.dart';
 import 'package:flutter/painting.dart';
 
@@ -134,7 +136,7 @@ String captureThemeCode(SettingsRepository settings) {
   return ThemeBinaryFormat.toBase64(bytes);
 }
 
-/// puts the colors of a share code into the settings. everything is written
+/// Puts the colors of a share code into the settings. Everything is written
 /// quietly except the last one, so the app refreshes once and not forty times.
 /// throws a [FormatException] when the code is not a theme.
 Future<void> applyThemeCode(SettingsRepository settings, String code) async {
@@ -160,6 +162,46 @@ Future<void> applyThemeCode(SettingsRepository settings, String code) async {
     SettingsRegistry.customBackgroundGradientDark,
     data.gradientDark.toHexSettingJson(),
   );
+}
+
+/// Writes the grade colors of a preset into the custom grade color settings,
+/// so a custom theme picks up the preset the user scrolled to
+Future<void> applyGradeColors(
+  SettingsRepository settings,
+  GradeThemeColors colors,
+) async {
+  final values = [
+    colors.grade1,
+    colors.grade2,
+    colors.grade3,
+    colors.grade4,
+    colors.grade5,
+  ];
+  for (var i = 0; i < _gradeSettings.length - 1; i++) {
+    await settings.setSilently(_gradeSettings[i], values[i].toHexSetting());
+  }
+  await settings.set(_gradeSettings.last, values.last.toHexSetting());
+}
+
+/// Editing a built-in theme saves the result as a new own theme and selects
+/// it, the built-ins themselves never change. Does nothing for a custom theme.
+Future<void> forkBuiltinTheme(SettingsRepository settings, String name) async {
+  if (!isBuiltinThemeId(settings.get(SettingsRegistry.selectedThemeId))) {
+    return;
+  }
+  final theme = UserTheme(
+    id: Snowflake.nextId(),
+    name: name,
+    origin: ThemeOrigin.own,
+    swatch: UserTheme.swatchFromAppStyle(),
+    code: captureThemeCode(settings),
+  );
+  await isarWrite(
+    () => isarInit.writeTxn(
+      () => isarInit.userThemeModels.putByThemeId(theme.toModel()),
+    ),
+  );
+  await settings.set(SettingsRegistry.selectedThemeId, theme.id);
 }
 
 /// Decodes [code] into the override map [buildStyleForBrightness] renders
@@ -189,7 +231,7 @@ Map<int, String> themeCodeOverrides(String code) {
 }
 
 /// writes the colors being edited back into the selected theme, so each theme
-/// keeps its own. nothing to do while a built-in theme is selected.
+/// keeps its own. Nothing to do while a built-in theme is selected.
 Future<void> saveActiveThemeCode(SettingsRepository settings) async {
   final id = settings.get(SettingsRegistry.selectedThemeId);
   if (isBuiltinThemeId(id)) return;

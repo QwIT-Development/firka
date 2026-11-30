@@ -12,6 +12,7 @@ import "package:firka/ui/phone/widgets/info_card.dart";
 import "package:firka/ui/phone/widgets/lesson_slider.dart";
 import "package:firka/ui/phone/widgets/omission_bar.dart";
 import "package:firka/ui/phone/widgets/tt_day.dart";
+import "package:firka/ui/shared/back_header.dart";
 import "package:firka/ui/shared/class_icon.dart";
 import "package:firka/ui/shared/firka_icon.dart";
 import "package:firka/ui/shared/grade_small_card.dart";
@@ -31,23 +32,31 @@ List<Widget> buildThemePreviewCarouselItems({
   required AppInitialization data,
   required ThemePreviewData preview,
   required FirkaStyle style,
+  EdgeInsets margin = const EdgeInsets.only(right: 8),
+  double radius = 24,
 }) {
   return [
     ThemePagePreview(
       data: data,
       style: style,
+      margin: margin,
+      radius: radius,
       activeTab: ThemePreviewNavTab.home,
       body: ThemePreviewHomeMain(data: data, preview: preview, style: style),
     ),
     ThemePagePreview(
       data: data,
       style: style,
+      margin: margin,
+      radius: radius,
       activeTab: ThemePreviewNavTab.grades,
       body: ThemePreviewHomeGrades(data: data, preview: preview, style: style),
     ),
     ThemePagePreview(
       data: data,
       style: style,
+      margin: margin,
+      radius: radius,
       activeTab: ThemePreviewNavTab.timetable,
       body: ThemePreviewHomeTimetable(
         data: data,
@@ -58,6 +67,8 @@ List<Widget> buildThemePreviewCarouselItems({
     ThemePagePreview(
       data: data,
       style: style,
+      margin: margin,
+      radius: radius,
       activeTab: ThemePreviewNavTab.timetable,
       body: ThemePreviewHomeTimetableMonthly(
         data: data,
@@ -68,6 +79,8 @@ List<Widget> buildThemePreviewCarouselItems({
     ThemePagePreview(
       data: data,
       style: style,
+      margin: margin,
+      radius: radius,
       activeTab: ThemePreviewNavTab.omissions,
       body: ThemePreviewHomeOmissions(
         data: data,
@@ -78,6 +91,8 @@ List<Widget> buildThemePreviewCarouselItems({
     ThemePagePreview(
       data: data,
       style: style,
+      margin: margin,
+      radius: radius,
       activeTab: ThemePreviewNavTab.grades,
       body: ThemePreviewHomeGradesSubject(
         data: data,
@@ -130,7 +145,7 @@ class ThemePreviewHomeMain extends StatelessWidget {
             preview.homeLessons,
             style: style,
           ),
-          const SizedBox(height: 48),
+          const SizedBox(height: 40),
           LessonSlider(preview.homeLessons, 0, style: style),
           const SizedBox(height: 24),
           ...noticeBoardWidgets
@@ -218,7 +233,7 @@ class ThemePreviewHomeGrades extends StatelessWidget {
               children: [
                 Text(
                   data.l10n.your_subjects,
-                  style: style.fonts.H_14px.apply(
+                  style: style.fonts.B_16SB.apply(
                     color: style.colors.textSecondary,
                   ),
                 ),
@@ -730,6 +745,7 @@ class ThemePreviewHomeOmissions extends StatelessWidget {
               Expanded(
                 child: FirkaCard.single(
                   style: style,
+                  margin: EdgeInsets.zero,
                   padding: const EdgeInsets.symmetric(vertical: 16),
                   child: Column(
                     children: [
@@ -764,6 +780,7 @@ class ThemePreviewHomeOmissions extends StatelessWidget {
               Expanded(
                 child: FirkaCard.single(
                   style: style,
+                  margin: EdgeInsets.zero,
                   padding: const EdgeInsets.symmetric(vertical: 16),
                   child: Column(
                     children: [
@@ -798,6 +815,7 @@ class ThemePreviewHomeOmissions extends StatelessWidget {
               Expanded(
                 child: FirkaCard.single(
                   style: style,
+                  margin: EdgeInsets.zero,
                   padding: const EdgeInsets.symmetric(vertical: 16),
                   child: Column(
                     children: [
@@ -843,7 +861,7 @@ class ThemePreviewHomeOmissions extends StatelessWidget {
               children: [
                 Text(
                   data.l10n.subjects,
-                  style: style.fonts.B_16SB.copyWith(
+                  style: style.fonts.H_14px.copyWith(
                     color: style.colors.textPrimary,
                   ),
                 ),
@@ -986,26 +1004,12 @@ class ThemePreviewHomeGradesSubject extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Row(
-                children: [
-                  Transform.translate(
-                    offset: const Offset(-4, 0),
-                    child: FirkaIconWidget(
-                      FirkaIconType.majesticons,
-                      Majesticon.chevronLeftLine,
-                      color: style.colors.textSecondary,
-                    ),
-                  ),
-                  Transform.translate(
-                    offset: const Offset(-4, 0),
-                    child: Text(
-                      data.l10n.subjects,
-                      style: style.fonts.B_16R.apply(
-                        color: style.colors.textPrimary,
-                      ),
-                    ),
-                  ),
-                ],
+              Flexible(
+                child: BackHeader.link(
+                  data.l10n.subjects,
+                  onTap: () {},
+                  style: style,
+                ),
               ),
               FirkaIconWidget(
                 FirkaIconType.majesticons,
@@ -1034,7 +1038,7 @@ class ThemePreviewHomeGradesSubject extends StatelessWidget {
                     ),
                     const SizedBox(height: 16),
                     Text(
-                      subject.name,
+                      headingText(subject.name),
                       style: style.fonts.H_H2.apply(
                         color: style.colors.textPrimary,
                       ),

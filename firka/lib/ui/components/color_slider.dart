@@ -1,6 +1,4 @@
 import "package:flutter/material.dart";
-import "package:firka/ui/theme/style.dart";
-import "package:firka_common/ui/components/firka_card.dart";
 
 class ColorSlider extends StatelessWidget {
   final double value;
@@ -16,10 +14,10 @@ class ColorSlider extends StatelessWidget {
     super.key,
   });
 
-  static const _trackHeight = 52.0;
+  static const _trackHeight = 32.0;
   static const _thumbSize = 28.0;
   static const _thumbRadius = _thumbSize / 2;
-  static const _edgePad = 16.0;
+  static const _edgePad = 2.0;
 
   void _setFromLocalX(double localX, double width) {
     final start = _edgePad + _thumbRadius;
@@ -31,12 +29,11 @@ class ColorSlider extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return FirkaCard.single(
+    return SizedBox(
       width: double.infinity,
       height: _trackHeight,
-      padding: EdgeInsets.zero,
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(_trackHeight / 2),
         child: LayoutBuilder(
           builder: (context, constraints) {
             final width = constraints.maxWidth;
@@ -59,20 +56,27 @@ class ColorSlider extends StatelessWidget {
                     child: Container(
                       width: _thumbSize,
                       height: _thumbSize,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: thumbColor,
-                        border: Border.all(
-                          color: appStyle.colors.buttonSecondaryFill,
-                          width: 3,
+                      alignment: Alignment.center,
+                      child: Container(
+                        width: 18,
+                        height: 18,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: thumbColor,
+                          border: Border.all(color: Colors.white, width: 2),
+                          boxShadow: const [
+                            BoxShadow(
+                              color: Color(0x1A000000),
+                              offset: Offset(0, 1),
+                              blurRadius: 3.7,
+                            ),
+                            BoxShadow(
+                              color: Color(0x1A000000),
+                              offset: Offset(0, 5),
+                              blurRadius: 9.6,
+                            ),
+                          ],
                         ),
-                        boxShadow: [
-                          BoxShadow(
-                            color: appStyle.colors.shadowColor,
-                            offset: const Offset(0, 1),
-                            blurRadius: appStyle.isLight ? 3 : 0,
-                          ),
-                        ],
                       ),
                     ),
                   ),

@@ -6,16 +6,16 @@ import "package:firka/core/extensions.dart";
 import "package:firka/core/settings/setting.dart";
 import "package:firka/core/settings/settings_repository.dart";
 import "package:firka/core/settings/settings_schema.dart";
+import "package:firka/core/theme_palette.dart";
 import "package:firka/ui/components/color_slider.dart";
+import "package:firka/ui/components/firka_icon_button.dart";
+import "package:firka/ui/shared/back_header.dart";
 import "package:firka/ui/shared/firka_icon.dart";
 import "package:firka/ui/theme/style.dart";
-import "package:firka_common/ui/components/filled_circle.dart";
-import "package:firka_common/ui/components/firka_card.dart";
 import "package:firka_common/ui/theme/style.dart";
 import "package:flutter/material.dart";
 import "package:flutter/services.dart";
 import "package:flutter_bloc/flutter_bloc.dart";
-import "package:go_router/go_router.dart";
 import "package:majesticons_flutter/majesticons_flutter.dart";
 
 class GradeColorsScreen extends StatefulWidget {
@@ -113,6 +113,7 @@ class _GradeColorsScreenState extends State<GradeColorsScreen>
       _settingFor(_selectedGrade),
       hsv.toColor().toHexSetting(),
     );
+    await forkBuiltinTheme(_settings, widget.data.l10n.s_c_themes_own_label);
     if (!mounted) return;
     context.read<ThemeCubit>().refresh();
   }
@@ -166,33 +167,39 @@ class _GradeColorsScreenState extends State<GradeColorsScreen>
             backgroundColor: appStyle.colors.background,
             body: SafeArea(
               child: Padding(
-                padding: const EdgeInsets.all(20),
+                padding: const EdgeInsets.fromLTRB(20, 20, 20, 20),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     _header(context),
-                    const SizedBox(height: 24),
+                    // The bubbles take the room the controls leave, shrinking
+                    // on short screens instead of pushing them off
                     Expanded(
-                      child: SingleChildScrollView(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            _gradeBubbles(),
-                            const SizedBox(height: 28),
-                            _hueSlider(),
-                            const SizedBox(height: 8),
-                            _saturationSlider(),
-                            const SizedBox(height: 8),
-                            _valueSlider(),
-                            const SizedBox(height: 20),
-                            _hexRow(),
-                            const SizedBox(height: 12),
-                            _gradeTabBar(),
-                            const SizedBox(height: 24),
-                          ],
+                      child: LayoutBuilder(
+                        builder: (context, constraints) => FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: SizedBox(
+                            width: constraints.maxWidth,
+                            child: _gradeBubbles(),
+                          ),
                         ),
                       ),
                     ),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 4),
+                      child: Column(
+                        spacing: 12,
+                        children: [
+                          _hueSlider(),
+                          _saturationSlider(),
+                          _valueSlider(),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 20),
+                    _hexRow(),
+                    const SizedBox(height: 20),
+                    _gradeTabBar(),
                   ],
                 ),
               ),
@@ -207,29 +214,9 @@ class _GradeColorsScreenState extends State<GradeColorsScreen>
     final l10n = widget.data.l10n;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: 17,
       children: [
-        Row(
-          children: [
-            Transform.translate(
-              offset: const Offset(-4, 0),
-              child: GestureDetector(
-                onTap: () => context.pop(),
-                child: FirkaIconWidget(
-                  FirkaIconType.majesticons,
-                  Majesticon.chevronLeftLine,
-                  color: appStyle.colors.textSecondary,
-                ),
-              ),
-            ),
-            Text(
-              l10n.s_customization,
-              style: appStyle.fonts.B_16R.apply(
-                color: appStyle.colors.textSecondary,
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 4),
+        BackHeader.link(l10n.s_customization),
         Text(
           headingText(l10n.s_c_grade_colors_header),
           style: appStyle.fonts.H_H1.apply(color: appStyle.colors.textPrimary),
@@ -239,11 +226,11 @@ class _GradeColorsScreenState extends State<GradeColorsScreen>
   }
 
   static const _roleSlots = <String, (double dx, double dy, double sizeFactor)>{
-    "topLeft": (0.39, 0.22, 0.82),
-    "topRight": (0.625, 0.22, 0.82),
-    "midRight": (0.80, 0.46, 0.76),
-    "hub": (0.505, 0.66, 1.0),
-    "midLeft": (0.22, 0.46, 0.76),
+    "topLeft": (0.381, 0.201, 0.72),
+    "topRight": (0.643, 0.201, 0.72),
+    "midRight": (0.839, 0.553, 0.72),
+    "hub": (0.506, 0.721, 1.0),
+    "midLeft": (0.185, 0.553, 0.72),
   };
   static const _roleOrder = [
     "topLeft",
@@ -256,13 +243,13 @@ class _GradeColorsScreenState extends State<GradeColorsScreen>
   static const _ring = [2, 3, 4, 5, 1];
 
   Widget _gradeBubbles() {
-    const maxCenterSize = 88.0;
-    const clusterHeight = 190.0;
+    const maxCenterSize = 100.0;
+    const clusterHeight = 179.0;
 
     return LayoutBuilder(
       builder: (context, constraints) {
         final width = constraints.maxWidth;
-        final centerSize = math.min(maxCenterSize, width * 0.24);
+        final centerSize = math.min(maxCenterSize, width * 0.2976);
 
         return SizedBox(
           height: clusterHeight,
@@ -300,42 +287,33 @@ class _GradeColorsScreenState extends State<GradeColorsScreen>
   Widget _gradeBubble(int grade, {required double size}) {
     final isSelected = grade == _selectedGrade;
     final color = isSelected ? _hsv.toColor() : _currentColor(grade);
-    final pastel = Color.alphaBlend(color.withAlpha(38), appStyle.colors.card);
-    const ringWidth = 4.0;
-
-    final circle = FilledCircle(
-      diameter: isSelected ? size - ringWidth * 2 : size,
-      color: pastel,
-      child: Text(
-        "$grade",
-        style: appStyle.fonts.H_H1.copyWith(color: color, fontSize: size * 0.4),
-      ),
-    );
 
     return GestureDetector(
       onTap: isSelected ? null : () => _selectGrade(grade),
       child: Container(
         width: size,
         height: size,
+        alignment: Alignment.center,
         decoration: BoxDecoration(
           shape: BoxShape.circle,
+          color: color.withAlpha(38),
+          // The picked grade gets a ring drawn outside the bubble
           border: isSelected
               ? Border.all(
                   color: appStyle.colors.buttonSecondaryFill,
-                  width: ringWidth,
+                  width: 6,
+                  strokeAlign: BorderSide.strokeAlignOutside,
                 )
               : null,
-          boxShadow: isSelected && appStyle.isLight
-              ? [
-                  BoxShadow(
-                    color: appStyle.colors.shadowColor,
-                    blurRadius: 8,
-                    offset: const Offset(0, 3),
-                  ),
-                ]
-              : null,
         ),
-        child: Center(child: circle),
+        child: Text(
+          "$grade",
+          style: appStyle.fonts.H_H1.copyWith(
+            color: color,
+            fontSize: size * 0.75,
+            height: 1,
+          ),
+        ),
       ),
     );
   }
@@ -360,55 +338,59 @@ class _GradeColorsScreenState extends State<GradeColorsScreen>
   }
 
   Widget _saturationSlider() {
-    final fullSat = _hsv.withSaturation(1).withValue(1).toColor();
+    final grey = _hsv.withSaturation(0).toColor();
+    final full = _hsv.withSaturation(1).toColor();
     return ColorSlider(
       value: _hsv.saturation,
-      trackGradient: LinearGradient(colors: [Colors.white, fullSat]),
-      thumbColor: _hsv.withValue(1).toColor(),
+      trackGradient: LinearGradient(colors: [grey, full]),
+      thumbColor: _hsv.toColor(),
       onChanged: (t) => _applyHsv(_hsv.withSaturation(t)),
     );
   }
 
   Widget _valueSlider() {
-    final fullV = _hsv.withValue(1).toColor();
+    final hsl = HSLColor.fromColor(_hsv.toColor());
     return ColorSlider(
-      value: _hsv.value,
-      trackGradient: LinearGradient(colors: [Colors.black, fullV]),
+      value: hsl.lightness,
+      trackGradient: const LinearGradient(colors: [Colors.black, Colors.white]),
       thumbColor: _hsv.toColor(),
-      onChanged: (t) => _applyHsv(_hsv.withValue(t)),
+      onChanged: (t) => _applyHsv(
+        HSVColor.fromColor(hsl.withLightness(t.clamp(0.0, 1.0)).toColor()),
+      ),
     );
   }
 
   Widget _hexRow() {
-    return FirkaCard(
-      left: [
-        _iconCircle(icon: Majesticon.reloadLine, onTap: _reset, faded: true),
-        const SizedBox(width: 12),
+    return Row(
+      children: [
+        _iconButton(Majesticon.reloadLine, _reset),
+        const Spacer(),
         Container(
-          width: 28,
-          height: 28,
+          width: 26,
+          height: 26,
           decoration: BoxDecoration(
             shape: BoxShape.circle,
             color: _hsv.toColor(),
-            boxShadow: [
-              BoxShadow(
-                color: appStyle.colors.shadowColor,
-                blurRadius: appStyle.isLight ? 3 : 0,
-                offset: const Offset(0, 1),
-              ),
-            ],
           ),
         ),
-        const SizedBox(width: 10),
+        const SizedBox(width: 12),
         Text(
           "HEX",
-          style: appStyle.fonts.B_14R.apply(
-            color: appStyle.colors.textSecondary,
+          style: appStyle.fonts.B_12R.copyWith(
+            color: appStyle.colors.textPrimary,
+            fontVariations: const [FontVariation("wght", 500)],
           ),
         ),
-        const SizedBox(width: 8),
-        SizedBox(
-          width: 96,
+        const SizedBox(width: 12),
+        Container(
+          width: 108,
+          height: 40,
+          padding: const EdgeInsets.symmetric(horizontal: 14),
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            color: appStyle.colors.card,
+            borderRadius: BorderRadius.circular(12),
+          ),
           child: Focus(
             onFocusChange: (focused) => setState(() => _hexFocused = focused),
             child: TextField(
@@ -420,7 +402,7 @@ class _GradeColorsScreenState extends State<GradeColorsScreen>
                 FilteringTextInputFormatter.allow(RegExp(r'[0-9a-fA-F]')),
               ],
               onSubmitted: _onHexSubmit,
-              style: appStyle.fonts.B_16SB.apply(
+              style: appStyle.fonts.H_16px.apply(
                 color: appStyle.colors.textPrimary,
               ),
               decoration: InputDecoration(
@@ -428,63 +410,32 @@ class _GradeColorsScreenState extends State<GradeColorsScreen>
                 border: InputBorder.none,
                 isDense: true,
                 contentPadding: EdgeInsets.zero,
+                prefixText: "#",
+                prefixStyle: appStyle.fonts.H_16px.apply(
+                  color: appStyle.colors.textPrimary,
+                ),
                 hintText: "FFFFFF",
-                hintStyle: appStyle.fonts.B_16SB.apply(
+                hintStyle: appStyle.fonts.H_16px.apply(
                   color: appStyle.colors.textTertiary,
                 ),
               ),
             ),
           ),
         ),
-      ],
-      right: [
-        _iconCircle(
-          icon: Majesticon.repeatCircleLine,
-          onTap: _randomize,
-          accent: true,
-        ),
-        const SizedBox(width: 4),
+        const Spacer(),
+        _iconButton(Majesticon.repeatCircleSolid, _randomize),
       ],
     );
   }
 
-  Widget _iconCircle({
-    required Object icon,
-    required VoidCallback onTap,
-    bool faded = false,
-    bool accent = false,
-  }) {
-    final bgColor = accent
-        ? appStyle.colors.accent
-        : appStyle.colors.buttonSecondaryFill;
-    final iconColor = accent
-        ? appStyle.colors.textPrimary
-        : appStyle.colors.textSecondary;
-
-    return GestureDetector(
+  Widget _iconButton(Object icon, VoidCallback onTap) {
+    return FirkaIconButton(
       onTap: onTap,
-      child: Container(
-        width: 36,
-        height: 36,
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          color: bgColor,
-          boxShadow: [
-            BoxShadow(
-              color: appStyle.colors.shadowColor,
-              blurRadius: appStyle.isLight ? 2 : 0,
-              offset: const Offset(0, 1),
-            ),
-          ],
-        ),
-        child: Center(
-          child: FirkaIconWidget(
-            FirkaIconType.majesticons,
-            icon,
-            size: 18,
-            color: iconColor,
-          ),
-        ),
+      child: FirkaIconWidget(
+        FirkaIconType.majesticons,
+        icon,
+        size: 20,
+        color: appStyle.colors.accent,
       ),
     );
   }
@@ -509,20 +460,23 @@ class _GradeColorsScreenState extends State<GradeColorsScreen>
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 180),
         curve: Curves.easeOut,
-        width: 32,
-        height: 32,
+        width: 34,
+        height: 34,
         decoration: BoxDecoration(
           shape: BoxShape.circle,
-          color: isSelected ? appStyle.colors.accent : appStyle.colors.card,
+          color: isSelected ? appStyle.colors.accent : Colors.transparent,
+          border: isSelected ? null : Border.all(color: appStyle.colors.a15p),
         ),
         child: Center(
           child: Text(
             "$grade",
-            style: appStyle.fonts.B_14SB.apply(
-              color: isSelected
-                  ? appStyle.colors.textPrimary
-                  : appStyle.colors.textSecondary,
-            ),
+            style: isSelected
+                ? appStyle.fonts.B_14SB.apply(
+                    color: appStyle.colors.textPrimaryLight,
+                  )
+                : appStyle.fonts.B_14R.apply(
+                    color: appStyle.colors.textSecondary,
+                  ),
           ),
         ),
       ),

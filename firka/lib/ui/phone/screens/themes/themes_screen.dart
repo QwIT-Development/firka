@@ -16,6 +16,7 @@ import "package:firka/ui/phone/screens/themes/sheets/theme_sheets.dart";
 import "package:firka/ui/phone/screens/themes/user_theme.dart";
 import "package:firka/ui/phone/screens/themes/widgets/theme_name_label.dart";
 import "package:firka/ui/phone/screens/themes/widgets/theme_swatch_icon.dart";
+import "package:firka/ui/shared/back_header.dart";
 import "package:firka/ui/shared/firka_icon.dart";
 import "package:firka/ui/theme/style.dart";
 import "package:firka_common/data/database.dart";
@@ -112,9 +113,8 @@ class _ThemesScreenState extends State<ThemesScreen> {
 
   Future<void> _deleteTheme(String id) async {
     await isarWrite(
-      () => isarInit.writeTxn(
-        () => isarInit.userThemeModels.deleteByThemeId(id),
-      ),
+      () =>
+          isarInit.writeTxn(() => isarInit.userThemeModels.deleteByThemeId(id)),
     );
   }
 
@@ -209,18 +209,27 @@ class _ThemesScreenState extends State<ThemesScreen> {
     setState(() {});
   }
 
-  Widget _sectionLabel(String text) {
-    return Padding(
-      padding: const EdgeInsets.only(left: 4, bottom: 8, top: 16),
-      child: Text(
-        text,
-        style: appStyle.fonts.B_16R.apply(color: appStyle.colors.textPrimary),
-      ),
+  /// A labelled block of rows: the label, 12, then rows 8 apart
+  Widget _section(String label, List<Widget> rows) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 12,
+      children: [
+        Text(
+          label,
+          style: appStyle.fonts.B_16R.apply(color: appStyle.colors.textPrimary),
+        ),
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: 8,
+          children: rows,
+        ),
+      ],
     );
   }
 
   Widget _checkMark() {
-    // the design marks the selection with a bare check glyph, not a
+    // The design marks the selection with a bare check glyph, not a
     // Material checkbox (Figma majesticons:check, 16x16)
     return FirkaIconWidget(
       FirkaIconType.majesticonsLocal,
@@ -234,6 +243,9 @@ class _ThemesScreenState extends State<ThemesScreen> {
     return GestureDetector(
       onTap: () => _openTheme(theme),
       child: FirkaCard(
+        height: 56,
+        margin: EdgeInsets.zero,
+        padding: const EdgeInsets.symmetric(horizontal: 16),
         left: [
           ThemeSwatchIcon(swatch: theme.swatch, size: 26),
           const SizedBox(width: 10),
@@ -243,9 +255,7 @@ class _ThemesScreenState extends State<ThemesScreen> {
             onChanged: (value) => _renameTheme(theme, value),
           ),
         ],
-        right: selected
-            ? [_checkMark(), const SizedBox(width: 4)]
-            : const [SizedBox(width: 20)],
+        right: [if (selected) _checkMark()],
       ),
     );
   }
@@ -258,6 +268,9 @@ class _ThemesScreenState extends State<ThemesScreen> {
     return GestureDetector(
       onTap: onTap,
       child: FirkaCard(
+        height: 56,
+        margin: EdgeInsets.zero,
+        padding: const EdgeInsets.symmetric(horizontal: 16),
         left: [
           FirkaIconWidget(
             FirkaIconType.majesticons,
@@ -265,7 +278,7 @@ class _ThemesScreenState extends State<ThemesScreen> {
             size: 24,
             color: appStyle.colors.accent,
           ),
-          const SizedBox(width: 8),
+          const SizedBox(width: 12),
           Text(
             label,
             style: appStyle.fonts.B_16SB.apply(
@@ -285,38 +298,13 @@ class _ThemesScreenState extends State<ThemesScreen> {
       backgroundColor: appStyle.colors.background,
       body: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.all(20),
+          padding: const EdgeInsets.fromLTRB(20, 21, 20, 0),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Row(
                 children: [
-                  Expanded(
-                    child: Row(
-                      children: [
-                        Transform.translate(
-                          offset: const Offset(-4, 0),
-                          child: GestureDetector(
-                            onTap: () => context.pop(),
-                            child: FirkaIconWidget(
-                              FirkaIconType.majesticons,
-                              Majesticon.chevronLeftLine,
-                              color: appStyle.colors.textSecondary,
-                            ),
-                          ),
-                        ),
-                        Transform.translate(
-                          offset: const Offset(-4, 1),
-                          child: Text(
-                            l10n.s_c_my_themes,
-                            style: appStyle.fonts.H_H2.apply(
-                              color: appStyle.colors.textPrimary,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
+                  Expanded(child: BackHeader(l10n.s_c_my_themes)),
                   Row(
                     spacing: 8,
                     children: [
@@ -337,7 +325,7 @@ class _ThemesScreenState extends State<ThemesScreen> {
                         ),
                         child: FirkaIconWidget(
                           FirkaIconType.majesticons,
-                          Majesticon.shareLine,
+                          Majesticon.shareSolid,
                           size: 20,
                           color: appStyle.colors.accent,
                         ),
@@ -346,7 +334,7 @@ class _ThemesScreenState extends State<ThemesScreen> {
                         onTap: _importTheme,
                         child: FirkaIconWidget(
                           FirkaIconType.majesticons,
-                          Majesticon.arrowDownCircleLine,
+                          Majesticon.arrowDownCircleSolid,
                           size: 20,
                           color: appStyle.colors.accent,
                         ),
@@ -355,44 +343,56 @@ class _ThemesScreenState extends State<ThemesScreen> {
                   ),
                 ],
               ),
+              const SizedBox(height: 16),
               Expanded(
                 child: _loading
                     ? const Center(child: CircularProgressIndicator())
                     : ListView(
+                        padding: const EdgeInsets.only(bottom: 24),
                         children: [
-                          _sectionLabel(l10n.s_c_themes_current),
-                          _themeRow(_selected, selected: true),
-                          if (_selected.canShare)
-                            _actionRow(
-                              icon: Majesticon.shareLine,
-                              label: l10n.s_c_themes_share_current,
-                              onTap: () => showThemeShareSheet(
-                                context,
-                                theme: _selected,
-                                data: widget.data,
+                          _section(l10n.s_c_themes_current, [
+                            _themeRow(_selected, selected: true),
+                            if (_selected.canShare)
+                              _actionRow(
+                                icon: Majesticon.shareSolid,
+                                label: l10n.s_c_themes_share_current,
+                                onTap: () => showThemeShareSheet(
+                                  context,
+                                  theme: _selected,
+                                  data: widget.data,
+                                ),
                               ),
+                          ]),
+                          const SizedBox(height: 20),
+                          _section(l10n.s_c_themes_own, [
+                            _themeRow(
+                              _builtin,
+                              selected: isBuiltinThemeId(_selectedId),
                             ),
-                          _sectionLabel(l10n.s_c_themes_own),
-                          _themeRow(
-                            _builtin,
-                            selected: isBuiltinThemeId(_selectedId),
-                          ),
-                          for (final theme in _ownThemes)
-                            _themeRow(theme, selected: theme.id == _selectedId),
-                          _actionRow(
-                            icon: Majesticon.plusLine,
-                            label: l10n.s_c_themes_create_new,
-                            onTap: _createTheme,
-                          ),
-                          _sectionLabel(l10n.s_c_themes_downloaded),
-                          for (final theme in _downloadedThemes)
-                            _themeRow(theme, selected: theme.id == _selectedId),
-                          _actionRow(
-                            icon: Majesticon.arrowDownCircleLine,
-                            label: l10n.s_c_themes_import,
-                            onTap: _importTheme,
-                          ),
-                          const SizedBox(height: 24),
+                            for (final theme in _ownThemes)
+                              _themeRow(
+                                theme,
+                                selected: theme.id == _selectedId,
+                              ),
+                            _actionRow(
+                              icon: Majesticon.plusLine,
+                              label: l10n.s_c_themes_create_new,
+                              onTap: _createTheme,
+                            ),
+                          ]),
+                          const SizedBox(height: 20),
+                          _section(l10n.s_c_themes_downloaded, [
+                            for (final theme in _downloadedThemes)
+                              _themeRow(
+                                theme,
+                                selected: theme.id == _selectedId,
+                              ),
+                            _actionRow(
+                              icon: Majesticon.arrowDownCircleSolid,
+                              label: l10n.s_c_themes_import,
+                              onTap: _importTheme,
+                            ),
+                          ]),
                         ],
                       ),
               ),

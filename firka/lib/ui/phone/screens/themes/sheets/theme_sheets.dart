@@ -15,9 +15,8 @@ import "package:firka/core/snowflake.dart";
 import "package:firka/l10n/app_localizations.dart";
 import "package:firka/ui/phone/screens/themes/user_theme.dart";
 import "package:firka/ui/phone/screens/themes/widgets/theme_qr_card.dart";
-import "package:firka/ui/shared/firka_icon.dart";
 import "package:firka/ui/theme/style.dart";
-import "package:firka_common/ui/components/firka_card.dart";
+import "package:firka/ui/components/firka_popup.dart";
 import "package:firka_common/ui/theme/theme_binary_format.dart";
 
 Future<String?> showThemeNameSheet(
@@ -196,13 +195,13 @@ class _ThemeShareSheetState extends State<_ThemeShareSheet> {
             child: ThemeQrCard(theme: widget.theme, shareData: widget.shareUrl),
           ),
           const SizedBox(height: 20),
-          _sheetButton(
+          popupButton(
             label: _copied ? widget.l10n.copied : "Kód másolása",
             color: appStyle.colors.accent,
             onTap: _copy,
           ),
           const SizedBox(height: 8),
-          _sheetButton(
+          popupButton(
             label: _isSharing ? "Kép generálása..." : "Megosztás",
             color: appStyle.colors.buttonSecondaryFill,
             onTap: _isSharing ? () {} : _share,
@@ -431,10 +430,10 @@ class _ThemeImportSheetState extends State<_ThemeImportSheet> {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          _sheetIcon(Majesticon.arrowDownCircleLine),
+          popupIcon(Majesticon.arrowDownCircleSolid),
           const SizedBox(height: 16),
           Text(
-            widget.l10n.s_c_themes_import,
+            headingText(widget.l10n.s_c_themes_import),
             textAlign: TextAlign.center,
             style: appStyle.fonts.H_H2.apply(
               color: appStyle.colors.textPrimary,
@@ -506,13 +505,13 @@ class _ThemeImportSheetState extends State<_ThemeImportSheet> {
               ),
             ),
             const SizedBox(height: 16),
-            _sheetButton(
+            popupButton(
               label: widget.l10n.s_c_themes_import,
               color: appStyle.colors.accent,
               onTap: _import,
             ),
             const SizedBox(height: 8),
-            _sheetButton(
+            popupButton(
               label: "Másik beolvasása",
               color: appStyle.colors.buttonSecondaryFill,
               onTap: () {
@@ -694,7 +693,7 @@ class _ThemeImportSheetState extends State<_ThemeImportSheet> {
                 ),
               ),
               const SizedBox(height: 10),
-              _sheetButton(
+              popupButton(
                 label: "Beillesztés a vágólapról",
                 color: appStyle.colors.buttonSecondaryFill,
                 onTap: _paste,
@@ -713,7 +712,7 @@ class _ThemeImportSheetState extends State<_ThemeImportSheet> {
             ],
 
             const SizedBox(height: 12),
-            _sheetButton(
+            popupButton(
               label: widget.l10n.cancel,
               color: appStyle.colors.buttonSecondaryFill,
               onTap: () => context.pop(),
@@ -918,10 +917,10 @@ class _ThemeNameInputSheetState extends State<_ThemeNameInputSheet> {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          _sheetIcon(widget.icon),
+          popupIcon(widget.icon),
           const SizedBox(height: 16),
           Text(
-            widget.title,
+            headingText(widget.title),
             textAlign: TextAlign.center,
             style: appStyle.fonts.H_H2.apply(
               color: appStyle.colors.textPrimary,
@@ -965,13 +964,13 @@ class _ThemeNameInputSheetState extends State<_ThemeNameInputSheet> {
             ),
           ),
           const SizedBox(height: 16),
-          _sheetButton(
+          popupButton(
             label: widget.confirmLabel,
             color: appStyle.colors.accent,
             onTap: _submit,
           ),
           const SizedBox(height: 8),
-          _sheetButton(
+          popupButton(
             label: widget.cancelLabel,
             color: appStyle.colors.buttonSecondaryFill,
             onTap: () => context.pop(),
@@ -1010,10 +1009,10 @@ class _ThemeConfirmSheet extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          _sheetIcon(icon),
+          popupIcon(icon),
           const SizedBox(height: 16),
           Text(
-            title,
+            headingText(title),
             textAlign: TextAlign.center,
             style: appStyle.fonts.H_H2.apply(
               color: appStyle.colors.textPrimary,
@@ -1028,13 +1027,13 @@ class _ThemeConfirmSheet extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 20),
-          _sheetButton(
+          popupButton(
             label: confirmLabel,
             color: confirmColor,
             onTap: onConfirm,
           ),
           const SizedBox(height: 8),
-          _sheetButton(
+          popupButton(
             label: cancelLabel,
             color: appStyle.colors.buttonSecondaryFill,
             onTap: onCancel,
@@ -1098,58 +1097,4 @@ class _ThemeSheetShell extends StatelessWidget {
       ],
     );
   }
-}
-
-Widget _sheetIcon(Object icon) {
-  return Container(
-    width: 56,
-    height: 56,
-    decoration: BoxDecoration(
-      color: appStyle.colors.accent.withValues(alpha: 0.25),
-      shape: BoxShape.circle,
-    ),
-    child: Center(
-      child: Container(
-        width: 36,
-        height: 36,
-        decoration: BoxDecoration(
-          color: appStyle.colors.accent,
-          shape: BoxShape.circle,
-        ),
-        child: Center(
-          child: FirkaIconWidget(
-            FirkaIconType.majesticons,
-            icon,
-            size: 20,
-            color: appStyle.colors.textPrimaryLight,
-          ),
-        ),
-      ),
-    ),
-  );
-}
-
-Widget _sheetButton({
-  required String label,
-  required Color color,
-  required VoidCallback onTap,
-}) {
-  return SizedBox(
-    width: double.infinity,
-    child: GestureDetector(
-      onTap: onTap,
-      child: FirkaCard(
-        color: color,
-        left: const [],
-        center: [
-          Text(
-            label,
-            style: appStyle.fonts.B_16SB.apply(
-              color: appStyle.colors.textPrimary,
-            ),
-          ),
-        ],
-      ),
-    ),
-  );
 }
