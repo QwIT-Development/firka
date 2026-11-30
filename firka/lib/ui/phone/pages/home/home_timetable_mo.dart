@@ -246,9 +246,11 @@ class _HomeTimetableMonthlyScreen
         children: [
           SizedBox(
             width: MediaQuery.of(context).size.width,
-            height: 74 + 16,
+            height: 20 + 74 + 16,
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20),
+              // The 32px buttons centre the title 4px lower than on the other
+              // tabs, so the top inset is 4px less than their 24
+              padding: const EdgeInsets.fromLTRB(20, 20, 20, 0),
               child: Column(
                 children: [
                   Row(
@@ -355,7 +357,7 @@ class _HomeTimetableMonthlyScreen
           TransparentPointer(
             child: Padding(
               padding: const EdgeInsets.only(
-                top: 74 + 16 + 12,
+                top: 20 + 74 + 16 + 12,
                 left: 20,
                 right: 20,
               ),

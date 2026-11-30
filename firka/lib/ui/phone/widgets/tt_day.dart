@@ -75,7 +75,7 @@ class TimeTableDayWidget extends StatelessWidget {
         child: ListView(
           physics: const AlwaysScrollableScrollPhysics(),
           padding: const EdgeInsets.only(
-            top: 70 + 16 + 20,
+            top: 20 + 70 + 16 + 20,
             left: 20,
             right: 20,
           ),
@@ -120,24 +120,32 @@ class TimeTableDayWidget extends StatelessWidget {
     }
 
     List<Widget> ttLessons = List.empty(growable: true);
-    for (final event in events) {
+    // The day's notes sit 10 apart and 20 above the lessons, which the list
+    // below already spaces 16, hence the extra 4
+    if (events.isNotEmpty) {
       ttLessons.add(
-        FirkaCard.single(
-          style: style,
-          margin: EdgeInsets.zero,
-          padding: EdgeInsets.all(16),
-          child: Text(
-            simplifyEventName(event.name),
-            style: style.fonts.B_16R.apply(
-              color: style.colors.textPrimary,
-            ),
+        Padding(
+          padding: const EdgeInsets.only(bottom: 4),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: 10,
+            children: [
+              for (final event in events)
+                FirkaCard.single(
+                  style: style,
+                  margin: EdgeInsets.zero,
+                  padding: EdgeInsets.all(16),
+                  child: Text(
+                    simplifyEventName(event.name),
+                    style: style.fonts.B_16R.apply(
+                      color: style.colors.textPrimary,
+                    ),
+                  ),
+                ),
+            ],
           ),
         ),
       );
-    }
-
-    if (events.isNotEmpty) {
-      ttLessons.add(SizedBox());
     }
 
     var showBreak = Settings.ttToastBreaks.value;
@@ -190,7 +198,11 @@ class TimeTableDayWidget extends StatelessWidget {
     }
 
     return Padding(
-      padding: const EdgeInsets.only(top: 70 + 16 + 20, left: 20, right: 20),
+      padding: const EdgeInsets.only(
+        top: 20 + 70 + 16 + 20,
+        left: 20,
+        right: 20,
+      ),
       child: RefreshIndicator(
         onRefresh: onRefresh ?? () async {},
         child: ListView.separated(
