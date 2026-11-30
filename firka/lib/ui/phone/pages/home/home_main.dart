@@ -209,7 +209,7 @@ class _HomeMainScreen extends FirkaState<HomeMainScreen> {
                   ? WelcomeWidget(widget.data.l10n, now, student, todayLesson)
                   : const SizedBox.shrink(),
             ),
-            SizedBox(height: 48),
+            SizedBox(height: 40),
             if (showInnerSpinner)
               SizedBox(
                 height: MediaQuery.sizeOf(context).height * 0.35,

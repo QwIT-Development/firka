@@ -379,9 +379,8 @@ class _LoginScreenState extends FirkaState<LoginScreen> {
         ? "carousel"
         : "carousel_dark";
 
-    final paddingWidthHorizontal =
-        MediaQuery.of(context).size.width -
-        MediaQuery.of(context).size.width * 0.95;
+    // Text sits 24 in from the edges, the buttons 16
+    const paddingWidthHorizontal = 24.0;
 
     List<Map<String, Object>> slides = [
       {
@@ -440,23 +439,22 @@ class _LoginScreenState extends FirkaState<LoginScreen> {
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const SizedBox(height: 16),
+                  const SizedBox(height: 10),
                   Padding(
-                    padding: EdgeInsets.only(left: paddingWidthHorizontal),
+                    padding: const EdgeInsets.only(
+                      left: paddingWidthHorizontal,
+                    ),
                     child: GestureDetector(
                       onLongPress: _showMockModeDialog,
                       behavior: HitTestBehavior.opaque,
                       child: Padding(
-                        padding: const EdgeInsets.symmetric(
-                          vertical: 12,
-                          horizontal: 8,
-                        ),
+                        padding: EdgeInsets.zero,
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             Container(
-                              width: 30,
-                              height: 30,
+                              width: 32,
+                              height: 32,
                               clipBehavior: Clip.antiAlias,
                               decoration: ShapeDecoration(
                                 image: DecorationImage(
@@ -483,7 +481,7 @@ class _LoginScreenState extends FirkaState<LoginScreen> {
                       ),
                     ),
                   ),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: 24),
                   Expanded(
                     child: CarouselSlider.builder(
                       itemCount: slides.length,
@@ -495,7 +493,7 @@ class _LoginScreenState extends FirkaState<LoginScreen> {
                           mainAxisAlignment: MainAxisAlignment.start,
                           children: [
                             Padding(
-                              padding: EdgeInsetsGeometry.symmetric(
+                              padding: const EdgeInsetsGeometry.symmetric(
                                 horizontal: paddingWidthHorizontal,
                               ),
                               child: Column(
@@ -510,11 +508,11 @@ class _LoginScreenState extends FirkaState<LoginScreen> {
                                     softWrap: true,
                                     overflow: TextOverflow.visible,
                                   ),
-                                  const SizedBox(height: 8),
+                                  const SizedBox(height: 12),
                                   Text(
                                     slides[index]['subtitle']! as String,
-                                    style: appStyle.fonts.B_16R.copyWith(
-                                      color: appStyle.colors.textPrimary,
+                                    style: appStyle.fonts.B_14R.copyWith(
+                                      color: appStyle.colors.textSecondary,
                                     ),
                                     softWrap: true,
                                     overflow: TextOverflow.visible,
@@ -738,21 +736,24 @@ class _LoginScreenState extends FirkaState<LoginScreen> {
                 child: Column(
                   children: [
                     Padding(
-                      padding: EdgeInsets.symmetric(
-                        horizontal: paddingWidthHorizontal,
-                      ),
+                      padding: const EdgeInsets.symmetric(horizontal: 16),
                       child: Settings.mockBackendEnabled.value
                           ? _buildMockLoginForm()
                           : _buildRealLoginButton(),
                     ),
-                    const SizedBox(height: 20),
+                    const SizedBox(height: 8),
                     GestureDetector(
                       onTap: _showPrivacyPolicyWebview,
-                      child: Text(
-                        widget.data.l10n.privacyLabel,
-                        textAlign: TextAlign.center,
-                        style: appStyle.fonts.H_12px.copyWith(
-                          color: appStyle.colors.textTertiary,
+                      child: SizedBox(
+                        height: 32,
+                        child: Center(
+                          child: Text(
+                            widget.data.l10n.privacyLabel,
+                            textAlign: TextAlign.center,
+                            style: appStyle.fonts.B_16R.copyWith(
+                              color: appStyle.colors.textTertiary,
+                            ),
+                          ),
                         ),
                       ),
                     ),

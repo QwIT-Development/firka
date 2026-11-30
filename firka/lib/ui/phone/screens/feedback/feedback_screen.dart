@@ -7,6 +7,7 @@ import 'package:firka/core/feedback_report.dart';
 import 'package:firka/core/state/firka_state.dart';
 import 'package:firka/ui/components/firka_icon_button.dart';
 import 'package:firka/ui/phone/screens/settings/settings_toggle.dart';
+import 'package:firka/ui/shared/back_header.dart';
 import 'package:firka/ui/shared/dave_mascot.dart';
 import 'package:firka/ui/shared/firka_icon.dart';
 import 'package:firka/ui/theme/style.dart';
@@ -196,12 +197,12 @@ class _FeedbackScreenState extends FirkaState<FeedbackScreen> {
               child: SingleChildScrollView(
                 keyboardDismissBehavior:
                     ScrollViewKeyboardDismissBehavior.onDrag,
-                padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
+                padding: const EdgeInsets.fromLTRB(20, 25, 20, 16),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    _backButton(),
-                    const SizedBox(height: 8),
+                    BackHeader(widget.data.l10n.s_feedback, onTap: _close),
+                    const SizedBox(height: 20),
                     ..._formContent(),
                   ],
                 ),
@@ -212,37 +213,6 @@ class _FeedbackScreenState extends FirkaState<FeedbackScreen> {
               child: _primaryButton(
                 _sending ? l10n.fb_sending : l10n.fb_send,
                 _sending ? null : _send,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _backButton() {
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTap: _close,
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(0, 8, 16, 8),
-        child: Row(
-          children: [
-            Transform.translate(
-              offset: const Offset(-4, 0),
-              child: FirkaIconWidget(
-                FirkaIconType.majesticons,
-                Majesticon.chevronLeftLine,
-                color: appStyle.colors.textSecondary,
-              ),
-            ),
-            Transform.translate(
-              offset: const Offset(-4, 1),
-              child: Text(
-                widget.data.l10n.s_feedback,
-                style: appStyle.fonts.H_H2.apply(
-                  color: appStyle.colors.textPrimary,
-                ),
               ),
             ),
           ],
@@ -295,7 +265,7 @@ class _FeedbackScreenState extends FirkaState<FeedbackScreen> {
                     horizontal: 32,
                   ),
                   child: Text(
-                    l10n.fb_sent_title,
+                    headingText(l10n.fb_sent_title),
                     style: appStyle.fonts.H_H2.copyWith(
                       color: appStyle.colors.textPrimary,
                       fontSize: 24,

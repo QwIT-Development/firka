@@ -50,7 +50,7 @@ class _BetaScreenState extends FirkaState<BetaScreen> {
             Spacer(),
             Center(
               child: Text(
-                widget.data.l10n.beta_title,
+                headingText(widget.data.l10n.beta_title),
                 style: appStyle.fonts.H_H1.apply(
                   color: appStyle.colors.textPrimary,
                 ),

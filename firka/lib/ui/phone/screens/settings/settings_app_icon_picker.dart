@@ -34,14 +34,16 @@ class SettingsAppIconPreviewView extends StatelessWidget {
         borderRadius: BorderRadius.all(Radius.circular(16)),
       ),
       width: MediaQuery.of(context).size.width,
+      height: 146,
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 16),
+        padding: const EdgeInsets.only(top: 24),
         child: Column(
           children: [
             Column(
+              spacing: 8,
               children: [
                 ClipRRect(
-                  borderRadius: const BorderRadius.all(Radius.circular(16.0)),
+                  borderRadius: const BorderRadius.all(Radius.circular(20.0)),
                   child: Image(
                     image: PreloadedImageProvider(
                       FirkaBundle(),
@@ -80,6 +82,44 @@ class SettingsAppIconPickerView extends StatelessWidget {
     super.key,
   });
 
+  Widget _iconTile(String icon, double size, bool active, VoidCallback onTap) {
+    return GestureDetector(
+      onTap: onTap,
+      child: SizedBox(
+        width: size,
+        child: Column(
+          spacing: 8,
+          children: [
+            ClipRRect(
+              borderRadius: BorderRadius.circular(size * 20 / 72),
+              child: Image(
+                image: PreloadedImageProvider(
+                  FirkaBundle(),
+                  "assets/images/icons/$icon.webp",
+                ),
+                width: size,
+                height: size,
+              ),
+            ),
+            Text(
+              appIconLabels(data.l10n)[icon]!,
+              // B_12R is weight 600, the unselected labels are 500
+              style: appStyle.fonts.B_12R.copyWith(
+                color: active
+                    ? appStyle.colors.textPrimary
+                    : appStyle.colors.textSecondary,
+                fontVariations: active
+                    ? null
+                    : const [FontVariation("wght", 500)],
+              ),
+              textAlign: TextAlign.center,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final cubit = context.watch<AppIconPickerCubit>();
@@ -98,70 +138,6 @@ class SettingsAppIconPickerView extends StatelessWidget {
           continue;
         }
       }
-      List<Widget> groupIcons = [];
-      for (var icon in item.iconGroups[group]!) {
-        var active = icon == activeIcon;
-
-        groupIcons.add(
-          Column(
-            children: [
-              GestureDetector(
-                child: active
-                    ? Container(
-                        decoration: BoxDecoration(
-                          color: appStyle.colors.accent,
-                          borderRadius: BorderRadius.all(Radius.circular(16)),
-                        ),
-                        child: Padding(
-                          padding: const EdgeInsets.all(4),
-                          child: ClipRRect(
-                            borderRadius: const BorderRadius.all(
-                              Radius.circular(12.0),
-                            ),
-                            child: Image(
-                              image: PreloadedImageProvider(
-                                FirkaBundle(),
-                                "assets/images/icons/$icon.webp",
-                              ),
-                              width: 48,
-                              height: 48,
-                            ),
-                          ),
-                        ),
-                      )
-                    : ClipRRect(
-                        borderRadius: const BorderRadius.all(
-                          Radius.circular(16.0),
-                        ),
-                        child: Image(
-                          image: PreloadedImageProvider(
-                            FirkaBundle(),
-                            "assets/images/icons/$icon.webp",
-                          ),
-                          width: 54,
-                          height: 54,
-                        ),
-                      ),
-                onTap: () {
-                  if (saving) return;
-
-                  cubit.select(icon);
-                },
-              ),
-              Text(
-                appIconLabels(data.l10n)[icon]!,
-                style: appStyle.fonts.B_12R.apply(
-                  color: active
-                      ? appStyle.colors.textPrimary
-                      : appStyle.colors.textSecondary,
-                ),
-                textAlign: TextAlign.center,
-              ),
-            ],
-          ),
-        );
-      }
-
       pWidgets.add(
         Text(
           group,
@@ -183,29 +159,40 @@ class SettingsAppIconPickerView extends StatelessWidget {
       }
 
       if (group == data.l10n.s_ci_icon_g7 || group == data.l10n.s_ci_icon_g8) {
-        pWidgets.add(SizedBox(height: 12));
+        pWidgets.add(const SizedBox(height: 12));
         pWidgets.add(
           buildBoolRow(context, item.childProtection, settings, setStateOuter),
         );
       }
 
-      pWidgets.add(SizedBox(height: 12));
+      pWidgets.add(const SizedBox(height: 12));
       pWidgets.add(
-        SizedBox(
-          height: (groupIcons.length / 4).ceil() * 100,
-          child: GridView.count(
-            crossAxisCount: 4,
-            physics: NeverScrollableScrollPhysics(),
-            children: groupIcons,
-          ),
+        LayoutBuilder(
+          builder: (context, constraints) {
+            // Four to a row with 16 between them, 72 wide on the 376 design
+            const gap = 16.0;
+            final size = (constraints.maxWidth - gap * 3) / 4;
+            return Wrap(
+              spacing: gap,
+              runSpacing: gap,
+              children: [
+                for (final icon in item.iconGroups[group]!)
+                  _iconTile(icon, size, icon == activeIcon, () {
+                    if (saving) return;
+                    cubit.select(icon);
+                  }),
+              ],
+            );
+          },
         ),
       );
+      pWidgets.add(const SizedBox(height: 20));
     }
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        // takes whatever height is left over, so the list is the only thing
+        // Takes whatever height is left over, so the list is the only thing
         // that scrolls and the buttons below stay on screen
         Expanded(
           child: SingleChildScrollView(
@@ -216,7 +203,7 @@ class SettingsAppIconPickerView extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 12),
-        // sits outside the scrolling grid so it is always visible
+        // Sits outside the scrolling grid so it is always visible
         Text(
           data.l10n.s_ci_restart_notice,
           style: appStyle.fonts.B_14R.apply(

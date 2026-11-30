@@ -11,6 +11,7 @@ import 'package:firka/core/settings/settings_ui.dart';
 import 'package:firka_common/ui/components/firka_card.dart';
 import 'package:firka/app/app_state.dart';
 import 'package:firka/ui/theme/style.dart';
+import 'package:firka/ui/shared/back_header.dart';
 import 'package:firka/ui/shared/firka_icon.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -34,7 +35,10 @@ class SettingsScreen extends StatefulWidget {
   final AppInitialization data;
   final List<SettingsUiNode> items;
 
-  const SettingsScreen(this.data, this.items, {super.key});
+  /// Opened from the bottom bar, so it has no back arrow
+  final bool tab;
+
+  const SettingsScreen(this.data, this.items, {this.tab = false, super.key});
 
   @override
   State<SettingsScreen> createState() => _SettingsScreenState();
@@ -94,41 +98,17 @@ class _SettingsScreenState extends FirkaState<SettingsScreen> {
         continue;
       }
       if (item is SettingsUiBackHeader) {
+        widgets.add(BackHeader(item.title, back: !widget.tab));
+
+        continue;
+      }
+      if (item is SettingsUiSubtitle) {
         widgets.add(
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              GestureDetector(
-                behavior: HitTestBehavior.opaque,
-                onTap: () => Navigator.of(context).pop(),
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(4, 8, 16, 8),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Transform.translate(
-                        offset: const Offset(-8, 0),
-                        child: FirkaIconWidget(
-                          FirkaIconType.majesticons,
-                          Majesticon.chevronLeftLine,
-                          color: appStyle.colors.textSecondary,
-                        ),
-                      ),
-                      Transform.translate(
-                        offset: const Offset(-8, 1),
-                        child: Text(
-                          item.title,
-                          style: appStyle.fonts.H_H2.apply(
-                            color: appStyle.colors.textPrimary,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-              SizedBox(height: 5),
-            ],
+          Text(
+            item.title,
+            style: appStyle.fonts.B_16R.apply(
+              color: appStyle.colors.textPrimary,
+            ),
           ),
         );
 
@@ -160,10 +140,13 @@ class _SettingsScreenState extends FirkaState<SettingsScreen> {
       }
       if (item is SettingsUiHeaderSmall) {
         widgets.add(
-          Text(
-            item.title,
-            style: appStyle.fonts.H_14px.apply(
-              color: appStyle.colors.textPrimary,
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: settingsItemGap),
+            child: Text(
+              item.title,
+              style: appStyle.fonts.H_14px.apply(
+                color: appStyle.colors.textPrimary,
+              ),
             ),
           ),
         );
@@ -199,7 +182,7 @@ class _SettingsScreenState extends FirkaState<SettingsScreen> {
                   children: [
                     Text(
                       item.title,
-                      style: appStyle.fonts.B_16SB
+                      style: appStyle.fonts.B_16R
                           .apply(color: appStyle.colors.textPrimary)
                           .copyWith(height: 1.1),
                     ),
@@ -237,6 +220,8 @@ class _SettingsScreenState extends FirkaState<SettingsScreen> {
                 ? FirkaCard(
                     height: settingsItemHeight * scale,
                     rounding: settingsItemRounding * scale,
+                    padding: settingsItemPadding,
+                    margin: settingsItemMargin,
                     left: cardWidgets,
                     right: [
                       RotationTransition(
@@ -244,7 +229,7 @@ class _SettingsScreenState extends FirkaState<SettingsScreen> {
                         child: FirkaIconWidget(
                           FirkaIconType.majesticons,
                           Majesticon.arrowRightSolid,
-                          size: 24,
+                          size: 16,
                           color: appStyle.colors.textSecondary,
                         ),
                       ),
@@ -253,6 +238,8 @@ class _SettingsScreenState extends FirkaState<SettingsScreen> {
                 : FirkaCard(
                     height: settingsItemHeight * scale,
                     rounding: settingsItemRounding * scale,
+                    padding: settingsItemPadding,
+                    margin: settingsItemMargin,
                     left: cardWidgets,
                   ),
           ),
@@ -270,6 +257,8 @@ class _SettingsScreenState extends FirkaState<SettingsScreen> {
             child: FirkaCard(
               height: settingsItemHeight * scale,
               rounding: settingsItemRounding * scale,
+              padding: settingsItemPadding,
+              margin: settingsItemMargin,
               left: [
                 item.iconType != null
                     ? Row(
@@ -315,69 +304,43 @@ class _SettingsScreenState extends FirkaState<SettingsScreen> {
       if (item is SettingsUiEnum) {
         final activeIndex = settings.get(item.setting).index;
         for (var i = 0; i < item.optionLabels.length; i++) {
-          var k = item.optionLabels[i];
-
-          if (i == activeIndex) {
-            widgets.add(
-              FirkaCard(
-                height: settingsItemHeight * scale,
-                rounding: settingsItemRounding * scale,
-                left: [
-                  Text(
-                    k,
-                    style: appStyle.fonts.B_16R.apply(
-                      color: appStyle.colors.textPrimary,
-                    ),
-                  ),
-                ],
-                right: [
-                  SizedBox(
-                    width: 16,
-                    height: 16,
-                    child: Checkbox(
-                      value: true,
-                      fillColor: WidgetStateProperty.resolveWith<Color>((
-                        Set<WidgetState> states,
-                      ) {
-                        return appStyle.colors.secondary;
-                      }),
-                      onChanged: (_) async {
-                        await settings.set(
-                          item.setting,
-                          item.setting.values[i],
-                        );
-                        setState(() {});
-                        logger.finest('Settings saved');
-                      },
-                    ),
-                  ),
-                  SizedBox(width: 8),
-                ],
+          final selected = i == activeIndex;
+          // The design dims the options that are not picked
+          final card = FirkaCard(
+            height: settingsItemHeight * scale,
+            rounding: settingsItemRounding * scale,
+            padding: settingsItemPadding,
+            margin: settingsItemMargin,
+            color: selected ? null : appStyle.colors.card.withAlpha(128),
+            left: [
+              Text(
+                item.optionLabels[i],
+                style: (selected ? appStyle.fonts.B_16SB : appStyle.fonts.B_16R)
+                    .apply(color: appStyle.colors.textPrimary),
               ),
-            );
-          } else {
-            widgets.add(
-              GestureDetector(
-                child: FirkaCard(
-                  height: settingsItemHeight * scale,
-                  rounding: settingsItemRounding * scale,
-                  left: [
-                    Text(
-                      k,
-                      style: appStyle.fonts.B_16R.apply(
-                        color: appStyle.colors.textPrimary,
-                      ),
-                    ),
-                  ],
-                  right: [SizedBox(height: 16 + 8)],
+            ],
+            right: [
+              if (selected)
+                FirkaIconWidget(
+                  FirkaIconType.majesticonsLocal,
+                  "check",
+                  size: 20,
+                  color: appStyle.colors.secondary,
                 ),
-                onTap: () async {
-                  await settings.set(item.setting, item.setting.values[i]);
-                  setState(() {});
-                },
-              ),
-            );
-          }
+            ],
+          );
+
+          widgets.add(
+            selected
+                ? card
+                : GestureDetector(
+                    child: card,
+                    onTap: () async {
+                      await settings.set(item.setting, item.setting.values[i]);
+                      setState(() {});
+                    },
+                  ),
+          );
         }
 
         continue;
@@ -427,6 +390,8 @@ class _SettingsScreenState extends FirkaState<SettingsScreen> {
             child: FirkaCard(
               height: settingsItemHeight * scale,
               rounding: settingsItemRounding * scale,
+              padding: settingsItemPadding,
+              margin: settingsItemMargin,
               left: [
                 item.iconType != null
                     ? Row(
@@ -481,13 +446,15 @@ class _SettingsScreenState extends FirkaState<SettingsScreen> {
       child: DefaultAssetBundle(
         bundle: FirkaBundle(),
         child: Scaffold(
-          backgroundColor: appStyle.colors.background,
+          backgroundColor: widget.tab
+              ? Colors.transparent
+              : appStyle.colors.background,
           body: SafeArea(
             child: Stack(
               children: [
                 if (fillsScreen)
                   Padding(
-                    padding: const EdgeInsets.fromLTRB(20, 20, 20, 20),
+                    padding: const EdgeInsets.fromLTRB(20, 25, 20, 20),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: body,
@@ -495,7 +462,7 @@ class _SettingsScreenState extends FirkaState<SettingsScreen> {
                   )
                 else
                   SingleChildScrollView(
-                    padding: const EdgeInsets.fromLTRB(20, 20, 20, 40),
+                    padding: const EdgeInsets.fromLTRB(20, 25, 20, 40),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: body,

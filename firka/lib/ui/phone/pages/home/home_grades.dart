@@ -3,6 +3,7 @@ import 'package:firka_common/data/util.dart';
 import 'package:isar_community/isar.dart';
 import 'package:firka_common/ui/components/firka_card.dart';
 import 'package:firka_common/core/grade_helper.dart';
+import 'package:firka_common/core/subject_overrides.dart';
 import 'package:firka/ui/phone/widgets/grade_chart.dart';
 import 'package:firka/ui/phone/widgets/grade_summary_bar.dart';
 import 'package:firka/ui/shared/grade_small_card.dart';
@@ -26,6 +27,43 @@ class HomeGradesScreen extends StatefulWidget {
 }
 
 class _HomeGradesScreen extends FirkaState<HomeGradesScreen> {
+  /// Your average fills its pill, the class average only outlines it
+  Widget _averageTile(String label, double? value, {required bool filled}) {
+    final color = value == null
+        ? appStyle.colors.textSecondary
+        : getGradeColor(value);
+    return FirkaCard.single(
+      height: 99,
+      margin: EdgeInsets.zero,
+      padding: const EdgeInsets.fromLTRB(16, 16, 12, 16),
+      child: Column(
+        spacing: 8,
+        children: [
+          Text(
+            label,
+            style: appStyle.fonts.B_16SB.apply(
+              color: appStyle.colors.textPrimary,
+            ),
+          ),
+          Container(
+            height: 38,
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: filled && value != null ? color.withAlpha(38) : null,
+              border: filled ? null : Border.all(color: color),
+              borderRadius: BorderRadius.circular(20),
+            ),
+            child: Text(
+              value?.toStringAsFixed(2) ?? "-",
+              style: appStyle.fonts.H_H2.apply(color: color),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return BlocListener<HomeRefreshCubit, HomeRefreshState>(
@@ -61,7 +99,8 @@ class _HomeGradesScreen extends FirkaState<HomeGradesScreen> {
     final List<Widget> gradeCards = [];
 
     for (var subject
-        in subjects.toList()..sort((s1, s2) => s1.name.compareTo(s2.name))) {
+        in subjects.toList()
+          ..sort((s1, s2) => s1.displayName.compareTo(s2.displayName))) {
       gradeCards.add(
         GestureDetector(
           child: GradeSmallCard(
@@ -77,7 +116,7 @@ class _HomeGradesScreen extends FirkaState<HomeGradesScreen> {
     }
 
     return Padding(
-      padding: const EdgeInsets.only(left: 20.0, right: 20.0, top: 12.0),
+      padding: const EdgeInsets.only(left: 20.0, right: 20.0, top: 24.0),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -91,7 +130,7 @@ class _HomeGradesScreen extends FirkaState<HomeGradesScreen> {
               ),
             ],
           ),
-          SizedBox(height: 20),
+          SizedBox(height: 24),
           GradeChartWithInteraction(grades: allGrades),
           SizedBox(height: 10),
           GradeSummaryBar(grades: allGrades, l10n: widget.data.l10n),
@@ -106,7 +145,7 @@ class _HomeGradesScreen extends FirkaState<HomeGradesScreen> {
                 children: [
                   Text(
                     widget.data.l10n.your_subjects,
-                    style: appStyle.fonts.H_14px.apply(
+                    style: appStyle.fonts.B_16SB.apply(
                       color: appStyle.colors.textSecondary,
                     ),
                   ),
@@ -116,46 +155,38 @@ class _HomeGradesScreen extends FirkaState<HomeGradesScreen> {
                     mainAxisSize: MainAxisSize.min,
                     children: gradeCards,
                   ),
-                  SizedBox(height: 16),
+                  SizedBox(height: 20),
                   Text(
                     widget.data.l10n.data,
                     style: appStyle.fonts.B_16SB.apply(
                       color: appStyle.colors.textSecondary,
                     ),
                   ),
-                  SizedBox(height: 16),
-                  FirkaCard(
-                    left: [
-                      Text(
-                        widget.data.l10n.subject_avg,
-                        style: appStyle.fonts.B_16SB.apply(
-                          color: appStyle.colors.textPrimary,
+                  SizedBox(height: 10),
+                  Row(
+                    spacing: 10,
+                    children: [
+                      Expanded(
+                        child: _averageTile(
+                          widget.data.l10n.subject_avg,
+                          subjectAverage,
+                          filled: true,
+                        ),
+                      ),
+                      Expanded(
+                        child: _averageTile(
+                          widget.data.l10n.class_avg,
+                          classAverage,
+                          filled: false,
                         ),
                       ),
                     ],
-                    right: [
-                      if (subjectAverage != null)
-                        Container(
-                          width: 48,
-                          height: 26,
-                          decoration: ShapeDecoration(
-                            color: getGradeColor(subjectAverage).withAlpha(38),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(12),
-                            ),
-                          ),
-                          child: Center(
-                            child: Text(
-                              subjectAverage.toStringAsFixed(2),
-                              style: appStyle.fonts.B_16R.apply(
-                                color: getGradeColor(subjectAverage),
-                              ),
-                            ),
-                          ),
-                        ),
-                    ],
                   ),
+                  SizedBox(height: 10),
                   FirkaCard(
+                    height: 52,
+                    margin: EdgeInsets.zero,
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
                     left: [
                       Text(
                         widget.data.l10n.subject_avg_rounded,
@@ -165,88 +196,17 @@ class _HomeGradesScreen extends FirkaState<HomeGradesScreen> {
                       ),
                     ],
                     right: [
-                      if (roundedSubjectAverage != null)
-                        Container(
-                          width: 48,
-                          height: 26,
-                          decoration: ShapeDecoration(
-                            color: getGradeColor(
-                              roundedSubjectAverage,
-                            ).withAlpha(38),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(12),
-                            ),
-                          ),
-                          child: Center(
-                            child: Text(
-                              roundedSubjectAverage.toStringAsFixed(2),
-                              style: appStyle.fonts.B_16R.apply(
-                                color: getGradeColor(roundedSubjectAverage),
-                              ),
-                            ),
-                          ),
+                      Text(
+                        roundedSubjectAverage?.toStringAsFixed(2) ?? "-",
+                        style: appStyle.fonts.B_14R.apply(
+                          color: roundedSubjectAverage == null
+                              ? appStyle.colors.textPrimary
+                              : getGradeColor(roundedSubjectAverage),
                         ),
+                      ),
                     ],
                   ),
-                  if (classAverage != null)
-                    FirkaCard(
-                      left: [
-                        Text(
-                          widget.data.l10n.class_avg,
-                          style: appStyle.fonts.B_16SB.apply(
-                            color: appStyle.colors.textPrimary,
-                          ),
-                        ),
-                      ],
-                      right: [
-                        Container(
-                          width: 48,
-                          height: 26,
-                          decoration: ShapeDecoration(
-                            color: Colors.transparent,
-                            shape: RoundedRectangleBorder(
-                              side: BorderSide(
-                                color: getGradeColor(classAverage),
-                              ),
-                              borderRadius: BorderRadius.circular(12),
-                            ),
-                          ),
-                          child: Center(
-                            child: Text(
-                              classAverage.toStringAsFixed(2),
-                              style: appStyle.fonts.B_16R.apply(
-                                color: getGradeColor(classAverage),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  /*
-                FirkaCard(
-                  left: [
-                    Text(
-                      widget.data.l10n.class_n,
-                      style: appStyle.fonts.B_16SB.apply(
-                        color: appStyle.colors.textPrimary,
-                      ),
-                    ),
-                  ],
-                  right: [
-                    Text(
-                      week!.response!
-                          .where(
-                            (lesson) =>
-                                lesson.type.name != TimetableConsts.event,
-                          )
-                          .length
-                          .toString(),
-                      style: appStyle.fonts.B_16SB.apply(
-                        color: appStyle.colors.textPrimary,
-                      ),
-                    ),
-                  ],
-                ),*/
+                  SizedBox(height: 24),
                 ],
               ),
             ),

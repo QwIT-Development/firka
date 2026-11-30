@@ -207,7 +207,7 @@ class _LessonSliderState extends State<LessonSlider> {
               carouselController: controller,
               options: CarouselOptions(
                 initialPage: initialPage,
-                height: 106,
+                height: 104,
                 viewportFraction: 346 / 376,
                 enableInfiniteScroll: false,
                 onPageChanged: (index, reason) {
@@ -252,9 +252,7 @@ class _LessonSliderState extends State<LessonSlider> {
                 ...widget.lessons.indexed.map(
                   (i) => FilledCircle(
                     diameter: centeredPageIndex == i.$1 + 1 + offset ? 10 : 8,
-                    color: centeredPageIndex == i.$1 + 1 + offset
-                        ? style.colors.accent
-                        : style.colors.accent.withAlpha(128),
+                    color: style.colors.accent,
                     child: SizedBox(),
                   ),
                 ),
