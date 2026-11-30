@@ -16,11 +16,11 @@ import 'package:firka/ui/theme/style.dart';
 import 'package:firka_common/data/util.dart';
 import 'package:firka_common/ui/components/filled_circle.dart';
 import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
 import 'package:kreta_api/kreta_api.dart';
 import 'package:majesticons_flutter/majesticons_flutter.dart';
+import 'package:firka_common/core/subject_overrides.dart';
 
 class InfoCard extends StatelessWidget {
   final void Function(BuildContext)? onTap;
@@ -32,7 +32,7 @@ class InfoCard extends StatelessWidget {
   /// a theme the user has not applied.
   final FirkaStyle? style;
 
-  // a getter, not a field: a field initializer cannot read `style`
+  // A getter, not a field: a field initializer cannot read `style`
   List<TextStyle> get textSyles {
     final style = this.style ?? appStyle;
     return [
@@ -78,7 +78,7 @@ class InfoCard extends StatelessWidget {
       ),
       texts: [
         test.topic?.firstUpper() ?? test.method,
-        subject.name.firstUpper(),
+        subject.displayName.firstUpper(),
       ],
       right: [buildSubject(color, subject)],
       onTap: (context) => showTestBottomSheet(context, initData, test),
@@ -126,11 +126,14 @@ class InfoCard extends StatelessWidget {
         ),
       ),
       texts: [item.title, item.author],
-      onTap: (context) => context.push('/message', extra: item),
+      onTap: (context) => showMessageBottomSheet(context, initData, item),
     );
   }
 
-  factory InfoCard.omission(List<OmissionCacheModel> omissions, {FirkaStyle? style}) {
+  factory InfoCard.omission(
+    List<OmissionCacheModel> omissions, {
+    FirkaStyle? style,
+  }) {
     final s = style ?? appStyle;
     String title = "-";
     Color color = s.colors.accent;
@@ -208,7 +211,7 @@ class InfoCard extends StatelessWidget {
                 size: 24,
               ),
       ),
-      texts: [initData.l10n.homework, subject.name],
+      texts: [initData.l10n.homework, subject.displayName],
       right: [buildSubject(s.colors.accent, subject)],
       onTap: (context) => showHomeworkBottomSheet(context, initData, homework),
     );
@@ -226,7 +229,7 @@ class InfoCard extends StatelessWidget {
       icon: GradeWidget(grade, style: style),
       texts: [
         (value ?? grade.topic ?? grade.mode ?? grade.type).firstUpper(),
-        grade.subject.loadAndGet()!.name.firstUpper(),
+        grade.subject.loadAndGet()!.displayName.firstUpper(),
       ],
       right: [
         buildSubject(
@@ -250,7 +253,10 @@ class InfoCard extends StatelessWidget {
     return InfoCard(
       style: style,
       icon: GradeWidget.gradeValue(
-        style: style,gradeValue, gradeWeight: gradeWeigth),
+        style: style,
+        gradeValue,
+        gradeWeight: gradeWeigth,
+      ),
       texts: ["${initData.l10n.ghost_grade} ($gradeWeigth%)"],
       right: [],
       onTap: onTap,
@@ -273,9 +279,7 @@ class InfoCard extends StatelessWidget {
       style: style,
       icon: GradeWidget(grade, style: style),
       texts: texts,
-      right: [
-        buildSubject(s.colors.accent, grade.subject.loadAndGet()!),
-      ],
+      right: [buildSubject(s.colors.accent, grade.subject.loadAndGet()!)],
       onTap:
           onTap ?? (context) => showGradeBottomSheet(context, initData, grade),
     );
