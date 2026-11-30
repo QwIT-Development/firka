@@ -12,9 +12,8 @@ Options _options(String? writeKey) => Options(
 );
 
 /// the owner's own copy, by vault. null when nothing is stored yet.
-Future<({String code, String name, String shareId})?> fetchTheme(
-  String vault,
-) async {
+Future<({String code, String name, String shareId, String? selected})?>
+fetchTheme(String vault) async {
   try {
     final res = await dio.get(
       '$_base/theme-sync/$vault',
@@ -25,6 +24,7 @@ Future<({String code, String name, String shareId})?> fetchTheme(
       code: (data['code'] as String?) ?? '',
       name: (data['name'] as String?) ?? '',
       shareId: (data['share_id'] as String?) ?? '',
+      selected: data['selected'] as String?,
     );
   } on DioException catch (e) {
     if (e.response?.statusCode == 404) return null;
@@ -61,6 +61,20 @@ Future<void> pushTheme(
   await dio.put(
     '$_base/theme-sync/$vault',
     data: {'code': code, 'name': name},
+    options: _options(writeKey),
+  );
+}
+
+/// Switches the account to a built-in or a shared theme, the own one stays
+/// stored for when it is picked again.
+Future<void> pushSelected(
+  String vault, {
+  required String writeKey,
+  required String selected,
+}) async {
+  await dio.put(
+    '$_base/theme-sync/$vault/selected',
+    data: {'selected': selected},
     options: _options(writeKey),
   );
 }

@@ -9,12 +9,14 @@ import "package:firka/services/notification_delivery_service.dart";
 import "package:firka/services/progress_notification_service.dart";
 import "package:firka/services/wear_sync_helper.dart";
 import "package:firka/core/theme_palette.dart";
+import "package:firka/core/theme_sync.dart";
 import "package:firka/ui/phone/screens/themes/builtin_theme_id.dart";
 import "package:firka_common/ui/theme/core_theme.dart";
 
 import "package:firka/data/widget.dart";
 import "settings_repository.dart";
 import "settings_schema.dart";
+import "package:firka_common/core/subject_overrides.dart";
 
 /// Registers the side effects that used to live as `postUpdate` closures on
 /// each SettingsItem. Called once after the repository is loaded at startup.
@@ -64,7 +66,19 @@ void registerSettingsEffects(
     initTheme(initData);
     initData.themeCubit.refresh();
     initData.homeRefreshCubit.requestRefresh();
+    // Other devices of the account follow the switch
+    await pushThemeSelection(repo);
   }
+
+  // Turned back on, the account's theme comes back right away
+  repo.onChange(SettingsRegistry.syncAccountTheme, (on) async {
+    if (on) await syncThemeFromServer(repo);
+  });
+
+  repo.onChange(SettingsRegistry.subjectOverrides, (json) async {
+    loadSubjectOverrides(json);
+    initData.homeRefreshCubit.requestRefresh();
+  });
 
   repo.onChange(SettingsRegistry.selectedCoreThemeId, refreshPresetTheme);
   repo.onChange(SettingsRegistry.selectedGradeThemeId, refreshPresetTheme);
