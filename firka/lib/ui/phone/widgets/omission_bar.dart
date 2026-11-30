@@ -49,7 +49,9 @@ class OmissionBar extends StatelessWidget {
 
     late final List<Color> segmentColors;
     if (previewSegments != null) {
-      segmentColors = previewSegments!.map((s) => stateColor(s, style)).toList();
+      segmentColors = previewSegments!
+          .map((s) => stateColor(s, style))
+          .toList();
     } else {
       final dates = initData.client!.cache
           .getTimeTable()
@@ -86,7 +88,7 @@ class OmissionBar extends StatelessWidget {
     return FirkaCard.single(
       style: style,
       margin: EdgeInsets.zero,
-      padding: EdgeInsets.only(left: 16, right: 16, top: 16, bottom: 8),
+      padding: EdgeInsets.only(left: 16, right: 16, top: 16, bottom: 12),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         mainAxisAlignment: MainAxisAlignment.center,

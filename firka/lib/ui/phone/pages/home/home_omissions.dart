@@ -1,3 +1,4 @@
+import 'package:firka/routing/nav_layout.dart';
 import 'dart:collection';
 
 import 'package:firka/ui/phone/widgets/info_card.dart';
@@ -15,8 +16,12 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:firka/core/state/firka_state.dart';
 import 'package:firka/app/app_state.dart';
 import 'package:firka/core/bloc/home_refresh_cubit.dart';
+import 'package:firka/ui/phone/pages/extras/firka_toast.dart';
+import 'package:firka/ui/shared/back_header.dart';
 import 'package:firka/ui/theme/style.dart';
+import 'package:go_router/go_router.dart';
 import 'package:majesticons_flutter/majesticons_flutter.dart';
+import 'package:firka_common/core/subject_overrides.dart';
 
 class HomeOmissionsScreen extends StatefulWidget {
   final AppInitialization data;
@@ -28,6 +33,39 @@ class HomeOmissionsScreen extends StatefulWidget {
 }
 
 class _HomeOmissionsScreen extends FirkaState<HomeOmissionsScreen> {
+  /// "Hiányzások" or "Késések": a late arrival is an omission with minutes
+  bool _lates = false;
+
+  Widget _chip(
+    String label, {
+    required bool selected,
+    required VoidCallback onTap,
+  }) {
+    return GestureDetector(
+      onTap: onTap,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 180),
+        height: 36,
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          color: selected ? appStyle.colors.accent : Colors.transparent,
+          borderRadius: BorderRadius.circular(22),
+        ),
+        child: Text(
+          label,
+          style: selected
+              ? appStyle.fonts.B_14SB.apply(
+                  color: appStyle.colors.textPrimaryLight,
+                )
+              : appStyle.fonts.B_14R.apply(
+                  color: appStyle.colors.textSecondary,
+                ),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return BlocListener<HomeRefreshCubit, HomeRefreshState>(
@@ -43,7 +81,9 @@ class _HomeOmissionsScreen extends FirkaState<HomeOmissionsScreen> {
   Widget _buildContent(BuildContext context) {
     final omissionItems = widget.data.client!.cache
         .getOmissions()
-        .findAllSync();
+        .findAllSync()
+        .where((o) => ((o.lateMins ?? 0) > 0) == _lates)
+        .toList();
 
     final overallExcused = omissionItems
         .where((o) => o.state == OmissionState.excused)
@@ -58,14 +98,42 @@ class _HomeOmissionsScreen extends FirkaState<HomeOmissionsScreen> {
         .length;
 
     return Padding(
-      padding: const EdgeInsets.only(left: 20.0, right: 20.0, top: 12.0),
+      padding: const EdgeInsets.only(left: 20.0, right: 20.0, top: 24.0),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            headingText(widget.data.l10n.omissions),
-            style: appStyle.fonts.H_H2.apply(
-              color: appStyle.colors.textPrimary,
+          // From "Több" the header leads back home, in the bar it is a tab
+          ValueListenableBuilder(
+            valueListenable: navLayout,
+            builder: (context, layout, _) => BackHeader(
+              widget.data.l10n.omissions,
+              back: !layout.bar.contains(NavItem.absences),
+              onTap: () => context.go('/home'),
+            ),
+          ),
+          SizedBox(height: 20),
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              spacing: 8,
+              children: [
+                _chip(
+                  widget.data.l10n.om_tab_absences,
+                  selected: !_lates,
+                  onTap: () => setState(() => _lates = false),
+                ),
+                _chip(
+                  widget.data.l10n.om_tab_lates,
+                  selected: _lates,
+                  onTap: () => setState(() => _lates = true),
+                ),
+                _chip(
+                  widget.data.l10n.om_tab_missing,
+                  selected: false,
+                  onTap: () =>
+                      showInfoToast(context, widget.data.l10n.coming_soon),
+                ),
+              ],
             ),
           ),
           SizedBox(height: 20),
@@ -74,6 +142,7 @@ class _HomeOmissionsScreen extends FirkaState<HomeOmissionsScreen> {
             children: [
               Expanded(
                 child: FirkaCard.single(
+                  margin: EdgeInsets.zero,
                   padding: EdgeInsets.symmetric(vertical: 16),
                   child: Column(
                     children: [
@@ -107,6 +176,7 @@ class _HomeOmissionsScreen extends FirkaState<HomeOmissionsScreen> {
               ),
               Expanded(
                 child: FirkaCard.single(
+                  margin: EdgeInsets.zero,
                   padding: EdgeInsets.symmetric(vertical: 16),
                   child: Column(
                     children: [
@@ -140,6 +210,7 @@ class _HomeOmissionsScreen extends FirkaState<HomeOmissionsScreen> {
               ),
               Expanded(
                 child: FirkaCard.single(
+                  margin: EdgeInsets.zero,
                   padding: EdgeInsets.symmetric(vertical: 16),
                   child: Column(
                     children: [
@@ -186,7 +257,7 @@ class _HomeOmissionsScreen extends FirkaState<HomeOmissionsScreen> {
                 children: [
                   Text(
                     initData.l10n.subjects,
-                    style: appStyle.fonts.B_16SB.copyWith(
+                    style: appStyle.fonts.H_14px.copyWith(
                       color: appStyle.colors.textPrimary,
                     ),
                   ),
@@ -239,7 +310,7 @@ class _HomeOmissionsScreen extends FirkaState<HomeOmissionsScreen> {
                                   spacing: 2,
                                   children: [
                                     Text(
-                                      entry.key.name,
+                                      entry.key.displayName,
                                       style: appStyle.fonts.B_16SB.copyWith(
                                         color: appStyle.colors.textPrimary,
                                       ),
