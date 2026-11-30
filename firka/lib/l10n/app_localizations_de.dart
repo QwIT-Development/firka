@@ -423,6 +423,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get s_ag_navbar_hidden => 'Versteckt';
 
   @override
+  String get s_ag_sync_theme => 'Téma szinkronizálása a fiókkal';
+
+  @override
   String get s_ag_left_handed_mode => 'Linkshänder Modus';
 
   @override
@@ -529,6 +532,9 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get s_c_colors_theme_header => 'Színek & téma';
+
+  @override
+  String get s_c_custom_colors => 'Saját színek';
 
   @override
   String get s_c_slot_accent => 'Accent';
@@ -1397,4 +1403,61 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get fb_sent_title => 'Elküldtük!';
+
+  @override
+  String get coming_soon => 'Hamarosan érkezik!';
+
+  @override
+  String get s_subj_customize => 'Tantárgy személyre szabása';
+
+  @override
+  String get s_subj_rename => 'Tantárgy átnevezése';
+
+  @override
+  String get s_subj_rename_teacher => 'Tanár átnevezése';
+
+  @override
+  String get s_subj_rounding => 'Kerekítés';
+
+  @override
+  String get s_subj_icon => 'Ikon';
+
+  @override
+  String get s_subj_notify_all => 'Összes';
+
+  @override
+  String get s_subj_reset => 'Visszaállítás';
+
+  @override
+  String get s_acc_personal_info => 'Személyes információk';
+
+  @override
+  String get s_profile_crop => 'Kép igazítása';
+
+  @override
+  String get s_profile_edit => 'Profil személyre szabása';
+
+  @override
+  String get s_profile_photo_change => 'Profilkép cseréje';
+
+  @override
+  String get s_profile_photo_remove => 'Profilkép törlése';
+
+  @override
+  String get s_profile_name_edit => 'Név szerkesztése';
+
+  @override
+  String get s_profile_name_reset => 'Eredeti név';
+
+  @override
+  String get s_profile_birthday => 'Születésnap';
+
+  @override
+  String get om_tab_absences => 'Hiányzások';
+
+  @override
+  String get om_tab_lates => 'Késések';
+
+  @override
+  String get om_tab_missing => 'Hiányok';
 }

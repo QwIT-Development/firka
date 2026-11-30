@@ -423,6 +423,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get s_ag_navbar_hidden => 'Hidden';
 
   @override
+  String get s_ag_sync_theme => 'Sync theme with account';
+
+  @override
   String get s_ag_left_handed_mode => 'Left-handed mode';
 
   @override
@@ -529,6 +532,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get s_c_colors_theme_header => 'Colors & Theme';
+
+  @override
+  String get s_c_custom_colors => 'Custom colors';
 
   @override
   String get s_c_slot_accent => 'Accent';
@@ -1403,4 +1409,61 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get fb_sent_title => 'Sent!';
+
+  @override
+  String get coming_soon => 'Coming soon!';
+
+  @override
+  String get s_subj_customize => 'Customize subject';
+
+  @override
+  String get s_subj_rename => 'Rename subject';
+
+  @override
+  String get s_subj_rename_teacher => 'Rename teacher';
+
+  @override
+  String get s_subj_rounding => 'Rounding';
+
+  @override
+  String get s_subj_icon => 'Icon';
+
+  @override
+  String get s_subj_notify_all => 'All';
+
+  @override
+  String get s_subj_reset => 'Reset';
+
+  @override
+  String get s_acc_personal_info => 'Personal information';
+
+  @override
+  String get s_profile_crop => 'Adjust photo';
+
+  @override
+  String get s_profile_edit => 'Customize profile';
+
+  @override
+  String get s_profile_photo_change => 'Change photo';
+
+  @override
+  String get s_profile_photo_remove => 'Remove photo';
+
+  @override
+  String get s_profile_name_edit => 'Edit name';
+
+  @override
+  String get s_profile_name_reset => 'Original name';
+
+  @override
+  String get s_profile_birthday => 'Birthday';
+
+  @override
+  String get om_tab_absences => 'Absences';
+
+  @override
+  String get om_tab_lates => 'Lates';
+
+  @override
+  String get om_tab_missing => 'Missing items';
 }

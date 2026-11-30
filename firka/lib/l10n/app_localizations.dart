@@ -891,6 +891,12 @@ abstract class AppLocalizations {
   /// **'Elrejtve'**
   String get s_ag_navbar_hidden;
 
+  /// No description provided for @s_ag_sync_theme.
+  ///
+  /// In hu, this message translates to:
+  /// **'Téma szinkronizálása a fiókkal'**
+  String get s_ag_sync_theme;
+
   /// No description provided for @s_ag_left_handed_mode.
   ///
   /// In hu, this message translates to:
@@ -1106,6 +1112,12 @@ abstract class AppLocalizations {
   /// In hu, this message translates to:
   /// **'Színek & téma'**
   String get s_c_colors_theme_header;
+
+  /// No description provided for @s_c_custom_colors.
+  ///
+  /// In hu, this message translates to:
+  /// **'Saját színek'**
+  String get s_c_custom_colors;
 
   /// No description provided for @s_c_slot_accent.
   ///
@@ -2774,6 +2786,120 @@ abstract class AppLocalizations {
   /// In hu, this message translates to:
   /// **'Elküldtük!'**
   String get fb_sent_title;
+
+  /// No description provided for @coming_soon.
+  ///
+  /// In hu, this message translates to:
+  /// **'Hamarosan érkezik!'**
+  String get coming_soon;
+
+  /// No description provided for @s_subj_customize.
+  ///
+  /// In hu, this message translates to:
+  /// **'Tantárgy személyre szabása'**
+  String get s_subj_customize;
+
+  /// No description provided for @s_subj_rename.
+  ///
+  /// In hu, this message translates to:
+  /// **'Tantárgy átnevezése'**
+  String get s_subj_rename;
+
+  /// No description provided for @s_subj_rename_teacher.
+  ///
+  /// In hu, this message translates to:
+  /// **'Tanár átnevezése'**
+  String get s_subj_rename_teacher;
+
+  /// No description provided for @s_subj_rounding.
+  ///
+  /// In hu, this message translates to:
+  /// **'Kerekítés'**
+  String get s_subj_rounding;
+
+  /// No description provided for @s_subj_icon.
+  ///
+  /// In hu, this message translates to:
+  /// **'Ikon'**
+  String get s_subj_icon;
+
+  /// No description provided for @s_subj_notify_all.
+  ///
+  /// In hu, this message translates to:
+  /// **'Összes'**
+  String get s_subj_notify_all;
+
+  /// No description provided for @s_subj_reset.
+  ///
+  /// In hu, this message translates to:
+  /// **'Visszaállítás'**
+  String get s_subj_reset;
+
+  /// No description provided for @s_acc_personal_info.
+  ///
+  /// In hu, this message translates to:
+  /// **'Személyes információk'**
+  String get s_acc_personal_info;
+
+  /// No description provided for @s_profile_crop.
+  ///
+  /// In hu, this message translates to:
+  /// **'Kép igazítása'**
+  String get s_profile_crop;
+
+  /// No description provided for @s_profile_edit.
+  ///
+  /// In hu, this message translates to:
+  /// **'Profil személyre szabása'**
+  String get s_profile_edit;
+
+  /// No description provided for @s_profile_photo_change.
+  ///
+  /// In hu, this message translates to:
+  /// **'Profilkép cseréje'**
+  String get s_profile_photo_change;
+
+  /// No description provided for @s_profile_photo_remove.
+  ///
+  /// In hu, this message translates to:
+  /// **'Profilkép törlése'**
+  String get s_profile_photo_remove;
+
+  /// No description provided for @s_profile_name_edit.
+  ///
+  /// In hu, this message translates to:
+  /// **'Név szerkesztése'**
+  String get s_profile_name_edit;
+
+  /// No description provided for @s_profile_name_reset.
+  ///
+  /// In hu, this message translates to:
+  /// **'Eredeti név'**
+  String get s_profile_name_reset;
+
+  /// No description provided for @s_profile_birthday.
+  ///
+  /// In hu, this message translates to:
+  /// **'Születésnap'**
+  String get s_profile_birthday;
+
+  /// No description provided for @om_tab_absences.
+  ///
+  /// In hu, this message translates to:
+  /// **'Hiányzások'**
+  String get om_tab_absences;
+
+  /// No description provided for @om_tab_lates.
+  ///
+  /// In hu, this message translates to:
+  /// **'Késések'**
+  String get om_tab_lates;
+
+  /// No description provided for @om_tab_missing.
+  ///
+  /// In hu, this message translates to:
+  /// **'Hiányok'**
+  String get om_tab_missing;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {
