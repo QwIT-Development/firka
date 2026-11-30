@@ -170,6 +170,24 @@ abstract class SettingsSchema {
   @StringSetting(id: 1044, defaultValue: "[]")
   String get notifyMutedSubjects;
 
+  /// Per subject renames, icon, rounding and notification switches, as JSON
+  /// keyed by the subject's cache key, see firka_common's subject_overrides
+  @StringSetting(id: 1089, defaultValue: "{}")
+  String get subjectOverrides;
+
+  /// Which pages sit in the bottom bar and which in "Több", in order, and
+  /// the "Több" ones that are hidden, as JSON
+  @StringSetting(id: 1090, defaultValue: "{}")
+  String get navLayout;
+
+  /// The name the app greets the user with, empty for the one from KRÉTA
+  @StringSetting(id: 1091, defaultValue: "")
+  String get profileNickname;
+
+  /// The account's theme follows it to every device it is logged in on
+  @BoolSetting(id: 1092, defaultValue: true)
+  bool get syncAccountTheme;
+
   @EnumSetting(
     id: 1045,
     defaultValue: NotifyWakeupInterval.hourly,

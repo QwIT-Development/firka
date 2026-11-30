@@ -53,6 +53,14 @@ class SettingsUiHeaderSmall extends SettingsUiNode {
     : super(visible);
 }
 
+/// A line of body text under a page's header
+class SettingsUiSubtitle extends SettingsUiNode {
+  final String title;
+
+  const SettingsUiSubtitle(this.title, bool Function() visible)
+    : super(visible);
+}
+
 class SettingsUiSubGroup extends SettingsUiNode {
   final FirkaIconType? iconType;
   final Object? iconData;

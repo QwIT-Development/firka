@@ -123,12 +123,12 @@ SettingsUiGroup buildSettingsTree(AppLocalizations l10n) {
   );
 
   final appIconPickerTree = <SettingsUiNode>[
-    SettingsUiHeader(l10n.s_ci_icon_header, always),
-    // s_ci_icon_subtitle is intentionally unrendered: the original renderer
-    // never had a case for SettingsSubtitle either, so this was already dead.
-    SettingsUiPadding(24, always),
+    SettingsUiBackHeader(l10n.s_ci_icon_header, always),
+    SettingsUiPadding(20, always),
+    SettingsUiSubtitle(l10n.s_ci_icon_subtitle, always),
+    SettingsUiPadding(20, always),
     SettingsUiAppIconPreview(always),
-    SettingsUiPadding(24, always),
+    SettingsUiPadding(20, always),
     childProtection,
     SettingsUiAppIconPicker(
       {
@@ -183,17 +183,15 @@ SettingsUiGroup buildSettingsTree(AppLocalizations l10n) {
   ];
 
   return SettingsUiGroup([
-    SettingsUiBackHeader(l10n.s_a, always),
-    SettingsUiHeader(l10n.s_settings, always),
+    SettingsUiBackHeader(l10n.s_settings, always),
     SettingsUiPadding(20, always),
     SettingsUiSubGroup(
       FirkaIconType.majesticons,
       Majesticon.settingsCogSolid,
       l10n.s_ag,
       [
-        SettingsUiBackHeader(l10n.s_settings, always),
-        SettingsUiHeader(l10n.s_ag, always),
-        SettingsUiPadding(23, always),
+        SettingsUiBackHeader(l10n.s_ag, always),
+        SettingsUiPadding(20, always),
         SettingsUiDouble(
           FirkaIconType.majesticons,
           Majesticon.bellSolid,
@@ -207,6 +205,7 @@ SettingsUiGroup buildSettingsTree(AppLocalizations l10n) {
           l10n.s_ag_rounding,
           [
             SettingsUiBackHeader(l10n.s_ag_rounding, always),
+            SettingsUiPadding(20, always),
             SettingsUiDouble(
               null,
               null,
@@ -253,6 +252,13 @@ SettingsUiGroup buildSettingsTree(AppLocalizations l10n) {
           SettingsRegistry.leftHandedMode,
           never,
         ),
+        SettingsUiBoolean(
+          null,
+          null,
+          l10n.s_ag_sync_theme,
+          SettingsRegistry.syncAccountTheme,
+          always,
+        ),
         SettingsUiHeaderSmall(l10n.s_ag_language_header, always),
         SettingsUiEnum(SettingsRegistry.language, [
           l10n.s_ag_language_auto,
@@ -279,9 +285,8 @@ SettingsUiGroup buildSettingsTree(AppLocalizations l10n) {
       Majesticon.bellSolid,
       l10n.s_notifications,
       [
-        SettingsUiBackHeader(l10n.s_settings, always),
-        SettingsUiHeader(l10n.s_notifications, always),
-        SettingsUiPadding(23, always),
+        SettingsUiBackHeader(l10n.s_notifications, always),
+        SettingsUiPadding(20, always),
         SettingsUiBoolean(
           FirkaIconType.majesticons,
           Majesticon.bellSolid,
@@ -362,9 +367,8 @@ SettingsUiGroup buildSettingsTree(AppLocalizations l10n) {
       Majesticon.clockSolid,
       l10n.s_wear,
       [
-        SettingsUiBackHeader(l10n.s_settings, always),
-        SettingsUiHeader(l10n.s_wear, always),
-        SettingsUiPadding(23, always),
+        SettingsUiBackHeader(l10n.s_wear, always),
+        SettingsUiPadding(20, always),
         SettingsUiBoolean(
           FirkaIconType.majesticons,
           Majesticon.clockSolid,
@@ -380,9 +384,8 @@ SettingsUiGroup buildSettingsTree(AppLocalizations l10n) {
       Majesticon.lightningBoltSolid,
       l10n.s_extras,
       [
-        SettingsUiBackHeader(l10n.s_settings, always),
-        SettingsUiHeader(l10n.s_extras, always),
-        SettingsUiPadding(23, always),
+        SettingsUiBackHeader(l10n.s_extras, always),
+        SettingsUiPadding(20, always),
         SettingsUiBoolean(
           FirkaIconType.majesticons,
           Majesticon.questionCircleSolid,
@@ -422,7 +425,6 @@ SettingsUiGroup buildSettingsTree(AppLocalizations l10n) {
           null,
           l10n.s_todo,
         ),
-        SettingsUiPadding(20, always),
         SettingsUiHeaderSmall(l10n.s_welcome_msg, always),
         SettingsUiSubGroup(
           null,
@@ -438,11 +440,10 @@ SettingsUiGroup buildSettingsTree(AppLocalizations l10n) {
       null,
       l10n.s_extras_desc,
     ),
-    SettingsUiPadding(20, always),
     SettingsUiHeaderSmall(l10n.s_other, always),
     SettingsUiSubGroup(
       FirkaIconType.majesticons,
-      Majesticon.mapMarkerAreaSolid,
+      Majesticon.mapSimpleDestinationSolid,
       l10n.s_sticker_map,
       const [],
       always,
@@ -463,7 +464,8 @@ SettingsUiGroup buildSettingsTree(AppLocalizations l10n) {
       "wrenchSolid",
       l10n.s_developer,
       [
-        SettingsUiBackHeader(l10n.s_settings, always),
+        SettingsUiBackHeader(l10n.s_developer, always),
+        SettingsUiPadding(20, always),
         SettingsUiBoolean(
           FirkaIconType.majesticonsLocal,
           "wrenchSolid",
@@ -498,7 +500,6 @@ SettingsUiGroup buildSettingsTree(AppLocalizations l10n) {
       timetableToastTree(l10n),
       never,
     ),
-    SettingsUiPadding(20, always),
     SettingsUiHeaderSmall(l10n.s_about, always),
     SettingsUiSubGroup(
       FirkaIconType.majesticons,
@@ -521,8 +522,8 @@ SettingsUiGroup buildSettingsTree(AppLocalizations l10n) {
       Majesticon.awardSolid,
       l10n.licensesLabel,
       [
-        SettingsUiBackHeader(l10n.s_settings, always),
-        SettingsUiMediumHeader(l10n.licensesLabel, always),
+        SettingsUiBackHeader(l10n.licensesLabel, always),
+        SettingsUiPadding(10, always),
         SettingsUiHeaderSmall(l10n.licenseDescription, always),
         SettingsUiLicensePage(always),
       ],
@@ -530,7 +531,7 @@ SettingsUiGroup buildSettingsTree(AppLocalizations l10n) {
     ),
     SettingsUiSubGroup(
       FirkaIconType.majesticons,
-      Majesticon.phoneSolid,
+      Majesticon.phoneRetroSolid,
       l10n.s_feedback,
       const [],
       always,
@@ -549,8 +550,8 @@ SettingsUiGroup buildSettingsTree(AppLocalizations l10n) {
 SettingsUiGroup buildProfileSettingsTree(AppLocalizations l10n) {
   return SettingsUiGroup([
     SettingsUiBackHeader(l10n.s_your_account, always),
+    SettingsUiPadding(10, always),
     SettingsUiHeaderSmall(l10n.s_acc_kreta, always),
-    SettingsUiPadding(8, always),
     SettingsUiKretaAccountPicker(always),
   ], never);
 }

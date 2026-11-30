@@ -19,6 +19,8 @@ Widget buildBoolRow(
   return FirkaCard(
     height: settingsItemHeight * scale,
     rounding: settingsItemRounding * scale,
+    padding: settingsItemPadding,
+    margin: settingsItemMargin,
     left: [
       item.iconType != null
           ? Row(
