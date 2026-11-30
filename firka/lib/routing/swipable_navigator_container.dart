@@ -1,4 +1,6 @@
 import 'package:firka/routing/chart_interaction_scope.dart';
+import 'package:firka/routing/nav_layout.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
@@ -24,12 +26,35 @@ class _SwipableNavigatorContainerState
   bool _isAnimating = false;
   bool _isFirstBuild = true;
 
+  /// Branches in the order of the bottom bar, swiping goes through these.
+  /// A page opened from "Több" is added at the end while it is open.
+  late List<int> _order = _readOrder();
+
+  int get _currentPage => _order.indexOf(widget.navigationShell.currentIndex);
+
+  List<int> _readOrder() {
+    final order = [for (final item in navLayout.value.bar) item.branch];
+    final current = widget.navigationShell.currentIndex;
+    if (!order.contains(current)) order.add(current);
+    return order;
+  }
+
   @override
   void initState() {
     super.initState();
-    _pageController = PageController(
-      initialPage: widget.navigationShell.currentIndex,
-    );
+    _pageController = PageController(initialPage: _currentPage);
+    navLayout.addListener(_onLayoutChanged);
+  }
+
+  void _onLayoutChanged() {
+    final order = _readOrder();
+    if (listEquals(order, _order)) return;
+    setState(() => _order = order);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && _pageController.hasClients) {
+        _pageController.jumpToPage(_currentPage);
+      }
+    });
   }
 
   @override
@@ -37,6 +62,18 @@ class _SwipableNavigatorContainerState
     super.didUpdateWidget(oldWidget);
     if (oldWidget.navigationShell.currentIndex !=
         widget.navigationShell.currentIndex) {
+      final order = _readOrder();
+      if (!listEquals(order, _order)) {
+        // A page from "Több" came or went, jump instead of sliding past
+        // the pages in between
+        _order = order;
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted && _pageController.hasClients) {
+            _pageController.jumpToPage(_currentPage);
+          }
+        });
+        return;
+      }
       _syncToShellIndex();
     }
   }
@@ -45,20 +82,19 @@ class _SwipableNavigatorContainerState
     if (_isFirstBuild) {
       _isFirstBuild = false;
       if (_pageController.hasClients &&
-          _pageController.page?.round() !=
-              widget.navigationShell.currentIndex) {
-        _pageController.jumpToPage(widget.navigationShell.currentIndex);
+          _pageController.page?.round() != _currentPage) {
+        _pageController.jumpToPage(_currentPage);
       }
       return;
     }
     if (!_pageController.hasClients) return;
-    if (_pageController.page?.round() == widget.navigationShell.currentIndex) {
+    if (_pageController.page?.round() == _currentPage) {
       return;
     }
     _isAnimating = true;
     _pageController
         .animateToPage(
-          widget.navigationShell.currentIndex,
+          _currentPage,
           duration: const Duration(milliseconds: 175),
           curve: Curves.easeInOut,
         )
@@ -69,14 +105,16 @@ class _SwipableNavigatorContainerState
 
   void _onPageChanged(int index) {
     if (_isAnimating) return;
-    if (index != widget.navigationShell.currentIndex) {
+    final branch = _order[index];
+    if (branch != widget.navigationShell.currentIndex) {
       HapticFeedback.heavyImpact();
-      widget.navigationShell.goBranch(index);
+      widget.navigationShell.goBranch(branch);
     }
   }
 
   @override
   void dispose() {
+    navLayout.removeListener(_onLayoutChanged);
     _pageController.dispose();
     super.dispose();
   }
@@ -93,7 +131,7 @@ class _SwipableNavigatorContainerState
               ? const NeverScrollableScrollPhysics()
               : const ClampingScrollPhysics(),
           onPageChanged: _onPageChanged,
-          children: widget.children,
+          children: [for (final branch in _order) widget.children[branch]],
         );
       },
     );

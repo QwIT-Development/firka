@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:majesticons_flutter/majesticons_flutter.dart';
 
 import 'package:firka/app/app_state.dart';
+import 'package:firka/core/settings.dart';
+import 'package:firka/routing/nav_layout.dart';
 import 'package:firka/ui/phone/pages/extras/extras.dart';
 import 'package:firka/ui/theme/style.dart';
-import 'package:firka/ui/phone/widgets/bottom_nav_icon.dart';
 
-class ShellWithNavBar extends StatelessWidget {
+class ShellWithNavBar extends StatefulWidget {
   const ShellWithNavBar({
     super.key,
     required this.navigationShell,
@@ -18,85 +18,199 @@ class ShellWithNavBar extends StatelessWidget {
   final Widget child;
 
   @override
+  State<ShellWithNavBar> createState() => _ShellWithNavBarState();
+}
+
+class _ShellWithNavBarState extends State<ShellWithNavBar> {
+  bool _panelOpen = false;
+  bool _editing = false;
+
+  /// The layout as it would be if the dragged page were dropped where the
+  /// finger is, so everything moves out of its way while dragging.
+  NavLayout? _preview;
+
+  /// How far the panel is pulled down, as a part of its height
+  double _pull = 0;
+  bool _pulling = false;
+  final _panelKey = GlobalKey();
+
+  void _onPull(DragUpdateDetails d) {
+    final height = _panelKey.currentContext?.size?.height ?? 1;
+    setState(() {
+      _pulling = true;
+      _pull = (_pull + d.delta.dy / height).clamp(0.0, 1.0);
+    });
+  }
+
+  void _onPullEnd(DragEndDetails d) {
+    final close = _pull > 0.3 || (d.primaryVelocity ?? 0) > 700;
+    setState(() {
+      _pulling = false;
+      _pull = 0;
+      if (close) {
+        _panelOpen = false;
+        _editing = false;
+      }
+    });
+  }
+
+  StatefulNavigationShell get _shell => widget.navigationShell;
+
+  void _setPanel(bool open) {
+    setState(() {
+      _panelOpen = open;
+      if (!open) _editing = false;
+    });
+  }
+
+  void _open(NavItem item) {
+    _setPanel(false);
+    if (item.alwaysTab || navLayout.value.bar.contains(item)) {
+      if (_shell.currentIndex != item.branch) _shell.goBranch(item.branch);
+      return;
+    }
+    context.push(switch (item) {
+      NavItem.messages => '/messages',
+      NavItem.account => '/account',
+      _ => '/settings',
+    });
+  }
+
+  late final _drag = NavDragCallbacks(
+    onStart: (_) {},
+    onHover: (item, {required toBar, required index}) {
+      final next = navLayout.value.move(item, toBar: toBar, index: index);
+      if (next != null && next != _preview) setState(() => _preview = next);
+    },
+    onDrop: () {
+      final preview = _preview;
+      if (preview == null) return;
+      saveNavLayout(preview);
+      // A tab-only page taken out of the bar while open has no back header,
+      // so the user is taken home
+      final current = NavItem.values.firstWhere(
+        (i) => i.branch == _shell.currentIndex,
+      );
+      if (!current.alwaysTab && !preview.bar.contains(current)) {
+        _shell.goBranch(NavItem.home.branch);
+      }
+    },
+    onEnd: () => setState(() => _preview = null),
+  );
+
+  @override
   Widget build(BuildContext context) {
     final data = initData;
-    final currentIndex = navigationShell.currentIndex;
-
     final bottomBg =
         appStyle.colors.backgroundGradient?.last ?? appStyle.colors.background;
 
-    return Scaffold(
-      backgroundColor: Colors.transparent,
-      body: Container(
-        decoration: BoxDecoration(
-          color: appStyle.colors.backgroundLinearGradient == null
-              ? appStyle.colors.background
-              : null,
-          gradient: appStyle.colors.backgroundLinearGradient,
-        ),
-        child: child,
-      ),
-      bottomNavigationBar: Container(
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.bottomCenter,
-            end: Alignment.topCenter,
-            colors: [bottomBg, bottomBg.withValues(alpha: 0.0)],
-            stops: const [0.0, 1.0],
-          ),
-        ),
-        width: MediaQuery.sizeOf(context).width,
-        child: SafeArea(
-          top: false,
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 12),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                ...[
-                  (data.l10n.home, Majesticon.homeSolid, Majesticon.homeLine),
-                  (
-                    data.l10n.grades,
-                    Majesticon.bookmarkSolid,
-                    Majesticon.bookmarkLine,
+    return PopScope(
+      // Back closes the panel first
+      canPop: !_panelOpen,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) _setPanel(false);
+      },
+      child: ValueListenableBuilder(
+        valueListenable: navLayout,
+        builder: (context, saved, _) {
+          final layout = _preview ?? saved;
+          return Scaffold(
+            backgroundColor: Colors.transparent,
+            // The closed panel is only slid down, so it has to be cut off
+            // here or it shows under the bar
+            body: ClipRect(
+              child: Stack(
+                children: [
+                  Positioned.fill(
+                    child: Container(
+                      decoration: BoxDecoration(
+                        color: appStyle.colors.backgroundLinearGradient == null
+                            ? appStyle.colors.background
+                            : null,
+                        gradient: appStyle.colors.backgroundLinearGradient,
+                      ),
+                      child: widget.child,
+                    ),
                   ),
-                  (
-                    data.l10n.timetable,
-                    Majesticon.calendarSolid,
-                    Majesticon.calendarLine,
+                  // The page dims behind the panel, a tap on it closes the panel
+                  Positioned.fill(
+                    child: IgnorePointer(
+                      ignoring: !_panelOpen,
+                      child: AnimatedOpacity(
+                        duration: navAnim,
+                        opacity: _panelOpen ? 1 : 0,
+                        child: GestureDetector(
+                          onTap: () => _setPanel(false),
+                          child: ColoredBox(color: appStyle.colors.a15p),
+                        ),
+                      ),
+                    ),
                   ),
-                  (
-                    initData.l10n.omissions,
-                    Majesticon.timerSolid,
-                    Majesticon.timerLine,
+                  // The panel ends where the bar starts, so the bar stays
+                  // visible below it
+                  Positioned(
+                    left: 0,
+                    right: 0,
+                    bottom: 0,
+                    child: AnimatedSlide(
+                      duration: _pulling
+                          ? Duration.zero
+                          : const Duration(milliseconds: 280),
+                      curve: Curves.easeOutCubic,
+                      offset: _panelOpen
+                          ? Offset(0, _pull)
+                          : const Offset(0, 1.1),
+                      child: MorePanel(
+                        key: _panelKey,
+                        onPull: _onPull,
+                        onPullEnd: _onPullEnd,
+                        data: data,
+                        layout: layout,
+                        editing: _editing,
+                        onToggleEdit: () =>
+                            setState(() => _editing = !_editing),
+                        onClose: () => _setPanel(false),
+                        onOpen: _open,
+                        drag: _drag,
+                      ),
+                    ),
                   ),
-                ].indexed.map(
-                  (nav) => BottomNavIconWidget(
-                    () {
-                      if (currentIndex != nav.$1) {
-                        navigationShell.goBranch(nav.$1);
-                      }
-                    },
-                    currentIndex == nav.$1,
-                    currentIndex == nav.$1 ? nav.$2.$2 : nav.$2.$3,
-                    nav.$2.$1,
-                  ),
-                ),
-                BottomNavIconWidget(
-                  () {
-                    showExtrasBottomSheet(context, data);
-                  },
-                  false,
-                  data.profilePicture != null
-                      ? data.profilePicture!
-                      : Majesticon.menuLine,
-                  data.l10n.other,
-                  isProfilePicture: data.profilePicture != null,
-                ),
-              ],
+                ],
+              ),
             ),
-          ),
-        ),
+            bottomNavigationBar: Container(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.bottomCenter,
+                  end: Alignment.topCenter,
+                  colors: [bottomBg, bottomBg, bottomBg.withValues(alpha: 0.0)],
+                  stops: const [0.0, 0.66, 1.0],
+                ),
+              ),
+              width: MediaQuery.sizeOf(context).width,
+              child: SafeArea(
+                top: false,
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 16, 16, 12),
+                  child: NavBarRow(
+                    data: data,
+                    layout: layout,
+                    currentIndex: _shell.currentIndex,
+                    panelOpen: _panelOpen,
+                    editing: _editing,
+                    onOpen: _open,
+                    onMore: () => _setPanel(!_panelOpen),
+                    // The developer menu has no tile, holding "Több" opens it
+                    onMoreLongPress: isDeveloper()
+                        ? () => context.push('/debug')
+                        : null,
+                    drag: _drag,
+                  ),
+                ),
+              ),
+            ),
+          );
+        },
       ),
     );
   }

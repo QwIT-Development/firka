@@ -1,5 +1,4 @@
 import 'package:firka/ui/phone/pages/home/home_omissions.dart';
-import 'package:firka_common/data/models/message_cache_model.dart';
 import 'package:firka_common/data/models/subject_cache_model.dart';
 import 'package:flutter/material.dart';
 import 'package:firka/core/firka_bundle.dart';
@@ -18,10 +17,13 @@ import 'package:firka/ui/phone/screens/home/beta_screen.dart';
 import 'package:firka/ui/phone/pages/error/error_page.dart';
 import 'package:firka/ui/phone/screens/feedback/feedback_screen.dart';
 import 'package:firka/ui/phone/screens/login/login_screen.dart';
-import 'package:firka/ui/phone/screens/message/message_screen.dart';
 import 'package:firka/ui/phone/screens/home/home_screen.dart';
 import 'package:firka/ui/phone/screens/settings/settings_screen.dart';
 import 'package:firka/ui/phone/screens/grade_colors/grade_colors_screen.dart';
+import 'package:firka/ui/phone/screens/subjects/subject_customize_screen.dart';
+import 'package:firka/ui/phone/screens/account/account_screen.dart';
+import 'package:firka/ui/phone/screens/messages/messages_screen.dart';
+import 'package:firka/ui/phone/screens/subjects/subjects_screen.dart';
 import 'package:firka/ui/phone/screens/theme_editor/theme_editor_screen.dart';
 import 'package:firka/ui/phone/screens/themes/theme_screen.dart';
 import 'package:firka/ui/phone/screens/themes/themes_screen.dart';
@@ -139,6 +141,38 @@ GoRouter createAppRouter() {
         },
       ),
       GoRoute(
+        path: '/account',
+        builder: (context, state) => DefaultAssetBundle(
+          bundle: FirkaBundle(),
+          child: AccountScreen(initData, key: state.pageKey),
+        ),
+      ),
+      GoRoute(
+        path: '/messages',
+        builder: (context, state) => DefaultAssetBundle(
+          bundle: FirkaBundle(),
+          child: MessagesScreen(initData, key: state.pageKey),
+        ),
+      ),
+      GoRoute(
+        path: '/subjects',
+        builder: (context, state) => DefaultAssetBundle(
+          bundle: FirkaBundle(),
+          child: SubjectsScreen(initData, key: state.pageKey),
+        ),
+      ),
+      GoRoute(
+        path: '/subject-customize',
+        builder: (context, state) => DefaultAssetBundle(
+          bundle: FirkaBundle(),
+          child: SubjectCustomizeScreen(
+            initData,
+            state.extra as SubjectCacheModel,
+            key: state.pageKey,
+          ),
+        ),
+      ),
+      GoRoute(
         path: '/grade-colors',
         builder: (context, state) => DefaultAssetBundle(
           bundle: FirkaBundle(),
@@ -151,19 +185,6 @@ GoRouter createAppRouter() {
           bundle: FirkaBundle(),
           child: ThemeEditorScreen(initData, key: state.pageKey),
         ),
-      ),
-      GoRoute(
-        path: '/message',
-        builder: (context, state) {
-          final info = state.extra as MessageCacheModel?;
-          if (info == null) {
-            return const SizedBox.shrink();
-          }
-          return DefaultAssetBundle(
-            bundle: FirkaBundle(),
-            child: MessageScreen(initData, info, key: state.pageKey),
-          );
-        },
       ),
       StatefulShellRoute(
         builder: (context, state, navigationShell) => DefaultAssetBundle(
@@ -250,6 +271,53 @@ GoRouter createAppRouter() {
                   child: DefaultAssetBundle(
                     bundle: FirkaBundle(),
                     child: HomeOmissionsScreen(initData),
+                  ),
+                ),
+              ),
+            ],
+          ),
+          // The pages below are tabs only while they are in the bottom bar
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/tab/messages',
+                pageBuilder: (context, state) => NoTransitionPage(
+                  key: state.pageKey,
+                  child: DefaultAssetBundle(
+                    bundle: FirkaBundle(),
+                    child: MessagesScreen(initData, tab: true),
+                  ),
+                ),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/tab/account',
+                pageBuilder: (context, state) => NoTransitionPage(
+                  key: state.pageKey,
+                  child: DefaultAssetBundle(
+                    bundle: FirkaBundle(),
+                    child: AccountScreen(initData, tab: true),
+                  ),
+                ),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/tab/settings',
+                pageBuilder: (context, state) => NoTransitionPage(
+                  key: state.pageKey,
+                  child: DefaultAssetBundle(
+                    bundle: FirkaBundle(),
+                    child: SettingsScreen(
+                      initData,
+                      buildSettingsTree(initData.l10n).children,
+                      tab: true,
+                    ),
                   ),
                 ),
               ),

@@ -10,6 +10,7 @@ class BottomNavIconWidget extends StatelessWidget {
   final dynamic icon;
   final String text;
   final bool isProfilePicture;
+  final VoidCallback? onLongPress;
 
   /// Renders from this style instead of the global one, so a preview can
   /// show a theme the user has not applied.
@@ -21,6 +22,7 @@ class BottomNavIconWidget extends StatelessWidget {
     this.icon,
     this.text, {
     this.isProfilePicture = false,
+    this.onLongPress,
     this.style,
     super.key,
   });
@@ -28,13 +30,21 @@ class BottomNavIconWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final style = this.style ?? appStyle;
-    return Expanded(
+    // 48 wide like the design, longer labels widen their own item only
+    return ConstrainedBox(
+      constraints: const BoxConstraints(minWidth: 48),
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: () {
           HapticFeedback.lightImpact();
           onTap();
         },
+        onLongPress: onLongPress == null
+            ? null
+            : () {
+                HapticFeedback.heavyImpact();
+                onLongPress!();
+              },
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -54,12 +64,10 @@ class BottomNavIconWidget extends StatelessWidget {
               FirkaIconWidget(
                 FirkaIconType.majesticons,
                 icon as Uint8List,
-                color: active
-                    ? style.colors.accent
-                    : style.colors.secondary.withAlpha(128),
+                color: active ? style.colors.accent : style.colors.secondary,
                 size: 24,
               ),
-            const SizedBox(height: 2),
+            const SizedBox(height: 8),
             FittedBox(
               alignment: Alignment.bottomCenter,
               fit: BoxFit.scaleDown,
