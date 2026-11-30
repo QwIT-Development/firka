@@ -24,7 +24,7 @@ import 'package:firka/core/settings/settings_repository.dart';
 import 'package:firka/core/settings/settings_schema.dart';
 import 'package:firka/core/state/firka_state.dart';
 import 'package:firka/ui/phone/screens/surprise_grades/surprise_grades_screen.dart';
-import 'package:firka/ui/shared/firka_icon.dart';
+import 'package:firka/ui/shared/class_icon.dart';
 import 'package:firka/ui/theme/style.dart';
 import 'package:firka_common/ui/components/filled_circle.dart';
 import 'package:flutter/services.dart';
@@ -459,9 +459,8 @@ class _DebugScreen extends FirkaState<DebugScreen> {
                           ),
                         ),
                         Center(
-                          child: FirkaIconWidget(
-                            FirkaIconType.majesticons,
-                            getIconData(e),
+                          child: ClassIconWidget.icon(
+                            e,
                             color: appStyle.colors.textPrimary,
                           ),
                         ),

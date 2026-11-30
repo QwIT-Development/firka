@@ -9,6 +9,8 @@ import 'package:flutter/material.dart';
 import 'package:majesticons_flutter/majesticons_flutter.dart';
 
 import 'package:firka/ui/theme/style.dart';
+import 'package:firka/core/settings/settings_repository.dart';
+import 'package:firka/core/settings/settings_schema.dart';
 
 class WelcomeWidget extends StatefulWidget {
   final AppLocalizations l10n;
@@ -107,6 +109,9 @@ class _WelcomeWidgetState extends State<WelcomeWidget> {
     } catch (ex) {
       name = widget.student.name;
     }
+    // The nickname from the profile editor wins over the first name
+    final nickname = Settings.profileNickname.value.trim();
+    if (nickname.isNotEmpty) name = nickname;
 
     final birthDate = DateFormat("MM-dd").format(widget.student.birthday);
     if (birthDate == DateFormat("MM-dd").format(widget.now)) {
@@ -168,11 +173,9 @@ class _WelcomeWidgetState extends State<WelcomeWidget> {
             const SizedBox(height: 16.0),
             Text(
               headingText(getTitle(dayCycle)),
-              style: style.fonts.H_H2.copyWith(
-                color: style.colors.textPrimary,
-              ),
+              style: style.fonts.H_H2.copyWith(color: style.colors.textPrimary),
             ),
-            const SizedBox(height: 2.0),
+            const SizedBox(height: 4.0),
             Text(
               getSubtitle(dayCycle),
               style: style.fonts.B_16R.copyWith(

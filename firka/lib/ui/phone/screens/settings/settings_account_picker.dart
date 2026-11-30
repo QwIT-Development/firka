@@ -3,12 +3,14 @@ import "package:dart_jsonwebtoken/dart_jsonwebtoken.dart";
 import "package:firka/app/app_state.dart";
 import "package:firka/app/initialization.dart";
 import "package:firka/services/notification_delivery_service.dart";
+import "package:firka/ui/phone/screens/settings/settings_metrics.dart";
 import "package:firka/ui/shared/firka_icon.dart";
 import "package:firka/ui/theme/style.dart";
 import "package:firka/ui/phone/widgets/login_webview.dart";
 import "package:firka_common/data/models/token_model.dart";
 import "package:firka_common/ui/components/firka_card.dart";
 import "package:flutter/material.dart";
+import "package:majesticons_flutter/majesticons_flutter.dart";
 import "package:isar_community/isar.dart";
 
 class SettingsAccountPickerView extends StatelessWidget {
@@ -26,14 +28,15 @@ class SettingsAccountPickerView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: settingsItemGap,
       children: [
-        for (final token in tokens) ...[
-          _accountRow(context, token),
-          SizedBox(height: 8),
-        ],
+        for (final token in tokens) _accountRow(context, token),
         GestureDetector(
           child: FirkaCard(
+            height: 52,
+            margin: EdgeInsets.zero,
+            padding: settingsItemPadding,
             left: [
               Text(
                 data.l10n.s_acc_add,
@@ -54,34 +57,38 @@ class SettingsAccountPickerView extends StatelessWidget {
             );
           },
         ),
-        SizedBox(height: 20),
-        GestureDetector(
-          child: FirkaCard(
-            left: [
-              Row(
-                children: [
-                  FirkaIconWidget(
-                    FirkaIconType.icons,
-                    "group",
-                    color: appStyle.colors.accent,
+        // A section's gap (20) before logging out, the column spaces 10
+        Padding(
+          padding: const EdgeInsets.only(top: 10),
+          child: GestureDetector(
+            child: FirkaCard(
+              height: 48,
+              margin: EdgeInsets.zero,
+              padding: settingsItemPadding,
+              left: [
+                FirkaIconWidget(
+                  FirkaIconType.majesticons,
+                  Majesticon.doorExitSolid,
+                  size: 24,
+                  color: appStyle.colors.accent,
+                ),
+                const SizedBox(width: 12),
+                Text(
+                  data.l10n.s_acc_logout,
+                  style: appStyle.fonts.B_16SB.apply(
+                    color: appStyle.colors.textPrimary,
                   ),
-                  SizedBox(width: 8),
-                  Text(
-                    data.l10n.s_acc_logout,
-                    style: appStyle.fonts.B_16R.apply(
-                      color: appStyle.colors.textPrimary,
-                    ),
-                  ),
-                ],
-              ),
-            ],
+                ),
+              ],
+            ),
+            onTap: () => _logout(context),
           ),
-          onTap: () => _logout(context),
         ),
       ],
     );
   }
 
+  /// The active account is a full card with a check, the others are dimmed
   Widget _accountRow(BuildContext context, TokenModel token) {
     final jwt = JWT.decode(token.idToken);
     final payload = jwt.payload as Map<String, dynamic>;
@@ -91,43 +98,37 @@ class SettingsAccountPickerView extends StatelessWidget {
     } else if (studentRole == "Gondviselo") {
       studentRole = "Gondviselő";
     }
+    final active = token.key == data.settings.selectedAccountKey;
 
     return GestureDetector(
-      child: SizedBox(
+      child: FirkaCard(
         height: 52,
-        child: FirkaCard(
-          left: [
-            Text(
-              payload["name"],
-              style: appStyle.fonts.B_16R.apply(
-                color: appStyle.colors.textPrimary,
-              ),
+        margin: EdgeInsets.zero,
+        padding: settingsItemPadding,
+        color: active ? null : appStyle.colors.card.withAlpha(128),
+        left: [
+          Text(
+            payload["name"],
+            style: (active ? appStyle.fonts.B_16SB : appStyle.fonts.B_16R)
+                .apply(color: appStyle.colors.textPrimary),
+          ),
+          const SizedBox(width: 8),
+          Text(
+            studentRole,
+            style: appStyle.fonts.B_16R.apply(
+              color: appStyle.colors.textTertiary,
             ),
-            SizedBox(width: 8),
-            Text(
-              studentRole,
-              style: appStyle.fonts.B_16R.apply(
-                color: appStyle.colors.textTertiary,
-              ),
+          ),
+        ],
+        right: [
+          if (active)
+            FirkaIconWidget(
+              FirkaIconType.majesticonsLocal,
+              "check",
+              size: 20,
+              color: appStyle.colors.secondary,
             ),
-          ],
-          right: [
-            token.key != data.settings.selectedAccountKey
-                ? SizedBox()
-                : Checkbox(
-                    value: true,
-                    fillColor: WidgetStateProperty.resolveWith<Color>((
-                      Set<WidgetState> states,
-                    ) {
-                      return appStyle.colors.secondary;
-                    }),
-                    onChanged: (_) async {
-                      setStateOuter(() {});
-                      logger.finest('Settings saved');
-                    },
-                  ),
-          ],
-        ),
+        ],
       ),
       onTap: () => _switchAccount(context, token),
     );
