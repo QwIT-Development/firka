@@ -59,7 +59,7 @@ class FirkaToastWidget extends StatefulWidget {
             FirkaIconType.majesticons,
             Majesticon.questionCircleSolid,
             color: appStyle.colors.errorAccent,
-            size: 24,
+            size: 20,
           ),
           onTap: () {
             showErrorBottomSheet(
@@ -133,7 +133,7 @@ class _FirkaToastWidgetState extends State<FirkaToastWidget> {
             }
           },
           child: Card(
-            color: appStyle.colors.errorCard,
+            color: widget.backgroundColor,
             shadowColor: Colors.transparent,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.all(Radius.circular(20)),
@@ -150,4 +150,29 @@ class _FirkaToastWidgetState extends State<FirkaToastWidget> {
       ),
     );
   }
+}
+
+/// A short note over whatever page is open, for places outside the home
+/// screen that has the toast cubit's own host
+void showInfoToast(BuildContext context, String text) {
+  final overlay = Overlay.of(context);
+  late final OverlayEntry entry;
+  entry = OverlayEntry(
+    builder: (context) => FirkaToastWidget(
+      backgroundColor: appStyle.colors.card,
+      onTap: () => entry.remove(),
+      children: [
+        Text(
+          text,
+          style: appStyle.fonts.B_16SB.copyWith(
+            color: appStyle.colors.textPrimary,
+          ),
+        ),
+      ],
+    ),
+  );
+  overlay.insert(entry);
+  Future.delayed(const Duration(seconds: 2), () {
+    if (entry.mounted) entry.remove();
+  });
 }
