@@ -8,6 +8,7 @@ import 'package:firka/core/extensions.dart';
 import 'package:firka/ui/components/common_bottom_sheets.dart';
 import 'package:firka/ui/components/firka_icon_button.dart';
 import 'package:firka/ui/phone/widgets/grade_chart.dart';
+import 'package:firka/ui/shared/back_header.dart';
 import 'package:firka/ui/shared/class_icon.dart';
 import 'package:firka/ui/shared/firka_icon.dart';
 import 'package:firka/ui/shared/dave_mascot.dart';
@@ -22,6 +23,7 @@ import 'package:firka/core/last_seen_helper.dart';
 import 'package:firka/core/bloc/home_refresh_cubit.dart';
 import 'package:firka/core/state/firka_state.dart';
 import 'package:firka/ui/theme/style.dart';
+import 'package:firka_common/core/subject_overrides.dart';
 
 class HomeGradesSubjectScreen extends StatefulWidget {
   final SubjectCacheModel subject;
@@ -99,38 +101,14 @@ class _HomeGradesSubjectScreen extends FirkaState<HomeGradesSubjectScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Row(
-              children: [
-                Transform.translate(
-                  offset: const Offset(-4, 0),
-                  child: GestureDetector(
-                    child: FirkaIconWidget(
-                      FirkaIconType.majesticons,
-                      Majesticon.chevronLeftLine,
-                      color: appStyle.colors.textSecondary,
-                    ),
-                    onTap: () {
-                      context.pop();
-                    },
-                  ),
-                ),
-                Transform.translate(
-                  offset: const Offset(-4, 1),
-                  child: Text(
-                    initData.l10n.subjects,
-                    style: appStyle.fonts.B_16R.apply(
-                      color: appStyle.colors.textPrimary,
-                    ),
-                  ),
-                ),
-              ],
-            ),
+            BackHeader.link(initData.l10n.subjects, onTap: () => context.pop()),
             SizedBox(height: 16),
             Expanded(
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Card(
+                    margin: EdgeInsets.zero,
                     shadowColor: const Color.fromRGBO(0, 0, 0, 0),
                     color: appStyle.colors.a15p,
                     shape: RoundedRectangleBorder(
@@ -144,14 +122,14 @@ class _HomeGradesSubjectScreen extends FirkaState<HomeGradesSubjectScreen> {
                       ),
                     ),
                   ),
-                  SizedBox(height: 8),
+                  SizedBox(height: 16),
                   Text(
-                    widget.subject.name,
+                    headingText(widget.subject.displayName),
                     style: appStyle.fonts.H_H2.apply(
                       color: appStyle.colors.textPrimary,
                     ),
                   ),
-                  SizedBox(height: 2),
+                  SizedBox(height: 4),
                   Text(
                     initData.l10n.unknown_teacher,
                     style: appStyle.fonts.B_16R.apply(
@@ -207,31 +185,11 @@ class _HomeGradesSubjectScreen extends FirkaState<HomeGradesSubjectScreen> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Row(
-                children: [
-                  Transform.translate(
-                    offset: const Offset(-4, 0),
-                    child: GestureDetector(
-                      child: FirkaIconWidget(
-                        FirkaIconType.majesticons,
-                        Majesticon.chevronLeftLine,
-                        color: appStyle.colors.textSecondary,
-                      ),
-                      onTap: () {
-                        context.pop();
-                      },
-                    ),
-                  ),
-                  Transform.translate(
-                    offset: const Offset(-4, 0),
-                    child: Text(
-                      initData.l10n.subjects,
-                      style: appStyle.fonts.B_16R.apply(
-                        color: appStyle.colors.textPrimary,
-                      ),
-                    ),
-                  ),
-                ],
+              Flexible(
+                child: BackHeader.link(
+                  initData.l10n.subjects,
+                  onTap: () => context.pop(),
+                ),
               ),
               FirkaIconButton(
                 onTap: () {
@@ -271,14 +229,14 @@ class _HomeGradesSubjectScreen extends FirkaState<HomeGradesSubjectScreen> {
                     ),
                     SizedBox(height: 16),
                     Text(
-                      widget.subject.name,
+                      headingText(widget.subject.displayName),
                       style: appStyle.fonts.H_H2.apply(
                         color: appStyle.colors.textPrimary,
                       ),
                     ),
                     SizedBox(height: 4),
                     Text(
-                      widget.teacherName,
+                      widget.subject.displayTeacher(widget.teacherName),
                       textAlign: TextAlign.center,
                       style: appStyle.fonts.B_16R.apply(
                         color: appStyle.colors.textSecondary,

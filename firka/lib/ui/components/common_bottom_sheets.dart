@@ -2,6 +2,7 @@ import 'package:firka_common/data/isar_writes.dart';
 import 'package:firka_common/core/consts.dart';
 import 'package:firka/core/bloc/home_refresh_cubit.dart';
 import 'package:firka_common/core/grade_helper.dart';
+import 'package:firka_common/core/subject_overrides.dart';
 import 'package:firka_common/data/models/grade_cache_model.dart';
 import 'package:firka_common/data/models/lesson_cache_model.dart';
 import 'package:firka_common/data/models/omission_cache_model.dart';
@@ -13,6 +14,8 @@ import 'package:firka_common/ui/components/filled_circle.dart';
 import 'package:firka_common/ui/shared/grade_small_card.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:firka_common/data/models/homework_cache_model.dart';
+import 'package:firka_common/data/models/message_cache_model.dart';
+import 'package:url_launcher/url_launcher_string.dart';
 import 'package:firka/core/extensions.dart';
 import 'package:firka/core/settings/settings_repository.dart';
 import 'package:firka/core/settings/settings_schema.dart';
@@ -68,7 +71,7 @@ Future<void> showFirkaBottomSheet(
                       heightFactor: 0,
                       alignment: Alignment.topCenter,
                       child: Container(
-                        margin: EdgeInsets.only(top: 18),
+                        margin: EdgeInsets.only(top: 20),
                         width: 40,
                         height: 4,
                         foregroundDecoration: ShapeDecoration(
@@ -79,7 +82,7 @@ Future<void> showFirkaBottomSheet(
                         ),
                       ),
                     ),
-                    SizedBox(height: 40),
+                    SizedBox(height: 44),
                     ...children,
                   ],
                 ),
@@ -211,7 +214,7 @@ Future<void> showLessonBottomSheet(
       children: [
         Expanded(
           child: Text(
-            "${lesson.name} ${statsForNerdsEnabled ? "(${lesson.subject.loadAndGet()!.name})" : ""}",
+            "${lesson.subject.loadAndGet()?.override?.name ?? lesson.name} ${statsForNerdsEnabled ? "(${lesson.subject.loadAndGet()!.name})" : ""}",
             style: appStyle.fonts.H_18px.apply(
               color: appStyle.colors.textPrimary,
             ),
@@ -223,7 +226,8 @@ Future<void> showLessonBottomSheet(
     SizedBox(height: 2),
     if (lesson.teacher != null && lesson.teacher!.isNotEmpty)
       Text(
-        lesson.teacher!,
+        lesson.subject.loadAndGet()?.displayTeacher(lesson.teacher!) ??
+            lesson.teacher!,
         style: appStyle.fonts.B_14R.apply(
           color: appStyle.colors.textSecondary,
           decoration: lesson.substituteTeacher != null
@@ -450,7 +454,7 @@ Future<void> showTestBottomSheet(
           SizedBox(width: 12),
           Expanded(
             child: Text(
-              subject.name,
+              subject.displayName,
               style: appStyle.fonts.B_16SB.apply(
                 color: appStyle.colors.textPrimary,
               ),
@@ -520,7 +524,7 @@ Future<void> showGradeBottomSheet(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              "${data.l10n.grade_teacherName}${grade.teacherName}",
+              "${data.l10n.grade_teacherName}${grade.subject.loadAndGet()?.displayTeacher(grade.teacherName) ?? grade.teacherName}",
               style: appStyle.fonts.B_16R.apply(
                 color: appStyle.colors.textPrimary,
               ),
@@ -565,7 +569,7 @@ Future<void> showHomeworkBottomSheet(
   final subject = homework.subject.loadAndGet()!;
   showFirkaBottomSheet(context, [
     Text(
-      data.l10n.homework,
+      headingText(data.l10n.homework),
       style: appStyle.fonts.H_18px.apply(color: appStyle.colors.textPrimary),
     ),
     SizedBox(height: 4),
@@ -646,6 +650,115 @@ Future<void> showHomeworkBottomSheet(
   ]);
 }
 
+Future<void> showMessageBottomSheet(
+  BuildContext context,
+  AppInitialization data,
+  MessageCacheModel message,
+) async {
+  Widget? statsForNerds;
+  if (Settings.statsForNerds.value) {
+    final y2k = DateTime(2000, 1);
+    String fmt(DateTime? dt) => (dt != null && dt.isAfter(y2k))
+        ? dt.format(data.l10n, FormatMode.yyyymmddhhmmss)
+        : '-';
+    final student = message.student.loadAndGet();
+    statsForNerds = StatsForNerdsTable(
+      rows: [
+        ('id (cache key)', message.cacheKey.toString()),
+        ('uid (kréta)', message.uid ?? '-'),
+        ('type', message.type ?? '-'),
+        ('title', message.title),
+        ('author', message.author),
+        ('date', fmt(message.createdAt)),
+        if (message.itemCreatedAt != null)
+          ('created at', fmt(message.itemCreatedAt)),
+        if (message.validFrom != null) ('valid from', fmt(message.validFrom)),
+        if (message.validTo != null) ('valid to', fmt(message.validTo)),
+        ('student', student?.name ?? '-'),
+        ('student id', student?.cacheKey.toString() ?? '-'),
+        ('html length', '${message.contentHtml.length} chars'),
+        if (message.contentText != null && message.contentText!.isNotEmpty)
+          ('text length', '${message.contentText!.length} chars'),
+      ],
+    );
+  }
+
+  showFirkaBottomSheet(context, [
+    Text(
+      message.title,
+      style: appStyle.fonts.H_18px.apply(color: appStyle.colors.textPrimary),
+    ),
+    SizedBox(height: 4),
+    Text(
+      message.createdAt.format(data.l10n, FormatMode.yyyymmdd),
+      style: appStyle.fonts.B_14R.apply(color: appStyle.colors.textSecondary),
+    ),
+    SizedBox(height: 20),
+    Row(
+      spacing: 12,
+      children: [
+        FilledCircle(
+          diameter: 40,
+          color: appStyle.colors.accent,
+          child: Text(
+            message.author.isNotEmpty ? message.author[0] : '?',
+            style: appStyle.fonts.H_H2.apply(
+              color: appStyle.colors.textPrimary,
+            ),
+          ),
+        ),
+        Expanded(
+          child: Text(
+            message.author,
+            style: appStyle.fonts.B_16SB.apply(
+              color: appStyle.colors.textPrimary,
+            ),
+          ),
+        ),
+      ],
+    ),
+    SizedBox(height: 20),
+    FirkaCard.single(
+      margin: EdgeInsets.zero,
+      padding: EdgeInsets.all(12),
+      child: SizedBox(
+        width: double.infinity,
+        child: Html(
+          data: message.contentHtml.withoutFontFeatureSettings(),
+          onLinkTap: (url, map, element) {
+            if (url != null) launchUrlString(url);
+          },
+          style: {
+            "*": Style.fromTextStyle(
+              appStyle.fonts.B_16R.apply(color: appStyle.colors.textPrimary),
+            ),
+          },
+        ),
+      ),
+    ),
+    if (statsForNerds != null) ...[
+      SizedBox(height: 20),
+      FirkaCard.single(
+        margin: EdgeInsets.zero,
+        padding: EdgeInsets.all(14),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: 10,
+          children: [
+            Text(
+              'Debug info',
+              style: appStyle.fonts.H_14px.apply(
+                color: appStyle.colors.textPrimary,
+              ),
+            ),
+            statsForNerds,
+          ],
+        ),
+      ),
+    ],
+  ]);
+}
+
 Future<void> showGradeCalculatorBottomSheet(
   BuildContext context,
   AppInitialization data,
@@ -694,7 +807,7 @@ class _GradeCalculatorSheetContentState
           children: [
             Expanded(
               child: Text(
-                widget.data.l10n.grade_calculator,
+                headingText(widget.data.l10n.grade_calculator),
                 style: appStyle.fonts.H_H2.apply(
                   color: appStyle.colors.textPrimary,
                 ),
@@ -705,6 +818,7 @@ class _GradeCalculatorSheetContentState
               child: Container(
                 width: 32,
                 height: 32,
+                alignment: Alignment.center,
                 decoration: BoxDecoration(
                   color: appStyle.colors.buttonSecondaryFill,
                   borderRadius: BorderRadius.circular(8),
@@ -716,8 +830,9 @@ class _GradeCalculatorSheetContentState
                     ),
                   ],
                 ),
-                child: Icon(
-                  Icons.close,
+                child: FirkaIconWidget(
+                  FirkaIconType.majesticons,
+                  Majesticon.closeLine,
                   size: 20,
                   color: appStyle.colors.textPrimary,
                 ),
@@ -832,7 +947,7 @@ class _GradeCalculatorSheetContentState
               widget.onAdd?.call(selectedGrade, weightPercent);
             },
             child: Text(
-              widget.data.l10n.grade_calculator_add,
+              headingText(widget.data.l10n.grade_calculator_add),
               style: appStyle.fonts.H_18px.apply(
                 color: appStyle.colors.textPrimaryLight,
               ),
@@ -852,7 +967,7 @@ Future<void> showSubjectBottomSheetSettings(
 }) async {
   showFirkaBottomSheet(context, [
     Text(
-      data.l10n.subject,
+      headingText(data.l10n.subject),
       style: appStyle.fonts.H_H2.apply(color: appStyle.colors.textPrimary),
     ),
     SizedBox(height: 20),
@@ -881,6 +996,35 @@ Future<void> showSubjectBottomSheetSettings(
             SizedBox(width: 8),
             Text(
               data.l10n.grade_calculator,
+              style: appStyle.fonts.B_16SB.apply(
+                color: appStyle.colors.textPrimary,
+              ),
+            ),
+          ],
+        ),
+      ),
+    ),
+    SizedBox(height: 10),
+    GestureDetector(
+      onTap: () {
+        Navigator.pop(context);
+        context.push('/subject-customize', extra: subject);
+      },
+      child: FirkaCard.single(
+        margin: EdgeInsets.all(0),
+        height: 56,
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        child: Row(
+          children: [
+            FirkaIconWidget(
+              FirkaIconType.majesticons,
+              Majesticon.flower2Solid,
+              size: 24,
+              color: appStyle.colors.accent,
+            ),
+            SizedBox(width: 8),
+            Text(
+              data.l10n.s_subj_customize,
               style: appStyle.fonts.B_16SB.apply(
                 color: appStyle.colors.textPrimary,
               ),

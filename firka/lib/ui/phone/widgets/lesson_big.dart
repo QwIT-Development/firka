@@ -14,6 +14,7 @@ import 'package:firka/core/debug_helper.dart';
 import 'package:firka/ui/components/common_bottom_sheets.dart';
 import 'package:firka/ui/shared/class_icon.dart';
 import 'package:firka/ui/shared/firka_icon.dart';
+import 'package:firka_common/core/subject_overrides.dart';
 
 class LessonBigWidget extends StatelessWidget {
   final AppInitialization data;
@@ -56,7 +57,7 @@ class LessonBigWidget extends StatelessWidget {
       bgColor = style.colors.error15p;
     }
 
-    var subjectName = lesson.subject.loadAndGet()!.name.firstUpper();
+    var subjectName = lesson.subject.loadAndGet()!.displayName.firstUpper();
 
     var roomName = lesson.roomName;
 
@@ -147,9 +148,7 @@ class LessonBigWidget extends StatelessWidget {
         borderColor: active ? style.colors.accent : null,
         margin: EdgeInsets.only(bottom: active ? 0 : 1),
         padding: EdgeInsets.only(left: 16, right: 16),
-        color: isDismissed
-            ? style.colors.cardTranslucent
-            : style.colors.card,
+        color: isDismissed ? style.colors.cardTranslucent : style.colors.card,
         shadow: !isDismissed,
         child: Column(
           spacing: 12,

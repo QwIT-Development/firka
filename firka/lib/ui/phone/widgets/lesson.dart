@@ -16,6 +16,7 @@ import 'package:firka/ui/components/common_bottom_sheets.dart';
 import 'package:firka/ui/shared/class_icon.dart';
 import 'package:firka/ui/shared/firka_icon.dart';
 import 'bubble_test.dart';
+import 'package:firka_common/core/subject_overrides.dart';
 
 class LessonWidget extends StatelessWidget {
   final AppInitialization data;
@@ -66,7 +67,7 @@ class LessonWidget extends StatelessWidget {
 
     List<Widget> elements = [];
 
-    var subjectName = lesson.subject.loadAndGet()!.name.firstUpper();
+    var subjectName = lesson.subject.loadAndGet()!.displayName.firstUpper();
 
     var roomName = lesson.roomName;
 
@@ -88,9 +89,7 @@ class LessonWidget extends StatelessWidget {
           borderColor: active ? style.colors.accent : null,
           margin: EdgeInsets.all(0),
           padding: EdgeInsets.only(left: 14, right: 16),
-          color: isDismissed
-              ? style.colors.cardTranslucent
-              : style.colors.card,
+          color: isDismissed ? style.colors.cardTranslucent : style.colors.card,
           attached: showTests && test != null ? Attach.bottom : Attach.none,
           shadow: !isDismissed,
           child: Column(

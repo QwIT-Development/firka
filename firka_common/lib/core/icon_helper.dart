@@ -1,5 +1,7 @@
 import 'dart:typed_data';
 
+import 'package:flutter/material.dart';
+
 import 'package:firka_common/data/models/subject_cache_model.dart';
 import 'package:majesticons_flutter/majesticons_flutter.dart';
 
@@ -37,6 +39,24 @@ enum ClassIcon {
   database,
   applications,
   project,
+  tourism,
+  career,
+  // Food, for the vocational subjects of catering schools
+  pastry,
+  cooking,
+  bakery,
+  hospitality,
+  coffee,
+  wine,
+  meat,
+  nutrition,
+  pizza,
+  burger,
+  ramen,
+  icecream,
+  cookie,
+  egg,
+  fish,
 }
 
 Map<ClassIcon, RegExp> _descriptors = {
@@ -59,11 +79,23 @@ Map<ClassIcon, RegExp> _descriptors = {
   ClassIcon.applications: RegExp(
     r'asztali(?!\s*tenisz)|mob(il)?[\.\s]*(alk|fejl|app|prog)|szoftver\s*(fejl|teszt|alk)|software\s*dev',
   ),
-  ClassIcon.it: RegExp(r'informatika|szoftver|iroda|digitalis'),
+  ClassIcon.it: RegExp(r'informatika|szoftver|iroda|digitalis|(^|\s)ikt(\s|$)'),
   ClassIcon.code: RegExp(r'prog|alkalmazas'),
   ClassIcon.networking: RegExp(r'halozat'),
   ClassIcon.theatre: RegExp(r'szinhaz'),
   ClassIcon.film: RegExp(r'film|media'),
+  // After IT, so "IKT a vendeglatasban" stays IT, and before engineering,
+  // so "elelmiszeripar" is food and not its "ipar"
+  ClassIcon.pastry: RegExp(r'cukrasz|sutemeny|torta|desszert'),
+  ClassIcon.cooking: RegExp(r'szakacs|fozes|konyha|gasztronom|etelkeszit'),
+  ClassIcon.bakery: RegExp(r'(^|\s)pek|sutoipar|kenyer'),
+  ClassIcon.hospitality: RegExp(r'vendeglat|vendegter|pincer|felszolgal'),
+  ClassIcon.coffee: RegExp(r'kave|barista'),
+  ClassIcon.wine: RegExp(r'boraszat|szolesz|sommelier'),
+  ClassIcon.meat: RegExp(r'hentes|husipar'),
+  ClassIcon.nutrition: RegExp(r'elelmiszer|taplalkoz|dietetika'),
+  ClassIcon.tourism: RegExp(r'turiszt|turizmus|szallas|idegenforgalom'),
+  ClassIcon.career: RegExp(r'munkavallaloi ismeret|palyaorientacio|karrier'),
   ClassIcon.electricalEngineering: RegExp(r'elektro(tech)?nika'),
   ClassIcon.mechanicalEngineering: RegExp(r'gepesz|mernok|ipar'),
   ClassIcon.technika: RegExp(r'technika'),
@@ -115,6 +147,8 @@ Map<ClassIcon, Uint8List> _iconMap = {
   ClassIcon.database: Majesticon.dataSolid,
   ClassIcon.applications: Majesticon.monitorSolid,
   ClassIcon.project: Majesticon.presentationSolid,
+  ClassIcon.tourism: Majesticon.suitcaseSolid,
+  ClassIcon.career: Majesticon.briefcaseSolid,
 };
 
 ClassIcon? getIconTypeByName(String subjectName) {
@@ -147,11 +181,29 @@ ClassIcon? getIconType(SubjectCacheModel subject) {
   return getIconTypeByName(subject.name);
 }
 
+/// Majesticons has hardly any food, so those come from Material icons.
+const _materialIconMap = <ClassIcon, IconData>{
+  ClassIcon.pastry: Icons.cake,
+  ClassIcon.cooking: Icons.soup_kitchen,
+  ClassIcon.bakery: Icons.bakery_dining,
+  ClassIcon.hospitality: Icons.room_service,
+  ClassIcon.coffee: Icons.local_cafe,
+  ClassIcon.wine: Icons.wine_bar,
+  ClassIcon.meat: Icons.kebab_dining,
+  ClassIcon.nutrition: Icons.restaurant,
+  ClassIcon.pizza: Icons.local_pizza,
+  ClassIcon.burger: Icons.lunch_dining,
+  ClassIcon.ramen: Icons.ramen_dining,
+  ClassIcon.icecream: Icons.icecream,
+  ClassIcon.cookie: Icons.cookie,
+  ClassIcon.egg: Icons.egg,
+  ClassIcon.fish: Icons.set_meal,
+};
+
+/// The Material icon of a food subject, null for the rest.
+IconData? getMaterialIconData(ClassIcon? icon) => _materialIconMap[icon];
+
+/// A subject the names do not match gets a question mark.
 Uint8List getIconData(ClassIcon? icon) {
-  if (icon == null) return Majesticon.alertCircleSolid;
-
-  var iconData = _iconMap[icon];
-  iconData ??= Majesticon.alertCircleSolid;
-
-  return iconData;
+  return _iconMap[icon] ?? Majesticon.questionCircleSolid;
 }

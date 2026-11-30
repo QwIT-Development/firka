@@ -1,0 +1,96 @@
+import 'package:firka/app/app_state.dart';
+import 'package:firka/core/state/firka_state.dart';
+import 'package:firka/ui/shared/back_header.dart';
+import 'package:firka/ui/shared/class_icon.dart';
+import 'package:firka/ui/shared/firka_icon.dart';
+import 'package:firka/ui/theme/style.dart';
+import 'package:firka_common/core/subject_overrides.dart';
+import 'package:firka_common/data/models/subject_cache_model.dart';
+import 'package:firka_common/ui/components/firka_card.dart';
+import 'package:flutter/material.dart';
+import 'package:isar_community/isar.dart';
+import 'package:go_router/go_router.dart';
+import 'package:majesticons_flutter/majesticons_flutter.dart';
+
+/// Every subject of the account, each opening its own customization.
+class SubjectsScreen extends StatefulWidget {
+  final AppInitialization data;
+
+  const SubjectsScreen(this.data, {super.key});
+
+  @override
+  State<SubjectsScreen> createState() => _SubjectsScreenState();
+}
+
+class _SubjectsScreenState extends FirkaState<SubjectsScreen> {
+  @override
+  Widget build(BuildContext context) {
+    final subjects =
+        widget.data.client?.cache.getSubjects().findAllSync() ??
+        <SubjectCacheModel>[];
+    subjects.sort((a, b) => a.displayName.compareTo(b.displayName));
+
+    return Scaffold(
+      backgroundColor: appStyle.colors.background,
+      body: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 25, 20, 0),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              BackHeader(widget.data.l10n.subjects),
+              const SizedBox(height: 20),
+              Expanded(
+                child: ListView.separated(
+                  padding: const EdgeInsets.only(bottom: 24),
+                  itemCount: subjects.length,
+                  separatorBuilder: (_, _) => const SizedBox(height: 10),
+                  itemBuilder: (context, i) => _row(subjects[i]),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _row(SubjectCacheModel subject) {
+    return GestureDetector(
+      onTap: () async {
+        await context.push('/subject-customize', extra: subject);
+        if (mounted) setState(() {});
+      },
+      child: FirkaCard.single(
+        height: 56,
+        margin: EdgeInsets.zero,
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        child: Row(
+          spacing: 12,
+          children: [
+            ClassIconWidget(
+              subject: subject,
+              color: appStyle.colors.accent,
+              size: 20,
+            ),
+            Expanded(
+              child: Text(
+                subject.displayName,
+                overflow: TextOverflow.ellipsis,
+                style: appStyle.fonts.B_16SB.apply(
+                  color: appStyle.colors.textPrimary,
+                ),
+              ),
+            ),
+            FirkaIconWidget(
+              FirkaIconType.majesticons,
+              Majesticon.chevronRightLine,
+              size: 20,
+              color: appStyle.colors.textSecondary,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

@@ -32,6 +32,7 @@ import 'package:path/path.dart' as p;
 import 'package:isar_community/isar.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:path_provider/path_provider.dart';
+import 'package:firka_common/core/subject_overrides.dart';
 
 Future<void> initLang(AppInitialization data) async {
   switch (Settings.language.value) {
@@ -129,17 +130,17 @@ void _applyCustomColors(
 
   final colors = style.colors;
 
-  colors.grade5 = read(Settings.customGradeColor5).toColorFromHexSetting();
-  colors.grade4 = read(Settings.customGradeColor4).toColorFromHexSetting();
-  colors.grade3 = read(Settings.customGradeColor3).toColorFromHexSetting();
-  colors.grade2 = read(Settings.customGradeColor2).toColorFromHexSetting();
-  colors.grade1 = read(Settings.customGradeColor1).toColorFromHexSetting();
-
   final customActive =
       isCustomTheme ?? !isBuiltinThemeId(Settings.selectedThemeId.value);
   if (!force && !customActive) {
     return;
   }
+
+  colors.grade5 = read(Settings.customGradeColor5).toColorFromHexSetting();
+  colors.grade4 = read(Settings.customGradeColor4).toColorFromHexSetting();
+  colors.grade3 = read(Settings.customGradeColor3).toColorFromHexSetting();
+  colors.grade2 = read(Settings.customGradeColor2).toColorFromHexSetting();
+  colors.grade1 = read(Settings.customGradeColor1).toColorFromHexSetting();
 
   final isLight = style.isLight;
 
@@ -304,19 +305,22 @@ String? _lastInitDataUsername;
 
 Future<void> _initData(AppInitialization init) async {
   await init.settings.loadAll();
+  loadSubjectOverrides(Settings.subjectOverrides.value);
 
-  // an update ships ".Default" enabled, which would leave anyone already on a
+  // An update ships ".Default" enabled, which would leave anyone already on a
   // custom icon with two launcher entries. Needs the settings, so it cannot
   // run with the rest of the platform setup in initializeApp().
   if (Platform.isAndroid) {
     final icon = Settings.appIcon.value;
     unawaited(
-      const MethodChannel("firka.app/main").invokeMethod("reconcile_icon", {
-        "icon": icon == "original" ? null : icon,
-      }).catchError((Object e) {
-        logger.warning("[Init] reconcile_icon failed: $e");
-        return null;
-      }),
+      const MethodChannel("firka.app/main")
+          .invokeMethod("reconcile_icon", {
+            "icon": icon == "original" ? null : icon,
+          })
+          .catchError((Object e) {
+            logger.warning("[Init] reconcile_icon failed: $e");
+            return null;
+          }),
     );
   }
 
@@ -378,6 +382,8 @@ Future<void> _initData(AppInitialization init) async {
 
   // the owner of a shared theme keeps editing it, so catch up on app open
   unawaited(refreshSharedThemes(init.settings));
+  // Another device of the account may have switched theme meanwhile
+  unawaited(syncThemeFromServer(init.settings));
 
   // _initData reruns on ordinary resumes too (Android can recreate the
   // Activity/engine without a real config change), and used to always
@@ -462,7 +468,6 @@ Future<void> initializeApp() async {
 
       devInfo = DeviceInfo(rawInfo[0], rawInfo[1], rawInfo[2]);
       devInfoFetched = true;
-
     }
   } catch (e) {
     if (e is Error) {
@@ -487,6 +492,7 @@ Future<void> initializeApp() async {
   initData.settings.cubit = initData.settingsCubit;
   Settings = initData.settings;
   await Settings.loadAll();
+  loadSubjectOverrides(Settings.subjectOverrides.value);
   registerSettingsEffects(initData.settings, initData);
 
   try {

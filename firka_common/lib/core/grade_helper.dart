@@ -1,4 +1,5 @@
 import 'package:firka_common/data/models/grade_cache_model.dart';
+import 'package:firka_common/core/subject_overrides.dart';
 import 'package:firka_common/data/models/subject_cache_model.dart';
 import 'package:firka_common/data/util.dart';
 import 'package:kreta_api/kreta_api.dart';
@@ -94,7 +95,15 @@ extension GradeCacheModelListExtension on Iterable<GradeCacheModel> {
       if (average == null) {
         return null;
       }
-      return roundGrade(average, t1: t1, t2: t2, t3: t3, t4: t4);
+      // A subject can have its own rounding, it moves every step but 1
+      final own = subject.override?.rounding;
+      return roundGrade(
+        average,
+        t1: t1,
+        t2: own ?? t2,
+        t3: own ?? t3,
+        t4: own ?? t4,
+      );
     }).nonNulls;
 
     if (averages.isEmpty) {

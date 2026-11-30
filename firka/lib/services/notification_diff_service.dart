@@ -20,6 +20,8 @@ import 'package:firka/data/widget.dart';
 import 'package:firka/services/fcm_headless_bootstrap.dart';
 import 'package:firka/services/local_notification_service.dart';
 import 'package:firka/services/progress_notification_service.dart';
+import 'package:firka_common/data/models/subject_cache_model.dart';
+import 'package:firka_common/core/subject_overrides.dart';
 
 /// Runs on a silent FCM wakeup: for every locally logged-in account, fetches
 /// grades/homework/tests/absences/lessons/messages, diffs each against what
@@ -32,6 +34,8 @@ class NotificationDiffService {
   static Future<void> checkAll() async {
     await bootstrapHeadless();
     await LocalNotificationService.init();
+
+    loadSubjectOverrides(Settings.subjectOverrides.value);
 
     if (!Settings.notifyAll.value) {
       _logger.info('checkAll: push disabled, skipping');
@@ -66,17 +70,21 @@ class NotificationDiffService {
       await _diffAndNotify(
         accountKey: accountKey,
         kind: LastSeenHelper.notifGrades,
-        items: _excludeMuted(
-          await client.getGrades(),
-          mutedSubjects,
-          (g) => g.subject.value?.name,
+        items: _bySubject(
+          _excludeMuted(
+            await client.getGrades(),
+            mutedSubjects,
+            (g) => g.subject.value?.name,
+          ),
+          (g) => g.subject.value,
+          SubjectNotify.grades,
         ),
         title: (n) =>
             n.length == 1 ? 'Új jegy érkezett' : '${n.length} új jegy érkezett',
         body: (n) => n
             .map(
               (g) =>
-                  '${g.subject.value?.name ?? "?"}: ${g.textValue} (${_fmtDate(g.writtenAt)})',
+                  '${g.subject.value?.displayName ?? "?"}: ${g.textValue} (${_fmtDate(g.writtenAt)})',
             )
             .take(5)
             .join(', '),
@@ -88,15 +96,21 @@ class NotificationDiffService {
       await _diffAndNotify(
         accountKey: accountKey,
         kind: LastSeenHelper.notifHomework,
-        items: _excludeMuted(
-          await client.getHomework(),
-          mutedSubjects,
-          (h) => h.subject.value?.name,
+        items: _bySubject(
+          _excludeMuted(
+            await client.getHomework(),
+            mutedSubjects,
+            (h) => h.subject.value?.name,
+          ),
+          (h) => h.subject.value,
+          SubjectNotify.homeworkTests,
         ),
         title: (n) =>
             n.length == 1 ? 'Új házi feladat' : '${n.length} új házi feladat',
-        body: (n) =>
-            n.map((h) => h.subject.value?.name ?? "?").take(5).join(', '),
+        body: (n) => n
+            .map((h) => h.subject.value?.displayName ?? "?")
+            .take(5)
+            .join(', '),
         notificationId: _notificationId(
           accountKey,
           LastSeenHelper.notifHomework,
@@ -106,7 +120,11 @@ class NotificationDiffService {
       await _diffAndNotify(
         accountKey: accountKey,
         kind: LastSeenHelper.notifTests,
-        items: await client.getTests(),
+        items: _bySubject(
+          await client.getTests(),
+          (t) => t.lesson.value?.subject.value,
+          SubjectNotify.homeworkTests,
+        ),
         title: (n) => n.length == 1
             ? 'Új témazáró/dolgozat'
             : '${n.length} új témazáró/dolgozat',
@@ -119,7 +137,11 @@ class NotificationDiffService {
       await _diffAndNotify(
         accountKey: accountKey,
         kind: LastSeenHelper.notifAbsences,
-        items: await client.getOmissions(),
+        items: _bySubject(
+          await client.getOmissions(),
+          (o) => o.lesson.value?.subject.value,
+          SubjectNotify.absences,
+        ),
         title: (n) => n.length == 1
             ? 'Új hiányzás/késés'
             : '${n.length} új hiányzás/késés',
@@ -145,11 +167,16 @@ class NotificationDiffService {
     }
 
     if (Settings.notifyLessons.value) {
-      final cancelled = lessons.where(_isCancelledLesson).toList();
-      final substituted = lessons
+      final notified = _bySubject(
+        lessons,
+        (l) => l.subject.value,
+        SubjectNotify.lessons,
+      );
+      final cancelled = notified.where(_isCancelledLesson).toList();
+      final substituted = notified
           .where((l) => !_isCancelledLesson(l) && l.substituteTeacher != null)
           .toList();
-      final otherChanges = lessons
+      final otherChanges = notified
           .where((l) => !_isCancelledLesson(l) && l.substituteTeacher == null)
           .toList();
 
@@ -166,7 +193,7 @@ class NotificationDiffService {
         body: (n) => n
             .map(
               (l) =>
-                  '${l.subject.value?.name ?? l.name} - ${l.teacher ?? "?"} '
+                  '${l.subject.value?.displayName ?? l.name} - ${l.teacher ?? "?"} '
                   '(${_fmtDateTime(l.start)})',
             )
             .take(5)
@@ -186,7 +213,7 @@ class NotificationDiffService {
         body: (n) => n
             .map(
               (l) =>
-                  '${l.subject.value?.name ?? l.name}: ${l.teacher ?? "?"} -> '
+                  '${l.subject.value?.displayName ?? l.name}: ${l.teacher ?? "?"} -> '
                   '${l.substituteTeacher} (${_fmtDateTime(l.start)})',
             )
             .take(5)
@@ -206,7 +233,7 @@ class NotificationDiffService {
         body: (n) => n
             .map(
               (l) =>
-                  '${l.subject.value?.name ?? l.name} (${l.roomName ?? "?"})',
+                  '${l.subject.value?.displayName ?? l.name} (${l.roomName ?? "?"})',
             )
             .take(5)
             .join(', '),
@@ -284,6 +311,17 @@ class NotificationDiffService {
   ) {
     if (mutedSubjects.isEmpty) return items;
     return items.where((i) => !mutedSubjects.contains(subjectOf(i))).toList();
+  }
+
+  /// Drops what a subject has had its notifications of [kind] switched off
+  static List<T> _bySubject<T>(
+    List<T> items,
+    SubjectCacheModel? Function(T) subjectOf,
+    String kind,
+  ) {
+    return items
+        .where((i) => subjectOf(i)?.override?.notifies(kind) ?? true)
+        .toList();
   }
 
   static Set<String> _mutedSubjects() {

@@ -6,6 +6,7 @@ import 'package:firka_common/ui/components/firka_card.dart';
 import 'package:firka_common/core/grade_helper.dart';
 import 'package:firka_common/ui/shared/class_icon.dart';
 import 'package:firka_common/ui/theme/style.dart';
+import 'package:firka_common/core/subject_overrides.dart';
 
 class GradeSmallCard extends StatelessWidget {
   final double? studentAverage;
@@ -24,13 +25,21 @@ class GradeSmallCard extends StatelessWidget {
     super.key,
   });
 
+  /// Uses the subject's own rounding when it has one
+  Color _color(double average, FirkaStyle style) {
+    final own = subject.override?.rounding;
+    return own == null
+        ? getGradeColor(average, style: style)
+        : getGradeColor(average, t2: own, t3: own, t4: own, style: style);
+  }
+
   @override
   Widget build(BuildContext context) {
     final style = this.style ?? appStyle;
     return FirkaCard.single(
       style: style,
       height: 52,
-      padding: EdgeInsets.symmetric(horizontal: 16),
+      padding: EdgeInsets.fromLTRB(16, 0, 12, 0),
       margin: EdgeInsets.all(0),
       child: Row(
         spacing: 8,
@@ -42,52 +51,55 @@ class GradeSmallCard extends StatelessWidget {
           ),
           Expanded(
             child: Text(
-              subject.name.firstUpper(),
-              style: style.fonts.B_16SB.apply(
-                color: style.colors.textPrimary,
-              ),
+              subject.displayName.firstUpper(),
+              style: style.fonts.B_16SB.apply(color: style.colors.textPrimary),
               overflow: TextOverflow.ellipsis,
             ),
           ),
-          if (classAverage != null)
-            Container(
-              width: 48,
-              height: 26,
-              decoration: ShapeDecoration(
-                color: Colors.transparent,
-                shape: RoundedRectangleBorder(
-                  side: BorderSide(color: getGradeColor(classAverage!, style: style)),
-                  borderRadius: BorderRadius.circular(12),
-                ),
-              ),
-              child: Center(
-                child: Text(
-                  classAverage!.toStringAsFixed(2),
-                  style: style.fonts.B_16R.apply(
-                    color: getGradeColor(classAverage!, style: style),
+          Row(
+            spacing: 6,
+            children: [
+              if (classAverage != null)
+                Container(
+                  width: 48,
+                  height: 26,
+                  decoration: ShapeDecoration(
+                    color: Colors.transparent,
+                    shape: RoundedRectangleBorder(
+                      side: BorderSide(color: _color(classAverage!, style)),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                  ),
+                  child: Center(
+                    child: Text(
+                      classAverage!.toStringAsFixed(2),
+                      style: style.fonts.B_16R.apply(
+                        color: _color(classAverage!, style),
+                      ),
+                    ),
                   ),
                 ),
-              ),
-            ),
-          if (studentAverage != null)
-            Container(
-              width: 48,
-              height: 26,
-              decoration: ShapeDecoration(
-                color: getGradeColor(studentAverage!, style: style).withAlpha(38),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
-                ),
-              ),
-              child: Center(
-                child: Text(
-                  studentAverage!.toStringAsFixed(2),
-                  style: style.fonts.B_16R.apply(
-                    color: getGradeColor(studentAverage!, style: style),
+              if (studentAverage != null)
+                Container(
+                  width: 48,
+                  height: 26,
+                  decoration: ShapeDecoration(
+                    color: _color(studentAverage!, style).withAlpha(38),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                  ),
+                  child: Center(
+                    child: Text(
+                      studentAverage!.toStringAsFixed(2),
+                      style: style.fonts.B_16R.apply(
+                        color: _color(studentAverage!, style),
+                      ),
+                    ),
                   ),
                 ),
-              ),
-            ),
+            ],
+          ),
         ],
       ),
     );
