@@ -73,8 +73,7 @@ class _HomeGradesSubjectScreen extends FirkaState<HomeGradesSubjectScreen> {
           ..numericValue = e.$1
           ..weightPercentage = e.$2
           ..textValue = e.$1.toString()
-          ..teacherName = widget
-              .teacherName // TODO: teacher name
+          ..teacherName = widget.teacherName
           ..subject.value = widget.subject,
       );
     }
