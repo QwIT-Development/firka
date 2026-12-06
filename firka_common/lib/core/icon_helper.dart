@@ -121,7 +121,7 @@ Map<ClassIcon, Uint8List> _iconMap = {
   ClassIcon.geography: Majesticon.globeEarth2Solid,
   ClassIcon.art: Majesticon.editPen2Solid,
   ClassIcon.physics: Majesticon.atom2Solid,
-  ClassIcon.music: Majesticon.musicNoteSolid,
+  ClassIcon.music: Majesticon.musicSolid,
   ClassIcon.pe: Majesticon.pulseSolid,
   ClassIcon.chemistry: Majesticon.testTubeFilledSolid,
   ClassIcon.biology: Majesticon.covidSolid,
