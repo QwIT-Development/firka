@@ -1507,5 +1507,8 @@ class AppLocalizationsHu extends AppLocalizations {
   String get om_tab_lates => 'Késések';
 
   @override
+  String get om_no_missing => 'Nincs hiányod, szép munka!';
+
+  @override
   String get om_tab_missing => 'Hiányok';
 }

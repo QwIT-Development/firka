@@ -668,5 +668,6 @@
   "s_profile_birthday": "Születésnap",
   "om_tab_absences": "Hiányzások",
   "om_tab_lates": "Késések",
+  "om_no_missing": "Nincs hiányod, szép munka!",
   "om_tab_missing": "Hiányok"
 }

@@ -2991,6 +2991,12 @@ abstract class AppLocalizations {
   /// **'Késések'**
   String get om_tab_lates;
 
+  /// No description provided for @om_no_missing.
+  ///
+  /// In hu, this message translates to:
+  /// **'Nincs hiányod, szép munka!'**
+  String get om_no_missing;
+
   /// No description provided for @om_tab_missing.
   ///
   /// In hu, this message translates to:

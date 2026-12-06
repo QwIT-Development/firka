@@ -1513,5 +1513,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get om_tab_lates => 'Lates';
 
   @override
+  String get om_no_missing => 'Nothing missing, nice work!';
+
+  @override
   String get om_tab_missing => 'Missing items';
 }

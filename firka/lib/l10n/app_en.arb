@@ -668,5 +668,6 @@
   "s_profile_birthday": "Birthday",
   "om_tab_absences": "Absences",
   "om_tab_lates": "Lates",
+  "om_no_missing": "Nothing missing, nice work!",
   "om_tab_missing": "Missing items"
 }

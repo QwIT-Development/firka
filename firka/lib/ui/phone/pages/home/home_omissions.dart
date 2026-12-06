@@ -1,3 +1,5 @@
+import 'package:firka/core/extensions.dart';
+import 'package:firka/ui/shared/dave_mascot.dart';
 import 'package:firka/routing/nav_layout.dart';
 import 'dart:collection';
 
@@ -16,7 +18,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:firka/core/state/firka_state.dart';
 import 'package:firka/app/app_state.dart';
 import 'package:firka/core/bloc/home_refresh_cubit.dart';
-import 'package:firka/ui/phone/pages/extras/firka_toast.dart';
 import 'package:firka/ui/shared/back_header.dart';
 import 'package:firka/ui/theme/style.dart';
 import 'package:go_router/go_router.dart';
@@ -38,6 +39,9 @@ class HomeOmissionsScreen extends StatefulWidget {
 class _HomeOmissionsScreen extends FirkaState<HomeOmissionsScreen> {
   /// "Hiányzások" or "Késések": a late arrival is an omission with minutes
   bool _lates = false;
+
+  /// "Hiányok": the missing homework and equipment notes instead
+  bool _missing = false;
 
   Widget _chip(
     String label, {
@@ -124,262 +128,326 @@ class _HomeOmissionsScreen extends FirkaState<HomeOmissionsScreen> {
               children: [
                 _chip(
                   widget.data.l10n.om_tab_absences,
-                  selected: !_lates,
-                  onTap: () => setState(() => _lates = false),
+                  selected: !_lates && !_missing,
+                  onTap: () => setState(() {
+                    _lates = false;
+                    _missing = false;
+                  }),
                 ),
                 _chip(
                   widget.data.l10n.om_tab_lates,
-                  selected: _lates,
-                  onTap: () => setState(() => _lates = true),
+                  selected: _lates && !_missing,
+                  onTap: () => setState(() {
+                    _lates = true;
+                    _missing = false;
+                  }),
                 ),
                 _chip(
                   widget.data.l10n.om_tab_missing,
-                  selected: false,
-                  onTap: () =>
-                      showInfoToast(context, widget.data.l10n.coming_soon),
+                  selected: _missing,
+                  onTap: () => setState(() => _missing = true),
                 ),
               ],
             ),
           ),
           SizedBox(height: 20),
-          Row(
-            spacing: 10,
-            children: [
-              Expanded(
-                child: FirkaCard.single(
-                  margin: EdgeInsets.zero,
-                  padding: EdgeInsets.symmetric(vertical: 16),
-                  child: Column(
-                    children: [
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        spacing: 4,
-                        children: [
-                          FirkaIconWidget(
-                            FirkaIconType.majesticonsLocal,
-                            "checkSolid",
-                            size: 12.0,
-                            color: appStyle.colors.accent,
-                          ),
-                          Text(
-                            overallExcused.toString(),
-                            style: appStyle.fonts.H_18px.copyWith(
-                              color: appStyle.colors.textPrimary,
+          if (_missing)
+            Expanded(child: _missingList())
+          else ...[
+            Row(
+              spacing: 10,
+              children: [
+                Expanded(
+                  child: FirkaCard.single(
+                    margin: EdgeInsets.zero,
+                    padding: EdgeInsets.symmetric(vertical: 16),
+                    child: Column(
+                      children: [
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          spacing: 4,
+                          children: [
+                            FirkaIconWidget(
+                              FirkaIconType.majesticonsLocal,
+                              "checkSolid",
+                              size: 12.0,
+                              color: appStyle.colors.accent,
                             ),
-                          ),
-                        ],
-                      ),
-                      Text(
-                        initData.l10n.omission_state_excused,
-                        style: appStyle.fonts.B_16R.copyWith(
-                          color: appStyle.colors.textSecondary,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-              Expanded(
-                child: FirkaCard.single(
-                  margin: EdgeInsets.zero,
-                  padding: EdgeInsets.symmetric(vertical: 16),
-                  child: Column(
-                    children: [
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        spacing: 4,
-                        children: [
-                          FirkaIconWidget(
-                            FirkaIconType.majesticons,
-                            Majesticon.timerSolid,
-                            size: 12.0,
-                            color: appStyle.colors.warningAccent,
-                          ),
-                          Text(
-                            overallPending.toString(),
-                            style: appStyle.fonts.H_18px.copyWith(
-                              color: appStyle.colors.warningAccent,
+                            Text(
+                              overallExcused.toString(),
+                              style: appStyle.fonts.H_18px.copyWith(
+                                color: appStyle.colors.textPrimary,
+                              ),
                             ),
-                          ),
-                        ],
-                      ),
-                      Text(
-                        initData.l10n.omission_state_pending,
-                        style: appStyle.fonts.B_16R.copyWith(
-                          color: appStyle.colors.textSecondary,
+                          ],
                         ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-              Expanded(
-                child: FirkaCard.single(
-                  margin: EdgeInsets.zero,
-                  padding: EdgeInsets.symmetric(vertical: 16),
-                  child: Column(
-                    children: [
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        spacing: 4,
-                        children: [
-                          FirkaIconWidget(
-                            FirkaIconType.majesticons,
-                            Majesticon.restrictedSolid,
-                            size: 12.0,
-                            color: appStyle.colors.errorAccent,
+                        Text(
+                          initData.l10n.omission_state_excused,
+                          style: appStyle.fonts.B_16R.copyWith(
+                            color: appStyle.colors.textSecondary,
                           ),
-                          Text(
-                            overallUnexcused.toString(),
-                            style: appStyle.fonts.H_18px.copyWith(
-                              color: appStyle.colors.errorAccent,
-                            ),
-                          ),
-                        ],
-                      ),
-                      Text(
-                        initData.l10n.omission_state_unexcused,
-                        style: appStyle.fonts.B_16R.copyWith(
-                          color: appStyle.colors.textSecondary,
                         ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ],
-          ),
-          SizedBox(height: 10),
-          OmissionBar(),
-          SizedBox(height: 20),
-          Expanded(
-            child: RefreshIndicator(
-              onRefresh: () => widget.data.client!.pullRefresh(
-                () => widget.data.client!.getOmissions(),
-              ),
-              child: ListView(
-                physics: const AlwaysScrollableScrollPhysics(),
-                children: [
-                  Text(
-                    initData.l10n.subjects,
-                    style: appStyle.fonts.H_14px.copyWith(
-                      color: appStyle.colors.textPrimary,
+                      ],
                     ),
                   ),
-                  SizedBox(height: 10),
-                  ...omissionItems
-                      .fold(
-                        LinkedHashMap<
-                          SubjectCacheModel,
-                          List<OmissionCacheModel>
-                        >(
-                          equals: (a, b) => a.cacheKey == b.cacheKey,
-                          hashCode: (a) => a.cacheKey,
+                ),
+                Expanded(
+                  child: FirkaCard.single(
+                    margin: EdgeInsets.zero,
+                    padding: EdgeInsets.symmetric(vertical: 16),
+                    child: Column(
+                      children: [
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          spacing: 4,
+                          children: [
+                            FirkaIconWidget(
+                              FirkaIconType.majesticons,
+                              Majesticon.timerSolid,
+                              size: 12.0,
+                              color: appStyle.colors.warningAccent,
+                            ),
+                            Text(
+                              overallPending.toString(),
+                              style: appStyle.fonts.H_18px.copyWith(
+                                color: appStyle.colors.warningAccent,
+                              ),
+                            ),
+                          ],
                         ),
-                        (map, o) => map
-                          ..putIfAbsent(
-                            o.lesson.loadAndGet()!.subject.loadAndGet()!,
-                            () => [],
-                          ).add(o),
-                      )
-                      .entries
-                      .map((entry) {
-                        final excused = entry.value
-                            .where((o) => o.state == OmissionState.excused)
-                            .length;
-
-                        final unexcused = entry.value
-                            .where((o) => o.state == OmissionState.unexcused)
-                            .length;
-
-                        final pending = entry.value
-                            .where((o) => o.state == OmissionState.pending)
-                            .length;
-
-                        return FirkaCard.single(
-                          height: 64,
-                          margin: EdgeInsets.only(bottom: 10),
-                          padding: EdgeInsets.symmetric(horizontal: 16),
-                          child: Row(
-                            spacing: 12,
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              InfoCard.buildSubject(
-                                appStyle.colors.accent,
-                                entry.key,
-                              ),
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  spacing: 2,
-                                  children: [
-                                    Text(
-                                      entry.key.displayName,
-                                      style: appStyle.fonts.B_16SB.copyWith(
-                                        color: appStyle.colors.textPrimary,
-                                      ),
-                                      overflow: TextOverflow.ellipsis,
-                                    ),
-                                    Row(
-                                      spacing: 4,
-                                      children: [
-                                        FirkaIconWidget(
-                                          FirkaIconType.majesticonsLocal,
-                                          "checkSolid",
-                                          size: 12.0,
-                                          color: appStyle.colors.accent,
-                                        ),
-                                        Text(
-                                          excused.toString(),
-                                          style: appStyle.fonts.B_14R.copyWith(
-                                            color:
-                                                appStyle.colors.textSecondary,
-                                          ),
-                                        ),
-                                        SizedBox(width: 4),
-                                        FirkaIconWidget(
-                                          FirkaIconType.majesticons,
-                                          Majesticon.timerSolid,
-                                          size: 12.0,
-                                          color: appStyle.colors.warningAccent,
-                                        ),
-                                        Text(
-                                          pending.toString(),
-                                          style: appStyle.fonts.B_14R.copyWith(
-                                            color:
-                                                appStyle.colors.textSecondary,
-                                          ),
-                                        ),
-                                        SizedBox(width: 4),
-                                        FirkaIconWidget(
-                                          FirkaIconType.majesticons,
-                                          Majesticon.restrictedLine,
-                                          size: 12.0,
-                                          color: appStyle.colors.errorAccent,
-                                        ),
-                                        Text(
-                                          unexcused.toString(),
-                                          style: appStyle.fonts.B_14R.copyWith(
-                                            color:
-                                                appStyle.colors.textSecondary,
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ],
+                        Text(
+                          initData.l10n.omission_state_pending,
+                          style: appStyle.fonts.B_16R.copyWith(
+                            color: appStyle.colors.textSecondary,
                           ),
-                        );
-                      }),
-                ],
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                Expanded(
+                  child: FirkaCard.single(
+                    margin: EdgeInsets.zero,
+                    padding: EdgeInsets.symmetric(vertical: 16),
+                    child: Column(
+                      children: [
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          spacing: 4,
+                          children: [
+                            FirkaIconWidget(
+                              FirkaIconType.majesticons,
+                              Majesticon.restrictedSolid,
+                              size: 12.0,
+                              color: appStyle.colors.errorAccent,
+                            ),
+                            Text(
+                              overallUnexcused.toString(),
+                              style: appStyle.fonts.H_18px.copyWith(
+                                color: appStyle.colors.errorAccent,
+                              ),
+                            ),
+                          ],
+                        ),
+                        Text(
+                          initData.l10n.omission_state_unexcused,
+                          style: appStyle.fonts.B_16R.copyWith(
+                            color: appStyle.colors.textSecondary,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            SizedBox(height: 10),
+            OmissionBar(),
+            SizedBox(height: 20),
+            Expanded(
+              child: RefreshIndicator(
+                onRefresh: () => widget.data.client!.pullRefresh(
+                  () => widget.data.client!.getOmissions(),
+                ),
+                child: ListView(
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  children: [
+                    Text(
+                      initData.l10n.subjects,
+                      style: appStyle.fonts.H_14px.copyWith(
+                        color: appStyle.colors.textPrimary,
+                      ),
+                    ),
+                    SizedBox(height: 10),
+                    ...omissionItems
+                        .fold(
+                          LinkedHashMap<
+                            SubjectCacheModel,
+                            List<OmissionCacheModel>
+                          >(
+                            equals: (a, b) => a.cacheKey == b.cacheKey,
+                            hashCode: (a) => a.cacheKey,
+                          ),
+                          (map, o) => map
+                            ..putIfAbsent(
+                              o.lesson.loadAndGet()!.subject.loadAndGet()!,
+                              () => [],
+                            ).add(o),
+                        )
+                        .entries
+                        .map((entry) {
+                          final excused = entry.value
+                              .where((o) => o.state == OmissionState.excused)
+                              .length;
+
+                          final unexcused = entry.value
+                              .where((o) => o.state == OmissionState.unexcused)
+                              .length;
+
+                          final pending = entry.value
+                              .where((o) => o.state == OmissionState.pending)
+                              .length;
+
+                          return FirkaCard.single(
+                            height: 64,
+                            margin: EdgeInsets.only(bottom: 10),
+                            padding: EdgeInsets.symmetric(horizontal: 16),
+                            child: Row(
+                              spacing: 12,
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                InfoCard.buildSubject(
+                                  appStyle.colors.accent,
+                                  entry.key,
+                                ),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    spacing: 2,
+                                    children: [
+                                      Text(
+                                        entry.key.displayName,
+                                        style: appStyle.fonts.B_16SB.copyWith(
+                                          color: appStyle.colors.textPrimary,
+                                        ),
+                                        overflow: TextOverflow.ellipsis,
+                                      ),
+                                      Row(
+                                        spacing: 4,
+                                        children: [
+                                          FirkaIconWidget(
+                                            FirkaIconType.majesticonsLocal,
+                                            "checkSolid",
+                                            size: 12.0,
+                                            color: appStyle.colors.accent,
+                                          ),
+                                          Text(
+                                            excused.toString(),
+                                            style: appStyle.fonts.B_14R
+                                                .copyWith(
+                                                  color: appStyle
+                                                      .colors
+                                                      .textSecondary,
+                                                ),
+                                          ),
+                                          SizedBox(width: 4),
+                                          FirkaIconWidget(
+                                            FirkaIconType.majesticons,
+                                            Majesticon.timerSolid,
+                                            size: 12.0,
+                                            color:
+                                                appStyle.colors.warningAccent,
+                                          ),
+                                          Text(
+                                            pending.toString(),
+                                            style: appStyle.fonts.B_14R
+                                                .copyWith(
+                                                  color: appStyle
+                                                      .colors
+                                                      .textSecondary,
+                                                ),
+                                          ),
+                                          SizedBox(width: 4),
+                                          FirkaIconWidget(
+                                            FirkaIconType.majesticons,
+                                            Majesticon.restrictedLine,
+                                            size: 12.0,
+                                            color: appStyle.colors.errorAccent,
+                                          ),
+                                          Text(
+                                            unexcused.toString(),
+                                            style: appStyle.fonts.B_14R
+                                                .copyWith(
+                                                  color: appStyle
+                                                      .colors
+                                                      .textSecondary,
+                                                ),
+                                          ),
+                                        ],
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ],
+                            ),
+                          );
+                        }),
+                  ],
+                ),
               ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  /// KRÉTA's notes about missing homework or equipment, newest first.
+  Widget _missingList() {
+    final l10n = widget.data.l10n;
+    final notes = widget.data.client!.cache.getMessages().findAllSync().where((
+      m,
+    ) {
+      final type = (m.type ?? '').toLowerCase();
+      return type.contains('hiany') || type.contains('hiány');
+    }).toList()..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+    if (notes.isEmpty) {
+      return Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          const DaveMascot(width: 40, height: 40),
+          const SizedBox(height: 12),
+          Text(
+            l10n.om_no_missing,
+            textAlign: TextAlign.center,
+            style: appStyle.fonts.B_16R.apply(
+              color: appStyle.colors.textSecondary,
             ),
           ),
         ],
-      ),
+      );
+    }
+    final byDay = notes.groupList((m) => m.createdAt);
+    return ListView(
+      padding: const EdgeInsets.only(bottom: 24),
+      children: [
+        for (final day in byDay.entries) ...[
+          Text(
+            day.key.format(l10n, FormatMode.main),
+            style: appStyle.fonts.B_16R.apply(
+              color: appStyle.colors.textSecondary,
+            ),
+          ),
+          const SizedBox(height: 10),
+          for (final note in day.value) ...[
+            InfoCard.messageItem(note),
+            const SizedBox(height: 10),
+          ],
+          const SizedBox(height: 10),
+        ],
+      ],
     );
   }
 }
