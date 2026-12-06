@@ -9,6 +9,10 @@ import 'package:firka/app/app_state.dart';
 import 'package:firka/ui/theme/style.dart';
 import 'package:flutter/material.dart';
 import 'package:firka/ui/shared/dave_mascot.dart';
+import 'package:firka/core/day_notes.dart';
+import 'package:firka/ui/components/firka_popup.dart';
+import 'package:firka/ui/shared/firka_icon.dart';
+import 'package:majesticons_flutter/majesticons_flutter.dart';
 
 import 'lesson.dart';
 
@@ -16,6 +20,10 @@ class TimeTableDayWidget extends StatelessWidget {
   final List<LessonCacheModel> lessons;
   final List<LessonCacheModel> events;
   final Future<void> Function()? onRefresh;
+
+  /// The student's own notes and tests on this day
+  final List<DayNote> notes;
+  final DateTime? day;
 
   /// Renders from this style instead of the global one, so a preview can
   /// show a theme the user has not applied.
@@ -25,6 +33,8 @@ class TimeTableDayWidget extends StatelessWidget {
     this.lessons,
     this.events, {
     this.onRefresh,
+    this.notes = const [],
+    this.day,
     this.style,
     super.key,
   });
@@ -81,6 +91,7 @@ class TimeTableDayWidget extends StatelessWidget {
             right: 20,
           ),
           children: [
+            if (notes.isNotEmpty) _notesSection(context, style, const []),
             SizedBox(
               height: MediaQuery.sizeOf(context).height * 0.45,
               child: Column(
@@ -121,30 +132,13 @@ class TimeTableDayWidget extends StatelessWidget {
     }
 
     List<Widget> ttLessons = List.empty(growable: true);
-    // The day's notes sit 10 apart and 20 above the lessons, which the list
-    // below already spaces 16, hence the extra 4
-    if (events.isNotEmpty) {
+    // The day's notes sit 20 above the lessons, which the list below
+    // already spaces 16, hence the extra 4
+    if (events.isNotEmpty || notes.isNotEmpty) {
       ttLessons.add(
         Padding(
           padding: const EdgeInsets.only(bottom: 4),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: 10,
-            children: [
-              for (final event in events)
-                FirkaCard.single(
-                  style: style,
-                  margin: EdgeInsets.zero,
-                  padding: EdgeInsets.all(16),
-                  child: Text(
-                    simplifyEventName(event.name),
-                    style: style.fonts.B_16R.apply(
-                      color: style.colors.textPrimary,
-                    ),
-                  ),
-                ),
-            ],
-          ),
+          child: _notesSection(context, style, events),
         ),
       );
     }
@@ -220,6 +214,156 @@ class TimeTableDayWidget extends StatelessWidget {
           itemCount: ttLessons.length + 1,
         ),
       ),
+    );
+  }
+
+  /// "Jegyzetek": the day's events from KRÉTA and the student's own notes.
+  Widget _notesSection(
+    BuildContext context,
+    FirkaStyle style,
+    List<LessonCacheModel> events,
+  ) {
+    Widget card(Widget child, {VoidCallback? onLongPress}) => GestureDetector(
+      onLongPress: onLongPress,
+      child: FirkaCard.single(
+        style: style,
+        margin: EdgeInsets.zero,
+        padding: const EdgeInsets.all(12),
+        child: child,
+      ),
+    );
+    final text = style.fonts.B_16R.apply(color: style.colors.textPrimary);
+    return _Collapsible(
+      title: initData.l10n.tt_notes,
+      style: style,
+      children: [
+        for (final event in events)
+          card(Text(simplifyEventName(event.name), style: text)),
+        for (final note in notes)
+          card(
+            Row(
+              spacing: 8,
+              children: [
+                FirkaIconWidget(
+                  FirkaIconType.majesticons,
+                  note.test
+                      ? Majesticon.editPen4Solid
+                      : Majesticon.noteTextSolid,
+                  size: 16,
+                  color: style.colors.accent,
+                ),
+                Expanded(
+                  child: Text(
+                    note.test && note.subject != null
+                        ? "${note.subject}: ${note.text}"
+                        : note.text,
+                    style: text,
+                  ),
+                ),
+              ],
+            ),
+            onLongPress: day == null
+                ? null
+                : () => _confirmDelete(context, note),
+          ),
+      ],
+    );
+  }
+
+  Future<void> _confirmDelete(BuildContext context, DayNote note) {
+    final l10n = initData.l10n;
+    return showFirkaPopup<void>(
+      context,
+      icon: Majesticon.deleteBinSolid,
+      title: l10n.tt_note_delete,
+      subtitle: note.text,
+      children: [
+        popupButton(
+          label: l10n.tt_note_delete_confirm,
+          color: appStyle.colors.errorCard,
+          onTap: () {
+            removeDayNote(day!, note);
+            Navigator.of(context, rootNavigator: true).pop();
+          },
+        ),
+        const SizedBox(height: 8),
+        popupButton(
+          label: l10n.cancel,
+          color: appStyle.colors.buttonSecondaryFill,
+          onTap: () => Navigator.of(context, rootNavigator: true).pop(),
+        ),
+      ],
+    );
+  }
+}
+
+/// A small header that folds the list under it away.
+class _Collapsible extends StatefulWidget {
+  final String title;
+  final FirkaStyle style;
+  final List<Widget> children;
+
+  const _Collapsible({
+    required this.title,
+    required this.style,
+    required this.children,
+  });
+
+  @override
+  State<_Collapsible> createState() => _CollapsibleState();
+}
+
+class _CollapsibleState extends State<_Collapsible> {
+  var _open = true;
+
+  @override
+  Widget build(BuildContext context) {
+    final style = widget.style;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: () => setState(() => _open = !_open),
+          child: Row(
+            children: [
+              Expanded(
+                child: Text(
+                  headingText(widget.title),
+                  style: style.fonts.H_14px.apply(
+                    color: style.colors.textSecondary,
+                  ),
+                ),
+              ),
+              AnimatedRotation(
+                turns: _open ? 0 : -0.25,
+                duration: const Duration(milliseconds: 200),
+                child: FirkaIconWidget(
+                  FirkaIconType.majesticons,
+                  Majesticon.chevronDownLine,
+                  size: 20,
+                  color: style.colors.textSecondary,
+                ),
+              ),
+            ],
+          ),
+        ),
+        AnimatedSize(
+          duration: const Duration(milliseconds: 200),
+          curve: Curves.easeOutCubic,
+          alignment: Alignment.topCenter,
+          child: _open
+              ? Padding(
+                  padding: const EdgeInsets.only(top: 12),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    spacing: 10,
+                    children: widget.children,
+                  ),
+                )
+              : const SizedBox(width: double.infinity),
+        ),
+      ],
     );
   }
 }

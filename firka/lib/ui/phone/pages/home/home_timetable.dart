@@ -1,4 +1,6 @@
 import 'package:firka/ui/phone/widgets/tt_header.dart';
+import 'package:firka/ui/phone/widgets/tt_add_sheet.dart';
+import 'package:firka/core/day_notes.dart';
 import 'package:firka/ui/phone/widgets/bottom_tt_icon.dart';
 import 'package:firka/ui/phone/widgets/tt_day.dart';
 import 'package:firka_common/data/models/lesson_cache_model.dart';
@@ -60,9 +62,12 @@ class _HomeTimetableScreen extends FirkaState<HomeTimetableScreen>
 
   _HomeTimetableScreen();
 
+  void _onNotesChanged() => setState(() {});
+
   @override
   void initState() {
     super.initState();
+    dayNotes.addListener(_onNotesChanged);
 
     _weekSlideController = AnimationController(
       vsync: this,
@@ -83,6 +88,7 @@ class _HomeTimetableScreen extends FirkaState<HomeTimetableScreen>
 
   @override
   void dispose() {
+    dayNotes.removeListener(_onNotesChanged);
     _weekSlideController.dispose();
     _pageController.dispose();
     super.dispose();
@@ -168,6 +174,8 @@ class _HomeTimetableScreen extends FirkaState<HomeTimetableScreen>
     return TimeTableDayWidget(
       lessons,
       events,
+      day: day,
+      notes: notesOn(day),
       onRefresh: () async {
         await widget.data.client!.pullRefresh(
           () => widget.data.client!.getLessonsCovering(
@@ -440,17 +448,27 @@ class _HomeTimetableScreen extends FirkaState<HomeTimetableScreen>
                                 color: appStyle.colors.accent,
                               ),
                             ),
-                            /* TODO: 1.1.0
-
-                        FirkaIconButton(
-                          child: FirkaIconWidget(
-                            FirkaIconType.majesticons,
-                            Majesticon.plusLine,
-                            size: 20.0,
-                            color: appStyle.colors.accent,
-                          ),
-                        ),
-                        */
+                            FirkaIconButton(
+                              onTap: () {
+                                final day = _activeDay;
+                                showAddToTimetableSheet(
+                                  context,
+                                  widget.data,
+                                  day,
+                                  _lessonsFor(day)
+                                      .where(
+                                        (l) => l.type != TimetableConsts.event,
+                                      )
+                                      .toList(),
+                                );
+                              },
+                              child: FirkaIconWidget(
+                                FirkaIconType.majesticons,
+                                Majesticon.plusLine,
+                                size: 20.0,
+                                color: appStyle.colors.accent,
+                              ),
+                            ),
                             FirkaIconButton(
                               onTap: () {
                                 showSettingsSheet(

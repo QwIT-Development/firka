@@ -232,6 +232,39 @@ class AppLocalizationsHu extends AppLocalizations {
   String get tt_lesson_cancelled => 'Elmaradt óra';
 
   @override
+  String get tt_notes => 'Jegyzetek';
+
+  @override
+  String get tt_add_title => 'Hozzáadás az órarendedhez';
+
+  @override
+  String get tt_add_note => 'Jegyzet';
+
+  @override
+  String get tt_add_test => 'Számonkérés';
+
+  @override
+  String get tt_add_note_hint => 'Adj meg egy rövid jegyzetet...';
+
+  @override
+  String get tt_add_test_hint => 'Mi lesz a számonkérés témája?';
+
+  @override
+  String get tt_add_continue => 'Folytatás';
+
+  @override
+  String get tt_add_pick_lesson => 'Melyik órán lesz?';
+
+  @override
+  String get tt_add_no_lessons => 'Ezen a napon nincs órád, amihez számonkérést adhatnál.';
+
+  @override
+  String get tt_note_delete => 'Törlöd a jegyzetet?';
+
+  @override
+  String get tt_note_delete_confirm => 'Törlés';
+
+  @override
   String get tt_no_classes_l1 => 'Ezen a napon nincsenek óráid!';
 
   @override

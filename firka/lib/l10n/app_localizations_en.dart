@@ -232,6 +232,39 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tt_lesson_cancelled => 'Cancelled lesson';
 
   @override
+  String get tt_notes => 'Notes';
+
+  @override
+  String get tt_add_title => 'Add to your timetable';
+
+  @override
+  String get tt_add_note => 'Note';
+
+  @override
+  String get tt_add_test => 'Test';
+
+  @override
+  String get tt_add_note_hint => 'Write a short note...';
+
+  @override
+  String get tt_add_test_hint => 'What is the test about?';
+
+  @override
+  String get tt_add_continue => 'Continue';
+
+  @override
+  String get tt_add_pick_lesson => 'Which lesson is it in?';
+
+  @override
+  String get tt_add_no_lessons => 'You have no lessons this day to add a test to.';
+
+  @override
+  String get tt_note_delete => 'Delete this note?';
+
+  @override
+  String get tt_note_delete_confirm => 'Delete';
+
+  @override
   String get tt_no_classes_l1 => 'You don\'t have any lessons on this day!';
 
   @override

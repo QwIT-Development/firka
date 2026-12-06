@@ -192,6 +192,10 @@ abstract class SettingsSchema {
   @BoolSetting(id: 1093, defaultValue: false)
   bool get ttCompact;
 
+  /// The student's own notes and tests per day, as JSON
+  @StringSetting(id: 1094, defaultValue: "{}")
+  String get dayNotes;
+
   @EnumSetting(
     id: 1045,
     defaultValue: NotifyWakeupInterval.hourly,

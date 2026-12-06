@@ -513,6 +513,72 @@ abstract class AppLocalizations {
   /// **'Elmaradt óra'**
   String get tt_lesson_cancelled;
 
+  /// No description provided for @tt_notes.
+  ///
+  /// In hu, this message translates to:
+  /// **'Jegyzetek'**
+  String get tt_notes;
+
+  /// No description provided for @tt_add_title.
+  ///
+  /// In hu, this message translates to:
+  /// **'Hozzáadás az órarendedhez'**
+  String get tt_add_title;
+
+  /// No description provided for @tt_add_note.
+  ///
+  /// In hu, this message translates to:
+  /// **'Jegyzet'**
+  String get tt_add_note;
+
+  /// No description provided for @tt_add_test.
+  ///
+  /// In hu, this message translates to:
+  /// **'Számonkérés'**
+  String get tt_add_test;
+
+  /// No description provided for @tt_add_note_hint.
+  ///
+  /// In hu, this message translates to:
+  /// **'Adj meg egy rövid jegyzetet...'**
+  String get tt_add_note_hint;
+
+  /// No description provided for @tt_add_test_hint.
+  ///
+  /// In hu, this message translates to:
+  /// **'Mi lesz a számonkérés témája?'**
+  String get tt_add_test_hint;
+
+  /// No description provided for @tt_add_continue.
+  ///
+  /// In hu, this message translates to:
+  /// **'Folytatás'**
+  String get tt_add_continue;
+
+  /// No description provided for @tt_add_pick_lesson.
+  ///
+  /// In hu, this message translates to:
+  /// **'Melyik órán lesz?'**
+  String get tt_add_pick_lesson;
+
+  /// No description provided for @tt_add_no_lessons.
+  ///
+  /// In hu, this message translates to:
+  /// **'Ezen a napon nincs órád, amihez számonkérést adhatnál.'**
+  String get tt_add_no_lessons;
+
+  /// No description provided for @tt_note_delete.
+  ///
+  /// In hu, this message translates to:
+  /// **'Törlöd a jegyzetet?'**
+  String get tt_note_delete;
+
+  /// No description provided for @tt_note_delete_confirm.
+  ///
+  /// In hu, this message translates to:
+  /// **'Törlés'**
+  String get tt_note_delete_confirm;
+
   /// No description provided for @tt_no_classes_l1.
   ///
   /// In hu, this message translates to:
