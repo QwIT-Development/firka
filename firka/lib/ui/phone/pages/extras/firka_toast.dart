@@ -11,10 +11,12 @@ class FirkaToastWidget extends StatefulWidget {
   final Function()? onDismiss;
   final List<Widget> children;
   final Color backgroundColor;
+  final Color? borderColor;
 
   const FirkaToastWidget({
     super.key,
     required this.backgroundColor,
+    this.borderColor,
     this.onTap,
     this.onDismiss,
     required this.children,
@@ -133,10 +135,15 @@ class _FirkaToastWidgetState extends State<FirkaToastWidget> {
             }
           },
           child: Card(
+            // Long notes wrap inside the screen instead of running off it
+            margin: const EdgeInsets.symmetric(horizontal: 20),
             color: widget.backgroundColor,
             shadowColor: Colors.transparent,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.all(Radius.circular(20)),
+              side: widget.borderColor == null
+                  ? BorderSide.none
+                  : BorderSide(color: widget.borderColor!),
             ),
             child: Padding(
               padding: EdgeInsets.all(10),
@@ -160,19 +167,26 @@ void showInfoToast(BuildContext context, String text) {
   entry = OverlayEntry(
     builder: (context) => FirkaToastWidget(
       backgroundColor: appStyle.colors.card,
+      borderColor: appStyle.colors.accent,
       onTap: () => entry.remove(),
       children: [
-        Text(
-          text,
-          style: appStyle.fonts.B_16SB.copyWith(
-            color: appStyle.colors.textPrimary,
+        Flexible(
+          child: Text(
+            text,
+            textAlign: TextAlign.center,
+            style: appStyle.fonts.B_16SB.copyWith(
+              color: appStyle.colors.textPrimary,
+            ),
           ),
         ),
       ],
     ),
   );
   overlay.insert(entry);
-  Future.delayed(const Duration(seconds: 2), () {
+  // Long enough to read: a second and a half plus a bit per word
+  final words = text.split(' ').length;
+  final shown = Duration(milliseconds: (1500 + words * 350).clamp(2500, 7000));
+  Future.delayed(shown, () {
     if (entry.mounted) entry.remove();
   });
 }
