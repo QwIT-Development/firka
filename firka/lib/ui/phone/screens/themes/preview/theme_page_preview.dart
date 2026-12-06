@@ -1,5 +1,6 @@
 import "package:firka/app/app_state.dart";
 import "package:firka/core/firka_bundle.dart";
+import "package:firka/ui/phone/screens/account/account_screen.dart";
 import "package:firka/ui/phone/widgets/bottom_nav_icon.dart";
 import "package:firka/ui/theme/style.dart";
 import "package:flutter/material.dart";
@@ -213,11 +214,14 @@ class _PreviewBottomNav extends StatelessWidget {
             BottomNavIconWidget(
               () {},
               activeTab == ThemePreviewNavTab.other,
-              data.profilePicture != null
-                  ? data.profilePicture!
-                  : Majesticon.menuLine,
+              ProfileAvatar(
+                picture: data.profilePicture,
+                name: profileDisplayName(
+                  data.client?.cache.findStudentOrNull()?.name ?? '',
+                ),
+                size: 22,
+              ),
               l10n.other,
-              isProfilePicture: data.profilePicture != null,
               style: style,
             ),
           ],

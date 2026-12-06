@@ -9,7 +9,6 @@ class BottomNavIconWidget extends StatelessWidget {
   final bool active;
   final dynamic icon;
   final String text;
-  final bool isProfilePicture;
   final VoidCallback? onLongPress;
 
   /// Renders from this style instead of the global one, so a preview can
@@ -21,7 +20,6 @@ class BottomNavIconWidget extends StatelessWidget {
     this.active,
     this.icon,
     this.text, {
-    this.isProfilePicture = false,
     this.onLongPress,
     this.style,
     super.key,
@@ -48,15 +46,20 @@ class BottomNavIconWidget extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            if (isProfilePicture && icon != null)
-              Container(
-                width: 24,
-                height: 24,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  image: DecorationImage(
-                    image: MemoryImage(icon as Uint8List),
-                    fit: BoxFit.cover,
+            // The avatar grows and lights up when active, like the design
+            if (icon is Widget)
+              SizedBox.square(
+                dimension: 24,
+                child: Center(
+                  child: AnimatedOpacity(
+                    duration: const Duration(milliseconds: 200),
+                    opacity: active ? 1 : 0.5,
+                    child: AnimatedContainer(
+                      duration: const Duration(milliseconds: 200),
+                      width: active ? 22 : 20,
+                      height: active ? 22 : 20,
+                      child: FittedBox(child: icon as Widget),
+                    ),
                   ),
                 ),
               )

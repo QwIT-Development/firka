@@ -11,6 +11,7 @@ import 'package:firka/core/settings/settings_repository.dart';
 import 'package:firka/core/settings/settings_schema.dart';
 import 'package:firka/l10n/app_localizations.dart';
 import 'package:firka/routing/nav_layout.dart';
+import 'package:firka/ui/phone/screens/account/account_screen.dart';
 import 'package:firka/ui/phone/widgets/bottom_nav_icon.dart';
 import 'package:firka_common/ui/components/firka_card.dart';
 import 'package:firka/ui/shared/firka_icon.dart';
@@ -625,9 +626,15 @@ class _NavBarRowState extends State<NavBarRow> {
                   child: BottomNavIconWidget(
                     widget.onMore,
                     moreActive,
-                    widget.data.profilePicture ?? Majesticon.menuLine,
+                    ProfileAvatar(
+                      picture: widget.data.profilePicture,
+                      name: profileDisplayName(
+                        widget.data.client?.cache.findStudentOrNull()?.name ??
+                            '',
+                      ),
+                      size: 22,
+                    ),
                     l10n.other,
-                    isProfilePicture: widget.data.profilePicture != null,
                     onLongPress: widget.editing ? null : widget.onMoreLongPress,
                   ),
                 ),
