@@ -5,6 +5,7 @@ import 'package:firka_common/data/isar_writes.dart';
 import 'package:firka_common/data/database.dart';
 import 'package:firka_common/data/models/lesson_cache_model.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/painting.dart' show HSLColor;
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 import 'package:firka/app/app_state.dart';
@@ -261,43 +262,34 @@ void _applyCustomColors(
         : Settings.customSuccessColorDark,
   ).toColorFromHexSetting();
 
-  colors.warningAccent = read(
-    isLight
-        ? Settings.customWarningAccentColorLight
-        : Settings.customWarningAccentColorDark,
-  ).toColorFromHexSetting();
-  colors.warning15p = colors.warningAccent.withAlpha(0x26);
+  // Warnings follow grade 2 and errors grade 1, their text and card are
+  // worked out from that one color, like the built-in themes have them
+  final warning = _alertShades(colors.grade2, isLight: isLight);
+  colors.warningAccent = colors.grade2;
+  colors.warning15p = colors.grade2.withAlpha(0x26);
+  colors.warningText = warning.text;
+  colors.warningCard = warning.card;
 
-  colors.warningText = read(
-    isLight
-        ? Settings.customWarningTextColorLight
-        : Settings.customWarningTextColorDark,
-  ).toColorFromHexSetting();
+  final error = _alertShades(colors.grade1, isLight: isLight);
+  colors.errorAccent = colors.grade1;
+  colors.error15p = colors.grade1.withAlpha(0x26);
+  colors.errorText = error.text;
+  colors.errorCard = error.card;
+}
 
-  colors.warningCard = read(
-    isLight
-        ? Settings.customWarningCardColorLight
-        : Settings.customWarningCardColorDark,
-  ).toColorFromHexSetting();
-
-  colors.errorAccent = read(
-    isLight
-        ? Settings.customErrorAccentColorLight
-        : Settings.customErrorAccentColorDark,
-  ).toColorFromHexSetting();
-  colors.error15p = colors.errorAccent.withAlpha(0x26);
-
-  colors.errorText = read(
-    isLight
-        ? Settings.customErrorTextColorLight
-        : Settings.customErrorTextColorDark,
-  ).toColorFromHexSetting();
-
-  colors.errorCard = read(
-    isLight
-        ? Settings.customErrorCardColorLight
-        : Settings.customErrorCardColorDark,
-  ).toColorFromHexSetting();
+/// The readable text and the faint card of an alert in [accent]'s hue.
+({Color text, Color card}) _alertShades(Color accent, {required bool isLight}) {
+  final hsl = HSLColor.fromColor(accent);
+  return (
+    text: hsl
+        .withSaturation(hsl.saturation * 0.7)
+        .withLightness(isLight ? 0.33 : 0.79)
+        .toColor(),
+    card: hsl
+        .withSaturation(isLight ? 0.75 : 0.8)
+        .withLightness(isLight ? 0.92 : 0.07)
+        .toColor(),
+  );
 }
 
 DateTime? _lastInitDataAt;

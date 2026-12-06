@@ -46,6 +46,17 @@ enum _ThemeSlot {
   errorCard,
 }
 
+/// Warnings and errors come from the grade colors, so they are not picked
+/// here on their own
+const _alertSlots = {
+  _ThemeSlot.warningAccent,
+  _ThemeSlot.warningText,
+  _ThemeSlot.warningCard,
+  _ThemeSlot.errorAccent,
+  _ThemeSlot.errorText,
+  _ThemeSlot.errorCard,
+};
+
 enum _BrightnessMode { both, light, dark }
 
 class ThemeEditorScreen extends StatefulWidget {
@@ -1031,12 +1042,13 @@ class _ThemeEditorScreenState extends State<ThemeEditorScreen> {
             _pill(l10n.s_c_custom_colors, selected: false, onTap: _openCustom)
           else
             for (final slot in _ThemeSlot.values)
-              _pill(
-                labels[slot]!,
-                key: _pillKeys.putIfAbsent(slot, GlobalKey.new),
-                selected: slot == _slot,
-                onTap: () => _selectSlot(slot),
-              ),
+              if (!_alertSlots.contains(slot))
+                _pill(
+                  labels[slot]!,
+                  key: _pillKeys.putIfAbsent(slot, GlobalKey.new),
+                  selected: slot == _slot,
+                  onTap: () => _selectSlot(slot),
+                ),
         ],
       ),
     );
