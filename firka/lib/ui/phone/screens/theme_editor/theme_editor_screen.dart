@@ -292,31 +292,62 @@ class _ThemeEditorScreenState extends State<ThemeEditorScreen> {
     }
   }
 
-  /// The palette ColorScheme.fromSeed builds for [seed], with the grade
-  /// colors kept as they are, as a share code
+  /// The default Firka theme turned to [seed]'s hue and saturation, with
+  /// the grade colors kept as they are, as a share code. Firka's own accent
+  /// gives back the default theme, a fuller color a more colorful one.
   String _seedThemeCode(Color seed) {
-    CoreThemeColors colors(Brightness brightness) => coreColorsFromColorScheme(
-      ColorScheme.fromSeed(seedColor: seed, brightness: brightness),
-    );
-    final bytes = ThemeBinaryFormat.encodeCoreTheme(
-      CoreTheme(
-        id: "seed",
-        light: colors(Brightness.light),
-        dark: colors(Brightness.dark),
+    final base = ThemeBinaryFormat.decode(
+      ThemeBinaryFormat.encodeCoreTheme(firkaCore, gradeColors: _gradeColors()),
+    ).toThemeSlots();
+    final from = HSLColor.fromColor(firkaCore.dark.accent);
+    final to = HSLColor.fromColor(seed);
+    final hueShift = to.hue - from.hue;
+    final satScale = from.saturation == 0
+        ? 1.0
+        : to.saturation / from.saturation;
+    // Warnings, errors and success keep their own meaning
+    const fixed = {
+      ThemeColorSlot.success,
+      ThemeColorSlot.warningAccent,
+      ThemeColorSlot.warningText,
+      ThemeColorSlot.warningCard,
+      ThemeColorSlot.errorAccent,
+      ThemeColorSlot.errorText,
+      ThemeColorSlot.errorCard,
+    };
+    Map<ThemeColorSlot, Color> turn(Map<ThemeColorSlot, Color> slots) => {
+      for (final e in slots.entries)
+        e.key: e.key == ThemeColorSlot.accent
+            ? seed.withValues(alpha: e.value.a)
+            : fixed.contains(e.key)
+            ? e.value
+            : () {
+                final c = HSLColor.fromColor(e.value);
+                return c
+                    .withHue((c.hue + hueShift) % 360)
+                    .withSaturation((c.saturation * satScale).clamp(0.0, 1.0))
+                    .toColor();
+              }(),
+    };
+    return ThemeBinaryFormat.toBase64(
+      ThemeBinaryFormat.encodeFullTheme(
+        light: turn(base.light),
+        dark: turn(base.dark),
+        gradeColors: _gradeColors(),
       ),
-      gradeColors: [
-        for (final setting in [
-          SettingsRegistry.customGradeColor1,
-          SettingsRegistry.customGradeColor2,
-          SettingsRegistry.customGradeColor3,
-          SettingsRegistry.customGradeColor4,
-          SettingsRegistry.customGradeColor5,
-        ])
-          _settings.get(setting).toColorFromHexSetting(),
-      ],
     );
-    return ThemeBinaryFormat.toBase64(bytes);
   }
+
+  List<Color> _gradeColors() => [
+    for (final setting in [
+      SettingsRegistry.customGradeColor1,
+      SettingsRegistry.customGradeColor2,
+      SettingsRegistry.customGradeColor3,
+      SettingsRegistry.customGradeColor4,
+      SettingsRegistry.customGradeColor5,
+    ])
+      _settings.get(setting).toColorFromHexSetting(),
+  ];
 
   Future<void> _saveSeed() async {
     final code = _seedCode;
