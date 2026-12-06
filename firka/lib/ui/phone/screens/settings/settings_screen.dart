@@ -1,3 +1,4 @@
+import 'dart:math';
 import 'dart:async';
 
 import 'package:firka_common/data/database.dart';
@@ -39,7 +40,16 @@ class SettingsScreen extends StatefulWidget {
   /// Opened from the bottom bar, so it has no back arrow
   final bool tab;
 
-  const SettingsScreen(this.data, this.items, {this.tab = false, super.key});
+  /// Shown in a bottom sheet, which only takes the height it needs
+  final bool sheet;
+
+  const SettingsScreen(
+    this.data,
+    this.items, {
+    this.tab = false,
+    this.sheet = false,
+    super.key,
+  });
 
   @override
   State<SettingsScreen> createState() => _SettingsScreenState();
@@ -155,9 +165,9 @@ class _SettingsScreenState extends FirkaState<SettingsScreen> {
         continue;
       }
       if (item is SettingsUiSubGroup) {
+        List<Widget> cardWidgets = [];
         // Out of season it is shown greyed out in the theme's faint colors
         final locked = item.redirectTo == "seasonal";
-        List<Widget> cardWidgets = [];
 
         if (item.iconType != null && item.iconData != null) {
           cardWidgets.add(
@@ -200,10 +210,6 @@ class _SettingsScreenState extends FirkaState<SettingsScreen> {
                       style: appStyle.fonts.B_14R
                           .apply(
                             color: locked
-              if (item.redirectTo == "seasonal") {
-                showInfoToast(context, widget.data.l10n.s_seasonal_only_toast);
-                return;
-              }
                                 ? appStyle.colors.textTertiary
                                 : appStyle.colors.textSecondary,
                           )
@@ -217,6 +223,10 @@ class _SettingsScreenState extends FirkaState<SettingsScreen> {
           GestureDetector(
             onTap: () {
               if (item.children.isEmpty && item.redirectTo == null) return;
+              if (item.redirectTo == "seasonal") {
+                showInfoToast(context, widget.data.l10n.s_seasonal_only_toast);
+                return;
+              }
               if (item.redirectTo != null && item.redirectTo == "discord") {
                 launchUrlString(
                   "https://discord.com/invite/firka-1111649116020285532",
@@ -458,6 +468,14 @@ class _SettingsScreenState extends FirkaState<SettingsScreen> {
     // around it must not be a scroll view (two nested ones cut off the end).
     final fillsScreen = widget.items.any((i) => i is SettingsUiAppIconPicker);
 
+    if (widget.sheet) {
+      return Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: body,
+      );
+    }
+
     return BlocProvider.value(
       value: appIconPickerCubit,
       child: DefaultAssetBundle(
@@ -628,6 +646,8 @@ void showSetDoubleSheet(
   );
 }
 
+/// A bottom sheet of settings rows: the handle, the title and the rows,
+/// only as tall as they are.
 void showSettingsSheet(
   BuildContext context,
   double height,
@@ -636,34 +656,44 @@ void showSettingsSheet(
 ) {
   showModalBottomSheet(
     context: context,
-    elevation: 100,
     isScrollControlled: true,
-    enableDrag: true,
     backgroundColor: Colors.transparent,
     barrierColor: appStyle.colors.a15p,
-    constraints: BoxConstraints(maxHeight: height),
-    builder: (BuildContext context) {
-      return Stack(
-        children: [
-          Positioned.fill(
-            child: GestureDetector(
-              onTap: () => Navigator.pop(context),
-              behavior: HitTestBehavior.opaque,
-              child: Container(color: Colors.transparent),
-            ),
-          ),
-          Align(
-            alignment: Alignment.bottomCenter,
-            child: Container(
-              decoration: BoxDecoration(
-                color: appStyle.colors.card,
-                borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+    constraints: BoxConstraints(
+      maxHeight: MediaQuery.sizeOf(context).height * 0.9,
+    ),
+    builder: (context) => Container(
+      width: double.infinity,
+      padding: EdgeInsets.fromLTRB(
+        20,
+        18,
+        20,
+        max(40, MediaQuery.viewPaddingOf(context).bottom + 20),
+      ),
+      decoration: BoxDecoration(
+        color: appStyle.colors.background,
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      child: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Center(
+              child: Container(
+                width: 40,
+                height: 4,
+                decoration: BoxDecoration(
+                  color: appStyle.colors.shadowColor,
+                  borderRadius: BorderRadius.circular(2),
+                ),
               ),
-              child: SettingsScreen(data, items),
             ),
-          ),
-        ],
-      );
-    },
+            const SizedBox(height: 18),
+            SettingsScreen(data, items, sheet: true),
+          ],
+        ),
+      ),
+    ),
   );
 }
