@@ -1,3 +1,4 @@
+import 'package:firka/ui/phone/widgets/tt_header.dart';
 import 'package:firka/ui/components/firka_icon_button.dart';
 import 'package:firka/ui/phone/screens/settings/settings_screen.dart';
 import 'package:firka_common/data/models/lesson_cache_model.dart';
@@ -246,15 +247,14 @@ class _HomeTimetableMonthlyScreen
         children: [
           SizedBox(
             width: MediaQuery.of(context).size.width,
-            height: 20 + 74 + 16,
+            height: 20 + 74 + 16 + ttHeaderExtra,
             child: Padding(
               // The 32px buttons centre the title 4px lower than on the other
               // tabs, so the top inset is 4px less than their 24
-              padding: const EdgeInsets.fromLTRB(20, 20, 20, 0),
+              padding: EdgeInsets.fromLTRB(20, ttHeaderTop, 20, 0),
               child: Column(
                 children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  TtHeaderRow(
                     children: [
                       Text(
                         headingText(widget.data.l10n.timetable),
@@ -356,8 +356,8 @@ class _HomeTimetableMonthlyScreen
           ),
           TransparentPointer(
             child: Padding(
-              padding: const EdgeInsets.only(
-                top: 20 + 74 + 16 + 12,
+              padding: EdgeInsets.only(
+                top: 20 + 74 + 16 + 12 + ttHeaderExtra,
                 left: 20,
                 right: 20,
               ),

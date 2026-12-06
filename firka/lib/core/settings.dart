@@ -250,7 +250,7 @@ SettingsUiGroup buildSettingsTree(AppLocalizations l10n) {
           null,
           l10n.s_ag_left_handed_mode,
           SettingsRegistry.leftHandedMode,
-          never,
+          always,
         ),
         SettingsUiBoolean(
           null,

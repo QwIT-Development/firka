@@ -1,3 +1,4 @@
+import 'package:firka/ui/phone/widgets/tt_header.dart';
 import 'package:firka/core/extensions.dart';
 import 'package:firka/core/settings/settings_repository.dart';
 import 'package:firka/core/settings/settings_schema.dart';
@@ -74,8 +75,8 @@ class TimeTableDayWidget extends StatelessWidget {
         onRefresh: onRefresh ?? () async {},
         child: ListView(
           physics: const AlwaysScrollableScrollPhysics(),
-          padding: const EdgeInsets.only(
-            top: 20 + 70 + 16 + 20,
+          padding: EdgeInsets.only(
+            top: 20 + 70 + 16 + 20 + ttHeaderExtra,
             left: 20,
             right: 20,
           ),
@@ -198,8 +199,8 @@ class TimeTableDayWidget extends StatelessWidget {
     }
 
     return Padding(
-      padding: const EdgeInsets.only(
-        top: 20 + 70 + 16 + 20,
+      padding: EdgeInsets.only(
+        top: 20 + 70 + 16 + 20 + ttHeaderExtra,
         left: 20,
         right: 20,
       ),

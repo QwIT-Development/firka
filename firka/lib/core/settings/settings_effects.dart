@@ -70,6 +70,10 @@ void registerSettingsEffects(
     await pushThemeSelection(repo);
   }
 
+  repo.onChange(SettingsRegistry.leftHandedMode, (_) async {
+    initData.homeRefreshCubit.requestRefresh();
+  });
+
   // Turned back on, the account's theme comes back right away
   repo.onChange(SettingsRegistry.syncAccountTheme, (on) async {
     if (on) await syncThemeFromServer(repo);
