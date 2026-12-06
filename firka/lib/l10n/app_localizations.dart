@@ -2289,6 +2289,18 @@ abstract class AppLocalizations {
   /// **'Értesítések'**
   String get s_notifications;
 
+  /// No description provided for @s_seasonal_only.
+  ///
+  /// In hu, this message translates to:
+  /// **'Csak szezonálisan'**
+  String get s_seasonal_only;
+
+  /// No description provided for @s_seasonal_only_toast.
+  ///
+  /// In hu, this message translates to:
+  /// **'Ez csak szezonálisan érhető el, figyeld, mikor nyílik meg!'**
+  String get s_seasonal_only_toast;
+
   /// No description provided for @s_sticker_map.
   ///
   /// In hu, this message translates to:

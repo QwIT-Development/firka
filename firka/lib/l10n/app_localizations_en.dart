@@ -1150,6 +1150,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get s_notifications => 'Notifications';
 
   @override
+  String get s_seasonal_only => 'Seasonal only';
+
+  @override
+  String get s_seasonal_only_toast => 'This is only available seasonally, watch out for when it opens!';
+
+  @override
   String get s_sticker_map => 'Sticker map';
 
   @override

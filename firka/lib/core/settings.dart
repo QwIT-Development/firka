@@ -447,8 +447,8 @@ SettingsUiGroup buildSettingsTree(AppLocalizations l10n) {
       l10n.s_sticker_map,
       const [],
       always,
-      null,
-      l10n.s_todo,
+      "seasonal",
+      l10n.s_seasonal_only,
     ),
     SettingsUiSubGroup(
       FirkaIconType.majesticons,
@@ -456,8 +456,8 @@ SettingsUiGroup buildSettingsTree(AppLocalizations l10n) {
       l10n.s_qr_reader,
       const [],
       always,
-      null,
-      l10n.s_todo,
+      "seasonal",
+      l10n.s_seasonal_only,
     ),
     SettingsUiSubGroup(
       FirkaIconType.majesticonsLocal,

@@ -479,6 +479,8 @@
   "surprise_grade_rank_1": "KATASZTRÓFA",
   "new_grades_card": "Új jegyeid vannak",
   "s_notifications": "Értesítések",
+  "s_seasonal_only": "Csak szezonálisan",
+  "s_seasonal_only_toast": "Ez csak szezonálisan érhető el, figyeld, mikor nyílik meg!",
   "s_sticker_map": "Matrica térkép",
   "s_qr_reader": "QR-kód olvasó",
   "s_feedback": "Visszajelzés",

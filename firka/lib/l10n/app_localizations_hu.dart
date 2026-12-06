@@ -1144,6 +1144,12 @@ class AppLocalizationsHu extends AppLocalizations {
   String get s_notifications => 'Értesítések';
 
   @override
+  String get s_seasonal_only => 'Csak szezonálisan';
+
+  @override
+  String get s_seasonal_only_toast => 'Ez csak szezonálisan érhető el, figyeld, mikor nyílik meg!';
+
+  @override
   String get s_sticker_map => 'Matrica térkép';
 
   @override

@@ -13,6 +13,7 @@ import 'package:firka/app/app_state.dart';
 import 'package:firka/ui/theme/style.dart';
 import 'package:firka/ui/shared/back_header.dart';
 import 'package:firka/ui/shared/firka_icon.dart';
+import 'package:firka/ui/phone/pages/extras/firka_toast.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -154,6 +155,8 @@ class _SettingsScreenState extends FirkaState<SettingsScreen> {
         continue;
       }
       if (item is SettingsUiSubGroup) {
+        // Out of season it is shown greyed out in the theme's faint colors
+        final locked = item.redirectTo == "seasonal";
         List<Widget> cardWidgets = [];
 
         if (item.iconType != null && item.iconData != null) {
@@ -161,7 +164,9 @@ class _SettingsScreenState extends FirkaState<SettingsScreen> {
             FirkaIconWidget(
               item.iconType!,
               item.iconData!,
-              color: appStyle.colors.accent,
+              color: locked
+                  ? appStyle.colors.textTertiary
+                  : appStyle.colors.accent,
             ),
           );
           cardWidgets.add(SizedBox(width: 12 * scale));
@@ -183,13 +188,25 @@ class _SettingsScreenState extends FirkaState<SettingsScreen> {
                     Text(
                       item.title,
                       style: appStyle.fonts.B_16R
-                          .apply(color: appStyle.colors.textPrimary)
+                          .apply(
+                            color: locked
+                                ? appStyle.colors.textSecondary
+                                : appStyle.colors.textPrimary,
+                          )
                           .copyWith(height: 1.1),
                     ),
                     Text(
                       item.subtitle!,
                       style: appStyle.fonts.B_14R
-                          .apply(color: appStyle.colors.textSecondary)
+                          .apply(
+                            color: locked
+              if (item.redirectTo == "seasonal") {
+                showInfoToast(context, widget.data.l10n.s_seasonal_only_toast);
+                return;
+              }
+                                ? appStyle.colors.textTertiary
+                                : appStyle.colors.textSecondary,
+                          )
                           .copyWith(height: 1.1),
                     ),
                   ],

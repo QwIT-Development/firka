@@ -479,6 +479,8 @@
   "surprise_grade_rank_1": "CATASTROPHE",
   "new_grades_card": "You have new grades",
   "s_notifications": "Notifications",
+  "s_seasonal_only": "Seasonal only",
+  "s_seasonal_only_toast": "This is only available seasonally, watch out for when it opens!",
   "s_sticker_map": "Sticker map",
   "s_qr_reader": "QR code reader",
   "s_feedback": "Feedback",
