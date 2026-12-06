@@ -146,7 +146,7 @@ class ThemePreviewHomeMain extends StatelessWidget {
             style: style,
           ),
           const SizedBox(height: 40),
-          LessonSlider(preview.homeLessons, 0, style: style),
+          LessonSlider(preview.homeLessons, const [], style: style),
           const SizedBox(height: 24),
           ...noticeBoardWidgets
               .groupList((e) => e.$2)

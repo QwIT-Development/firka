@@ -29,13 +29,13 @@ class StartingSoonWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     final style = this.style ?? appStyle;
     var diff = lessons.first.start.difference(now.min(lessons.first.start));
-    var hour = diff.inHours % 60;
+    var hour = diff.inHours;
     var min = diff.inMinutes % 60;
     var sec = diff.inSeconds % 60;
 
     var hourTxt = hour == 1 ? l10n.starting_hour : l10n.starting_hour_plural;
-    var minTxt = hour == 1 ? l10n.starting_min : l10n.starting_min_plural;
-    var secTxt = hour == 1 ? l10n.starting_sec : l10n.starting_sec_plural;
+    var minTxt = min == 1 ? l10n.starting_min : l10n.starting_min_plural;
+    var secTxt = sec == 1 ? l10n.starting_sec : l10n.starting_sec_plural;
 
     return FirkaCard.single(
       style: style,

@@ -173,18 +173,22 @@ class _HomeMainScreen extends FirkaState<HomeMainScreen> {
       (item1, item2) => item2.$2.difference(item1.$2).inMilliseconds,
     );
 
-    int testsTomorrow = testItems
-        .where(
-          (test) =>
-              test.lesson.loadAndGet() != null &&
-              test.lesson.loadAndGet()!.start.isAfter(
-                now.getMidnight().add(Duration(hours: 23, minutes: 59)),
-              ) &&
-              test.lesson.loadAndGet()!.start.isBefore(
-                now.getMidnight().add(Duration(days: 2)),
-              ),
-        )
-        .length;
+    final testsTomorrow =
+        testItems
+            .where(
+              (test) =>
+                  test.lesson.loadAndGet() != null &&
+                  test.lesson.loadAndGet()!.start.isAfter(
+                    now.getMidnight().add(Duration(hours: 23, minutes: 59)),
+                  ) &&
+                  test.lesson.loadAndGet()!.start.isBefore(
+                    now.getMidnight().add(Duration(days: 2)),
+                  ),
+            )
+            .toList()
+          ..sort(
+            (a, b) => a.lesson.value!.start.compareTo(b.lesson.value!.start),
+          );
 
     final bodyEmpty = todayLesson.isEmpty && noticeBoardWidgets.isEmpty;
     final showInnerSpinner =

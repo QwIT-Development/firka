@@ -172,6 +172,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get starting_soon => 'Deine erste Unterrichtstunde beginnt gleich!';
 
   @override
+  String get lesson_free_after => 'és szabad vagy';
+
+  @override
   String get starting_hour => 'Stunde';
 
   @override

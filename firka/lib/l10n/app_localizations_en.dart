@@ -172,6 +172,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get starting_soon => 'Your first lesson will start soon!';
 
   @override
+  String get lesson_free_after => 'and you\'re free';
+
+  @override
   String get starting_hour => 'hour';
 
   @override

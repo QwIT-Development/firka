@@ -82,6 +82,7 @@
     }
   },
   "starting_soon": "Your first lesson will start soon!",
+  "lesson_free_after": "and you're free",
   "starting_hour": "hour",
   "starting_hour_plural": "hours",
   "starting_min": "min",

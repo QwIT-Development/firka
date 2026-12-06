@@ -393,6 +393,12 @@ abstract class AppLocalizations {
   /// **'Hamarosan kezdődik az első órád!'**
   String get starting_soon;
 
+  /// No description provided for @lesson_free_after.
+  ///
+  /// In hu, this message translates to:
+  /// **'és szabad vagy'**
+  String get lesson_free_after;
+
   /// No description provided for @starting_hour.
   ///
   /// In hu, this message translates to:

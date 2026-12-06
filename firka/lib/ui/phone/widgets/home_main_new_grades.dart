@@ -8,7 +8,8 @@ import 'package:firka_common/ui/components/firka_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
-const _cardIcon = "assets/images/surprise_grades/play_card_star.svg";
+/// The playing card with a star, the new grades' own icon
+const newGradesCardIcon = "assets/images/surprise_grades/play_card_star.svg";
 
 class NewGradesWidget extends StatelessWidget {
   static const _designWidth = 336.0;
@@ -100,7 +101,7 @@ class NewGradesWidget extends StatelessWidget {
       ),
       alignment: Alignment.center,
       child: SvgPicture.asset(
-        _cardIcon,
+        newGradesCardIcon,
         width: 20 * s,
         height: 20 * s,
         color: style.colors.accent,

@@ -172,6 +172,9 @@ class AppLocalizationsPl extends AppLocalizations {
   String get starting_soon => 'Już wkrótce zaczyna się Twoja pierwsza lekcja!';
 
   @override
+  String get lesson_free_after => 'és szabad vagy';
+
+  @override
   String get starting_hour => 'godzina';
 
   @override
