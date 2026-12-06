@@ -159,6 +159,7 @@ class TimeTableDayWidget extends StatelessWidget {
           initData,
           lesson,
           style: this.style,
+          compact: Settings.ttCompact.value,
           active: timeNow().isBetween(
             i > 0 ? lessons[i - 1].end : lesson.start,
             lesson.end,
@@ -208,7 +209,8 @@ class TimeTableDayWidget extends StatelessWidget {
         onRefresh: onRefresh ?? () async {},
         child: ListView.separated(
           physics: const AlwaysScrollableScrollPhysics(),
-          separatorBuilder: (context, index) => SizedBox(height: 16),
+          separatorBuilder: (context, index) =>
+              SizedBox(height: Settings.ttCompact.value ? 10 : 16),
           itemBuilder: (context, index) {
             if (ttLessons.length == index) {
               return SizedBox(height: 55);

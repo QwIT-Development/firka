@@ -226,6 +226,12 @@ class AppLocalizationsPl extends AppLocalizations {
   String get unknown_teacher => 'Nieznany nauczyciel';
 
   @override
+  String get tt_settings_compact => 'Kompakt nézet';
+
+  @override
+  String get tt_lesson_cancelled => 'Elmaradt óra';
+
+  @override
   String get tt_no_classes_l1 => 'W tym dniu nie masz lekcji!';
 
   @override

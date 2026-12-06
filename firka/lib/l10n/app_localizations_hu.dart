@@ -226,6 +226,12 @@ class AppLocalizationsHu extends AppLocalizations {
   String get unknown_teacher => 'Ismeretlen tanár';
 
   @override
+  String get tt_settings_compact => 'Kompakt nézet';
+
+  @override
+  String get tt_lesson_cancelled => 'Elmaradt óra';
+
+  @override
   String get tt_no_classes_l1 => 'Ezen a napon nincsenek óráid!';
 
   @override

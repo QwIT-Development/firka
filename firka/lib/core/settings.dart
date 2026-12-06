@@ -111,6 +111,13 @@ List<SettingsUiNode> timetableToastTree(AppLocalizations l10n) => [
     SettingsRegistry.ttToastABTimetable,
     always,
   ),
+  SettingsUiBoolean(
+    FirkaIconType.majesticons,
+    Majesticon.viewRowsSolid,
+    l10n.tt_settings_compact,
+    SettingsRegistry.ttCompact,
+    always,
+  ),
 ];
 
 SettingsUiGroup buildSettingsTree(AppLocalizations l10n) {

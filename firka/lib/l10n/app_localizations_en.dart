@@ -226,6 +226,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get unknown_teacher => 'Unknown teacher';
 
   @override
+  String get tt_settings_compact => 'Compact view';
+
+  @override
+  String get tt_lesson_cancelled => 'Cancelled lesson';
+
+  @override
   String get tt_no_classes_l1 => 'You don\'t have any lessons on this day!';
 
   @override

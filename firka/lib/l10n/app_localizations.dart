@@ -501,6 +501,18 @@ abstract class AppLocalizations {
   /// **'Ismeretlen tanár'**
   String get unknown_teacher;
 
+  /// No description provided for @tt_settings_compact.
+  ///
+  /// In hu, this message translates to:
+  /// **'Kompakt nézet'**
+  String get tt_settings_compact;
+
+  /// No description provided for @tt_lesson_cancelled.
+  ///
+  /// In hu, this message translates to:
+  /// **'Elmaradt óra'**
+  String get tt_lesson_cancelled;
+
   /// No description provided for @tt_no_classes_l1.
   ///
   /// In hu, this message translates to:

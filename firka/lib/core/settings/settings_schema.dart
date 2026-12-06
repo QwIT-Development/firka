@@ -188,6 +188,10 @@ abstract class SettingsSchema {
   @BoolSetting(id: 1092, defaultValue: true)
   bool get syncAccountTheme;
 
+  /// One short row per lesson, so the whole day fits on the screen
+  @BoolSetting(id: 1093, defaultValue: false)
+  bool get ttCompact;
+
   @EnumSetting(
     id: 1045,
     defaultValue: NotifyWakeupInterval.hourly,

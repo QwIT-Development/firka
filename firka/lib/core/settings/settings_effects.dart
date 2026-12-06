@@ -70,6 +70,10 @@ void registerSettingsEffects(
     await pushThemeSelection(repo);
   }
 
+  repo.onChange(SettingsRegistry.ttCompact, (_) async {
+    initData.homeRefreshCubit.requestRefresh();
+  });
+
   repo.onChange(SettingsRegistry.leftHandedMode, (_) async {
     initData.homeRefreshCubit.requestRefresh();
   });
