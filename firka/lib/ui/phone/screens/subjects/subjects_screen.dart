@@ -25,11 +25,6 @@ class SubjectsScreen extends StatefulWidget {
 class _SubjectsScreenState extends FirkaState<SubjectsScreen> {
   @override
   Widget build(BuildContext context) {
-    final subjects =
-        widget.data.client?.cache.getSubjects().findAllSync() ??
-        <SubjectCacheModel>[];
-    subjects.sort((a, b) => a.displayName.compareTo(b.displayName));
-
     return Scaffold(
       backgroundColor: appStyle.colors.background,
       body: SafeArea(
@@ -41,17 +36,41 @@ class _SubjectsScreenState extends FirkaState<SubjectsScreen> {
               BackHeader(widget.data.l10n.subjects),
               const SizedBox(height: 20),
               Expanded(
-                child: ListView.separated(
+                child: SingleChildScrollView(
                   padding: const EdgeInsets.only(bottom: 24),
-                  itemCount: subjects.length,
-                  separatorBuilder: (_, _) => const SizedBox(height: 10),
-                  itemBuilder: (context, i) => _row(subjects[i]),
+                  child: SubjectList(widget.data),
                 ),
               ),
             ],
           ),
         ),
       ),
+    );
+  }
+}
+
+/// Every subject as a row that opens its customization, also shown in the
+/// "Tantárgyak" tab of the personalization page.
+class SubjectList extends StatefulWidget {
+  final AppInitialization data;
+
+  const SubjectList(this.data, {super.key});
+
+  @override
+  State<SubjectList> createState() => _SubjectListState();
+}
+
+class _SubjectListState extends State<SubjectList> {
+  @override
+  Widget build(BuildContext context) {
+    final subjects =
+        widget.data.client?.cache.getSubjects().findAllSync() ??
+        <SubjectCacheModel>[];
+    subjects.sort((a, b) => a.displayName.compareTo(b.displayName));
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 10,
+      children: [for (final subject in subjects) _row(subject)],
     );
   }
 
