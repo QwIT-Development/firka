@@ -31,6 +31,7 @@ import 'package:firka/ui/phone/screens/themes/user_theme.dart';
 import 'package:firka/routing/chart_interaction_scope.dart';
 import 'package:firka/routing/shell_with_nav_bar.dart';
 import 'package:firka/routing/swipable_navigator_container.dart';
+import 'package:firka/ui/theme/style.dart';
 import 'package:go_router/go_router.dart';
 
 GoRouter createAppRouter() {
@@ -152,6 +153,24 @@ GoRouter createAppRouter() {
         builder: (context, state) => DefaultAssetBundle(
           bundle: FirkaBundle(),
           child: MessagesScreen(initData, key: state.pageKey),
+        ),
+      ),
+      // A main page kept in "Több" opens over the whole screen
+      GoRoute(
+        path: '/more/:page',
+        builder: (context, state) => DefaultAssetBundle(
+          bundle: FirkaBundle(),
+          child: Scaffold(
+            backgroundColor: appStyle.colors.background,
+            body: SafeArea(
+              child: switch (state.pathParameters['page']) {
+                'grades' => HomeGradesScreen(initData, pushed: true),
+                'timetable' => HomeTimetableScreen(initData, pushed: true),
+                'absences' => HomeOmissionsScreen(initData, pushed: true),
+                _ => HomeMainScreen(initData, pushed: true),
+              },
+            ),
+          ),
         ),
       ),
       GoRoute(

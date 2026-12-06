@@ -1,6 +1,7 @@
 import 'package:firka_common/data/last_seen.dart';
 import 'package:firka_common/data/models/grade_cache_model.dart';
 import 'package:firka_common/data/models/lesson_cache_model.dart';
+import 'package:firka/ui/shared/back_header.dart';
 import 'package:firka/core/last_seen_helper.dart';
 import 'package:firka/core/settings/settings_repository.dart';
 import 'package:firka/core/settings/settings_schema.dart';
@@ -25,7 +26,10 @@ import '../../widgets/home_main_welcome.dart';
 class HomeMainScreen extends StatefulWidget {
   final AppInitialization data;
 
-  const HomeMainScreen(this.data, {super.key});
+  /// Opened from "Több" over the whole screen, with a back header
+  final bool pushed;
+
+  const HomeMainScreen(this.data, {this.pushed = false, super.key});
 
   @override
   State<HomeMainScreen> createState() => _HomeMainScreen();
@@ -207,6 +211,7 @@ class _HomeMainScreen extends FirkaState<HomeMainScreen> {
           clipBehavior: Clip.none,
           children: [
             SizedBox(height: 24),
+            if (widget.pushed) BackHeader(widget.data.l10n.home),
             _FadeInWhenLoaded(
               loaded: student != null,
               child: student != null

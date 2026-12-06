@@ -26,7 +26,10 @@ import 'package:firka_common/core/subject_overrides.dart';
 class HomeOmissionsScreen extends StatefulWidget {
   final AppInitialization data;
 
-  const HomeOmissionsScreen(this.data, {super.key});
+  /// Opened from "Több" over the whole screen, with a back header
+  final bool pushed;
+
+  const HomeOmissionsScreen(this.data, {this.pushed = false, super.key});
 
   @override
   State<StatefulWidget> createState() => _HomeOmissionsScreen();
@@ -105,11 +108,13 @@ class _HomeOmissionsScreen extends FirkaState<HomeOmissionsScreen> {
           // From "Több" the header leads back home, in the bar it is a tab
           ValueListenableBuilder(
             valueListenable: navLayout,
-            builder: (context, layout, _) => BackHeader(
-              widget.data.l10n.omissions,
-              back: !layout.bar.contains(NavItem.absences),
-              onTap: () => context.go('/home'),
-            ),
+            builder: (context, layout, _) => widget.pushed
+                ? BackHeader(widget.data.l10n.omissions)
+                : BackHeader(
+                    widget.data.l10n.omissions,
+                    back: !layout.bar.contains(NavItem.absences),
+                    onTap: () => context.go('/home'),
+                  ),
           ),
           SizedBox(height: 20),
           SingleChildScrollView(

@@ -4,6 +4,7 @@ import 'package:isar_community/isar.dart';
 import 'package:firka_common/ui/components/firka_card.dart';
 import 'package:firka_common/core/grade_helper.dart';
 import 'package:firka_common/core/subject_overrides.dart';
+import 'package:firka/ui/shared/back_header.dart';
 import 'package:firka/ui/phone/widgets/grade_chart.dart';
 import 'package:firka/ui/phone/widgets/grade_summary_bar.dart';
 import 'package:firka/ui/shared/grade_small_card.dart';
@@ -20,7 +21,10 @@ import 'package:firka/ui/theme/style.dart';
 class HomeGradesScreen extends StatefulWidget {
   final AppInitialization data;
 
-  const HomeGradesScreen(this.data, {super.key});
+  /// Opened from "Több" over the whole screen, with a back header
+  final bool pushed;
+
+  const HomeGradesScreen(this.data, {this.pushed = false, super.key});
 
   @override
   State<StatefulWidget> createState() => _HomeGradesScreen();
@@ -120,16 +124,19 @@ class _HomeGradesScreen extends FirkaState<HomeGradesScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              Text(
-                headingText(widget.data.l10n.subjects),
-                style: appStyle.fonts.H_H2.apply(
-                  color: appStyle.colors.textPrimary,
+          if (widget.pushed)
+            BackHeader(widget.data.l10n.subjects)
+          else
+            Row(
+              children: [
+                Text(
+                  headingText(widget.data.l10n.subjects),
+                  style: appStyle.fonts.H_H2.apply(
+                    color: appStyle.colors.textPrimary,
+                  ),
                 ),
-              ),
-            ],
-          ),
+              ],
+            ),
           SizedBox(height: 24),
           GradeChartWithInteraction(grades: allGrades),
           SizedBox(height: 10),

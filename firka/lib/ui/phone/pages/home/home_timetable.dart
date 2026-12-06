@@ -1,3 +1,4 @@
+import 'package:firka/ui/shared/back_header.dart';
 import 'package:firka/ui/phone/widgets/tt_header.dart';
 import 'package:firka/ui/phone/widgets/tt_add_sheet.dart';
 import 'package:firka/core/day_notes.dart';
@@ -31,7 +32,10 @@ import 'package:firka/ui/shared/firka_icon.dart';
 class HomeTimetableScreen extends StatefulWidget {
   final AppInitialization data;
 
-  const HomeTimetableScreen(this.data, {super.key});
+  /// Opened from "Több" over the whole screen, with a back header
+  final bool pushed;
+
+  const HomeTimetableScreen(this.data, {this.pushed = false, super.key});
 
   @override
   State<HomeTimetableScreen> createState() => _HomeTimetableScreen();
@@ -428,12 +432,15 @@ class _HomeTimetableScreen extends FirkaState<HomeTimetableScreen>
                   children: [
                     TtHeaderRow(
                       children: [
-                        Text(
-                          headingText(widget.data.l10n.timetable),
-                          style: appStyle.fonts.H_H2.apply(
-                            color: appStyle.colors.textPrimary,
+                        if (widget.pushed)
+                          BackHeader(widget.data.l10n.timetable)
+                        else
+                          Text(
+                            headingText(widget.data.l10n.timetable),
+                            style: appStyle.fonts.H_H2.apply(
+                              color: appStyle.colors.textPrimary,
+                            ),
                           ),
-                        ),
                         Row(
                           spacing: 8,
                           children: [

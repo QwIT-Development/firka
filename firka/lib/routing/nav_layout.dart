@@ -8,9 +8,8 @@ import 'package:flutter/foundation.dart';
 enum NavItem { home, grades, timetable, absences, messages, account, settings }
 
 extension NavItemBranch on NavItem {
-  /// The shell branch of the page. Messages, account and settings are only
-  /// opened as a tab from the bar, from "Több" they are pushed with a back
-  /// header.
+  /// The shell branch of the page while it is in the bar. From "Több"
+  /// every page is pushed over the whole screen with a back header.
   int get branch => switch (this) {
     NavItem.home => 0,
     NavItem.grades => 1,
@@ -20,8 +19,6 @@ extension NavItemBranch on NavItem {
     NavItem.account => 5,
     NavItem.settings => 6,
   };
-
-  bool get alwaysTab => branch < 4;
 }
 
 /// Which pages are in the bar and which in "Több", in order, and the "Több"

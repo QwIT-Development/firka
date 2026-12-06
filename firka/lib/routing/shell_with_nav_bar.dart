@@ -56,6 +56,18 @@ class _ShellWithNavBarState extends State<ShellWithNavBar> {
 
   StatefulNavigationShell get _shell => widget.navigationShell;
 
+  @override
+  void initState() {
+    super.initState();
+    // The app opens on home, which may have been moved to "Több"
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final bar = navLayout.value.bar;
+      if (mounted && !bar.any((i) => i.branch == _shell.currentIndex)) {
+        _shell.goBranch(bar.first.branch);
+      }
+    });
+  }
+
   void _setPanel(bool open) {
     setState(() {
       _panelOpen = open;
@@ -65,14 +77,16 @@ class _ShellWithNavBarState extends State<ShellWithNavBar> {
 
   void _open(NavItem item) {
     _setPanel(false);
-    if (item.alwaysTab || navLayout.value.bar.contains(item)) {
+    if (navLayout.value.bar.contains(item)) {
       if (_shell.currentIndex != item.branch) _shell.goBranch(item.branch);
       return;
     }
+    // From "Több" every page opens over the whole screen with a back header
     context.push(switch (item) {
       NavItem.messages => '/messages',
       NavItem.account => '/account',
-      _ => '/settings',
+      NavItem.settings => '/settings',
+      _ => '/more/${item.name}',
     });
   }
 
@@ -86,13 +100,13 @@ class _ShellWithNavBarState extends State<ShellWithNavBar> {
       final preview = _preview;
       if (preview == null) return;
       saveNavLayout(preview);
-      // A tab-only page taken out of the bar while open has no back header,
-      // so the user is taken home
+      // A page taken out of the bar is no longer a tab, so the user goes
+      // to the first one
       final current = NavItem.values.firstWhere(
         (i) => i.branch == _shell.currentIndex,
       );
-      if (!current.alwaysTab && !preview.bar.contains(current)) {
-        _shell.goBranch(NavItem.home.branch);
+      if (!preview.bar.contains(current)) {
+        _shell.goBranch(preview.bar.first.branch);
       }
     },
     onEnd: () => setState(() => _preview = null),
