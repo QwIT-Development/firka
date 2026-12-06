@@ -54,6 +54,13 @@
             <meta-data
                 android:name="io.flutter.embedding.android.NormalTheme"
                 android:resource="@style/NormalTheme" />
+            <!-- Only so `flutter run` can find a launch activity: it ignores
+                 <activity-alias>. Stripped from every variant in
+                 src/{debug,release}/AndroidManifest.xml. -->
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
         </activity>
 
         <!-- The launcher entry lives on an alias, never on MainActivity
