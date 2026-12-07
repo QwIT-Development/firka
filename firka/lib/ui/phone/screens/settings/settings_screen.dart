@@ -40,6 +40,7 @@ const _inAppRedirects = {
   "calendar_sync",
   "grade_backup",
   "grade_import",
+  "welcome_message",
 };
 
 class SettingsScreen extends StatefulWidget {
@@ -253,6 +254,9 @@ class _SettingsScreenState extends FirkaState<SettingsScreen> {
                 return;
               } else if (item.redirectTo == "grade_backup") {
                 context.push('/grade_backup');
+                return;
+              } else if (item.redirectTo == "welcome_message") {
+                context.push('/welcome_message');
                 return;
               } else if (item.redirectTo == "grade_import") {
                 importGrades(context, widget.data);

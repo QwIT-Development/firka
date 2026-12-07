@@ -14,6 +14,7 @@ import 'package:firka/ui/phone/pages/home/home_timetable.dart';
 import 'package:firka/ui/phone/pages/home/home_timetable_mo.dart';
 import 'package:firka/ui/phone/screens/calendar_sync/calendar_sync_screen.dart';
 import 'package:firka/ui/phone/screens/grade_backup/grade_backup_screen.dart';
+import 'package:firka/ui/phone/screens/welcome_message/welcome_message_screen.dart';
 import 'package:firka/ui/phone/screens/debug/debug_screen.dart';
 import 'package:firka/ui/phone/screens/home/beta_screen.dart';
 import 'package:firka/ui/phone/pages/error/error_page.dart';
@@ -110,6 +111,13 @@ GoRouter createAppRouter() {
         builder: (context, state) => DefaultAssetBundle(
           bundle: FirkaBundle(),
           child: GradeBackupScreen(initData, key: state.pageKey),
+        ),
+      ),
+      GoRoute(
+        path: '/welcome_message',
+        builder: (context, state) => DefaultAssetBundle(
+          bundle: FirkaBundle(),
+          child: WelcomeMessageScreen(initData, key: state.pageKey),
         ),
       ),
       GoRoute(

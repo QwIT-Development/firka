@@ -251,6 +251,11 @@ abstract class SettingsSchema {
   @BoolSetting(id: 1105, defaultValue: true)
   bool get gradeBackupAll;
 
+  /// The home greeting, with {name} for the student's name. Empty keeps the
+  /// time-of-day greeting
+  @StringSetting(id: 1106, defaultValue: "")
+  String get welcomeTitle;
+
   @EnumSetting(
     id: 1045,
     defaultValue: NotifyWakeupInterval.hourly,

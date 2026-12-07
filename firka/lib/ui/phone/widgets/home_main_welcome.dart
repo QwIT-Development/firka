@@ -114,8 +114,11 @@ class _WelcomeWidgetState extends State<WelcomeWidget> {
     if (nickname.isNotEmpty) name = nickname;
 
     final birthDate = DateFormat("MM-dd").format(widget.student.birthday);
+    final custom = Settings.welcomeTitle.value.trim();
     if (birthDate == DateFormat("MM-dd").format(widget.now)) {
       return widget.l10n.happy_birthday(name);
+    } else if (custom.isNotEmpty) {
+      return custom.replaceAll('{name}', name);
     } else if (widget.lessons.length > 1 &&
         widget.now.isBefore(widget.lessons.first.start)) {
       return getRawTitle(name, dayCycle);
