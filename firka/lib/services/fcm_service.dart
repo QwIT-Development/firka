@@ -1,6 +1,9 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
+import 'dart:math';
 
+import 'package:crypto/crypto.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:logging/logging.dart';
@@ -220,6 +223,22 @@ class FcmService {
     await _subscribeToWakeupTopic();
   }
 
+  /// What the backend gets in place of the KRÉTA id. A plain hash of the id
+  /// could be reversed by trying every id; keyed with a secret that never
+  /// leaves the phone, the server can neither reverse it nor test guesses.
+  static Future<String> _accountId(String studentId) async {
+    var key = Settings.notificationIdKey.value;
+    if (key.isEmpty) {
+      final random = Random.secure();
+      key = base64Url.encode(List.generate(32, (_) => random.nextInt(256)));
+      await Settings.notificationIdKey.set(key);
+    }
+    return Hmac(
+      sha256,
+      utf8.encode(key),
+    ).convert(utf8.encode(studentId)).toString();
+  }
+
   static Future<void> _register({required String studentId}) async {
     try {
       final token = _cachedToken ??= await FirebaseMessaging.instance
@@ -231,7 +250,7 @@ class FcmService {
 
       await _backendClient.registerToken(
         fcmToken: token,
-        studentId: studentId,
+        accountId: await _accountId(studentId),
         notifyAll: Settings.notifyAll.value,
         notifyGrades: Settings.notifyGrades.value,
         notifyHomeworkTests: Settings.notifyHomeworkTests.value,

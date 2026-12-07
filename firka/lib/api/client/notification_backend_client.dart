@@ -32,10 +32,11 @@ class NotificationBackendClient {
   }
 
   /// Register (or refresh) an FCM token for a student, with the current
-  /// notification category preferences.
+  /// notification category preferences. [accountId] is an opaque keyed hash,
+  /// never the KRÉTA id itself.
   Future<bool> registerToken({
     required String fcmToken,
-    required String studentId,
+    required String accountId,
     required bool notifyAll,
     required bool notifyGrades,
     required bool notifyHomeworkTests,
@@ -49,7 +50,8 @@ class NotificationBackendClient {
         '/notifications/fcm-token',
         data: {
           'fcmToken': fcmToken,
-          'studentId': studentId,
+          // the field name is kept so the backend contract stays the same
+          'studentId': accountId,
           'notifyAll': notifyAll,
           'notifyGrades': notifyGrades,
           'notifyHomeworkTests': notifyHomeworkTests,

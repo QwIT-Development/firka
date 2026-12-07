@@ -263,6 +263,11 @@ abstract class SettingsSchema {
   )
   NotifyWakeupInterval get notifyWakeupInterval;
 
+  /// random secret that never leaves the phone; the notification backend
+  /// gets an HMAC of the KRÉTA id with it instead of the id itself
+  @StringSetting(id: 1107, defaultValue: "")
+  String get notificationIdKey;
+
   @BoolSetting(id: 1046, defaultValue: false)
   bool get fcmDebugNotifyOnMessage;
 
