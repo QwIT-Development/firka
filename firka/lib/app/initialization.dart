@@ -8,6 +8,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/painting.dart' show HSLColor;
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart' show WidgetsBinding;
 import 'package:firka/app/app_state.dart';
 import 'package:firka/api/client/kreta_client.dart';
 import 'package:firka_common/data/models/token_model.dart';
@@ -294,11 +295,9 @@ void _applyCustomColors(
 
 DateTime? _lastInitDataAt;
 String? _lastInitDataUsername;
+Future<void> _notificationsReady = Future.value();
 
 Future<void> _initData(AppInitialization init) async {
-  await init.settings.loadAll();
-  loadSubjectOverrides(Settings.subjectOverrides.value);
-
   // An update ships ".Default" enabled, which would leave anyone already on a
   // custom icon with two launcher entries. Needs the settings, so it cannot
   // run with the rest of the platform setup in initializeApp().
@@ -372,10 +371,14 @@ Future<void> _initData(AppInitialization init) async {
     return;
   }
 
+  // the first frame only needs the cache, and on a slow phone everything
+  // started before it is shown takes cpu away from drawing it
+  final firstFrame = WidgetsBinding.instance.waitUntilFirstFrameRasterized;
+
   // the owner of a shared theme keeps editing it, so catch up on app open
-  unawaited(refreshSharedThemes(init.settings));
+  unawaited(firstFrame.then((_) => refreshSharedThemes(init.settings)));
   // Another device of the account may have switched theme meanwhile
-  unawaited(syncThemeFromServer(init.settings));
+  unawaited(firstFrame.then((_) => syncThemeFromServer(init.settings)));
 
   // _initData reruns on ordinary resumes too (Android can recreate the
   // Activity/engine without a real config change), and used to always
@@ -398,21 +401,29 @@ Future<void> _initData(AppInitialization init) async {
 
   logger.fine("Initializing kréta client as: ${token.username}");
   init.client = KretaClient(token);
+  final client = init.client!;
 
-  // A resumed session (app reopened with an already-logged-in account)
-  // never goes through login_finish.dart's onUserLogin call, so without
-  // this the FCM token would only ever get (re-)registered for a user who
-  // explicitly logs out and back in. Safe to call on every startup:
-  // onUserLogin() itself no-ops if notifyAll is off or permission is denied.
-  unawaited(NotificationDeliveryService.onUserLogin(client: init.client!));
-
-  // Immediately refresh widget state from cached Isar lessons so widget is up to date
-  unawaited(WidgetCacheHelper.updateWidgetCacheFromIsar());
-  unawaited(ProgressNotificationService.checkAndStartOnMorning());
-
-  // Don't block first paint on the network: render whatever is already
-  // cached, then stream in student/timetable/grades/etc. as they arrive.
   unawaited(() async {
+    await firstFrame;
+
+    // A resumed session (app reopened with an already-logged-in account)
+    // never goes through login_finish.dart's onUserLogin call, so without
+    // this the FCM token would only ever get (re-)registered for a user who
+    // explicitly logs out and back in. Safe to call on every startup:
+    // onUserLogin() itself no-ops if notifyAll is off or permission is denied.
+    // it also no-ops before fcm is initialised, hence the wait
+    unawaited(
+      _notificationsReady.then(
+        (_) => NotificationDeliveryService.onUserLogin(client: client),
+      ),
+    );
+
+    // Immediately refresh widget state from cached Isar lessons so widget is up to date
+    unawaited(WidgetCacheHelper.updateWidgetCacheFromIsar());
+    unawaited(ProgressNotificationService.checkAndStartOnMorning());
+
+    // Don't block first paint on the network: render whatever is already
+    // cached, then stream in student/timetable/grades/etc. as they arrive.
     try {
       await init.client!.init();
     } catch (e) {
@@ -441,6 +452,8 @@ Future<void> _initData(AppInitialization init) async {
 
 Future<void> initializeApp() async {
   if (initDone) {
+    await initData.settings.loadAll();
+    loadSubjectOverrides(Settings.subjectOverrides.value);
     await _initData(initData);
     return;
   }
@@ -487,19 +500,29 @@ Future<void> initializeApp() async {
   loadSubjectOverrides(Settings.subjectOverrides.value);
   registerSettingsEffects(initData.settings, initData);
 
-  try {
-    await NotificationDeliveryService.initialize().timeout(
-      const Duration(seconds: 8),
-    );
-  } on TimeoutException catch (e, st) {
-    logger.warning('NotificationDeliveryService init timed out: $e', e, st);
-  } catch (e, st) {
-    logger.severe(
-      'Failed to initialize NotificationDeliveryService: $e',
-      e,
-      st,
-    );
-  }
+  // nothing on the first frame needs notifications, and starting them here
+  // held the splash: the alarm service boots a second flutter engine, and
+  // the permission prompt waited for an answer
+  _notificationsReady = WidgetsBinding.instance.waitUntilFirstFrameRasterized
+      .then((_) async {
+        try {
+          await NotificationDeliveryService.initialize().timeout(
+            const Duration(seconds: 8),
+          );
+        } on TimeoutException catch (e, st) {
+          logger.warning(
+            'NotificationDeliveryService init timed out: $e',
+            e,
+            st,
+          );
+        } catch (e, st) {
+          logger.severe(
+            'Failed to initialize NotificationDeliveryService: $e',
+            e,
+            st,
+          );
+        }
+      });
 
   await _initData(initData);
 
@@ -601,11 +624,10 @@ Future<void> setupLogging() async {
 
   unawaited(deleteOldLogFiles());
 
-  try {
-    logger.finest('loading dirty words');
-    await loadDirtyWords();
-    logger.finest('loaded dirty words');
-  } catch (e, st) {
-    logger.severe('Failed to load dirty words: $e', e, st);
-  }
+  // only the error page uses these, so they do not hold up the splash
+  unawaited(
+    loadDirtyWords().catchError((Object e, StackTrace st) {
+      logger.severe('Failed to load dirty words: $e', e, st);
+    }),
+  );
 }

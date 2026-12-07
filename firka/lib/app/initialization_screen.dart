@@ -174,6 +174,8 @@ class _InitializationScreenState extends State<InitializationScreen>
               });
               if (isWearOsSupportEnabled()) {
                 unawaited(() async {
+                  // a full sync started here competes with the first frame
+                  await WidgetsBinding.instance.waitUntilFirstFrameRasterized;
                   try {
                     await WatchSyncHelper.startWearSyncServiceWithFreshCache(
                       initData.client!,

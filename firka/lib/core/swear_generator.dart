@@ -29,6 +29,9 @@ String generateSwearSentence({
   if (words < 1) {
     throw ArgumentError('Words must be at least 1');
   }
+  // the word list loads in the background and an early error page can
+  // get here first
+  if (_nouns.isEmpty || _adjectives.isEmpty) return '';
 
   final random = Random();
 
