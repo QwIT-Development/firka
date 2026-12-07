@@ -120,6 +120,19 @@ List<SettingsUiNode> timetableToastTree(AppLocalizations l10n) => [
   ),
 ];
 
+List<SettingsUiNode> gradesSheetTree(AppLocalizations l10n) => [
+  SettingsUiMediumHeader(l10n.s_settings, always),
+  SettingsUiPadding(16, always),
+  SettingsUiSubGroup(
+    FirkaIconType.majesticons,
+    Majesticon.arrowDownCircleSolid,
+    l10n.gb_import,
+    const [],
+    always,
+    "grade_import",
+  ),
+];
+
 SettingsUiGroup buildSettingsTree(AppLocalizations l10n) {
   final childProtection = SettingsUiBoolean(
     FirkaIconType.majesticons,
@@ -428,8 +441,7 @@ SettingsUiGroup buildSettingsTree(AppLocalizations l10n) {
           l10n.s_save_grades,
           const [],
           always,
-          null,
-          l10n.s_todo,
+          "grade_backup",
         ),
         SettingsUiHeaderSmall(l10n.s_welcome_msg, always),
         SettingsUiSubGroup(

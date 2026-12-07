@@ -17,6 +17,11 @@ import 'package:firka/app/app_state.dart';
 import 'package:firka/core/last_seen_helper.dart';
 import 'package:firka/core/bloc/home_refresh_cubit.dart';
 import 'package:firka/ui/theme/style.dart';
+import 'package:firka/core/settings.dart';
+import 'package:firka/ui/components/firka_icon_button.dart';
+import 'package:firka/ui/phone/screens/settings/settings_screen.dart';
+import 'package:firka/ui/shared/firka_icon.dart';
+import 'package:majesticons_flutter/majesticons_flutter.dart';
 
 class HomeGradesScreen extends StatefulWidget {
   final AppInitialization data;
@@ -124,19 +129,34 @@ class _HomeGradesScreen extends FirkaState<HomeGradesScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          if (widget.pushed)
-            BackHeader(widget.data.l10n.subjects)
-          else
-            Row(
-              children: [
-                Text(
-                  headingText(widget.data.l10n.subjects),
-                  style: appStyle.fonts.H_H2.apply(
-                    color: appStyle.colors.textPrimary,
-                  ),
+          Row(
+            children: [
+              Expanded(
+                child: widget.pushed
+                    ? BackHeader(widget.data.l10n.subjects)
+                    : Text(
+                        headingText(widget.data.l10n.subjects),
+                        style: appStyle.fonts.H_H2.apply(
+                          color: appStyle.colors.textPrimary,
+                        ),
+                      ),
+              ),
+              FirkaIconButton(
+                onTap: () => showSettingsSheet(
+                  context,
+                  MediaQuery.of(context).size.height * 0.4,
+                  widget.data,
+                  gradesSheetTree(widget.data.l10n),
                 ),
-              ],
-            ),
+                child: FirkaIconWidget(
+                  FirkaIconType.majesticons,
+                  Majesticon.settingsCogSolid,
+                  size: 20.0,
+                  color: appStyle.colors.accent,
+                ),
+              ),
+            ],
+          ),
           SizedBox(height: 24),
           GradeChartWithInteraction(grades: allGrades),
           SizedBox(height: 10),

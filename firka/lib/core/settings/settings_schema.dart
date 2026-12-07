@@ -31,6 +31,8 @@ enum CalendarSyncLocation { location, description }
 
 enum CalendarSyncCancelled { delete, freePeriod }
 
+enum GradeBackupInterval { monthly, semester, yearEnd }
+
 abstract class SettingsSchema {
   @DoubleSetting(id: 1001, defaultValue: 0, min: 0, max: 120)
   double get bellDelay;
@@ -230,6 +232,24 @@ abstract class SettingsSchema {
 
   @BoolSetting(id: 1101, defaultValue: true)
   bool get calendarSyncRenames;
+
+  /// Keeps the grades on the phone on a schedule, so they outlive Kréta
+  @BoolSetting(id: 1102, defaultValue: true)
+  bool get gradeBackupAuto;
+
+  @EnumSetting(
+    id: 1103,
+    defaultValue: GradeBackupInterval.semester,
+    values: GradeBackupInterval.values,
+  )
+  GradeBackupInterval get gradeBackupInterval;
+
+  @BoolSetting(id: 1104, defaultValue: true)
+  bool get gradeBackupHalfYear;
+
+  /// Mid-year grades too, not only the semester and year-end ones
+  @BoolSetting(id: 1105, defaultValue: true)
+  bool get gradeBackupAll;
 
   @EnumSetting(
     id: 1045,

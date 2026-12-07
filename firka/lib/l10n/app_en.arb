@@ -526,6 +526,30 @@
   "cs_renames": "Renamed teachers/subjects",
   "cs_error": "Couldn't reach your calendar",
   "s_save_grades": "Save grades",
+  "gb_desc": "We save your grades at the end of the year, so they don't get lost when they disappear from Kréta.",
+  "gb_export": "Export grades",
+  "gb_import": "Import grades",
+  "gb_location": "Save location",
+  "gb_location_device": "On this phone",
+  "gb_auto": "Automatic saving",
+  "gb_monthly": "Monthly",
+  "gb_semester": "Every semester",
+  "gb_year_end": "Year end",
+  "gb_options": "Save settings",
+  "gb_year_end_grades": "Save year-end grades",
+  "gb_half_year_grades": "Save semester grades",
+  "gb_all_grades": "Save all grades",
+  "gb_exported": "Grades exported",
+  "gb_imported": "{count} grade(s) imported",
+  "@gb_imported": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "gb_export_error": "Couldn't export the grades",
+  "gb_import_error": "This isn't a Firka grade file",
   "s_welcome_msg": "Welcome message",
   "s_extras_desc": "Surprise grades, calendar sync",
   "s_notifications_desc": "Grades, timetable changes, absences",

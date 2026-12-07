@@ -526,6 +526,30 @@
   "cs_renames": "Átnevezett tanárok/tantárgyak",
   "cs_error": "Nem sikerült elérni a naptáradat",
   "s_save_grades": "Jegyek mentése",
+  "gb_desc": "Elmentjük év végén a jegyeidet, hogy ne vesszenek el, amikor a krétából eltűnnek.",
+  "gb_export": "Jegyek exportálása",
+  "gb_import": "Jegyek importálása",
+  "gb_location": "Mentés helye",
+  "gb_location_device": "Ezen a telefonon",
+  "gb_auto": "Automatikus mentés",
+  "gb_monthly": "Havonta",
+  "gb_semester": "Félévente",
+  "gb_year_end": "Év végén",
+  "gb_options": "Mentés beállításai",
+  "gb_year_end_grades": "Év végi jegyek mentése",
+  "gb_half_year_grades": "Félévi jegyek mentése",
+  "gb_all_grades": "Minden jegy mentése",
+  "gb_exported": "Jegyek exportálva",
+  "gb_imported": "{count} jegy importálva",
+  "@gb_imported": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "gb_export_error": "Nem sikerült exportálni a jegyeket",
+  "gb_import_error": "Ez nem egy Firka jegyfájl",
   "s_welcome_msg": "Üdvözlő üzenet",
   "s_extras_desc": "Meglepetés jegyek, naptár szinkronizálás",
   "s_notifications_desc": "Jegyek, órarend változások, hiányok",

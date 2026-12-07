@@ -26,6 +26,7 @@ import 'package:firka_common/data/models/token_model.dart';
 import 'package:firka/core/debug_helper.dart';
 import 'package:firka_common/data/isar_writes.dart';
 import 'package:firka_common/data/util.dart';
+import 'package:firka/services/grade_backup_service.dart';
 import '../token_grant.dart';
 
 import 'package:flutter/foundation.dart';
@@ -475,19 +476,25 @@ class KretaClient {
     return (resp.data, resp.statusCode!);
   }
 
+  /// [extend] gets the raw items before they become caches and may add to
+  /// them
   Future<List<C>>
   _renewCache<C extends GenericCacheModel<I>, I extends Identifiable>(
     String url,
     C Function() makeCache,
-    I Function(Map<String, dynamic>) makeDto, [
+    I Function(Map<String, dynamic>) makeDto, {
     int counter = 0,
-  ]) async {
+    Future<List<Object?>> Function(List<Object?> data)? extend,
+  }) async {
     try {
       var (resp, statusCode) = await _authJson("GET", url);
 
       var data = resp;
       if (data is Map<String, dynamic>) {
         data = [data];
+      }
+      if (extend != null && data is List) {
+        data = await extend(data);
       }
       // apply() creates missing subject rows in a sync transaction, so the
       // whole loop queues as one unit — it has no await points of its own.
@@ -545,7 +552,13 @@ class KretaClient {
         logger.finest("Waiting: $backoffDelay");
         await Future.delayed(Duration(milliseconds: backoffDelay));
 
-        return await _renewCache(url, makeCache, makeDto, counter + 1);
+        return await _renewCache(
+          url,
+          makeCache,
+          makeDto,
+          counter: counter + 1,
+          extend: extend,
+        );
       }
 
       logger.finest("request failed: $ex, no cache for: $url");
@@ -668,6 +681,7 @@ class KretaClient {
       KretaEndpoints.getGrades(cache.token.iss),
       GradeCacheModel.new,
       (json) => Grade.fromJson(json),
+      extend: (data) => GradeBackupService.withSaved(cache, data),
     ).then((caches) => _save(caches, cache.getGrades()));
   }
 

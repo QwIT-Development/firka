@@ -23,6 +23,7 @@ import 'package:majesticons_flutter/majesticons_flutter.dart';
 import 'package:url_launcher/url_launcher_string.dart';
 import 'package:firka/core/firka_bundle.dart';
 import 'package:firka/core/state/firka_state.dart';
+import 'package:firka/ui/phone/screens/grade_backup/grade_backup_screen.dart';
 
 import 'settings_account_picker.dart';
 import 'settings_app_icon_picker.dart';
@@ -32,6 +33,14 @@ import 'settings_metrics.dart';
 import 'settings_license_page.dart';
 import 'settings_logs.dart';
 import 'settings_personalization_view.dart';
+
+/// Redirects that stay in the app, so their row has no "opens a link" arrow
+const _inAppRedirects = {
+  "feedback",
+  "calendar_sync",
+  "grade_backup",
+  "grade_import",
+};
 
 class SettingsScreen extends StatefulWidget {
   final AppInitialization data;
@@ -242,14 +251,19 @@ class _SettingsScreenState extends FirkaState<SettingsScreen> {
               } else if (item.redirectTo == "calendar_sync") {
                 context.push('/calendar_sync');
                 return;
+              } else if (item.redirectTo == "grade_backup") {
+                context.push('/grade_backup');
+                return;
+              } else if (item.redirectTo == "grade_import") {
+                importGrades(context, widget.data);
+                return;
               } else {
                 context.push('/settings', extra: item.children);
               }
             },
             child:
                 item.redirectTo != null &&
-                    item.redirectTo != "feedback" &&
-                    item.redirectTo != "calendar_sync"
+                    !_inAppRedirects.contains(item.redirectTo)
                 ? FirkaCard(
                     height: settingsItemHeight * scale,
                     rounding: settingsItemRounding * scale,
