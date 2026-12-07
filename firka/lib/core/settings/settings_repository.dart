@@ -95,8 +95,11 @@ class SettingsRepository {
   }
 
   Future<void> loadAll() async {
-    for (final setting in SettingsRegistry.all) {
-      final row = await box.get(setting.id);
+    const all = SettingsRegistry.all;
+    final rows = await box.getAll([for (final setting in all) setting.id]);
+    for (var i = 0; i < all.length; i++) {
+      final setting = all[i];
+      final row = rows[i];
       _values[setting.id] = switch (setting) {
         BoolSetting() => row?.valueBool ?? setting.defaultValue,
         DoubleSetting() => row?.valueDouble ?? setting.defaultValue,
