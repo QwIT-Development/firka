@@ -28,6 +28,7 @@ firka/debug-info/
 *.iml
 *.ipr
 *.iws
+.omp/
 
 # Miscellaneous
 **.class
@@ -109,3 +110,7 @@ tool_logs/d8dx_fix/*.log
 tool_logs/pub_fix/*.log
 secrets/upload_certificate.pem
 secrets (2)/upload_certificate.pem
+
+# generated
+**/*.gen.dart
+firka/lib/l10n/app_localizations*.dart
