@@ -143,7 +143,11 @@ GoRouter createAppRouter() {
         path: '/themes',
         builder: (context, state) => DefaultAssetBundle(
           bundle: FirkaBundle(),
-          child: ThemesScreen(initData, key: state.pageKey),
+          child: ThemesScreen(
+            initData,
+            importLink: state.extra is String ? state.extra as String : null,
+            key: state.pageKey,
+          ),
         ),
       ),
       GoRoute(
@@ -259,7 +263,27 @@ GoRouter createAppRouter() {
                     child: HomeMainScreen(initData),
                   ),
                 ),
-                routes: [subjectRoute],
+                routes: [
+                  subjectRoute,
+                  // Under /home so going back from a shared theme link lands
+                  // on the home page
+                  GoRoute(
+                    path: 'import_theme',
+                    parentNavigatorKey: navigatorKey,
+                    builder: (context, state) => DefaultAssetBundle(
+                      bundle: FirkaBundle(),
+                      child: ThemesScreen(
+                        initData,
+                        importLink: Uri.https(
+                          'firka.app',
+                          '/',
+                          state.uri.queryParameters,
+                        ).toString(),
+                        key: state.pageKey,
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ],
           ),
@@ -380,9 +404,15 @@ String get _initialLocation {
   return '/home';
 }
 
+/// Share link opened before the user could see it (init, login, beta)
+Map<String, String>? _pendingThemeLink;
+
 String? _redirect(BuildContext context, GoRouterState state) {
-  if (!initDone) return null;
   final location = state.matchedLocation;
+  if (location == '/' && state.uri.queryParameters.containsKey('d')) {
+    _pendingThemeLink = state.uri.queryParameters;
+  }
+  if (!initDone) return null;
   // people who can not log in need it the most
   if (location == '/feedback') return null;
   final hasTokens = initData.client != null;
@@ -403,6 +433,12 @@ String? _redirect(BuildContext context, GoRouterState state) {
 
   if (hasTokens && location == '/login') {
     return '/home';
+  }
+
+  final pending = _pendingThemeLink;
+  if (pending != null && (location == '/' || location == '/home')) {
+    _pendingThemeLink = null;
+    return Uri(path: '/home/import_theme', queryParameters: pending).toString();
   }
 
   if (location == '/' || location.isEmpty) {

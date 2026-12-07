@@ -26,7 +26,11 @@ import "package:firka_common/ui/components/firka_card.dart";
 class ThemesScreen extends StatefulWidget {
   final AppInitialization data;
 
-  const ThemesScreen(this.data, {super.key});
+  /// Opens the import sheet on start, with this share link already read in
+  /// when it is not empty
+  final String? importLink;
+
+  const ThemesScreen(this.data, {this.importLink, super.key});
 
   @override
   State<ThemesScreen> createState() => _ThemesScreenState();
@@ -50,6 +54,12 @@ class _ThemesScreenState extends State<ThemesScreen> {
     _storedThemes = [];
     _selectedId = normalizeSelectedThemeId(Settings.selectedThemeId.value);
     _loadThemes();
+    final importLink = widget.importLink;
+    if (importLink != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _importTheme(importLink);
+      });
+    }
   }
 
   Future<void> _loadThemes() async {
@@ -161,10 +171,11 @@ class _ThemesScreenState extends State<ThemesScreen> {
     await _openTheme(theme);
   }
 
-  Future<void> _importTheme() async {
+  Future<void> _importTheme([String link = '']) async {
     await showThemeImportSheet(
       context,
       data: widget.data,
+      link: link,
       onImport: (theme) async {
         await _persistTheme(theme);
         if (!mounted) return;

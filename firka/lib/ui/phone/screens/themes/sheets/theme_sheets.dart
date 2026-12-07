@@ -97,6 +97,7 @@ Future<void> showThemeImportSheet(
   BuildContext context, {
   required AppInitialization data,
   required Future<void> Function(UserTheme theme) onImport,
+  String link = '',
 }) {
   return showModalBottomSheet<void>(
     context: context,
@@ -110,7 +111,11 @@ Future<void> showThemeImportSheet(
         padding: EdgeInsets.only(
           bottom: MediaQuery.viewInsetsOf(context).bottom,
         ),
-        child: _ThemeImportSheet(l10n: data.l10n, onImport: onImport),
+        child: _ThemeImportSheet(
+          l10n: data.l10n,
+          onImport: onImport,
+          link: link,
+        ),
       );
     },
   );
@@ -218,8 +223,13 @@ enum _ImportMode { camera, image, text }
 class _ThemeImportSheet extends StatefulWidget {
   final AppLocalizations l10n;
   final Future<void> Function(UserTheme theme) onImport;
+  final String link;
 
-  const _ThemeImportSheet({required this.l10n, required this.onImport});
+  const _ThemeImportSheet({
+    required this.l10n,
+    required this.onImport,
+    required this.link,
+  });
 
   @override
   State<_ThemeImportSheet> createState() => _ThemeImportSheetState();
@@ -239,6 +249,11 @@ class _ThemeImportSheetState extends State<_ThemeImportSheet> {
   void initState() {
     super.initState();
     _controller.addListener(_onTextChanged);
+    if (widget.link.isNotEmpty) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _processImportString(widget.link);
+      });
+    }
   }
 
   @override

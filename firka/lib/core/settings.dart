@@ -473,8 +473,7 @@ SettingsUiGroup buildSettingsTree(AppLocalizations l10n) {
       l10n.s_qr_reader,
       const [],
       always,
-      "seasonal",
-      l10n.s_seasonal_only,
+      "qr_reader",
     ),
     SettingsUiSubGroup(
       FirkaIconType.majesticonsLocal,
