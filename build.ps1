@@ -1,6 +1,8 @@
 $ErrorActionPreference = 'Stop'
 
 $ROOT = $PSScriptRoot
+# Use the pinned SDK in .flutter, also for the dart processes codegen starts.
+$env:PATH = "$(Join-Path $ROOT '.flutter' 'bin')$([IO.Path]::PathSeparator)$env:PATH"
 $SHA = (git -C $ROOT rev-parse --short HEAD)
 $COMMIT_COUNT = [int](git -C $ROOT rev-list --count HEAD)
 
@@ -34,7 +36,7 @@ function Build-App {
   try {
     flutter pub get
     dart run scripts/codegen.dart
-    flutter build appbundle --build-name="$buildName" --build-number="$versionCode" --verbose
+    flutter build appbundle --build-name="$buildName" --build-number="$versionCode" --obfuscate --split-debug-info=debug-info --verbose
   } finally {
     Pop-Location
   }

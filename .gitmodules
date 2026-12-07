@@ -1,0 +1,4 @@
+[submodule ".flutter"]
+	path = .flutter
+	url = https://git.firka.app/firka/flutter
+	branch = firka

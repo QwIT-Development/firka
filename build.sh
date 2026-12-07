@@ -2,6 +2,8 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")" && pwd)"
+# Use the pinned SDK in .flutter, also for the dart processes codegen starts.
+export PATH="$ROOT/.flutter/bin:$PATH"
 SHA=$(git -C "$ROOT" rev-parse --short HEAD)
 COMMIT_COUNT=$(git -C "$ROOT" rev-list --count HEAD)
 
@@ -27,7 +29,8 @@ build_app() {
   flutter pub get
   dart run scripts/codegen.dart
 
-  flutter build appbundle --build-name="$BUILD_NAME" --build-number="$VERSION_CODE" --verbose
+  flutter build appbundle --build-name="$BUILD_NAME" --build-number="$VERSION_CODE" \
+    --obfuscate --split-debug-info=debug-info --verbose
 }
 
 case "${1:-all}" in

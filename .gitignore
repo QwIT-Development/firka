@@ -1,5 +1,6 @@
 # /firka
 firka/debug-info/
+firka_wear/debug-info/
 
 # /firka/android
 **/.gradle/
