@@ -6,6 +6,9 @@ import android.content.ComponentName
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.drawable.AdaptiveIconDrawable
 import android.os.Bundle
 import android.util.Log
 import androidx.glance.appwidget.updateAll
@@ -20,6 +23,8 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.io.ByteArrayOutputStream
 
 class MainActivity : FlutterActivity() {
 
@@ -257,6 +262,25 @@ class MainActivity : FlutterActivity() {
                         }
                     }
                 }
+                "app_icon_png" -> {
+                    val icon = call.argument<String>("icon")!!
+                    val size = call.argument<Int>("size")!!
+                    CoroutineScope(SupervisorJob() + Dispatchers.Default).launch {
+                        val png = try {
+                            renderAppIcon(icon, size)
+                        } catch (e: Exception) {
+                            Log.e("firka", "Could not draw app icon $icon", e)
+                            null
+                        }
+                        withContext(Dispatchers.Main) {
+                            if (png != null) {
+                                result.success(png)
+                            } else {
+                                result.error("app_icon_png", "No launcher icon for $icon", null)
+                            }
+                        }
+                    }
+                }
                 "isGmsAvailable" -> {
                     try {
                         val availability = GoogleApiAvailability.getInstance()
@@ -299,5 +323,35 @@ class MainActivity : FlutterActivity() {
             }
             appContext.sendBroadcast(refreshIntent)
         }
+    }
+
+    /** PNG of an app icon choice, drawn from its launcher icon in res/mipmap. */
+    private fun renderAppIcon(icon: String, size: Int): ByteArray {
+        // The _round variants are the ones the manifest references, so
+        // resource shrinking keeps them. Both are the same adaptive icon.
+        val id = if (icon == "original") {
+            R.mipmap.launcher_icon
+        } else {
+            resources.getIdentifier("ic_${icon}_round", "mipmap", packageName)
+        }
+        require(id != 0) { "No mipmap for $icon" }
+        val drawable = resources.getDrawable(id, null)
+        val bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(bitmap)
+        if (drawable is AdaptiveIconDrawable) {
+            // The layers are 108dp, of which the middle 72dp is the icon.
+            val bleed = size / 4
+            listOfNotNull(drawable.background, drawable.foreground).forEach {
+                it.setBounds(-bleed, -bleed, size + bleed, size + bleed)
+                it.draw(canvas)
+            }
+        } else {
+            drawable.setBounds(0, 0, size, size)
+            drawable.draw(canvas)
+        }
+        val out = ByteArrayOutputStream()
+        bitmap.compress(Bitmap.CompressFormat.PNG, 100, out)
+        bitmap.recycle()
+        return out.toByteArray()
     }
 }

@@ -9,6 +9,7 @@ plugins {
     id("org.jetbrains.kotlin.android")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
+    id("dev.flutter.flutter-brotli")
 }
 android {
     namespace = "app.firka.naplo"
@@ -26,7 +27,8 @@ android {
         applicationId = "app.firka.naplo"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
-        minSdk = flutter.minSdkVersion
+        // 26 so the adaptive launcher icons are the only ones, see res/mipmap-anydpi-v26.
+        minSdk = 26
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
         versionName = flutter.versionName
@@ -116,4 +118,19 @@ tasks.matching { it.name.startsWith("compile") || it.name.contains("minify", ign
 
 flutter {
     source = "../.."
+}
+
+flutterBrotli {
+    // libisar.so is left out: it has no DT_SONAME, so the app could not find
+    // an unpacked copy of it.
+    pluginLibs.addAll(
+        "libbarhopper_v3.so",
+        "libdartjni.so",
+        "libandroidx.graphics.path.so",
+        "libdatastore_shared_counter.so",
+        "libimage_processing_util_jni.so",
+        "libsurface_util_jni.so",
+    )
+    // The icon picker draws these from the launcher icons in res/mipmap instead.
+    excludedAssets.add("assets/images/icons/")
 }

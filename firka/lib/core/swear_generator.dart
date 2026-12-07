@@ -1,12 +1,14 @@
 import 'dart:math';
-import 'package:flutter/services.dart' show rootBundle;
+import 'package:firka/core/firka_bundle.dart';
 import 'package:xml/xml.dart';
 
 List<String> _nouns = [];
 List<String> _adjectives = [];
 
 Future<void> loadDirtyWords() async {
-  final xmlString = await rootBundle.loadString('assets/swears/DirtyWords.xml');
+  final xmlString = await FirkaBundle().loadString(
+    'assets/swears/DirtyWords.xml',
+  );
   final document = XmlDocument.parse(xmlString);
 
   for (final node in document.findAllElements('Word')) {

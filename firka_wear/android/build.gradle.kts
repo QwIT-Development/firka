@@ -1,5 +1,5 @@
-import com.android.build.gradle.BaseExtension
-import org.jetbrains.kotlin.gradle.plugin.extraProperties
+import com.android.build.api.dsl.ApplicationExtension
+import com.android.build.api.dsl.LibraryExtension
 
 allprojects {
     repositories {
@@ -13,35 +13,27 @@ rootProject.layout.buildDirectory.value(newBuildDir)
 
 subprojects {
     val newSubprojectBuildDir: Directory = newBuildDir.dir(project.name)
+    project.layout.buildDirectory.value(newSubprojectBuildDir)
 
-    // fix for verifyReleaseResources
+    if (project.name != "app") {
+        project.evaluationDependsOn(":app")
 
-    // note(4831c0): taken from https://github.com/isar/isar/issues/1662
-    // note(4831c0): and adapted to kotlin
-    afterEvaluate {
-        if (plugins.hasPlugin("com.android.application") || plugins.hasPlugin("com.android.library")) {
-            val androidExtension = extensions.getByName("android") as BaseExtension
-            androidExtension.apply {
-                compileSdkVersion(36)
-                buildToolsVersion = "35.0.0"
-            }
+        // android_alarm_manager_plus 5.1.1's own build.gradle.kts only applies
+        // org.jetbrains.kotlin.android when AGP < 9, then unconditionally
+        // configures KotlinAndroidProjectExtension - which doesn't exist here
+        // on AGP 9+ unless we apply the plugin ourselves first.
+        if (project.name == "android_alarm_manager_plus") {
+            pluginManager.apply("org.jetbrains.kotlin.android")
         }
-        if (hasProperty("android")) {
-            val androidExtension = extensions.getByName("android") as BaseExtension
-            androidExtension.apply {
-                // Set namespace if it's not already set
-                if (!extraProperties.has("namespace")) {
-                    extraProperties["namespace"] = project.group.toString()
+
+        afterEvaluate {
+            if (plugins.hasPlugin("com.android.library")) {
+                extensions.configure<LibraryExtension> {
+                    compileSdk = 37
                 }
             }
         }
     }
-    // ===============================
-
-    project.layout.buildDirectory.value(newSubprojectBuildDir)
-}
-subprojects {
-    project.evaluationDependsOn(":app")
 }
 
 tasks.register<Delete>("clean") {

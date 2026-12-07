@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:firka_wear/app/app_state.dart';
 import 'package:firka_wear/app/initialization_screen.dart';
 import 'package:firka_wear/ui/wear/screens/error/error_screen.dart';
+import 'package:flutter_brotli/flutter_brotli.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:logging/logging.dart';
@@ -27,6 +28,7 @@ void main() async {
   }
 
   await ScreenUtil.ensureScreenSize();
+  await BrotliAssetBundle().loadFonts();
 
   FlutterError.onError = (FlutterErrorDetails details) {
     FlutterError.presentError(details);
@@ -69,7 +71,11 @@ class _WearAppWrapper extends StatelessWidget {
             ),
           );
         }
-        return WearInitializationScreen();
+        // Above the MaterialApp, so every route reads compressed assets.
+        return DefaultAssetBundle(
+          bundle: BrotliAssetBundle(),
+          child: WearInitializationScreen(),
+        );
       },
     );
   }

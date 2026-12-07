@@ -6,6 +6,7 @@ import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:firka/app/app_state.dart';
 import 'package:firka/app/initialization.dart';
 import 'package:firka/app/initialization_screen.dart';
+import 'package:firka/core/firka_bundle.dart';
 
 void main() async {
   logger = Logger("Firka");
@@ -31,8 +32,15 @@ void main() async {
       }
 
       await setupLogging();
+      await FirkaBundle().loadFonts();
 
-      runApp(InitializationScreen());
+      // Above the MaterialApp, so dialogs and bottom sheets get it too.
+      runApp(
+        DefaultAssetBundle(
+          bundle: FirkaBundle(),
+          child: InitializationScreen(),
+        ),
+      );
     },
     (error, stackTrace) {
       logger.shout('Caught error: $error');

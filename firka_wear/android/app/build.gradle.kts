@@ -3,10 +3,11 @@ import java.util.Properties
 
 plugins {
     id("com.android.application")
-    id("kotlin-android")
-    id("org.jetbrains.kotlin.plugin.compose") version "2.1.0"
+    id("org.jetbrains.kotlin.plugin.compose")
+    id("org.jetbrains.kotlin.android")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
+    id("dev.flutter.flutter-brotli")
 }
 
 fun loadProperties(file: File): Properties {
@@ -19,7 +20,7 @@ fun loadProperties(file: File): Properties {
 
 android {
     namespace = "app.firka.naplo"
-    compileSdk = flutter.compileSdkVersion
+    compileSdk = 37
     ndkVersion = "28.2.13676358"
 
     compileOptions {
@@ -29,10 +30,6 @@ android {
 
     buildFeatures {
         compose = true
-    }
-
-    kotlinOptions {
-        jvmTarget = JavaVersion.VERSION_17.toString()
     }
 
     defaultConfig {
@@ -74,8 +71,13 @@ android {
                 signingConfig = config
             }
 
-            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+            proguardFiles("proguard-rules.pro")
         }
+    }
+}
+tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile>().configureEach {
+    compilerOptions {
+        jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
     }
 }
 dependencies {
@@ -85,6 +87,12 @@ dependencies {
 
 flutter {
     source = "../.."
+}
+
+flutterBrotli {
+    // libisar.so is left out: it has no DT_SONAME, so the app could not find
+    // an unpacked copy of it.
+    pluginLibs.add("libdartjni.so")
 }
 
 fun checkReleaseKey() {
