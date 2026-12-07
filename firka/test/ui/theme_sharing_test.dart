@@ -95,14 +95,14 @@ void main() {
         code: code,
       );
       final url = theme.shareUrl;
-      expect(url, contains('firka.app'));
+      expect(url, startsWith('https://firka.app/theme?d='));
       expect(url, contains('d=$code'));
       expect(url, contains('n='));
     });
 
     test('parse theme share payload from url', () {
       final code = 'abc123';
-      final url = 'https://firka.app/?d=$code&n=My%20Theme';
+      final url = 'https://firka.app/theme?d=$code&n=My%20Theme';
       final payload = url.parseThemeSharePayload();
       expect(payload.code, code);
       expect(payload.name, 'My Theme');

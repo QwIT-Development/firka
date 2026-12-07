@@ -63,12 +63,12 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
-            <!-- Theme share links, https://firka.app/?d=... -->
+            <!-- Theme share links, https://firka.app/theme?d=... -->
             <intent-filter android:autoVerify="true">
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="https" android:host="firka.app" android:path="/" />
+                <data android:scheme="https" android:host="firka.app" android:path="/theme" />
             </intent-filter>
         </activity>
 

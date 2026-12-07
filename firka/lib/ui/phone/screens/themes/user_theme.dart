@@ -144,7 +144,7 @@ extension UserThemeShareExtension on UserTheme {
   /// share id so the copy can follow the owner's later edits
   String get shareUrl {
     final url =
-        "https://firka.app/?d=$shareCode&n=${Uri.encodeComponent(name)}";
+        "https://firka.app/theme?d=$shareCode&n=${Uri.encodeComponent(name)}";
     return shareId.isEmpty ? url : "$url&s=$shareId";
   }
 }

@@ -276,7 +276,7 @@ GoRouter createAppRouter() {
                         initData,
                         importLink: Uri.https(
                           'firka.app',
-                          '/',
+                          '/theme',
                           state.uri.queryParameters,
                         ).toString(),
                         key: state.pageKey,
@@ -409,7 +409,7 @@ Map<String, String>? _pendingThemeLink;
 
 String? _redirect(BuildContext context, GoRouterState state) {
   final location = state.matchedLocation;
-  if (location == '/' && state.uri.queryParameters.containsKey('d')) {
+  if (location == '/theme' && state.uri.queryParameters.containsKey('d')) {
     _pendingThemeLink = state.uri.queryParameters;
   }
   if (!initDone) return null;
@@ -436,7 +436,7 @@ String? _redirect(BuildContext context, GoRouterState state) {
   }
 
   final pending = _pendingThemeLink;
-  if (pending != null && (location == '/' || location == '/home')) {
+  if (pending != null && (location == '/theme' || location == '/home')) {
     _pendingThemeLink = null;
     return Uri(path: '/home/import_theme', queryParameters: pending).toString();
   }
