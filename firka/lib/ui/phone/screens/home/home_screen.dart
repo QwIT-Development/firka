@@ -1,8 +1,6 @@
 import 'dart:async';
 import 'dart:io';
 import 'package:firka/core/bloc/toast_cubit.dart';
-import 'package:firka/core/firka_bundle.dart';
-import 'package:firka/core/settings.dart';
 import 'package:firka/app/app_state.dart';
 import 'package:firka/services/progress_notification_service.dart';
 import 'package:firka/ui/theme/style.dart';
@@ -14,7 +12,6 @@ import 'package:firka/data/widget.dart';
 import 'package:firka/core/bloc/profile_picture_cubit.dart';
 import 'package:firka/core/bloc/settings_cubit.dart';
 import 'package:firka/core/state/firka_state.dart';
-import 'package:firka/core/image_preloader.dart';
 
 bool _fetching = false;
 bool _prefetched = false;
@@ -100,20 +97,6 @@ class _HomeScreenState extends FirkaState<HomeScreen>
     _setupNotificationListener();
 
     prefetch();
-    _preloadImages();
-  }
-
-  void _preloadImages() async {
-    final imagePaths = appIconLabels(
-      initData.l10n,
-    ).keys.map((icon) => "assets/images/icons/$icon.webp").toList();
-    imagePaths.add("assets/images/background.webp");
-
-    try {
-      await ImagePreloader.preloadMultipleAssets(FirkaBundle(), imagePaths);
-    } catch (e) {
-      logger.severe('Home: error preloading images: $e');
-    }
   }
 
   @override
