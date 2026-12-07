@@ -8,6 +8,7 @@ import 'package:isar_community/isar.dart';
 import 'package:watch_connectivity/watch_connectivity.dart';
 
 import 'package:firka/api/client/kreta_client.dart';
+import 'package:firka/services/fcm_headless_bootstrap.dart';
 import 'package:firka_common/data/models/token_model.dart';
 import 'package:firka/services/wear_sync_cache.dart';
 
@@ -25,7 +26,8 @@ void wearSyncBackgroundEntrypoint() {
     final appDirPath = args?['appDirPath'] as String?;
     if (cachePath == null || appDirPath == null) return null;
     try {
-      await initDB();
+      // buildWearSyncPayload reads Settings, and KretaClient reads initData.
+      await bootstrapHeadless();
       final tokens = await isarInit.tokenModels.where().findAll();
       if (tokens.isEmpty) return null;
       final token = tokens.first;

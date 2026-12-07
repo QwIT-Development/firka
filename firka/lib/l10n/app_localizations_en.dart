@@ -1048,6 +1048,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get wear_syncing => 'Syncing...';
 
   @override
+  String get wear_next_week => 'Your next week';
+
+  @override
+  String get wear_new_grades => 'New grades';
+
+  @override
   String get la_privacy_header => 'Live Activity privacy policy';
 
   @override

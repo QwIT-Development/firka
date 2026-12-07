@@ -1,9 +1,13 @@
+import 'dart:async';
+
 import 'package:firka_common/data/last_seen.dart';
 import 'package:firka_common/data/models/grade_cache_model.dart';
 import 'package:firka_common/data/models/lesson_cache_model.dart';
 import 'package:firka/ui/shared/back_header.dart';
 import 'package:firka/core/last_seen_helper.dart';
 import 'package:firka/core/settings/settings_repository.dart';
+import 'package:firka/core/settings.dart';
+import 'package:firka/services/wear_sync_helper.dart';
 import 'package:firka/core/settings/settings_schema.dart';
 import 'package:firka/ui/phone/screens/surprise_grades/surprise_grades_screen.dart';
 import 'package:firka/ui/phone/widgets/info_card.dart';
@@ -100,6 +104,13 @@ class _HomeMainScreen extends FirkaState<HomeMainScreen> {
         LastSeenHelper.grades,
         newest,
       );
+      if (isWearOsSupportEnabled()) {
+        unawaited(
+          WatchSyncHelper.runWearSyncInForeground(
+            widget.data.client!,
+          ).catchError((Object e) => logger.warning('Wear sync failed: $e')),
+        );
+      }
     }
 
     if (mounted) setState(() {});

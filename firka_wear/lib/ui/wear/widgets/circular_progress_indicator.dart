@@ -6,14 +6,14 @@ class CircularProgressIndicatorWidget extends StatefulWidget {
   final double progress;
   final double strokeWidth;
   final Color color;
-  final Size screenSize;
+  final Color trackColor;
 
   const CircularProgressIndicatorWidget({
     super.key,
     required this.progress,
-    required this.screenSize,
     this.strokeWidth = 8.0,
     required this.color,
+    required this.trackColor,
   });
 
   @override
@@ -57,7 +57,7 @@ class CircularProgressIndicatorWidgetState
             progress: _animation.value,
             strokeWidth: widget.strokeWidth,
             color: widget.color,
-            screenSize: widget.screenSize,
+            trackColor: widget.trackColor,
           ),
           child: SizedBox.expand(), // Fill the entire screen
         );
@@ -66,47 +66,49 @@ class CircularProgressIndicatorWidgetState
   }
 }
 
+/// Ring along the edge of a round screen, open at the top where the lesson
+/// number sits. [progress] fills it clockwise from the right side of the gap.
 class CircularProgressPainter extends CustomPainter {
   final double progress;
   final double strokeWidth;
   final Color color;
-  final Size screenSize;
+  final Color trackColor;
 
   CircularProgressPainter({
     required this.progress,
     required this.strokeWidth,
     required this.color,
-    required this.screenSize,
+    required this.trackColor,
   });
+
+  static const _startAngle = -pi / 3;
+  static const _maxSweep = 5 * pi / 3;
+  static const _inset = 4.0;
 
   @override
   void paint(Canvas canvas, Size size) {
-    final center = Offset(screenSize.width / 2, screenSize.height / 4.7);
-    final radius =
-        min(screenSize.width, screenSize.height) / 2 - strokeWidth / 2;
-    final startAngle = -pi / 2;
-    var sweepAngle = 2 * pi * progress;
-
+    final rect = Rect.fromCircle(
+      center: size.center(Offset.zero),
+      radius: size.shortestSide / 2 - _inset - strokeWidth / 2,
+    );
     final paint = Paint()
-      ..color = color
       ..style = PaintingStyle.stroke
-      ..strokeWidth = strokeWidth;
-
-    if (sweepAngle >= 6) {
-      sweepAngle -= 0.6;
-    } else {
-      sweepAngle -= 0.35;
-
-      if (sweepAngle > 5.4) sweepAngle = 5.4;
-    }
-    if (sweepAngle <= 0) sweepAngle = 0;
+      ..strokeWidth = strokeWidth
+      ..strokeCap = StrokeCap.round;
 
     canvas.drawArc(
-      Rect.fromCircle(center: center, radius: radius),
-      startAngle + 0.3,
-      sweepAngle,
+      rect,
+      _startAngle,
+      _maxSweep,
       false,
-      paint,
+      paint..color = trackColor,
+    );
+    canvas.drawArc(
+      rect,
+      _startAngle,
+      _maxSweep * progress.clamp(0.0, 1.0),
+      false,
+      paint..color = color,
     );
   }
 

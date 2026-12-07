@@ -1,7 +1,7 @@
-import 'package:firka_common/data/models/subject_cache_model.dart';
 import 'package:firka_common/data/models/lesson_cache_model.dart';
 import 'package:flutter/material.dart';
 
+import 'package:firka_wear/core/icon_helper.dart';
 import 'package:firka_wear/ui/components/firka_shadow.dart';
 import 'package:firka_wear/ui/shared/class_icon.dart';
 import 'package:firka_wear/ui/theme/style.dart';
@@ -58,8 +58,8 @@ class LessonCardSmall extends StatelessWidget {
             width: 24,
             height: 24,
             child: Center(
-              child: ClassIconWidget(
-                subject: SubjectCacheModel()..name = subjectName,
+              child: ClassIconWidget.icon(
+                getIconTypeByName(subjectName),
                 color: iconColor ?? wearStyle.colors.accent,
                 size: 16,
               ),
@@ -108,6 +108,7 @@ class LessonCardSmall extends StatelessWidget {
         shadow: shadow,
         radius: radius,
         child: Card(
+          margin: EdgeInsets.zero,
           elevation: 0,
           shadowColor: Colors.transparent,
           color: wearStyle.colors.card,

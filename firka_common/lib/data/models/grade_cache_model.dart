@@ -52,7 +52,8 @@ class GradeCacheModel extends GenericCacheModel<Grade> {
     }
   }
 
-  /// Plain-field JSON representation (no Isar links) for cross-process sync, e.g. Wear OS.
+  /// Plain JSON for cross-process sync, e.g. Wear OS. The subject link is
+  /// flattened to its name.
   Map<String, dynamic> toJson() {
     return {
       'mode': mode,
@@ -64,11 +65,12 @@ class GradeCacheModel extends GenericCacheModel<Grade> {
       'weightPercentage': weightPercentage,
       'textValue': textValue,
       'teacherName': teacherName,
+      'subject': subject.value?.name,
     };
   }
 
   factory GradeCacheModel.fromJson(Map<String, dynamic> json) {
-    return GradeCacheModel()
+    final grade = GradeCacheModel()
       ..mode = json['mode'] as String?
       ..topic = json['topic'] as String?
       ..type = json['type'] as String
@@ -78,5 +80,10 @@ class GradeCacheModel extends GenericCacheModel<Grade> {
       ..weightPercentage = json['weightPercentage'] as int?
       ..textValue = json['textValue'] as String
       ..teacherName = json['teacherName'] as String;
+    final subject = json['subject'] as String?;
+    if (subject != null) {
+      grade.subject.value = SubjectCacheModel()..name = subject;
+    }
+    return grade;
   }
 }

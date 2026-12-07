@@ -97,6 +97,7 @@ class _WearLoginScreen extends State<WearLoginScreen> {
                 lastSyncAt: lastSyncAt,
                 timetable: timetable,
                 grades: grades,
+                surpriseGrades: msg["surpriseGrades"] as int? ?? 0,
               );
               watch.sendMessage(<String, dynamic>{
                 'data': jsonEncode(<String, dynamic>{'id': 'init_done'}),

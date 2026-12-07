@@ -6,6 +6,8 @@ import 'package:path_provider/path_provider.dart'
 
 import 'package:firka/api/client/kreta_client.dart';
 import 'package:firka/core/debug_helper.dart';
+import 'package:firka/core/last_seen_helper.dart';
+import 'package:firka/core/settings/settings_repository.dart';
 
 /// File name for the Wear OS sync cache written by the phone (Dart isolate or main).
 const String wearSyncCacheFileName = 'wear_sync_cache.json';
@@ -24,18 +26,25 @@ const String wearSyncCacheFileName = 'wear_sync_cache.json';
   return (mondayThisWeek, sundayNextWeek);
 }
 
-/// Builds the sync payload (same shape as init_data / sync_data): timetable (2 weeks), grades, lastSyncAt.
+/// Builds the sync payload (same shape as init_data / sync_data): timetable (2 weeks) with each lesson's test, grades, lastSyncAt.
+/// With surprise grades on, grades not revealed on the phone yet are left out
+/// and only counted in surpriseGrades.
 Future<Map<String, dynamic>?> buildWearSyncPayload(KretaClient client) async {
   final (start, end) = getWearSyncTimetableRange();
   final lessons = await client.getLessons(start, end);
   final grades = await client.getGrades();
+  final opened = LastSeenHelper.openedGrades(
+    Settings.selectedAccountKey,
+    grades,
+  );
   final now = timeNow();
   final timetable = lessons.map((l) => l.toJson()).toList();
-  final gradesJson = grades.map((g) => g.toJson()).toList();
+  final gradesJson = opened.map((g) => g.toJson()).toList();
   return {
     'lastSyncAt': now.toUtc().toIso8601String(),
     'timetable': timetable,
     'grades': gradesJson,
+    'surpriseGrades': grades.length - opened.length,
   };
 }
 

@@ -94,7 +94,8 @@ class LessonCacheModel extends GenericCacheModel<Lesson> {
     return type == TimetableConsts.event;
   }
 
-  /// Plain-field JSON representation (no Isar links) for cross-process sync, e.g. Wear OS.
+  /// Plain JSON for cross-process sync, e.g. Wear OS. The test link is
+  /// flattened to its topic and method.
   Map<String, dynamic> toJson() {
     return {
       'uid': uid,
@@ -109,11 +110,14 @@ class LessonCacheModel extends GenericCacheModel<Lesson> {
       'type': type,
       'teacher': teacher,
       'substituteTeacher': substituteTeacher,
+      'test': test.value == null
+          ? null
+          : {'topic': test.value!.topic, 'method': test.value!.method},
     };
   }
 
   factory LessonCacheModel.fromJson(Map<String, dynamic> json) {
-    return LessonCacheModel()
+    final lesson = LessonCacheModel()
       ..uid = json['uid'] as String?
       ..start = DateTime.parse(json['start'] as String)
       ..end = DateTime.parse(json['end'] as String)
@@ -126,6 +130,13 @@ class LessonCacheModel extends GenericCacheModel<Lesson> {
       ..type = json['type'] as String
       ..teacher = json['teacher'] as String?
       ..substituteTeacher = json['substituteTeacher'] as String?;
+    final test = json['test'] as Map?;
+    if (test != null) {
+      lesson.test.value = TestCacheModel()
+        ..topic = test['topic'] as String?
+        ..method = test['method'] as String;
+    }
+    return lesson;
   }
 }
 

@@ -1042,6 +1042,12 @@ class AppLocalizationsHu extends AppLocalizations {
   String get wear_syncing => 'Szinkronizálás...';
 
   @override
+  String get wear_next_week => 'Következő heted';
+
+  @override
+  String get wear_new_grades => 'Új jegyek';
+
+  @override
   String get la_privacy_header => 'Live Activity adatvédelmi tájékoztató';
 
   @override

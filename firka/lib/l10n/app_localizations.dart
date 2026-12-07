@@ -2109,6 +2109,18 @@ abstract class AppLocalizations {
   /// **'Szinkronizálás...'**
   String get wear_syncing;
 
+  /// No description provided for @wear_next_week.
+  ///
+  /// In hu, this message translates to:
+  /// **'Következő heted'**
+  String get wear_next_week;
+
+  /// No description provided for @wear_new_grades.
+  ///
+  /// In hu, this message translates to:
+  /// **'Új jegyek'**
+  String get wear_new_grades;
+
   /// No description provided for @la_privacy_header.
   ///
   /// In hu, this message translates to:

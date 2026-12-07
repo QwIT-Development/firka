@@ -368,6 +368,8 @@
   "wearSyncNotificationText": "Keep watch's data in sync",
   "wear_sync_with_phone": "Open the mobile app to sync",
   "wear_syncing": "Syncing...",
+  "wear_next_week": "Your next week",
+  "wear_new_grades": "New grades",
   "la_privacy_header": "Live Activity privacy policy",
   "la_privacy_intro": "We have to store and process certain data for use in the Live Activity function. Please, read the disclosure below.",
   "la_privacy_section1_title": "What data do we store?",

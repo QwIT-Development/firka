@@ -19,10 +19,14 @@ class WearSyncStore {
   List<LessonCacheModel> _timetable = [];
   List<GradeCacheModel> _grades = [];
   DateTime? _lastSyncAt;
+  int _surpriseGrades = 0;
 
   List<LessonCacheModel> get timetable => List.unmodifiable(_timetable);
   List<GradeCacheModel> get grades => List.unmodifiable(_grades);
   DateTime? get lastSyncAt => _lastSyncAt;
+
+  /// Grades the phone hides until they are revealed in its surprise screen.
+  int get surpriseGrades => _surpriseGrades;
 
   /// True if we have no data or data is older than 1 hour.
   bool get needsSync {
@@ -55,6 +59,7 @@ class WearSyncStore {
         _lastSyncAt = meta['lastSyncAt'] != null
             ? DateTime.parse(meta['lastSyncAt'] as String)
             : null;
+        _surpriseGrades = meta['surpriseGrades'] as int? ?? 0;
       }
 
       final timetableKey = _genericCacheKey(
@@ -66,7 +71,9 @@ class WearSyncStore {
         final raw = jsonDecode(timetableCache!.cacheData!) as List<dynamic>;
         _timetable = raw
             .map(
-              (e) => LessonCacheModel.fromJson(Map<String, dynamic>.from(e as Map)),
+              (e) => LessonCacheModel.fromJson(
+                Map<String, dynamic>.from(e as Map),
+              ),
             )
             .toList();
       }
@@ -77,7 +84,8 @@ class WearSyncStore {
         final raw = jsonDecode(gradesCache!.cacheData!) as List<dynamic>;
         _grades = raw
             .map(
-              (e) => GradeCacheModel.fromJson(Map<String, dynamic>.from(e as Map)),
+              (e) =>
+                  GradeCacheModel.fromJson(Map<String, dynamic>.from(e as Map)),
             )
             .toList();
       }
@@ -88,6 +96,7 @@ class WearSyncStore {
     required DateTime? lastSyncAt,
     required List<LessonCacheModel> timetable,
     required List<GradeCacheModel> grades,
+    required int surpriseGrades,
   }) async {
     final studentIdNorm = await _getStudentIdNorm();
     if (studentIdNorm == null) return;
@@ -95,6 +104,7 @@ class WearSyncStore {
     _lastSyncAt = lastSyncAt;
     _timetable = timetable;
     _grades = grades;
+    _surpriseGrades = surpriseGrades;
 
     await isar.writeTxn(() async {
       final metadataKey = _genericCacheKey(
@@ -106,6 +116,7 @@ class WearSyncStore {
           ..cacheKey = metadataKey
           ..cacheData = jsonEncode({
             'lastSyncAt': lastSyncAt?.toUtc().toIso8601String(),
+            'surpriseGrades': surpriseGrades,
           }),
       );
 

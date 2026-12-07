@@ -432,6 +432,8 @@
   "wearSyncNotificationText": "Óra adatainak szinkronban tartása",
   "wear_sync_with_phone": "Nyisd meg a telefonos appot a szinkronizáláshoz",
   "wear_syncing": "Szinkronizálás...",
+  "wear_next_week": "Következő heted",
+  "wear_new_grades": "Új jegyek",
   "la_privacy_header": "Live Activity adatvédelmi tájékoztató",
   "la_privacy_intro": "A Live Activity funkció használatához bizonyos adatokat kell tárolnunk és feldolgoznunk. Kérjük, olvasd el figyelmesen az alábbi tájékoztatót.",
   "la_privacy_section1_title": "Milyen adatokat tárolunk?",

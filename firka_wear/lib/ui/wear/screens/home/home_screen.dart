@@ -2,14 +2,15 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:math';
 
-import 'package:firka_common/data/models/subject_cache_model.dart';
-import 'package:firka_common/data/models/lesson_cache_model.dart';
 import 'package:firka_common/data/models/grade_cache_model.dart';
+import 'package:firka_common/data/models/lesson_cache_model.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_arc_text/flutter_arc_text.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:flutter_svg/flutter_svg.dart';
+import 'package:intl/intl.dart';
 import 'package:watch_connectivity/watch_connectivity.dart';
 import 'package:wearable_rotary/wearable_rotary.dart';
 import 'package:wear_plus/wear_plus.dart';
@@ -17,12 +18,14 @@ import 'package:wear_plus/wear_plus.dart';
 import 'package:firka_wear/app/app_state.dart';
 import 'package:firka_wear/core/bloc/wear_sync_cubit.dart';
 import 'package:firka_wear/core/debug_helper.dart';
+import 'package:firka_wear/core/icon_helper.dart';
 import 'package:firka_wear/core/extensions.dart';
 import 'package:firka_wear/l10n/app_localizations.dart';
-import 'package:firka_wear/ui/theme/style.dart';
+import 'package:firka_wear/ui/components/grade.dart';
 import 'package:firka_wear/ui/shared/class_icon.dart';
-import 'package:firka_wear/ui/wear/widgets/lesson_card_small.dart';
+import 'package:firka_wear/ui/theme/style.dart';
 import 'package:firka_wear/ui/wear/widgets/circular_progress_indicator.dart';
+import 'package:firka_wear/ui/wear/widgets/lesson_card_small.dart';
 
 part 'home_screen_body.dart';
 
@@ -38,24 +41,27 @@ class WearHomeScreen extends StatefulWidget {
 class _WearHomeScreenState extends State<WearHomeScreen> {
   WearAppInitialization get data => widget.data;
 
-  int? currentLessonNo;
   List<LessonCacheModel> today = List.empty(growable: true);
-  String apiError = "";
   DateTime now = timeNow();
   Timer? timer;
   bool init = false;
-  WearMode mode = WearMode.active;
   final platform = MethodChannel('firka.app/main');
   final watch = WatchConnectivity();
-  StreamSubscription? _messageSub;
+  final _scrollController = ScrollController();
   StreamSubscription<RotaryEvent>? _rotarySub;
+
+  /// One key per lesson, card or hero, in list order, to find where each sits.
+  final _snapKeys = <GlobalKey>[];
+
+  /// Crown rotation collected towards the next step.
+  double _rotaryDelta = 0;
+
+  /// Where the running snap animation ends, so fast crown turns keep stepping.
+  double? _snapTarget;
+  StreamSubscription? _messageSub;
   WearSyncCubit? _syncCubit;
-  late final PageController _pageController;
 
   bool disposed = false;
-  DateTime? _anchorLessonStart;
-  int _bodyPageIndex = 0;
-  int? _activeLessonNo;
 
   @override
   void didChangeDependencies() {
@@ -66,7 +72,6 @@ class _WearHomeScreenState extends State<WearHomeScreen> {
   @override
   void initState() {
     super.initState();
-    _pageController = PageController();
     now = timeNow();
     today = data.syncStore.getLessonsForDate(now);
     init = data.syncStore.timetable.isNotEmpty;
@@ -87,22 +92,71 @@ class _WearHomeScreenState extends State<WearHomeScreen> {
     initStateAsync();
   }
 
+  static const _rotaryStep = 40.0;
+
   void _onRotaryEvent(RotaryEvent event) {
-    if (!_pageController.hasClients) return;
-    final pos = _pageController.position;
-    final pageCount = (pos.maxScrollExtent / pos.viewportDimension).round() + 1;
-    final currentPage = (_pageController.page ?? 0).round();
-    final nextPage = event.direction == RotaryDirection.clockwise
-        ? (currentPage + 1).clamp(0, pageCount - 1)
-        : (currentPage - 1).clamp(0, pageCount - 1);
-    if (nextPage != currentPage) {
-      HapticFeedback.lightImpact();
-      _pageController.animateToPage(
-        nextPage,
-        duration: const Duration(milliseconds: 250),
-        curve: Curves.easeInOutCirc,
+    if (!_scrollController.hasClients) return;
+    final sign = event.direction == RotaryDirection.clockwise ? 1 : -1;
+    if (_rotaryDelta.sign == -sign) _rotaryDelta = 0;
+    final magnitude = event.magnitude ?? 0;
+    // A missing or zero magnitude (Tizen, adb input) counts as a full step.
+    _rotaryDelta += sign * (magnitude > 0 ? magnitude : _rotaryStep);
+    if (_rotaryDelta.abs() < _rotaryStep) return;
+    _rotaryDelta = 0;
+
+    final from = _snapTarget ?? _scrollController.offset;
+    final offsets = _snapOffsets();
+    final ahead = sign > 0
+        ? offsets.where((o) => o > from + 1)
+        : offsets.where((o) => o < from - 1);
+    if (ahead.isEmpty) return;
+    _snapTo(sign > 0 ? ahead.reduce(min) : ahead.reduce(max));
+  }
+
+  /// Scroll offsets that bring each lesson or card to the middle of the screen.
+  List<double> _snapOffsets() {
+    final position = _scrollController.position;
+    final offsets = <double>[];
+    for (final key in _snapKeys) {
+      final box = key.currentContext?.findRenderObject();
+      if (box == null || !box.attached) continue;
+      final offset = RenderAbstractViewport.of(
+        box,
+      ).getOffsetToReveal(box, 0.5).offset;
+      offsets.add(
+        offset.clamp(position.minScrollExtent, position.maxScrollExtent),
       );
     }
+    return offsets;
+  }
+
+  void _snapToNearest() {
+    if (!_scrollController.hasClients || _snapTarget != null) return;
+    final offsets = _snapOffsets();
+    if (offsets.isEmpty) return;
+    final current = _scrollController.offset;
+    final nearest = offsets.reduce(
+      (a, b) => (a - current).abs() <= (b - current).abs() ? a : b,
+    );
+    if ((nearest - current).abs() > 1) _snapTo(nearest);
+  }
+
+  Future<void> _snapTo(double offset) async {
+    HapticFeedback.lightImpact();
+    _snapTarget = offset;
+    await _scrollController.animateTo(
+      offset,
+      duration: const Duration(milliseconds: 200),
+      curve: Curves.easeOutCubic,
+    );
+    if (_snapTarget == offset) _snapTarget = null;
+  }
+
+  GlobalKey _snapKey(int i) {
+    while (_snapKeys.length <= i) {
+      _snapKeys.add(GlobalKey());
+    }
+    return _snapKeys[i];
   }
 
   void _onSyncData(Map<String, dynamic> msg) async {
@@ -115,19 +169,22 @@ class _WearHomeScreenState extends State<WearHomeScreen> {
       final rawTimetable = msg['timetable'] as List<dynamic>? ?? [];
       final timetable = rawTimetable
           .map(
-            (e) => LessonCacheModel.fromJson(Map<String, dynamic>.from(e as Map)),
+            (e) =>
+                LessonCacheModel.fromJson(Map<String, dynamic>.from(e as Map)),
           )
           .toList();
       final rawGrades = msg['grades'] as List<dynamic>? ?? [];
       final grades = rawGrades
           .map(
-            (e) => GradeCacheModel.fromJson(Map<String, dynamic>.from(e as Map)),
+            (e) =>
+                GradeCacheModel.fromJson(Map<String, dynamic>.from(e as Map)),
           )
           .toList();
       await data.syncStore.save(
         lastSyncAt: lastSyncAt,
         timetable: timetable,
         grades: grades,
+        surpriseGrades: msg['surpriseGrades'] as int? ?? 0,
       );
       watch.sendMessage(<String, dynamic>{
         'data': jsonEncode(<String, dynamic>{'id': 'sync_done'}),
@@ -158,489 +215,264 @@ class _WearHomeScreenState extends State<WearHomeScreen> {
     });
   }
 
-  (List<Widget>, double, double?) buildBody(
-    BuildContext context,
-    WearMode mode,
-  ) {
-    var body = List<Widget>.empty(growable: true);
-    if (!init) {
-      return (body, 0.h, null);
+  /// Tests in the synced timetable from today through the next 7 days.
+  List<LessonCacheModel> _upcomingTests() {
+    final from = DateTime(now.year, now.month, now.day);
+    final to = from.add(const Duration(days: 7));
+    return data.syncStore.timetable
+        .where(
+          (l) =>
+              l.test.value != null &&
+              !l.start.isBefore(from) &&
+              l.start.isBefore(to),
+        )
+        .toList()
+      ..sort((a, b) => a.start.compareTo(b.start));
+  }
+
+  /// Up to 5 grades from the last 7 days, newest first.
+  List<GradeCacheModel> _newGrades() {
+    final from = now.subtract(const Duration(days: 7));
+    return (data.syncStore.grades
+            .where((g) => g.writtenAt.isAfter(from))
+            .toList()
+          ..sort((a, b) => b.writtenAt.compareTo(a.writtenAt)))
+        .take(5)
+        .toList();
+  }
+
+  /// Lessons of the first day after today that has any, empty if none synced.
+  List<LessonCacheModel> _nextSchoolDay() {
+    final tomorrow = DateTime(now.year, now.month, now.day + 1);
+    final next = data.syncStore.timetable
+        .where((l) => !l.start.isBefore(tomorrow))
+        .fold<LessonCacheModel?>(
+          null,
+          (a, l) => a == null || l.start.isBefore(a.start) ? l : a,
+        );
+    return next == null ? [] : data.syncStore.getLessonsForDate(next.start);
+  }
+
+  /// The first screen of the list on a school day, and the ring progress
+  /// while a lesson or a break is running.
+  (Widget, double?) buildSchoolDayHero(BuildContext context, double height) {
+    final l10n = AppLocalizations.of(context)!;
+
+    if (!now.isAfter(today.first.start)) {
+      platform.invokeMethod('activity_update');
+      final untilFirst = today.first.start.difference(now);
+      return (
+        _HeroMessage(l10n.firstIn(untilFirst.formatDuration()), height),
+        null,
+      );
     }
+    if (!now.isBefore(today.last.end)) {
+      platform.invokeMethod('activity_cancel');
+      return (_HeroMessage(l10n.noMoreClasses, height), null);
+    }
+
+    platform.invokeMethod('activity_update');
+    final current = today.getCurrentLesson(now);
+    final next = today.getNextLesson(now);
+
+    if (current != null) {
+      final progress =
+          now.difference(current.start).inMilliseconds /
+          current.end.difference(current.start).inMilliseconds;
+      return (
+        _LessonHero(
+          height: height,
+          title: l10n.wearTitle(today.getLessonNo(current)),
+          subjectName: current.name,
+          heading: '${current.name}, ${current.roomName}',
+          timeLeft: l10n.timeLeft(current.end.difference(now).inMinutes + 1),
+          next: next,
+        ),
+        progress,
+      );
+    }
+
+    // Between the first lesson's start and the last one's end with no lesson
+    // running, so a lesson has ended and another one is still to start.
+    final prev = today.getPrevLesson(now)!;
+    final gap = next!.start.difference(prev.end).inMilliseconds;
+    final progress = gap > 0
+        ? now.difference(prev.end).inMilliseconds / gap
+        : 0.0;
+    return (
+      _LessonHero(
+        height: height,
+        heading: l10n.breakTxt,
+        timeLeft: l10n.timeLeft(next.start.difference(now).inMinutes + 1),
+        next: next,
+      ),
+      progress,
+    );
+  }
+
+  (List<Widget>, double?) buildBody(BuildContext context, double height) {
+    final l10n = AppLocalizations.of(context)!;
+    if (!init) return (const [], null);
 
     if (today.isEmpty &&
         data.syncStore.needsSync &&
         data.syncStore.timetable.isEmpty) {
-      body.add(
-        Text(
-          AppLocalizations.of(context)!.wear_sync_with_phone,
-          style: wearStyle.fonts.H_18px.apply(
-            color: wearStyle.colors.textPrimary,
-          ),
-          textAlign: TextAlign.center,
-        ),
-      );
-      return (body, 50.h, null);
+      return ([_HeroMessage(l10n.wear_sync_with_phone, height)], null);
     }
+
+    final tests = _upcomingTests();
+    final grades = _newGrades();
+    final surprise = data.syncStore.surpriseGrades;
+    final testsSection = [
+      if (tests.isNotEmpty) _SectionTitle(l10n.wear_next_week),
+      ...tests.map((l) => _TestCard(l)),
+    ];
+    final gradesSection = [
+      if (grades.isNotEmpty || surprise > 0)
+        _SectionTitle(l10n.wear_new_grades),
+      if (surprise > 0) const _SurpriseGradesCard(),
+      ...grades.map((g) => _GradeCard(g)),
+    ];
+
     if (today.isEmpty) {
-      body.add(
-        Text(
-          AppLocalizations.of(context)!.noClasses,
-          style: wearStyle.fonts.H_18px.apply(
-            color: wearStyle.colors.textPrimary,
-          ),
-          textAlign: TextAlign.center,
-        ),
-      );
-
       platform.invokeMethod('activity_cancel');
-      return (body, 50.h, null);
-    }
-    if (now.isAfter(today.last.end)) {
-      body.add(
-        Text(
-          AppLocalizations.of(context)!.noMoreClasses,
-          style: wearStyle.fonts.H_18px.apply(
-            color: wearStyle.colors.textPrimary,
-          ),
-          textAlign: TextAlign.center,
-        ),
-      );
-
-      platform.invokeMethod('activity_cancel');
-      return (body, 50.h, null);
-    }
-    if (now.isBefore(today.first.start)) {
-      var untilFirst = today.first.start.difference(now);
-
-      body.add(
-        Text(
-          AppLocalizations.of(context)!.firstIn(untilFirst.formatDuration()),
-          style: wearStyle.fonts.H_18px.apply(
-            color: wearStyle.colors.textPrimary,
-          ),
-          textAlign: TextAlign.center,
-        ),
-      );
-
-      platform.invokeMethod('activity_update');
-      return (body, 50.h, null);
-    }
-    currentLessonNo = null;
-    if (now.isAfter(today.first.start) && now.isBefore(today.last.end)) {
-      LessonCacheModel? currentLesson = today.getCurrentLesson(now);
-      LessonCacheModel? lastLesson = today.getPrevLesson(now);
-      LessonCacheModel? nextLesson = today.getNextLesson(now);
-
-      if (currentLesson != null) {
-        currentLessonNo = today.getLessonNo(currentLesson);
-      }
-
-      Duration? currentBreak;
-      Duration? currentBreakProgress;
-
-      if (lastLesson != null && nextLesson != null) {
-        currentBreak = nextLesson.start.difference(lastLesson.end);
-        currentBreakProgress = nextLesson.start.difference(now);
-      }
-
-      if (currentLesson == null) {
-        if (currentBreak == null) {
-          throw Exception("currentBreak == null");
-        }
-        if (currentBreakProgress == null) {
-          throw Exception("currentBreakProgress == null");
-        }
-
-        var minutes = currentBreakProgress.inMinutes + 1;
-        final progress =
-            currentBreakProgress.inMilliseconds / currentBreak.inMilliseconds;
-
-        body.add(
-          Column(
-            mainAxisAlignment: MainAxisAlignment.start,
-            children: [
-              Center(
-                child: Text(
-                  AppLocalizations.of(context)!.breakTxt,
-                  style: TextStyle(
-                    color: wearStyle.colors.textPrimary,
-                    fontSize: 14,
-                    fontFamily: 'Montserrat',
-                    fontVariations: [FontVariation('wght', 600)],
-                  ),
-                ),
-              ),
-              Center(
-                child: Text(
-                  AppLocalizations.of(context)!.timeLeft(minutes),
-                  style: TextStyle(
-                    color: wearStyle.colors.textPrimary,
-                    fontSize: 12,
-                    fontFamily: 'Montserrat',
-                    fontVariations: [FontVariation('wght', 400)],
-                  ),
-                ),
-              ),
-            ],
-          ),
-        );
-
-        platform.invokeMethod('activity_update');
-        return (body, 20.h, progress);
-      } else {
-        var duration = currentLesson.start.difference(currentLesson.end);
-        var elapsed = currentLesson.start.difference(now);
-        var timeLeft = currentLesson.end.difference(now);
-
-        var minutes = timeLeft.inMinutes + 1;
-        final progress = elapsed.inMilliseconds / duration.inMilliseconds;
-
-        Widget nextLessonWidget = SizedBox();
-
-        if (nextLesson != null) {
-          var nextLessonText = "${nextLesson.name}, ${nextLesson.roomName}";
-          if (nextLessonText.length > 10) {
-            if (nextLesson.roomName!.length > 10) {
-              nextLessonText =
-                  "${nextLesson.name}, ${nextLesson.roomName!.substring(0, min(6, nextLesson.roomName!.length))}...";
-            } else {
-              nextLessonText =
-                  "${nextLesson.name.substring(0, min(10, nextLesson.name.length))}..., ${nextLesson.roomName}";
-            }
-          }
-
-          nextLessonWidget = Center(
-            child: Text(
-              "→ $nextLessonText",
-              style: TextStyle(
-                color: wearStyle.colors.textPrimary,
-                fontSize: 12,
-                fontFamily: 'Montserrat',
-                fontVariations: [FontVariation('wght', 400)],
-              ),
+      final nextDay = _nextSchoolDay();
+      final locale = Localizations.localeOf(context).toString();
+      return (
+        [
+          _NoSchoolHero(height: height * 0.75, now: now),
+          if (nextDay.isNotEmpty)
+            _SectionTitle(
+              DateFormat.EEEE(locale).format(nextDay.first.start).firstUpper(),
             ),
-          );
-        }
-
-        var currentLessonText =
-            "${currentLesson.name}, ${currentLesson.roomName}";
-        if (currentLessonText.length > 10) {
-          if (currentLesson.roomName!.length > 10) {
-            final room = currentLesson.roomName!;
-            currentLessonText =
-                "${currentLesson.name}, ${room.substring(0, min(6, room.length))}...";
-          } else {
-            currentLessonText =
-                "${currentLesson.name.substring(0, min(10, currentLesson.name.length))}..., ${currentLesson.roomName}";
-          }
-        }
-
-        body.add(
-          Column(
-            children: [
-              Center(
-                child: ClassIconWidget(
-                  color: wearStyle.colors.accent,
-                  size: 16,
-                  subject: SubjectCacheModel()..name = currentLesson.name,
-                ),
-              ),
-              const SizedBox(height: 4),
-              Center(
-                child: Text(
-                  currentLessonText,
-                  style: TextStyle(
-                    color: wearStyle.colors.textPrimary,
-                    fontSize: 14,
-                    fontFamily: 'Montserrat',
-                    fontVariations: [FontVariation('wght', 600)],
-                  ),
-                ),
-              ),
-              Center(
-                child: Text(
-                  AppLocalizations.of(context)!.timeLeft(minutes),
-                  style: TextStyle(
-                    color: wearStyle.colors.textPrimary,
-                    fontSize: 12,
-                    fontFamily: 'Montserrat',
-                    fontVariations: [FontVariation('wght', 400)],
-                  ),
-                ),
-              ),
-              const SizedBox(height: 8),
-              nextLessonWidget,
-            ],
+          ...nextDay.map(
+            (l) => _Spaced(LessonCardSmall.fromLesson(l, shadow: false)),
           ),
-        );
-
-        platform.invokeMethod('activity_update');
-        return (body, 0.h, progress);
-      }
+          ...testsSection,
+          ...gradesSection,
+        ],
+        null,
+      );
     }
 
-    platform.invokeMethod('activity_cancel');
-    throw Exception("unexpected state");
+    final (hero, progress) = buildSchoolDayHero(context, height);
+    final headerLesson =
+        today.getCurrentLesson(now) ?? today.getNextLesson(now);
+    final locale = Localizations.localeOf(context).toString();
+
+    return (
+      [
+        hero,
+        const SizedBox(height: 12),
+        Text(
+          DateFormat.E(locale).format(now).firstUpper(),
+          textAlign: TextAlign.center,
+          style: wearStyle.fonts.H_12px.apply(
+            color: wearStyle.colors.textTertiary,
+          ),
+        ),
+        if (headerLesson != null) ...[
+          const SizedBox(height: 4),
+          Text(
+            headerLesson.name,
+            textAlign: TextAlign.center,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: wearStyle.fonts.H_14px.apply(
+              color: wearStyle.colors.textPrimary,
+            ),
+          ),
+        ],
+        const SizedBox(height: 6),
+        ...today.map(
+          (l) => l.end.isBefore(now)
+              ? _PastLessonCard(l)
+              : _Spaced(LessonCardSmall.fromLesson(l, shadow: false)),
+        ),
+        ...gradesSection,
+        ...testsSection,
+      ],
+      progress,
+    );
   }
 
   @override
   Widget build(BuildContext context) {
-    ScreenUtil.init(context);
-    Widget titleBar = SizedBox();
-
-    if (currentLessonNo != null) {
-      titleBar = ArcText(
-        radius: 99,
-        startAngle: pi / 180,
-        startAngleAlignment: StartAngleAlignment.center,
-        text: AppLocalizations.of(context)!.wearTitle(currentLessonNo!),
-        textStyle: TextStyle(
-          fontSize: 12,
-          color: wearStyle.colors.secondary,
-          fontFamily: 'Montserrat',
-          fontVariations: [FontVariation('wght', 500)],
-        ),
-        placement: Placement.inside,
-      );
-    }
+    final size = MediaQuery.of(context).size;
 
     return BlocBuilder<WearSyncCubit, WearSyncState>(
       builder: (context, syncState) {
-        var (body, padding, progress) = buildBody(context, mode);
-        final viewportHeight = MediaQuery.of(context).size.height;
+        final (body, progress) = buildBody(context, size.height);
+        var snapIndex = 0;
+        final children = [
+          for (final w in body)
+            w is _SectionTitle || w is SizedBox || w is Text
+                ? w
+                : KeyedSubtree(key: _snapKey(snapIndex++), child: w),
+        ];
 
-        return Scaffold(
-          backgroundColor: mode == WearMode.active
-              ? wearStyle.colors.background
-              : wearStyle.colors.backgroundAmoled,
-          body: Stack(
-            children: [
-              Center(child: titleBar),
-              Transform.translate(
-                offset: Offset(0, 200.h),
-                child: CustomPaint(
-                  painter: CircularProgressPainter(
-                    progress: progress ?? 0.0,
-                    screenSize: MediaQuery.of(context).size,
-                    strokeWidth: 4,
-                    color: wearStyle.colors.accent,
-                  ),
-                  child: SizedBox.expand(),
-                ),
-              ),
-              Center(
-                child: Column(
-                  children: [
-                    WatchShape(
-                      builder: (context, shape, child) {
-                        return Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: <Widget>[child!],
-                        );
-                      },
-                      child: AmbientMode(
-                        builder: (context, mode, child) {
-                          if (this.mode != mode) {
-                            Timer(Duration(milliseconds: 100), () {
-                              setState(() {
-                                this.mode = mode;
-                              });
-                            });
-                          }
-
-                          final hasScrollableLessons =
-                              today.isNotEmpty &&
-                              !now.isBefore(today.first.start) &&
-                              !now.isAfter(today.last.end);
-
-                          if (!hasScrollableLessons) {
-                            return SizedBox(
-                              height: viewportHeight,
-                              child: _HomeScreenBodyPage(
-                                body: body,
-                                padding: padding,
-                                viewportHeight: viewportHeight,
-                              ),
-                            );
-                          }
-
-                          final anchorLesson =
-                              today.getCurrentLesson(now) ??
-                              today.getNextLesson(now) ??
-                              (today.isNotEmpty ? today.first : null);
-                          final anchorIndex = anchorLesson == null
-                              ? 0
-                              : today.indexWhere(
-                                  (e) =>
-                                      e.start.millisecondsSinceEpoch ==
-                                      anchorLesson.start.millisecondsSinceEpoch,
-                                );
-                          final safeAnchorIndex = anchorIndex < 0
-                              ? 0
-                              : anchorIndex.clamp(0, today.length);
-
-                          final beforeLessons = today
-                              .take(safeAnchorIndex)
-                              .toList(growable: false);
-                          final afterLessons = today
-                              .skip(safeAnchorIndex + 1)
-                              .toList(growable: false);
-
-                          final pages = <Widget>[
-                            ...beforeLessons.map(
-                              (lesson) => _LessonCardPage(
-                                key: ValueKey(
-                                  'before_${lesson.start.millisecondsSinceEpoch}',
-                                ),
-                                lesson: lesson,
-                                viewportHeight: viewportHeight,
-                              ),
-                            ),
-                            _HomeScreenBodyPage(
-                              body: body,
-                              padding: padding,
-                              viewportHeight: viewportHeight,
-                            ),
-                            ...afterLessons.map(
-                              (lesson) => _LessonCardPage(
-                                key: ValueKey(
-                                  'after_${lesson.start.millisecondsSinceEpoch}',
-                                ),
-                                lesson: lesson,
-                                viewportHeight: viewportHeight,
-                              ),
-                            ),
-                          ];
-
-                          final newBodyPageIndex = beforeLessons.length;
-                          final anchorStart = anchorLesson?.start;
-                          final currentPage = _pageController.hasClients
-                              ? _pageController.page
-                              : null;
-                          final shouldRetainBody =
-                              currentPage == null ||
-                              currentPage.round() == _bodyPageIndex;
-
-                          int? pageIndexForLessonStart(DateTime start) {
-                            final beforeIndex = beforeLessons.indexWhere(
-                              (e) =>
-                                  e.start.millisecondsSinceEpoch ==
-                                  start.millisecondsSinceEpoch,
-                            );
-                            if (beforeIndex != -1) {
-                              return beforeIndex;
-                            }
-
-                            final afterIndex = afterLessons.indexWhere(
-                              (e) =>
-                                  e.start.millisecondsSinceEpoch ==
-                                  start.millisecondsSinceEpoch,
-                            );
-                            if (afterIndex != -1) {
-                              return beforeLessons.length + 1 + afterIndex;
-                            }
-
-                            return null;
-                          }
-
-                          DateTime? visibleLessonStartForPageIndex(
-                            int pageIndex,
-                          ) {
-                            if (pageIndex == newBodyPageIndex) return null;
-                            if (pageIndex < newBodyPageIndex) {
-                              final beforeIndex = pageIndex;
-                              if (beforeIndex < 0 ||
-                                  beforeIndex >= beforeLessons.length) {
-                                return null;
-                              }
-                              return beforeLessons[beforeIndex].start;
-                            }
-
-                            final afterIndex = pageIndex - newBodyPageIndex - 1;
-                            if (afterIndex < 0 ||
-                                afterIndex >= afterLessons.length) {
-                              return null;
-                            }
-                            return afterLessons[afterIndex].start;
-                          }
-
-                          final activeLessonNo = currentLessonNo;
-                          final activeLessonChanged =
-                              activeLessonNo != _activeLessonNo;
-
-                          final pageIndex = currentPage?.round();
-                          final visibleLessonStart = pageIndex == null
-                              ? null
-                              : visibleLessonStartForPageIndex(pageIndex);
-                          final targetPageIndex = shouldRetainBody
-                              ? newBodyPageIndex
-                              : (visibleLessonStart == null
-                                    ? null
-                                    : pageIndexForLessonStart(
-                                        visibleLessonStart,
-                                      ));
-
-                          if (anchorStart != _anchorLessonStart ||
-                              newBodyPageIndex != _bodyPageIndex ||
-                              activeLessonChanged) {
-                            WidgetsBinding.instance.addPostFrameCallback((_) {
-                              if (!mounted) return;
-                              if (anchorStart != _anchorLessonStart) {
-                                _anchorLessonStart = anchorStart;
-                              }
-                              if (newBodyPageIndex != _bodyPageIndex) {
-                                _bodyPageIndex = newBodyPageIndex;
-                              }
-                              if (activeLessonChanged) {
-                                _activeLessonNo = activeLessonNo;
-                              }
-                              if (_pageController.hasClients &&
-                                  targetPageIndex != null) {
-                                _pageController.jumpToPage(targetPageIndex);
-                              }
-                            });
-                          }
-
-                          return SizedBox(
-                            height: viewportHeight,
-                            child: PageView(
-                              controller: _pageController,
-                              scrollDirection: Axis.vertical,
-                              children: pages,
-                            ),
-                          );
-                        },
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              if (syncState.isSyncing)
-                Positioned.fill(
-                  child: Container(
-                    color: wearStyle.colors.background.withValues(alpha: 0.8),
-                    child: Center(
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          const SizedBox(
-                            width: 32,
-                            height: 32,
-                            child: CircularProgressIndicator(strokeWidth: 2),
-                          ),
-                          SizedBox(height: 12.h),
-                          Text(
-                            AppLocalizations.of(context)!.wear_syncing,
-                            style: wearStyle.fonts.B_16R.apply(
-                              color: wearStyle.colors.textPrimary,
-                            ),
-                          ),
-                        ],
-                      ),
+        return AmbientMode(
+          builder: (context, mode, child) => Scaffold(
+            backgroundColor: mode == WearMode.active
+                ? wearStyle.colors.background
+                : wearStyle.colors.backgroundAmoled,
+            body: Stack(
+              children: [
+                NotificationListener<ScrollEndNotification>(
+                  onNotification: (_) {
+                    WidgetsBinding.instance.addPostFrameCallback(
+                      (_) => _snapToNearest(),
+                    );
+                    return false;
+                  },
+                  child: SingleChildScrollView(
+                    controller: _scrollController,
+                    padding: EdgeInsets.fromLTRB(16, 0, 16, size.height / 4),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: children,
                     ),
                   ),
                 ),
-            ],
+                if (progress != null)
+                  IgnorePointer(
+                    child: CustomPaint(
+                      painter: CircularProgressPainter(
+                        progress: progress,
+                        strokeWidth: 5,
+                        color: wearStyle.colors.accent,
+                        trackColor: wearStyle.colors.accent.withAlpha(38),
+                      ),
+                      child: const SizedBox.expand(),
+                    ),
+                  ),
+                if (syncState.isSyncing)
+                  Positioned.fill(
+                    child: Container(
+                      color: wearStyle.colors.background.withValues(alpha: 0.8),
+                      child: Center(
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const SizedBox(
+                              width: 32,
+                              height: 32,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            ),
+                            const SizedBox(height: 12),
+                            Text(
+                              AppLocalizations.of(context)!.wear_syncing,
+                              style: wearStyle.fonts.B_16R.apply(
+                                color: wearStyle.colors.textPrimary,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
           ),
         );
       },
@@ -650,9 +482,9 @@ class _WearHomeScreenState extends State<WearHomeScreen> {
   @override
   void dispose() {
     _messageSub?.cancel();
-    _rotarySub?.cancel();
     timer?.cancel();
-    _pageController.dispose();
+    _rotarySub?.cancel();
+    _scrollController.dispose();
     disposed = true;
     super.dispose();
   }
