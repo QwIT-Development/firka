@@ -168,37 +168,55 @@ void main() {
         await NotificationDiffService.checkAll();
         expect(LocalNotificationService.postedNotifications, isEmpty);
 
+        Future<void> postGrade(String uid, int value, String text) async {
+          final time = DateTime.now().toUtc().toIso8601String();
+          await _postItem(httpClient, '/admin/api/grades', {
+            'Uid': uid,
+            'RogzitesDatuma': time,
+            'KeszitesDatuma': time,
+            'Tantargy': {
+              'Uid': '10,INF',
+              'Nev': 'Informatika',
+              'Kategoria': {'Uid': '1', 'Nev': 'Kötelező'},
+              'SortIndex': 10,
+            },
+            'Tema': 'Algoritmusok',
+            'Tipus': {'Uid': '1', 'Nev': 'Gyakorlati feladat'},
+            'ErtekFajta': {'Uid': '1', 'Nev': 'Osztályzat'},
+            'ErtekeloTanarNeve': 'Turing Alan',
+            'Jelleg': 'Ertekeles',
+            'SzamErtek': value,
+            'SzovegesErtek': text,
+            'SulySzazalekErteke': 100,
+            'OsztalyCsoport': {'Uid': '10,11.A'},
+          });
+        }
+
         LocalNotificationService.postedNotifications.clear();
-        final newGradeUid = 'test-grade-${DateTime.now().millisecondsSinceEpoch}';
-        final newGradeTime = DateTime.now().toUtc().toIso8601String();
-        await _postItem(httpClient, '/admin/api/grades', {
-          'Uid': newGradeUid,
-          'RogzitesDatuma': newGradeTime,
-          'KeszitesDatuma': newGradeTime,
-          'Tantargy': {
-            'Uid': '10,INF',
-            'Nev': 'Informatika',
-            'Kategoria': {'Uid': '1', 'Nev': 'Kötelező'},
-            'SortIndex': 10,
-          },
-          'Tema': 'Algoritmusok',
-          'Tipus': {'Uid': '1', 'Nev': 'Gyakorlati feladat'},
-          'ErtekFajta': {'Uid': '1', 'Nev': 'Osztályzat'},
-          'ErtekeloTanarNeve': 'Turing Alan',
-          'Jelleg': 'Ertekeles',
-          'SzamErtek': 5,
-          'SzovegesErtek': 'Jeles',
-          'SulySzazalekErteke': 100,
-          'OsztalyCsoport': {'Uid': '10,11.A'},
-        });
+        await Settings.surpriseGrades.set(true);
+        final stamp = DateTime.now().millisecondsSinceEpoch;
+        await postGrade('test-grade-$stamp', 5, 'Jeles');
+        await postGrade('test-grade-$stamp-2', 4, 'Jó');
 
         await NotificationDiffService.checkAll();
         expect(LocalNotificationService.postedNotifications, isNotEmpty);
-        final gradeNotif = LocalNotificationService.postedNotifications.firstWhere(
+        var gradeNotif = LocalNotificationService.postedNotifications.firstWhere(
           (n) => n.title.contains('jegy'),
         );
-        expect(gradeNotif.title, contains('jegy'));
+        expect(gradeNotif.title, contains('2 új jegy'));
         expect(gradeNotif.body, contains('Informatika'));
+        expect(gradeNotif.body, isNot(contains('Informatika:')));
+        expect(gradeNotif.body, isNot(contains(',')));
+
+        LocalNotificationService.postedNotifications.clear();
+        await Settings.surpriseGrades.set(false);
+        await postGrade('test-grade-$stamp-3', 3, 'Közepes');
+
+        await NotificationDiffService.checkAll();
+        gradeNotif = LocalNotificationService.postedNotifications.firstWhere(
+          (n) => n.title.contains('jegy'),
+        );
+        expect(gradeNotif.body, contains('Informatika:'));
 
         LocalNotificationService.postedNotifications.clear();
         final newHwUid = 'test-hw-${DateTime.now().millisecondsSinceEpoch}';

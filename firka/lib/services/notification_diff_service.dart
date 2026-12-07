@@ -84,9 +84,14 @@ class NotificationDiffService {
             n.length == 1 ? 'Új jegy érkezett' : '${n.length} új jegy érkezett',
         body: (n) => n
             .map(
-              (g) =>
-                  '${g.subject.value?.displayName ?? "?"}: ${g.textValue} (${_fmtDate(g.writtenAt)})',
+              (g) => _gradeLine(
+                g.subject.value?.displayName ?? "?",
+                g.textValue,
+                g.writtenAt,
+              ),
             )
+            // Hidden values make grades of one subject on one day identical
+            .toSet()
             .take(5)
             .join(', '),
         notificationId: _notificationId(accountKey, LastSeenHelper.notifGrades),
@@ -387,15 +392,22 @@ class NotificationDiffService {
   static String _fmtDateTime(DateTime d) =>
       '${_fmtDate(d)} ${d.hour.toString().padLeft(2, '0')}:${d.minute.toString().padLeft(2, '0')}';
 
+  /// With surprise grades on the value is only revealed in the app
+  static String _gradeLine(String subject, String value, DateTime writtenAt) =>
+      Settings.surpriseGrades.value
+      ? '$subject (${_fmtDate(writtenAt)})'
+      : '$subject: $value (${_fmtDate(writtenAt)})';
+
   /// Sample content per category for [showTestNotification]. `titleSingle`
   /// matches the wording `_checkAccount` uses for a lone new item on a
   /// single-account device; `titleMulti` drops the possessive so it reads
   /// naturally with a "(username)" suffix appended per account.
-  static const _testContent = {
+  static Map<String, ({String titleSingle, String titleMulti, String body})>
+  get _testContent => {
     LastSeenHelper.notifGrades: (
       titleSingle: 'Új jegyed érkezett',
       titleMulti: 'Új jegy érkezett',
-      body: 'Matematika: 5 (2026-01-02)',
+      body: _gradeLine('Matematika', '5', DateTime(2026, 1, 2)),
     ),
     LastSeenHelper.notifHomework: (
       titleSingle: 'Új házi feladatod érkezett',
