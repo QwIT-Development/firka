@@ -28,6 +28,7 @@ import 'package:firka/ui/phone/screens/account/account_screen.dart';
 import 'package:firka/ui/phone/screens/messages/messages_screen.dart';
 import 'package:firka/ui/phone/screens/subjects/subjects_screen.dart';
 import 'package:firka/ui/phone/screens/theme_editor/theme_editor_screen.dart';
+import 'package:firka/ui/phone/screens/qr_reader/qr_reader_screen.dart';
 import 'package:firka/ui/phone/screens/themes/theme_screen.dart';
 import 'package:firka/ui/phone/screens/themes/themes_screen.dart';
 import 'package:firka/ui/phone/screens/themes/user_theme.dart';
@@ -148,6 +149,13 @@ GoRouter createAppRouter() {
             importLink: state.extra is String ? state.extra as String : null,
             key: state.pageKey,
           ),
+        ),
+      ),
+      GoRoute(
+        path: '/qr_reader',
+        builder: (context, state) => DefaultAssetBundle(
+          bundle: FirkaBundle(),
+          child: QrReaderScreen(initData, key: state.pageKey),
         ),
       ),
       GoRoute(

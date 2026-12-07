@@ -260,7 +260,7 @@ class _SettingsScreenState extends FirkaState<SettingsScreen> {
                 context.push('/welcome_message');
                 return;
               } else if (item.redirectTo == "qr_reader") {
-                context.push('/themes', extra: '');
+                context.push('/qr_reader');
                 return;
               } else if (item.redirectTo == "grade_import") {
                 importGrades(context, widget.data);

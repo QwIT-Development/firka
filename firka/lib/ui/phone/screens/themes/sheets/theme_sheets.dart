@@ -15,6 +15,7 @@ import "package:firka/core/snowflake.dart";
 import "package:firka/l10n/app_localizations.dart";
 import "package:firka/ui/phone/screens/themes/user_theme.dart";
 import "package:firka/ui/phone/screens/themes/widgets/theme_qr_card.dart";
+import "package:firka/ui/phone/widgets/qr_scanner_view.dart";
 import "package:firka/ui/theme/style.dart";
 import "package:firka/ui/components/firka_popup.dart";
 import "package:firka_common/ui/theme/theme_binary_format.dart";
@@ -583,13 +584,22 @@ class _ThemeImportSheetState extends State<_ThemeImportSheet> {
             const SizedBox(height: 16),
 
             if (_mode == _ImportMode.camera) ...[
-              _CameraScannerView(
-                onScanned: (raw) {
-                  if (_previewData != null) return;
-                  if (_processImportString(raw)) {
-                    HapticFeedback.mediumImpact();
-                  }
-                },
+              ClipRRect(
+                borderRadius: BorderRadius.circular(20),
+                child: SizedBox(
+                  height: 220,
+                  width: double.infinity,
+                  child: QrScannerView(
+                    unavailableTitle: widget.l10n.qr_reader_camera_unavailable,
+                    unavailableHint: widget.l10n.qr_reader_use_other_option,
+                    onScanned: (raw) {
+                      if (_previewData != null) return;
+                      if (_processImportString(raw)) {
+                        HapticFeedback.mediumImpact();
+                      }
+                    },
+                  ),
+                ),
               ),
               const SizedBox(height: 10),
               Text(
@@ -735,116 +745,6 @@ class _ThemeImportSheetState extends State<_ThemeImportSheet> {
             const SizedBox(height: 8),
           ],
         ],
-      ),
-    );
-  }
-}
-
-class _CameraScannerView extends StatefulWidget {
-  final ValueChanged<String> onScanned;
-
-  const _CameraScannerView({required this.onScanned});
-
-  @override
-  State<_CameraScannerView> createState() => _CameraScannerViewState();
-}
-
-class _CameraScannerViewState extends State<_CameraScannerView> {
-  final MobileScannerController _controller = MobileScannerController(
-    detectionSpeed: DetectionSpeed.normal,
-    facing: CameraFacing.back,
-  );
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(20),
-      child: SizedBox(
-        height: 220,
-        width: double.infinity,
-        child: Stack(
-          alignment: Alignment.center,
-          children: [
-            MobileScanner(
-              controller: _controller,
-              onDetect: (capture) {
-                for (final barcode in capture.barcodes) {
-                  final raw = barcode.rawValue;
-                  if (raw != null && raw.isNotEmpty) {
-                    widget.onScanned(raw);
-                    break;
-                  }
-                }
-              },
-              errorBuilder: (context, error) {
-                return Container(
-                  color: appStyle.colors.card,
-                  padding: const EdgeInsets.all(16),
-                  child: Center(
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Majesticon(
-                          Majesticon.cameraOffLine,
-                          color: appStyle.colors.textSecondary,
-                          size: 32,
-                        ),
-                        const SizedBox(height: 8),
-                        Text(
-                          "Kamera nem elérhető",
-                          textAlign: TextAlign.center,
-                          style: appStyle.fonts.B_14SB.apply(
-                            color: appStyle.colors.textPrimary,
-                          ),
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          "Használd a Kép vagy Szöveg opciót.",
-                          textAlign: TextAlign.center,
-                          style: appStyle.fonts.B_12R.apply(
-                            color: appStyle.colors.textSecondary,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                );
-              },
-            ),
-            Container(
-              width: 150,
-              height: 150,
-              decoration: BoxDecoration(
-                border: Border.all(
-                  color: appStyle.colors.accent.withValues(alpha: 0.8),
-                  width: 2,
-                ),
-                borderRadius: BorderRadius.circular(16),
-              ),
-            ),
-            Positioned(
-              top: 8,
-              right: 8,
-              child: IconButton(
-                icon: Majesticon(
-                  Majesticon.lightningBoltSolid,
-                  color: Colors.white,
-                  size: 18,
-                ),
-                style: IconButton.styleFrom(
-                  backgroundColor: Colors.black.withValues(alpha: 0.45),
-                ),
-                onPressed: () => _controller.toggleTorch(),
-              ),
-            ),
-          ],
-        ),
       ),
     );
   }
