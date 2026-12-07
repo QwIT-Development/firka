@@ -12,6 +12,7 @@ import 'package:firka/ui/phone/pages/home/home_grades_subject.dart';
 import 'package:firka/ui/phone/pages/home/home_main.dart';
 import 'package:firka/ui/phone/pages/home/home_timetable.dart';
 import 'package:firka/ui/phone/pages/home/home_timetable_mo.dart';
+import 'package:firka/ui/phone/screens/calendar_sync/calendar_sync_screen.dart';
 import 'package:firka/ui/phone/screens/debug/debug_screen.dart';
 import 'package:firka/ui/phone/screens/home/beta_screen.dart';
 import 'package:firka/ui/phone/pages/error/error_page.dart';
@@ -94,6 +95,13 @@ GoRouter createAppRouter() {
             error: state.extra as String?,
             key: state.pageKey,
           ),
+        ),
+      ),
+      GoRoute(
+        path: '/calendar_sync',
+        builder: (context, state) => DefaultAssetBundle(
+          bundle: FirkaBundle(),
+          child: CalendarSyncScreen(initData, key: state.pageKey),
         ),
       ),
       GoRoute(

@@ -77,7 +77,8 @@ class LessonCacheModel extends GenericCacheModel<Lesson> {
     }
 
     if (classGroup.value == null) {
-      classGroup.value = isarInit.classGroupCacheModels
+      classGroup.value =
+          isarInit.classGroupCacheModels
               .filter()
               .group(ctx.cacheManager.isCurrentClassGroup)
               .and()
@@ -138,6 +139,13 @@ class LessonCacheModel extends GenericCacheModel<Lesson> {
     }
     return lesson;
   }
+}
+
+extension LessonCancelledExtension on LessonCacheModel {
+  /// Kréta has no cancelled flag: "UresOra" lessons and states containing
+  /// "elmarad" both mean the lesson does not happen.
+  bool get isCancelled =>
+      type == 'UresOra' || state.toLowerCase().contains('elmarad');
 }
 
 typedef AfterQBFilter<OBJ> = QueryBuilder<OBJ, OBJ, QAfterFilterCondition>;

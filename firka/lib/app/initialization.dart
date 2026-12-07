@@ -12,6 +12,7 @@ import 'package:flutter/widgets.dart' show WidgetsBinding;
 import 'package:firka/app/app_state.dart';
 import 'package:firka/api/client/kreta_client.dart';
 import 'package:firka_common/data/models/token_model.dart';
+import 'package:firka/services/calendar_sync_service.dart';
 import 'package:firka/services/notification_delivery_service.dart';
 import 'package:firka/services/progress_notification_service.dart';
 import 'package:firka/data/widget.dart';
@@ -435,6 +436,7 @@ Future<void> _initData(AppInitialization init) async {
     init.homeRefreshCubit.requestRefresh();
 
     await init.client!.renewCache(reInit: false);
+    unawaited(CalendarSyncService.sync(init.client!));
     await WidgetCacheHelper.updateWidgetCacheFromIsar();
     unawaited(ProgressNotificationService.checkAndStartIfActive());
     init.homeRefreshCubit.requestRefresh();

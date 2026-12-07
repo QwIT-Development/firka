@@ -239,11 +239,17 @@ class _SettingsScreenState extends FirkaState<SettingsScreen> {
               } else if (item.redirectTo == "feedback") {
                 context.push('/feedback');
                 return;
+              } else if (item.redirectTo == "calendar_sync") {
+                context.push('/calendar_sync');
+                return;
               } else {
                 context.push('/settings', extra: item.children);
               }
             },
-            child: item.redirectTo != null && item.redirectTo != "feedback"
+            child:
+                item.redirectTo != null &&
+                    item.redirectTo != "feedback" &&
+                    item.redirectTo != "calendar_sync"
                 ? FirkaCard(
                     height: settingsItemHeight * scale,
                     rounding: settingsItemRounding * scale,

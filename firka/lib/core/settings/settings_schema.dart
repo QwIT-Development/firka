@@ -26,6 +26,11 @@ enum NotifyWakeupInterval { hourly, twoHourly }
 
 enum NotificationDeliveryMethod { auto, fcm, alarm }
 
+/// Which field of a synced calendar event gets the lesson's room
+enum CalendarSyncLocation { location, description }
+
+enum CalendarSyncCancelled { delete, freePeriod }
+
 abstract class SettingsSchema {
   @DoubleSetting(id: 1001, defaultValue: 0, min: 0, max: 120)
   double get bellDelay;
@@ -195,6 +200,36 @@ abstract class SettingsSchema {
   /// The student's own notes and tests per day, as JSON
   @StringSetting(id: 1094, defaultValue: "{}")
   String get dayNotes;
+
+  /// The phone calendar the timetable is synced into, empty when sync is off
+  @StringSetting(id: 1095, defaultValue: "")
+  String get calendarSyncCalendarId;
+
+  @EnumSetting(
+    id: 1096,
+    defaultValue: CalendarSyncLocation.location,
+    values: CalendarSyncLocation.values,
+  )
+  CalendarSyncLocation get calendarSyncLocation;
+
+  @EnumSetting(
+    id: 1097,
+    defaultValue: CalendarSyncCancelled.delete,
+    values: CalendarSyncCancelled.values,
+  )
+  CalendarSyncCancelled get calendarSyncCancelled;
+
+  @BoolSetting(id: 1098, defaultValue: true)
+  bool get calendarSyncMarkTests;
+
+  @BoolSetting(id: 1099, defaultValue: true)
+  bool get calendarSyncTopic;
+
+  @BoolSetting(id: 1100, defaultValue: true)
+  bool get calendarSyncTeacher;
+
+  @BoolSetting(id: 1101, defaultValue: true)
+  bool get calendarSyncRenames;
 
   @EnumSetting(
     id: 1045,

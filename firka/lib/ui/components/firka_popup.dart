@@ -167,7 +167,7 @@ Future<InputPopupResult?> showInputPopup(
   String? subtitle,
   required String initialValue,
   required String saveLabel,
-  required String resetLabel,
+  String? resetLabel,
   required String cancelLabel,
 }) {
   final controller = TextEditingController(text: initialValue);
@@ -218,12 +218,13 @@ Future<InputPopupResult?> showInputPopup(
               color: appStyle.colors.accent,
               onTap: () => save(context),
             ),
-            popupButton(
-              label: resetLabel,
-              color: appStyle.colors.buttonSecondaryFill,
-              onTap: () =>
-                  Navigator.of(context).pop(const InputPopupResult.reset()),
-            ),
+            if (resetLabel != null)
+              popupButton(
+                label: resetLabel,
+                color: appStyle.colors.buttonSecondaryFill,
+                onTap: () =>
+                    Navigator.of(context).pop(const InputPopupResult.reset()),
+              ),
             popupButton(
               label: cancelLabel,
               color: appStyle.colors.buttonSecondaryFill,

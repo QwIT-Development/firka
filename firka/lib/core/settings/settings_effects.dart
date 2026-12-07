@@ -1,3 +1,4 @@
+import "dart:async";
 import "dart:io";
 
 import "package:permission_handler/permission_handler.dart";
@@ -5,6 +6,7 @@ import "package:permission_handler/permission_handler.dart";
 import "package:firka/app/app_state.dart";
 import "package:firka/app/initialization.dart";
 import "package:firka/services/fcm_service.dart";
+import "package:firka/services/calendar_sync_service.dart";
 import "package:firka/services/notification_delivery_service.dart";
 import "package:firka/services/progress_notification_service.dart";
 import "package:firka/services/wear_sync_helper.dart";
@@ -14,6 +16,7 @@ import "package:firka/ui/phone/screens/themes/builtin_theme_id.dart";
 import "package:firka_common/ui/theme/core_theme.dart";
 
 import "package:firka/data/widget.dart";
+import "setting.dart";
 import "settings_repository.dart";
 import "settings_schema.dart";
 import "package:firka_common/core/subject_overrides.dart";
@@ -24,11 +27,18 @@ void registerSettingsEffects(
   SettingsRepository repo,
   AppInitialization initData,
 ) {
+  void syncCalendar() {
+    if (initDone && initData.client != null) {
+      unawaited(CalendarSyncService.sync(initData.client!));
+    }
+  }
+
   repo.onChange(SettingsRegistry.language, (_) async {
     await initLang(initData);
     initData.homeRefreshCubit.requestRefresh();
     await WidgetCacheHelper.updateWidgetCacheFromIsar();
     await ProgressNotificationService.syncStrings(initData.l10n);
+    syncCalendar();
   });
 
   repo.onChange(SettingsRegistry.themeBrightness, (_) async {
@@ -86,6 +96,7 @@ void registerSettingsEffects(
   repo.onChange(SettingsRegistry.subjectOverrides, (json) async {
     loadSubjectOverrides(json);
     initData.homeRefreshCubit.requestRefresh();
+    syncCalendar();
   });
 
   repo.onChange(SettingsRegistry.selectedCoreThemeId, refreshPresetTheme);
@@ -163,6 +174,7 @@ void registerSettingsEffects(
   repo.onChange(SettingsRegistry.notifyAll, (_) async {
     await NotificationDeliveryService.syncDeliveryBackend();
     await ProgressNotificationService.sync();
+    syncCalendar();
   });
 
   repo.onChange(SettingsRegistry.notificationDeliveryMethod, (_) async {
@@ -187,5 +199,16 @@ void registerSettingsEffects(
     repo.onChange(setting, (_) async {
       await FcmService.updatePreferences();
     });
+  }
+
+  for (final setting in <Setting<Object?>>[
+    SettingsRegistry.calendarSyncLocation,
+    SettingsRegistry.calendarSyncCancelled,
+    SettingsRegistry.calendarSyncMarkTests,
+    SettingsRegistry.calendarSyncTopic,
+    SettingsRegistry.calendarSyncTeacher,
+    SettingsRegistry.calendarSyncRenames,
+  ]) {
+    repo.onChange(setting, (_) async => syncCalendar());
   }
 }

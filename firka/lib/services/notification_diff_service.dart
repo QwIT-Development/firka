@@ -17,6 +17,7 @@ import 'package:firka/core/last_seen_helper.dart';
 import 'package:firka/core/settings/settings_repository.dart';
 import 'package:firka/core/settings/settings_schema.dart';
 import 'package:firka/data/widget.dart';
+import 'package:firka/services/calendar_sync_service.dart';
 import 'package:firka/services/fcm_headless_bootstrap.dart';
 import 'package:firka/services/local_notification_service.dart';
 import 'package:firka/services/progress_notification_service.dart';
@@ -164,6 +165,7 @@ class NotificationDiffService {
         selectedToken == null || selectedToken.key == accountKey;
     if (isActiveAccount) {
       await _checkAndUpdateWidget(lessons);
+      await CalendarSyncService.sync(client);
     }
 
     if (Settings.notifyLessons.value) {
@@ -172,12 +174,12 @@ class NotificationDiffService {
         (l) => l.subject.value,
         SubjectNotify.lessons,
       );
-      final cancelled = notified.where(_isCancelledLesson).toList();
+      final cancelled = notified.where((l) => l.isCancelled).toList();
       final substituted = notified
-          .where((l) => !_isCancelledLesson(l) && l.substituteTeacher != null)
+          .where((l) => !l.isCancelled && l.substituteTeacher != null)
           .toList();
       final otherChanges = notified
-          .where((l) => !_isCancelledLesson(l) && l.substituteTeacher == null)
+          .where((l) => !l.isCancelled && l.substituteTeacher == null)
           .toList();
 
       // Split into three separately-diffed notifications instead of one lump
@@ -378,13 +380,6 @@ class NotificationDiffService {
       return true;
     }
   }
-
-  /// Matches the "isCancelled" convention already used across the app's
-  /// live-activity/widget code (state names aren't a stable enum, just a
-  /// Kréta-provided label; "elmarad" is the substring that consistently
-  /// shows up for cancelled lessons across localizations seen so far).
-  static bool _isCancelledLesson(LessonCacheModel l) =>
-      l.state.toLowerCase().contains('elmarad');
 
   static String _fmtDate(DateTime d) =>
       '${d.year.toString().padLeft(4, '0')}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
