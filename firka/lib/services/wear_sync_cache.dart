@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:path_provider/path_provider.dart'
     show getApplicationDocumentsDirectory;
 
@@ -31,6 +32,14 @@ const String wearSyncCacheFileName = 'wear_sync_cache.json';
 /// and only counted in surpriseGrades.
 Future<Map<String, dynamic>?> buildWearSyncPayload(KretaClient client) async {
   final (start, end) = getWearSyncTimetableRange();
+  // Lessons only link to tests that are already cached. Without fresh tests
+  // the cached ones still link, so a failure here must not stop the sync.
+  try {
+    await client.getTests();
+  } catch (e) {
+    if (isTokenExpired(e)) rethrow;
+    debugPrint('[WearSync] Tests refresh failed: $e');
+  }
   final lessons = await client.getLessons(start, end);
   final grades = await client.getGrades();
   final opened = LastSeenHelper.openedGrades(

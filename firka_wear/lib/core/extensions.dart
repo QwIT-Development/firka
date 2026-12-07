@@ -177,15 +177,12 @@ extension LessonExtension on List<LessonCacheModel> {
     );
   }
 
+  /// The lesson that ended last, assuming the list is sorted by start.
   LessonCacheModel? getPrevLesson(DateTime now) {
-    return firstWhereOrNull(
-      (lesson) => lesson.end.isBefore(now.add(Duration(milliseconds: 1))),
-    );
+    return reversed.firstWhereOrNull((lesson) => !lesson.end.isAfter(now));
   }
 
   LessonCacheModel? getNextLesson(DateTime now) {
-    return firstWhereOrNull(
-      (lesson) => lesson.start.isAfter(now.add(Duration(milliseconds: 1))),
-    );
+    return firstWhereOrNull((lesson) => !lesson.start.isBefore(now));
   }
 }

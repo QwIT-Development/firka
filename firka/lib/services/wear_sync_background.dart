@@ -1,15 +1,13 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:firka_common/data/database.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
-import 'package:isar_community/isar.dart';
 import 'package:watch_connectivity/watch_connectivity.dart';
 
 import 'package:firka/api/client/kreta_client.dart';
+import 'package:firka/core/settings/settings_repository.dart';
 import 'package:firka/services/fcm_headless_bootstrap.dart';
-import 'package:firka_common/data/models/token_model.dart';
 import 'package:firka/services/wear_sync_cache.dart';
 
 /// Background isolate entrypoint for Wear sync (Android).
@@ -28,9 +26,11 @@ void wearSyncBackgroundEntrypoint() {
     try {
       // buildWearSyncPayload reads Settings, and KretaClient reads initData.
       await bootstrapHeadless();
-      final tokens = await isarInit.tokenModels.where().findAll();
-      if (tokens.isEmpty) return null;
-      final token = tokens.first;
+      // This isolate outlives many syncs, while the phone UI keeps changing
+      // lastSeen and the surprise grades setting.
+      await Settings.loadAll();
+      final token = Settings.getSelectedToken();
+      if (token == null) return null;
       final client = KretaClient(token);
       final payload = await buildWearSyncPayload(client);
       if (payload == null) return null;
