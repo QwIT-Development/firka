@@ -2,13 +2,24 @@ when:
   - event: [push, pull_request]
   - event: manual
 
+# The builder image ships the Flutter SDK, so the 2.9 GB .flutter submodule is
+# never cloned here.
+clone:
+  - name: clone
+    image: woodpeckerci/plugin-git
+    settings:
+      recursive: false
+
 steps:
-  - name: submodules
+  # firka-builder installs the fork at its FLUTTER_REF; when .flutter moves,
+  # bump FLUTTER_REF in firka-builder's Dockerfile to the same commit.
+  - name: flutter-sdk
     image: git.firka.app/firka/firka-builder:latest
     commands:
-      # blob:none keeps the tags `flutter --version` reads from .flutter
-      # without downloading the whole SDK history.
-      - git submodule update --init --recursive --filter=blob:none
+      - PINNED=$(git rev-parse HEAD:.flutter)
+      - IMAGE=$(git -C "$FLUTTER_ROOT" rev-parse HEAD)
+      - 'if [ "$PINNED" != "$IMAGE" ]; then echo ".flutter pins $PINNED but firka-builder has $IMAGE; rebuild firka-builder with FLUTTER_REF=$PINNED"; exit 1; fi'
+      - flutter --version
 
   - name: secrets
     image: git.firka.app/firka/firka-builder:latest
@@ -29,7 +40,6 @@ steps:
     image: git.firka.app/firka/firka-builder:latest
     commands:
       - export PUB_CACHE="$CI_WORKSPACE/.pub-cache"
-      - export PATH="$CI_WORKSPACE/.flutter/bin:$PATH"
       - cd firka
       - '[ -f .env ] || cp .env.example .env 2>/dev/null || touch .env'
       - flutter pub get
@@ -38,7 +48,6 @@ steps:
     image: git.firka.app/firka/firka-builder:latest
     commands:
       - export PUB_CACHE="$CI_WORKSPACE/.pub-cache"
-      - export PATH="$CI_WORKSPACE/.flutter/bin:$PATH"
       - cd firka
       - dart run scripts/codegen.dart
 
@@ -76,7 +85,6 @@ steps:
     image: git.firka.app/firka/firka-builder:latest
     commands:
       - export PUB_CACHE="$CI_WORKSPACE/.pub-cache"
-      - export PATH="$CI_WORKSPACE/.flutter/bin:$PATH"
       - ./mock_kreta_server_bin -addr :8090 -data mock_kreta_server/data.json &
       - sleep 1
       - cd kreta_api
@@ -87,7 +95,6 @@ steps:
     image: git.firka.app/firka/firka-builder:latest
     commands:
       - export PUB_CACHE="$CI_WORKSPACE/.pub-cache"
-      - export PATH="$CI_WORKSPACE/.flutter/bin:$PATH"
       - ./mock_kreta_server_bin -addr :8090 -data mock_kreta_server/data.json &
       - sleep 1
       - cd firka
@@ -102,7 +109,6 @@ steps:
       - /dev/kvm:/dev/kvm
     commands:
       - export PUB_CACHE="$CI_WORKSPACE/.pub-cache"
-      - export PATH="$CI_WORKSPACE/.flutter/bin:$PATH"
       - 'grep -q "::1" /etc/hosts || echo "::1 localhost ip6-localhost ip6-loopback" >> /etc/hosts 2>/dev/null || true'
       - sysctl -w net.ipv6.conf.all.disable_ipv6=0 2>/dev/null || true
       - sed -i 's/TIMEOUT=60/TIMEOUT=300/' /opt/bin/start-emulator.sh
@@ -121,7 +127,6 @@ steps:
       - branch: [main, staging]
     commands:
       - export PUB_CACHE="$CI_WORKSPACE/.pub-cache"
-      - export PATH="$CI_WORKSPACE/.flutter/bin:$PATH"
       - cd firka
       - '[ -f "$(git rev-parse --git-dir)/shallow" ] && git fetch --unshallow 2>/dev/null || true'
       - SHA=$(git rev-parse --short HEAD)
@@ -140,7 +145,6 @@ steps:
           exclude: [main, staging]
     commands:
       - export PUB_CACHE="$CI_WORKSPACE/.pub-cache"
-      - export PATH="$CI_WORKSPACE/.flutter/bin:$PATH"
       - cd firka
       - '[ -f "$(git rev-parse --git-dir)/shallow" ] && git fetch --unshallow 2>/dev/null || true'
       - SHA=$(git rev-parse --short HEAD)
