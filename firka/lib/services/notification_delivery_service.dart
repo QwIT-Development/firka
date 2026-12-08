@@ -5,9 +5,9 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:logging/logging.dart';
 
-import 'package:firka/api/client/kreta_client.dart';
+import 'package:kreta_student/client/kreta_client.dart';
 import 'package:firka_common/data/database.dart';
-import 'package:firka_common/data/models/token_model.dart';
+import 'package:kreta_student/data/models/token_model.dart';
 import 'package:firka/core/settings/settings_repository.dart';
 import 'package:firka/core/settings/settings_schema.dart';
 import 'package:firka/services/alarm_notification_service.dart';

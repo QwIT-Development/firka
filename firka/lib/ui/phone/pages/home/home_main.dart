@@ -1,10 +1,10 @@
 import 'dart:async';
 
-import 'package:firka_common/data/last_seen.dart';
-import 'package:firka_common/data/models/grade_cache_model.dart';
-import 'package:firka_common/data/models/lesson_cache_model.dart';
+import 'package:kreta_student/data/last_seen.dart';
+import 'package:kreta_student/data/models/grade_cache_model.dart';
+import 'package:kreta_student/data/models/lesson_cache_model.dart';
 import 'package:firka/core/news.dart';
-import 'package:firka/ui/shared/back_header.dart';
+import 'package:firka_common/ui/shared/back_header.dart';
 import 'package:firka/core/last_seen_helper.dart';
 import 'package:firka/core/settings/settings_repository.dart';
 import 'package:firka/core/settings.dart';
@@ -13,19 +13,19 @@ import 'package:firka/core/settings/settings_schema.dart';
 import 'package:firka/ui/phone/screens/surprise_grades/surprise_grades_screen.dart';
 import 'package:firka/ui/phone/widgets/info_card.dart';
 import 'package:firka/ui/phone/widgets/lesson_slider.dart';
-import 'package:firka_common/data/util.dart';
+import 'package:kreta_student/data/util.dart';
 import 'package:isar_community/isar.dart';
-import 'package:firka/core/extensions.dart';
+import 'package:firka_common/core/extensions.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import 'package:firka/core/debug_helper.dart';
-import 'package:firka/core/state/firka_state.dart';
+import 'package:firka_common/core/debug_helper.dart';
+import 'package:firka_common/core/state/firka_state.dart';
 import 'package:firka/app/app_state.dart';
 import 'package:firka/core/bloc/home_refresh_cubit.dart';
-import 'package:firka/core/bloc/toast_cubit.dart';
-import 'package:firka/ui/shared/delayed_spinner.dart';
-import 'package:firka/ui/theme/style.dart';
+import 'package:firka_common/core/bloc/toast_cubit.dart';
+import 'package:firka_common/ui/shared/delayed_spinner.dart';
+import 'package:firka_common/ui/theme/style.dart';
 import '../../widgets/home_main_welcome.dart';
 
 class HomeMainScreen extends StatefulWidget {

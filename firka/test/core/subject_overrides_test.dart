@@ -1,7 +1,7 @@
 import 'package:firka_common/core/extensions.dart';
-import 'package:firka_common/core/icon_helper.dart';
-import 'package:firka_common/core/subject_overrides.dart';
-import 'package:firka_common/data/models/subject_cache_model.dart';
+import 'package:firka_student_common/core/icon_helper.dart';
+import 'package:firka_student_common/core/subject_overrides.dart';
+import 'package:kreta_student/data/models/subject_cache_model.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 SubjectCacheModel _subject(int key, String name) => SubjectCacheModel()

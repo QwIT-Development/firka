@@ -1,0 +1,10 @@
+name: kreta_common
+description: KRÉTA API code shared by every KRÉTA role (no student-specific endpoints or models).
+version: 0.1.0
+repository: https://github.com/firka/firka
+
+environment:
+  sdk: ^3.11.0
+
+dependencies:
+  intl: any

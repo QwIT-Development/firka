@@ -1,5 +1,7 @@
 // ignore_for_file: depend_on_referenced_packages
 import 'dart:convert';
+import 'package:firka/data/database.dart';
+import 'package:firka_common/core/settings/settings_repository.dart';
 import 'dart:io';
 
 import 'package:firka/app/app_state.dart';
@@ -7,15 +9,15 @@ import 'package:firka/app/initialization.dart';
 import 'package:firka/core/settings/settings_repository.dart';
 import 'package:firka/core/settings/settings_schema.dart';
 import 'package:firka_common/data/database.dart';
-import 'package:firka_common/data/models/grade_cache_model.dart';
-import 'package:firka_common/data/models/homework_cache_model.dart';
-import 'package:firka_common/data/models/omission_cache_model.dart';
-import 'package:firka_common/data/models/test_cache_model.dart';
-import 'package:firka_common/data/models/token_model.dart';
+import 'package:kreta_student/data/models/grade_cache_model.dart';
+import 'package:kreta_student/data/models/homework_cache_model.dart';
+import 'package:kreta_student/data/models/omission_cache_model.dart';
+import 'package:kreta_student/data/models/test_cache_model.dart';
+import 'package:kreta_student/data/models/token_model.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:isar_community/isar.dart';
-import 'package:kreta_api/kreta_api.dart';
+import 'package:kreta_common/kreta_common.dart';
 import 'package:logging/logging.dart';
 import 'package:plugin_platform_interface/plugin_platform_interface.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
@@ -215,7 +217,7 @@ void main() {
       await isar.writeTxn(() async {
         await isar.clear();
       });
-      Settings = SettingsRepository(isar);
+      Settings = SettingsRepository(isar, SettingsRegistry.all);
       await Settings.loadAll();
 
       await Settings.mockBackendEnabled.set(true);

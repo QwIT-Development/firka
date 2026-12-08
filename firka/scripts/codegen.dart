@@ -48,31 +48,34 @@ void main() async {
     }
   }
 
-  if (_l10nOutOfDate(root)) {
-    final inputs = _l10nInputs(root);
+  final common = p.join(p.dirname(root), 'firka_common');
+  if (_l10nOutOfDate(common)) {
+    final inputs = _l10nInputs(common);
     stdout.writeln('l10n out of date, running flutter gen-l10n...');
     await _run('flutter', [
       'gen-l10n',
       '--template-arb-file',
       'app_hu.arb',
-    ], root);
-    _updateCacheWithHashes(root, 'l10n', _computeHashes(root, inputs));
+    ], common);
+    _updateCacheWithHashes(common, 'l10n', _computeHashes(common, inputs));
     ran = true;
   }
 
-  final common = p.join(p.dirname(root), 'firka_common');
-  if (_isarOutOfDate(common)) {
-    final inputs = _isarInputs(common);
-    final hashes = _computeHashes(common, inputs);
+  for (final pkg in ['firka_common', 'kreta_student']) {
+    final dir = p.join(p.dirname(root), pkg);
+    if (!_isarOutOfDate(dir)) continue;
+    final inputs = _isarInputs(dir);
+    final hashes = _computeHashes(dir, inputs);
     stdout.writeln(
-      'Isar generated dart files out of date or missing, running build_runner...',
+      'Isar generated dart files in $pkg out of date or missing, running build_runner...',
     );
-    await _run(
-      'dart',
-      ['run', 'build_runner', 'build', '--delete-conflicting-outputs'],
-      common,
-    );
-    _updateCacheWithHashes(common, 'isar', hashes);
+    await _run('dart', [
+      'run',
+      'build_runner',
+      'build',
+      '--delete-conflicting-outputs',
+    ], dir);
+    _updateCacheWithHashes(dir, 'isar', hashes);
     ran = true;
   }
 
@@ -262,7 +265,10 @@ bool _l10nGeneratedFilesMissing(String root) {
     if (file.path.endsWith('.arb')) {
       final base = p.basenameWithoutExtension(file.path);
       final genFile = File(
-        p.join(l10nDir, '${base.replaceFirst("app_", "app_localizations_")}.dart'),
+        p.join(
+          l10nDir,
+          '${base.replaceFirst("app_", "app_localizations_")}.dart',
+        ),
       );
       if (!genFile.existsSync()) return true;
     }

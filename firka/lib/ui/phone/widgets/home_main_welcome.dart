@@ -1,14 +1,14 @@
 import 'package:confetti/confetti.dart';
-import 'package:firka_common/data/models/lesson_cache_model.dart';
-import 'package:firka_common/data/models/student_cache_model.dart';
+import 'package:kreta_student/data/models/lesson_cache_model.dart';
+import 'package:kreta_student/data/models/student_cache_model.dart';
 import 'package:intl/intl.dart';
-import 'package:firka/core/extensions.dart';
-import 'package:firka/l10n/app_localizations.dart';
-import 'package:firka/ui/shared/firka_icon.dart';
+import 'package:firka_common/core/extensions.dart';
+import 'package:firka_common/l10n/app_localizations.dart';
+import 'package:firka_common/ui/shared/firka_icon.dart';
 import 'package:flutter/material.dart';
 import 'package:majesticons_flutter/majesticons_flutter.dart';
 
-import 'package:firka/ui/theme/style.dart';
+import 'package:firka_common/ui/theme/style.dart';
 import 'package:firka/core/settings/settings_repository.dart';
 import 'package:firka/core/settings/settings_schema.dart';
 

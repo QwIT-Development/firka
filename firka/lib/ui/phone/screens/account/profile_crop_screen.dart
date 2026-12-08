@@ -5,7 +5,7 @@ import 'dart:ui' as ui;
 import 'package:firka/app/app_state.dart';
 import 'package:firka/core/profile_picture.dart';
 import 'package:firka/ui/components/firka_popup.dart';
-import 'package:firka/ui/theme/style.dart';
+import 'package:firka_common/ui/theme/style.dart';
 import 'package:flutter/material.dart';
 
 /// Moving and zooming a picked photo under the round avatar frame. Pops with

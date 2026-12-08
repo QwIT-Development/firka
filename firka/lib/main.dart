@@ -6,7 +6,7 @@ import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:firka/app/app_state.dart';
 import 'package:firka/app/initialization.dart';
 import 'package:firka/app/initialization_screen.dart';
-import 'package:firka/core/firka_bundle.dart';
+import 'package:firka_common/core/firka_bundle.dart';
 
 void main() async {
   logger = Logger("Firka");

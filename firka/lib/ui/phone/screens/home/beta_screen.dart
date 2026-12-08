@@ -3,12 +3,12 @@ import 'dart:io';
 
 import 'package:firka/core/settings/settings_repository.dart';
 import 'package:firka/core/settings/settings_schema.dart';
-import 'package:firka/ui/components/firka_button.dart';
-import 'package:firka/ui/theme/style.dart';
+import 'package:firka_common/ui/components/firka_button.dart';
+import 'package:firka_common/ui/theme/style.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
-import 'package:firka/core/state/firka_state.dart';
+import 'package:firka_common/core/state/firka_state.dart';
 import 'package:firka/app/app_state.dart';
 
 class BetaScreen extends StatefulWidget {

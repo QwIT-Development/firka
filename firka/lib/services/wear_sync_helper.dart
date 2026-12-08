@@ -7,7 +7,7 @@ import 'package:watch_connectivity/watch_connectivity.dart';
 
 import 'package:firka/app/app_state.dart';
 import 'package:firka/services/wear_sync_cache.dart';
-import 'package:firka/api/client/kreta_client.dart';
+import 'package:kreta_student/client/kreta_client.dart';
 
 /// Helper class for Wear OS sync (Android).
 class WatchSyncHelper {

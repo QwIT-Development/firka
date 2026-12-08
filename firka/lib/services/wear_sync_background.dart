@@ -5,12 +5,12 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:watch_connectivity/watch_connectivity.dart';
 
-import 'package:firka/api/client/kreta_client.dart';
+import 'package:kreta_student/client/kreta_client.dart';
 import 'package:firka/core/settings/settings_repository.dart';
 import 'package:firka/core/settings/settings_schema.dart';
 import 'package:firka/services/fcm_headless_bootstrap.dart';
 import 'package:firka/services/wear_sync_cache.dart';
-import 'package:firka_common/core/subject_overrides.dart';
+import 'package:firka_student_common/core/subject_overrides.dart';
 
 /// Background isolate entrypoint for Wear sync (Android).
 /// Native invokes with MethodCall 'request_sync' and arguments: {cachePath, appDirPath}.

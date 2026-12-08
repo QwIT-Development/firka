@@ -2,7 +2,7 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:carousel_slider/carousel_slider.dart';
-import 'package:firka/core/firka_bundle.dart';
+import 'package:firka_common/core/firka_bundle.dart';
 import 'package:firka/app/app_state.dart';
 import 'package:flutter/foundation.dart';
 import 'package:firka/ui/phone/widgets/domain_browser_webview.dart';
@@ -16,14 +16,14 @@ import 'package:sensors_plus/sensors_plus.dart';
 import 'package:vibration/vibration.dart';
 
 import 'package:firka/api/login_finish.dart';
-import 'package:firka/api/mock_login.dart';
-import 'package:firka/core/bloc/theme_cubit.dart';
+import 'package:kreta_student/client/mock_login.dart';
+import 'package:firka_common/core/bloc/theme_cubit.dart';
 import 'package:firka/core/settings/settings_repository.dart';
 import 'package:firka/core/settings/settings_schema.dart';
-import 'package:firka/core/state/firka_state.dart';
-import 'package:firka/core/image_preloader.dart';
-import 'package:firka/ui/theme/style.dart';
-import 'package:firka/ui/shared/delayed_spinner.dart';
+import 'package:firka_common/core/state/firka_state.dart';
+import 'package:firka_common/core/image_preloader.dart';
+import 'package:firka_common/ui/theme/style.dart';
+import 'package:firka_common/ui/shared/delayed_spinner.dart';
 
 class LoginScreen extends StatefulWidget {
   final AppInitialization data;

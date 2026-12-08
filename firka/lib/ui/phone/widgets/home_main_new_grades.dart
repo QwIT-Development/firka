@@ -1,9 +1,9 @@
 import 'dart:math';
 
-import 'package:firka/l10n/app_localizations.dart';
+import 'package:firka_common/l10n/app_localizations.dart';
 import 'package:firka/ui/phone/screens/surprise_grades/surprise_grades_screen.dart';
-import 'package:firka/ui/theme/style.dart';
-import 'package:firka_common/data/models/grade_cache_model.dart';
+import 'package:firka_common/ui/theme/style.dart';
+import 'package:kreta_student/data/models/grade_cache_model.dart';
 import 'package:firka_common/ui/components/firka_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';

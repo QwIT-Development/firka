@@ -11,12 +11,12 @@ import "package:path_provider/path_provider.dart";
 import "package:share_plus/share_plus.dart";
 
 import "package:firka/app/app_state.dart";
-import "package:firka/core/snowflake.dart";
-import "package:firka/l10n/app_localizations.dart";
+import "package:firka_common/core/snowflake.dart";
+import "package:firka_common/l10n/app_localizations.dart";
 import "package:firka/ui/phone/screens/themes/user_theme.dart";
 import "package:firka/ui/phone/screens/themes/widgets/theme_qr_card.dart";
 import "package:firka/ui/phone/widgets/qr_scanner_view.dart";
-import "package:firka/ui/theme/style.dart";
+import "package:firka_common/ui/theme/style.dart";
 import "package:firka/ui/components/firka_popup.dart";
 import "package:firka_common/ui/theme/theme_binary_format.dart";
 

@@ -1,10 +1,24 @@
 import 'package:firka/app/app_state.dart';
 import 'package:firka/ui/phone/pages/extras/main_error.dart';
-import 'package:firka/ui/theme/style.dart';
+import 'package:firka_common/core/bloc/toast_cubit.dart';
+import 'package:firka_common/ui/theme/style.dart';
 import 'package:firka/ui/phone/pages/extras/main_reauth.dart';
-import 'package:firka/ui/shared/firka_icon.dart';
+import 'package:firka_common/ui/shared/firka_icon.dart';
 import 'package:flutter/material.dart';
 import 'package:majesticons_flutter/majesticons_flutter.dart';
+
+Widget? buildToastWidget(BuildContext context, ToastState state) {
+  switch (state.type) {
+    case .fetching:
+      return FirkaToastWidget.fetching(context);
+    case .error:
+      return FirkaToastWidget.error(context, state.extra!);
+    case .reauth:
+      return FirkaToastWidget.reauth(context);
+    case .none:
+      return null;
+  }
+}
 
 class FirkaToastWidget extends StatefulWidget {
   final Function()? onTap;

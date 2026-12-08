@@ -1,4 +1,4 @@
-import 'package:firka/ui/theme/style.dart';
+import 'package:firka_common/ui/theme/style.dart';
 import 'package:flutter/material.dart';
 import 'package:majesticons_flutter/majesticons_flutter.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';

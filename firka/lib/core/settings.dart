@@ -2,9 +2,9 @@ import "dart:io";
 
 import "package:firka/core/settings/settings_repository.dart";
 import "package:firka/core/settings/settings_schema.dart";
-import "package:firka/core/settings/settings_ui.dart";
-import "package:firka/l10n/app_localizations.dart";
-import "package:firka/ui/shared/firka_icon.dart";
+import "package:firka_common/core/settings/settings_ui.dart";
+import "package:firka_common/l10n/app_localizations.dart";
+import "package:firka_common/ui/shared/firka_icon.dart";
 import "package:flutter/foundation.dart";
 import "package:majesticons_flutter/majesticons_flutter.dart";
 

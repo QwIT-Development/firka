@@ -1,17 +1,17 @@
 import 'dart:async';
+import 'package:firka_student_common/core/lesson_sync.dart';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:firka_common/data/models/lesson_cache_model.dart';
-import 'package:firka_common/data/models/grade_cache_model.dart';
+import 'package:kreta_student/data/models/grade_cache_model.dart';
 import 'package:watch_connectivity/watch_connectivity.dart';
 import 'package:wear_plus/wear_plus.dart';
 
 import 'package:firka_wear/app/app_state.dart' as app_state;
 import 'package:firka_wear/core/bloc/wear_sync_cubit.dart';
 import 'package:firka_wear/data/models/token_model.dart';
-import 'package:firka_wear/ui/theme/style.dart';
+import 'package:firka_common/ui/theme/style.dart';
 import 'package:firka_wear/ui/wear/screens/home/home_screen.dart';
 
 class WearLoginScreen extends StatefulWidget {
@@ -80,9 +80,7 @@ class _WearLoginScreen extends State<WearLoginScreen> {
               final rawTimetable = msg["timetable"] as List<dynamic>? ?? [];
               final timetable = rawTimetable
                   .map(
-                    (e) => LessonCacheModel.fromJson(
-                      Map<String, dynamic>.from(e as Map),
-                    ),
+                    (e) => lessonFromJson(Map<String, dynamic>.from(e as Map)),
                   )
                   .toList();
               final rawGrades = msg["grades"] as List<dynamic>? ?? [];

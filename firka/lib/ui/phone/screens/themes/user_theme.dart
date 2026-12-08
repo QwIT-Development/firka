@@ -6,7 +6,7 @@ import "package:firka_common/ui/theme/grade_theme.dart";
 import "package:firka_common/ui/theme/theme_binary_format.dart";
 
 import "package:firka/ui/phone/screens/themes/builtin_theme_id.dart";
-import "package:firka/ui/theme/style.dart";
+import "package:firka_common/ui/theme/style.dart";
 
 enum ThemeOrigin { builtin, own, downloaded }
 

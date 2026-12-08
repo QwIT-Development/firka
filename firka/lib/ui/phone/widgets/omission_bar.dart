@@ -1,16 +1,16 @@
 import 'package:firka/app/app_state.dart';
-import 'package:firka/core/extensions.dart';
+import 'package:firka_common/core/extensions.dart';
 import 'package:firka_common/core/debug_helper.dart';
-import 'package:firka_common/data/models/lesson_cache_model.dart';
+import 'package:kreta_student/data/models/lesson_cache_model.dart';
 import 'package:firka_common/ui/components/firka_card.dart';
-import 'package:firka_common/data/models/omission_cache_model.dart';
-import 'package:firka_common/data/util.dart';
+import 'package:kreta_student/data/models/omission_cache_model.dart';
+import 'package:kreta_student/data/util.dart';
 import 'package:intl/intl.dart';
 import 'package:isar_community/isar.dart';
-import 'package:kreta_api/kreta_api.dart';
+import 'package:kreta_student/kreta_student.dart';
 import 'package:flutter/material.dart';
 
-import 'package:firka/ui/theme/style.dart';
+import 'package:firka_common/ui/theme/style.dart';
 
 class OmissionBar extends StatelessWidget {
   /// When set, draws these segments instead of reading the Isar cache.

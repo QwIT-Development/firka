@@ -8,12 +8,12 @@ import 'package:logging/logging.dart';
 
 import 'package:firka_common/core/debug_helper.dart';
 import 'package:firka_common/data/database.dart';
-import 'package:firka_common/data/models/lesson_cache_model.dart';
+import 'package:kreta_student/data/models/lesson_cache_model.dart';
 import 'package:firka/app/app_state.dart';
 import 'package:firka/core/settings/settings_repository.dart';
 import 'package:firka/core/settings/settings_schema.dart';
 import 'package:firka/data/widget.dart';
-import 'package:firka/l10n/app_localizations.dart';
+import 'package:firka_common/l10n/app_localizations.dart';
 import 'package:firka/services/notification_delivery_service.dart';
 
 class ProgressNotificationService {

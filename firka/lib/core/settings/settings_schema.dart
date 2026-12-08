@@ -1,5 +1,5 @@
-import "setting.dart";
-import "settings_repository.dart";
+import "package:firka_common/core/settings/setting.dart";
+import "package:firka_common/core/settings/settings_repository.dart";
 
 part "settings_schema.gen.dart";
 

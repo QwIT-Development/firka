@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 
 import 'package:firka/ui/phone/screens/themes/user_theme.dart';
-import 'package:firka/ui/shared/dave_mascot.dart';
-import 'package:firka/ui/theme/style.dart';
+import 'package:firka_common/ui/shared/dave_mascot.dart';
+import 'package:firka_common/ui/theme/style.dart';
 
 class ThemeQrCard extends StatelessWidget {
   final UserTheme theme;

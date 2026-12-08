@@ -1,19 +1,19 @@
 import 'dart:async';
 
-import 'package:firka_common/core/consts.dart';
+import 'package:kreta_student/consts.dart';
 import 'package:firka/app/app_state.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:majesticons_flutter/majesticons_flutter.dart';
 import 'package:webview_flutter/webview_flutter.dart';
-import 'package:firka/ui/shared/dave_mascot.dart';
+import 'package:firka_common/ui/shared/dave_mascot.dart';
 
 import 'package:firka/api/login_finish.dart';
-import 'package:firka/api/token_grant.dart';
+import 'package:kreta_student/client/token_grant.dart';
 import 'package:firka/core/dev/mock_backend.dart';
-import 'package:firka/core/state/firka_state.dart';
-import 'package:firka/ui/theme/style.dart';
+import 'package:firka_common/core/state/firka_state.dart';
+import 'package:firka_common/ui/theme/style.dart';
 
 class LoginWebviewWidget extends StatefulWidget {
   final AppInitialization data;

@@ -6,8 +6,8 @@ import "package:majesticons_flutter/majesticons_flutter.dart";
 
 import "package:firka/app/app_state.dart";
 import "package:firka/app/initialization.dart";
-import "package:firka/core/bloc/theme_cubit.dart";
-import "package:firka/ui/components/firka_icon_button.dart";
+import "package:firka_common/core/bloc/theme_cubit.dart";
+import "package:firka_common/ui/components/firka_icon_button.dart";
 import "package:firka/ui/phone/screens/themes/preview/theme_preview_data.dart";
 import "package:firka/ui/phone/screens/themes/preview/theme_preview_pages.dart";
 import "package:firka/core/theme_palette.dart";
@@ -16,9 +16,9 @@ import "package:firka/ui/phone/screens/themes/sheets/theme_sheets.dart";
 import "package:firka/ui/phone/screens/themes/user_theme.dart";
 import "package:firka/ui/phone/screens/themes/widgets/theme_name_label.dart";
 import "package:firka/ui/phone/screens/themes/widgets/theme_swatch_icon.dart";
-import "package:firka/ui/shared/back_header.dart";
-import "package:firka/ui/shared/firka_icon.dart";
-import "package:firka/ui/theme/style.dart";
+import "package:firka_common/ui/shared/back_header.dart";
+import "package:firka_common/ui/shared/firka_icon.dart";
+import "package:firka_common/ui/theme/style.dart";
 import "package:firka_common/ui/components/firka_card.dart";
 
 class ThemeScreen extends StatefulWidget {

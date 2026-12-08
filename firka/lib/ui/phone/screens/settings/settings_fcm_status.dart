@@ -7,8 +7,8 @@ import "package:firka/core/last_seen_helper.dart";
 import "package:firka/services/fcm_service.dart";
 import "package:firka/services/notification_diff_service.dart";
 import "package:firka/ui/phone/screens/settings/settings_metrics.dart";
-import "package:firka/ui/shared/firka_icon.dart";
-import "package:firka/ui/theme/style.dart";
+import "package:firka_common/ui/shared/firka_icon.dart";
+import "package:firka_common/ui/theme/style.dart";
 import "package:firka_common/ui/components/firka_card.dart";
 
 /// Read-only diagnostic panel for the developer settings screen: shows

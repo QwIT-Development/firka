@@ -5,7 +5,7 @@ import 'package:firka/app/app_state.dart';
 import 'package:firka/core/settings.dart';
 import 'package:firka/routing/nav_layout.dart';
 import 'package:firka/ui/phone/pages/extras/extras.dart';
-import 'package:firka/ui/theme/style.dart';
+import 'package:firka_common/ui/theme/style.dart';
 
 class ShellWithNavBar extends StatefulWidget {
   const ShellWithNavBar({

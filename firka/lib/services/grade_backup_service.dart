@@ -2,13 +2,14 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:file_picker/file_picker.dart';
-import 'package:firka_common/data/cache_manager.dart';
+import 'package:kreta_student/data/cache_manager.dart';
 import 'package:firka_common/data/database.dart';
-import 'package:firka_common/data/models/class_group_cache_model.dart';
-import 'package:firka_common/data/models/token_model.dart';
+import 'package:kreta_student/data/models/class_group_cache_model.dart';
+import 'package:kreta_student/data/models/token_model.dart';
 import 'package:flutter/foundation.dart';
 import 'package:isar_community/isar.dart';
-import 'package:kreta_api/kreta_api.dart';
+import 'package:kreta_student/kreta_student.dart';
+import 'package:kreta_common/kreta_common.dart';
 import 'package:logging/logging.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';

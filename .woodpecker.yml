@@ -81,17 +81,17 @@ steps:
       - cd mock_kreta_server
       - go build -o ../mock_kreta_server_bin .
 
-  # Runs the mock server in the background and exercises kreta_api's DTOs
+  # Runs the mock server in the background and exercises kreta_student's DTOs
   # against its real wire format, catching drift between the two repos.
-  - name: kreta-api-mock-server-tests
+  - name: kreta-student-mock-server-tests
     image: git.firka.app/firka/firka-builder:latest
     commands:
       - export PUB_CACHE="$CI_WORKSPACE/.pub-cache"
       - ./mock_kreta_server_bin -addr :8090 -data mock_kreta_server/data.json &
       - sleep 1
-      - cd kreta_api
-      - dart pub get
-      - MOCK_KRETA_SERVER_URL=http://127.0.0.1:8090 dart test
+      - cd kreta_student
+      - flutter pub get
+      - MOCK_KRETA_SERVER_URL=http://127.0.0.1:8090 flutter test test/mock_kreta_server_test.dart
 
   - name: firka-e2e-tests
     image: git.firka.app/firka/firka-builder:latest

@@ -1,18 +1,19 @@
 import 'dart:async';
+import 'package:firka/ui/phone/pages/extras/firka_toast.dart';
 import 'dart:io';
-import 'package:firka/core/bloc/toast_cubit.dart';
+import 'package:firka_common/core/bloc/toast_cubit.dart';
 import 'package:firka/core/news.dart';
 import 'package:firka/app/app_state.dart';
 import 'package:firka/services/progress_notification_service.dart';
-import 'package:firka/ui/theme/style.dart';
+import 'package:firka_common/ui/theme/style.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter/services.dart';
 import 'package:firka/data/widget.dart';
 
 import 'package:firka/core/bloc/profile_picture_cubit.dart';
-import 'package:firka/core/bloc/settings_cubit.dart';
-import 'package:firka/core/state/firka_state.dart';
+import 'package:firka_common/core/bloc/settings_cubit.dart';
+import 'package:firka_common/core/state/firka_state.dart';
 
 bool _fetching = false;
 bool _prefetched = false;
@@ -148,7 +149,7 @@ class _HomeScreenState extends FirkaState<HomeScreen>
     if (toast.type == .fetching && !_hasCompletedFirstPrefetch) {
       return null;
     }
-    return toast.buildWidget(context);
+    return buildToastWidget(context, toast);
   }
 
   @override

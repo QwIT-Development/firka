@@ -3,7 +3,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 import 'package:wear_plus/wear_plus.dart';
 
-import 'package:firka_wear/ui/theme/style.dart';
+import 'package:firka_common/ui/theme/style.dart';
 
 final int _kMaxQrPayloadChars = 410;
 

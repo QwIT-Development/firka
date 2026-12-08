@@ -1,17 +1,16 @@
 import "dart:math" as math;
+import 'package:firka_common/core/settings/settings_repository.dart';
 
 import "package:firka/app/app_state.dart";
-import "package:firka/core/bloc/theme_cubit.dart";
-import "package:firka/core/extensions.dart";
-import "package:firka/core/settings/setting.dart";
-import "package:firka/core/settings/settings_repository.dart";
+import "package:firka_common/core/bloc/theme_cubit.dart";
+import "package:firka_common/core/extensions.dart";
+import "package:firka_common/core/settings/setting.dart";
 import "package:firka/core/settings/settings_schema.dart";
 import "package:firka/core/theme_palette.dart";
-import "package:firka/ui/components/color_slider.dart";
-import "package:firka/ui/components/firka_icon_button.dart";
-import "package:firka/ui/shared/back_header.dart";
-import "package:firka/ui/shared/firka_icon.dart";
-import "package:firka/ui/theme/style.dart";
+import "package:firka_common/ui/components/color_slider.dart";
+import "package:firka_common/ui/components/firka_icon_button.dart";
+import "package:firka_common/ui/shared/back_header.dart";
+import "package:firka_common/ui/shared/firka_icon.dart";
 import "package:firka_common/ui/theme/style.dart";
 import "package:flutter/material.dart";
 import "package:flutter/services.dart";

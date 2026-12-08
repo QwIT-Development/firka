@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:firka_student_common/core/lesson_sync.dart';
 import 'dart:convert';
 import 'dart:io';
 
@@ -9,15 +10,15 @@ import 'package:flutter/services.dart';
 import 'package:isar_community/isar.dart';
 import 'package:logging/logging.dart';
 
-import 'package:firka/api/client/kreta_client.dart';
+import 'package:kreta_student/client/kreta_client.dart';
 import 'package:firka/app/app_state.dart';
-import 'package:firka/core/extensions.dart';
+import 'package:firka_common/core/extensions.dart';
 import 'package:firka/core/settings/settings_repository.dart';
 import 'package:firka/core/settings/settings_schema.dart';
 import 'package:firka_common/core/debug_helper.dart';
-import 'package:firka_common/core/subject_overrides.dart';
-import 'package:firka_common/data/models/lesson_cache_model.dart';
-import 'package:firka_common/data/util.dart';
+import 'package:firka_student_common/core/subject_overrides.dart';
+import 'package:kreta_student/data/models/lesson_cache_model.dart';
+import 'package:kreta_student/data/util.dart';
 
 /// One weekly lesson slot and the days it happens on.
 class CalendarSlot {

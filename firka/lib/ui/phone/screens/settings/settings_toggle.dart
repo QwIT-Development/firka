@@ -1,4 +1,4 @@
-import "package:firka/ui/theme/style.dart";
+import "package:firka_common/ui/theme/style.dart";
 import "package:flutter/material.dart";
 
 class SettingsToggle extends StatelessWidget {

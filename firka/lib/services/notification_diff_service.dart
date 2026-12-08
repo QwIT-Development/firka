@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'package:firka_student_common/core/lesson_sync.dart';
 import 'dart:io';
 
 import 'package:isar_community/isar.dart';
@@ -6,13 +7,13 @@ import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
 import 'package:firka_common/data/database.dart';
-import 'package:firka_common/data/last_seen.dart';
-import 'package:firka_common/data/models/generic_cache_model.dart';
-import 'package:firka_common/data/models/lesson_cache_model.dart';
-import 'package:firka_common/data/models/token_model.dart';
+import 'package:kreta_student/data/last_seen.dart';
+import 'package:kreta_student/data/models/generic_cache_model.dart';
+import 'package:kreta_student/data/models/lesson_cache_model.dart';
+import 'package:kreta_student/data/models/token_model.dart';
 import 'package:logging/logging.dart';
 
-import 'package:firka/api/client/kreta_client.dart';
+import 'package:kreta_student/client/kreta_client.dart';
 import 'package:firka/core/last_seen_helper.dart';
 import 'package:firka/core/settings/settings_repository.dart';
 import 'package:firka/core/settings/settings_schema.dart';
@@ -21,8 +22,8 @@ import 'package:firka/services/calendar_sync_service.dart';
 import 'package:firka/services/fcm_headless_bootstrap.dart';
 import 'package:firka/services/local_notification_service.dart';
 import 'package:firka/services/progress_notification_service.dart';
-import 'package:firka_common/data/models/subject_cache_model.dart';
-import 'package:firka_common/core/subject_overrides.dart';
+import 'package:kreta_student/data/models/subject_cache_model.dart';
+import 'package:firka_student_common/core/subject_overrides.dart';
 
 /// Runs on a silent FCM wakeup: for every locally logged-in account, fetches
 /// grades/homework/tests/absences/lessons/messages, diffs each against what

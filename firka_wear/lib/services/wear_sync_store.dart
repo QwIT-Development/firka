@@ -1,10 +1,11 @@
 import 'dart:convert';
+import 'package:firka_student_common/core/lesson_sync.dart';
 import 'dart:math';
 
 import 'package:isar_community/isar.dart';
 
-import 'package:firka_common/data/models/lesson_cache_model.dart';
-import 'package:firka_common/data/models/grade_cache_model.dart';
+import 'package:kreta_student/data/models/lesson_cache_model.dart';
+import 'package:kreta_student/data/models/grade_cache_model.dart';
 
 import 'package:firka_wear/data/models/generic_cache_model.dart';
 import 'package:firka_wear/data/models/token_model.dart';
@@ -70,11 +71,7 @@ class WearSyncStore {
       if (timetableCache?.cacheData != null) {
         final raw = jsonDecode(timetableCache!.cacheData!) as List<dynamic>;
         _timetable = raw
-            .map(
-              (e) => LessonCacheModel.fromJson(
-                Map<String, dynamic>.from(e as Map),
-              ),
-            )
+            .map((e) => lessonFromJson(Map<String, dynamic>.from(e as Map)))
             .toList();
       }
 

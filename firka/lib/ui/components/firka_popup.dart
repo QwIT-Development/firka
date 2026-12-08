@@ -1,8 +1,8 @@
 import 'package:firka/api/news_api.dart';
 import 'package:firka/app/app_state.dart';
-import 'package:firka/core/extensions.dart';
-import 'package:firka/ui/shared/firka_icon.dart';
-import 'package:firka/ui/theme/style.dart';
+import 'package:firka_common/core/extensions.dart';
+import 'package:firka_common/ui/shared/firka_icon.dart';
+import 'package:firka_common/ui/theme/style.dart';
 import 'package:firka_common/ui/components/firka_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_html/flutter_html.dart';

@@ -1,12 +1,16 @@
 import 'package:flutter/widgets.dart';
+import 'package:firka/data/database.dart';
+import 'package:firka/api/firka_kreta_host.dart';
+import 'package:kreta_student/client/kreta_host.dart';
+import 'package:firka/core/settings/settings_schema.dart';
+import 'package:firka_common/core/settings/settings_repository.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:path_provider/path_provider.dart';
 
 import 'package:firka/app/app_state.dart';
 import 'package:firka/app/initialization.dart';
 import 'package:firka/core/settings/settings_repository.dart';
-import 'package:firka/l10n/app_localizations_hu.dart';
-import 'package:firka_common/data/database.dart';
+import 'package:firka_common/l10n/app_localizations_hu.dart';
 
 /// Minimal, isolate-local stand-in for `initializeApp()` (see
 /// `lib/app/initialization.dart`), used only by the FCM background message
@@ -30,9 +34,10 @@ Future<void> bootstrapHeadless() async {
   }
 
   final isar = await initDB();
-  final settings = SettingsRepository(isar);
+  final settings = SettingsRepository(isar, SettingsRegistry.all);
   await settings.loadAll();
 
+  kretaHost = FirkaKretaHost();
   initData = AppInitialization(
     isar: isar,
     appDir: await getApplicationDocumentsDirectory(),

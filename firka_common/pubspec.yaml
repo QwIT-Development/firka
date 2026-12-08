@@ -1,5 +1,5 @@
 name: firka_common
-description: Shared widgets, data structures, and helpers for firka and firka_wear.
+description: "KRÉTA-free core shared by the Firka apps: theme, l10n, components, settings and Isar infrastructure."
 publish_to: "none"
 version: 0.1.0
 
@@ -11,13 +11,13 @@ dependencies:
     sdk: flutter
   flutter_brotli:
     sdk: flutter
-  kreta_api:
-    path: ../kreta_api
+  flutter_localizations:
+    sdk: flutter
+  flutter_bloc: ^9.0.0
   majesticons_flutter: ^0.0.1
   flutter_svg: ^1.1.6
   intl: any
   path_provider: ^2.1.0
-  dart_jsonwebtoken: ^3.2.0
   isar_community: 3.3.0
   isar_community_flutter_libs: 3.3.0
   build_runner: any
@@ -28,3 +28,6 @@ dev_dependencies:
     sdk: flutter
   flutter_lints: ^6.0.0
   isar_community_generator: 3.3.0
+
+flutter:
+  generate: true

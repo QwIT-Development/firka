@@ -1,13 +1,14 @@
 import "package:firka/app/app_state.dart";
+import 'package:firka_common/core/settings/settings_repository.dart';
 import "package:firka/core/bloc/app_icon_picker_cubit.dart";
-import "package:firka/core/image_preloader.dart";
+import "package:firka_common/core/image_preloader.dart";
 import "package:firka/core/settings.dart";
 import "package:firka/core/settings/settings_repository.dart";
 import "package:firka/core/settings/settings_schema.dart";
-import "package:firka/core/settings/settings_ui.dart";
-import "package:firka/core/firka_bundle.dart";
-import "package:firka/ui/components/firka_button.dart";
-import "package:firka/ui/theme/style.dart";
+import "package:firka_common/core/settings/settings_ui.dart";
+import "package:firka_common/core/firka_bundle.dart";
+import "package:firka_common/ui/components/firka_button.dart";
+import "package:firka_common/ui/theme/style.dart";
 import "package:flutter/material.dart";
 import "package:flutter_bloc/flutter_bloc.dart";
 

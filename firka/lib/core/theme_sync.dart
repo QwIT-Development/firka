@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'package:firka_common/core/settings/settings_repository.dart';
 
 import 'package:firka_common/data/isar_writes.dart';
 import 'package:crypto/crypto.dart';
@@ -12,7 +13,7 @@ import 'package:firka/core/theme_palette.dart';
 import 'package:firka/ui/phone/screens/themes/builtin_theme_id.dart';
 import 'package:firka/ui/phone/screens/themes/user_theme.dart';
 import 'package:firka_common/data/database.dart';
-import 'package:firka_common/data/models/token_model.dart';
+import 'package:kreta_student/data/models/token_model.dart';
 import 'package:firka_common/data/models/user_theme_model.dart';
 import 'package:firka_common/ui/theme/theme_binary_format.dart';
 

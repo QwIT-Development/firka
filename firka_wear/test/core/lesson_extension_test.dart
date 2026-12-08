@@ -1,4 +1,4 @@
-import 'package:firka_common/data/models/lesson_cache_model.dart';
+import 'package:kreta_student/data/models/lesson_cache_model.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:firka_wear/core/extensions.dart';

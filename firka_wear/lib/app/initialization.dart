@@ -10,10 +10,10 @@ import 'package:firka_wear/data/models/generic_cache_model.dart';
 import 'package:firka_wear/data/models/homework_cache_model.dart';
 import 'package:firka_wear/data/models/timetable_cache_model.dart';
 import 'package:firka_wear/data/models/token_model.dart';
-import 'package:firka_wear/l10n/app_localizations.dart';
-import 'package:firka_wear/l10n/app_localizations_de.dart';
-import 'package:firka_wear/l10n/app_localizations_en.dart';
-import 'package:firka_wear/l10n/app_localizations_hu.dart';
+import 'package:firka_common/l10n/app_localizations.dart';
+import 'package:firka_common/l10n/app_localizations_de.dart';
+import 'package:firka_common/l10n/app_localizations_en.dart';
+import 'package:firka_common/l10n/app_localizations_hu.dart';
 import 'package:firka_wear/services/wear_sync_store.dart';
 
 Isar? isarInit;

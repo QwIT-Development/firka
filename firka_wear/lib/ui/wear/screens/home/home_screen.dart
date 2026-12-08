@@ -1,9 +1,10 @@
 import 'dart:async';
+import 'package:firka_student_common/core/lesson_sync.dart';
 import 'dart:convert';
 import 'dart:math';
 
-import 'package:firka_common/data/models/grade_cache_model.dart';
-import 'package:firka_common/data/models/lesson_cache_model.dart';
+import 'package:kreta_student/data/models/grade_cache_model.dart';
+import 'package:kreta_student/data/models/lesson_cache_model.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/rendering.dart';
@@ -17,13 +18,14 @@ import 'package:wear_plus/wear_plus.dart';
 
 import 'package:firka_wear/app/app_state.dart';
 import 'package:firka_wear/core/bloc/wear_sync_cubit.dart';
-import 'package:firka_wear/core/debug_helper.dart';
-import 'package:firka_wear/core/icon_helper.dart';
+import 'package:firka_common/core/debug_helper.dart';
+import 'package:firka_student_common/core/icon_helper.dart';
 import 'package:firka_wear/core/extensions.dart';
-import 'package:firka_wear/l10n/app_localizations.dart';
-import 'package:firka_wear/ui/components/grade.dart';
-import 'package:firka_wear/ui/shared/class_icon.dart';
-import 'package:firka_wear/ui/theme/style.dart';
+import 'package:firka_common/core/extensions.dart';
+import 'package:firka_common/l10n/app_localizations.dart';
+import 'package:firka_student_common/ui/components/grade.dart';
+import 'package:firka_student_common/ui/shared/class_icon.dart';
+import 'package:firka_common/ui/theme/style.dart';
 import 'package:firka_wear/ui/wear/widgets/circular_progress_indicator.dart';
 
 part 'home_screen_body.dart';
@@ -169,10 +171,7 @@ class _WearHomeScreenState extends State<WearHomeScreen> {
           : null;
       final rawTimetable = msg['timetable'] as List<dynamic>? ?? [];
       final timetable = rawTimetable
-          .map(
-            (e) =>
-                LessonCacheModel.fromJson(Map<String, dynamic>.from(e as Map)),
-          )
+          .map((e) => lessonFromJson(Map<String, dynamic>.from(e as Map)))
           .toList();
       final rawGrades = msg['grades'] as List<dynamic>? ?? [];
       final grades = rawGrades

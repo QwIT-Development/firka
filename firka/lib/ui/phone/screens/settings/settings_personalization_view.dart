@@ -1,20 +1,20 @@
 import "dart:io";
+import 'package:firka_common/core/settings/settings_repository.dart';
 
 import "package:firka/ui/phone/screens/subjects/subjects_screen.dart";
 import "package:firka/app/app_state.dart";
-import "package:firka/core/bloc/theme_cubit.dart";
-import "package:firka/core/settings/settings_repository.dart";
+import "package:firka_common/core/bloc/theme_cubit.dart";
 import "package:firka/core/settings/settings_schema.dart";
-import "package:firka/core/settings/settings_ui.dart";
+import "package:firka_common/core/settings/settings_ui.dart";
 import "package:firka/core/settings/title_font.dart";
-import "package:firka/l10n/app_localizations.dart";
+import "package:firka_common/l10n/app_localizations.dart";
 import "package:firka/core/theme_palette.dart";
 import "package:firka/ui/phone/screens/settings/settings_metrics.dart";
 import "package:firka/ui/phone/screens/themes/builtin_theme_id.dart";
 import "package:firka/ui/phone/screens/themes/user_theme.dart";
-import "package:firka/ui/shared/back_header.dart";
-import "package:firka/ui/shared/firka_icon.dart";
-import "package:firka/ui/theme/style.dart";
+import "package:firka_common/ui/shared/back_header.dart";
+import "package:firka_common/ui/shared/firka_icon.dart";
+import "package:firka_common/ui/theme/style.dart";
 import "package:firka_common/ui/components/firka_card.dart";
 import "package:firka_common/ui/theme/core_theme.dart";
 import "package:firka_common/ui/theme/grade_theme.dart";

@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:firka_common/core/settings/settings_repository.dart';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
@@ -9,7 +10,7 @@ import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:logging/logging.dart';
 import 'package:permission_handler/permission_handler.dart';
 
-import 'package:firka/api/client/kreta_client.dart';
+import 'package:kreta_student/client/kreta_client.dart';
 import 'package:firka/api/client/notification_backend_client.dart';
 import 'package:firka/app/app_state.dart';
 import 'package:firka/core/settings/settings_repository.dart';

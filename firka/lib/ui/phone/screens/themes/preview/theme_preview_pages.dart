@@ -1,7 +1,7 @@
 import "dart:collection";
 
 import "package:firka/app/app_state.dart";
-import "package:firka/core/extensions.dart";
+import "package:firka_common/core/extensions.dart";
 import "package:firka/ui/phone/screens/themes/preview/theme_page_preview.dart";
 import "package:firka/ui/phone/screens/themes/preview/theme_preview_data.dart";
 import "package:firka/ui/phone/widgets/bottom_tt_icon.dart";
@@ -12,18 +12,18 @@ import "package:firka/ui/phone/widgets/info_card.dart";
 import "package:firka/ui/phone/widgets/lesson_slider.dart";
 import "package:firka/ui/phone/widgets/omission_bar.dart";
 import "package:firka/ui/phone/widgets/tt_day.dart";
-import "package:firka/ui/shared/back_header.dart";
-import "package:firka/ui/shared/class_icon.dart";
-import "package:firka/ui/shared/firka_icon.dart";
-import "package:firka/ui/shared/grade_small_card.dart";
-import "package:firka/ui/theme/style.dart";
-import "package:firka_common/core/grade_helper.dart";
-import "package:firka_common/data/models/omission_cache_model.dart";
-import "package:firka_common/data/models/subject_cache_model.dart";
+import "package:firka_common/ui/shared/back_header.dart";
+import "package:firka_student_common/ui/shared/class_icon.dart";
+import "package:firka_common/ui/shared/firka_icon.dart";
+import "package:firka_student_common/ui/shared/grade_small_card.dart";
+import "package:firka_common/ui/theme/style.dart";
+import "package:firka_student_common/core/grade_helper.dart";
+import "package:kreta_student/data/models/omission_cache_model.dart";
+import "package:kreta_student/data/models/subject_cache_model.dart";
 import "package:firka_common/ui/components/filled_circle.dart";
 import "package:firka_common/ui/components/firka_card.dart";
 import "package:flutter/material.dart";
-import "package:kreta_api/kreta_api.dart";
+import "package:kreta_student/kreta_student.dart";
 import "package:majesticons_flutter/majesticons_flutter.dart";
 
 /// [style] is what the pages render with, so a theme can be shown without

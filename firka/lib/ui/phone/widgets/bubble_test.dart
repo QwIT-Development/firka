@@ -1,9 +1,9 @@
-import 'package:firka/ui/shared/firka_icon.dart';
+import 'package:firka_common/ui/shared/firka_icon.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:majesticons_flutter/majesticons_flutter.dart';
 
-import 'package:firka/ui/theme/style.dart';
+import 'package:firka_common/ui/theme/style.dart';
 
 class BubbleTest extends StatelessWidget {
   /// Renders from this style instead of the global one, so a preview can

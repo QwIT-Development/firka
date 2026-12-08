@@ -2,14 +2,14 @@ import 'dart:math';
 
 import 'package:firka/app/app_state.dart';
 import 'package:firka/core/day_notes.dart';
-import 'package:firka/core/extensions.dart';
+import 'package:firka_common/core/extensions.dart';
 import 'package:firka/ui/components/firka_popup.dart';
 import 'package:firka/ui/phone/pages/extras/firka_toast.dart';
-import 'package:firka/ui/shared/class_icon.dart';
-import 'package:firka/ui/shared/firka_icon.dart';
-import 'package:firka/ui/theme/style.dart';
-import 'package:firka_common/core/subject_overrides.dart';
-import 'package:firka_common/data/models/lesson_cache_model.dart';
+import 'package:firka_student_common/ui/shared/class_icon.dart';
+import 'package:firka_common/ui/shared/firka_icon.dart';
+import 'package:firka_common/ui/theme/style.dart';
+import 'package:firka_student_common/core/subject_overrides.dart';
+import 'package:kreta_student/data/models/lesson_cache_model.dart';
 import 'package:flutter/material.dart';
 import 'package:majesticons_flutter/majesticons_flutter.dart';
 

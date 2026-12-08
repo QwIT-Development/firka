@@ -3,6 +3,8 @@
 // Isolates whether the monthly calendar's lesson-count flicker is a
 // UI/query bug or comes from upstream data churn during sync.
 import 'dart:convert';
+import 'package:firka/data/database.dart';
+import 'package:firka_common/core/settings/settings_repository.dart';
 import 'dart:io';
 
 import 'package:firka/app/app_state.dart';
@@ -11,22 +13,22 @@ import 'package:firka/core/settings/settings_repository.dart';
 import 'package:firka/core/settings/settings_schema.dart';
 import 'package:firka/core/bloc/home_refresh_cubit.dart';
 import 'package:firka/core/bloc/profile_picture_cubit.dart';
-import 'package:firka/core/bloc/settings_cubit.dart';
-import 'package:firka/core/bloc/toast_cubit.dart';
-import 'package:firka/l10n/app_localizations.dart';
+import 'package:firka_common/core/bloc/settings_cubit.dart';
+import 'package:firka_common/core/bloc/toast_cubit.dart';
+import 'package:firka_common/l10n/app_localizations.dart';
 import 'package:firka/ui/phone/pages/home/home_timetable_mo.dart';
-import 'package:firka_common/core/subject_overrides.dart';
+import 'package:firka_student_common/core/subject_overrides.dart';
 import 'package:firka_common/data/database.dart';
-import 'package:firka_common/data/models/lesson_cache_model.dart';
-import 'package:firka_common/data/util.dart';
+import 'package:kreta_student/data/models/lesson_cache_model.dart';
+import 'package:kreta_student/data/util.dart';
 import 'package:isar_community/isar.dart';
-import 'package:firka_common/data/models/token_model.dart';
+import 'package:kreta_student/data/models/token_model.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:kreta_api/kreta_api.dart';
+import 'package:kreta_common/kreta_common.dart';
 import 'package:logging/logging.dart';
 import 'package:plugin_platform_interface/plugin_platform_interface.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
@@ -202,7 +204,7 @@ Future<HttpClient> _seedAndPump(WidgetTester tester) async {
     await isar.writeTxn(() async {
       await isar.clear();
     });
-    Settings = SettingsRepository(isar);
+    Settings = SettingsRepository(isar, SettingsRegistry.all);
     await Settings.loadAll();
     await Settings.mockBackendEnabled.set(true);
     await Settings.mockBackendUrl.set(_mockServerUrl);

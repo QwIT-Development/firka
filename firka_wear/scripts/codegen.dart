@@ -18,15 +18,15 @@ void main() async {
     ran = true;
   }
 
-  if (_l10nOutOfDate(root)) {
-    final inputs = _l10nInputs(root);
+  // l10n lives in firka_common; its hashes belong to the phone's codegen cache.
+  final common = p.join(p.dirname(root), 'firka_common');
+  if (_l10nOutOfDate(common)) {
     stdout.writeln('l10n out of date, running flutter gen-l10n...');
     await _run('flutter', [
       'gen-l10n',
       '--template-arb-file',
       'app_hu.arb',
-    ], root);
-    _updateLockWithHashes(root, 'l10n', _computeHashes(root, inputs));
+    ], common);
     ran = true;
   }
 
@@ -194,11 +194,10 @@ List<File> _l10nInputs(String root) {
   return [l10nYml, ...arbs].where((f) => f.existsSync()).cast<File>().toList();
 }
 
-bool _l10nOutOfDate(String root) {
-  final inputs = _l10nInputs(root);
-  final output = File(p.join(root, 'lib/l10n/app_localizations.dart'));
-  if (!_anyNewerThan(inputs, output)) return false;
-  return !_hashesMatch(root, 'l10n', inputs, _readLock(root));
+bool _l10nOutOfDate(String common) {
+  final inputs = _l10nInputs(common);
+  final output = File(p.join(common, 'lib/l10n/app_localizations.dart'));
+  return _anyNewerThan(inputs, output);
 }
 
 List<File> _isarInputs(String root) {

@@ -4,20 +4,20 @@ import 'dart:ui' as ui;
 
 import 'package:firka/core/settings/settings_repository.dart';
 import 'package:firka/core/settings/settings_schema.dart';
-import 'package:firka/api/client/kreta_client.dart';
+import 'package:kreta_student/client/kreta_client.dart';
 import 'package:firka_common/data/database.dart';
-import 'package:firka_common/data/models/lesson_cache_model.dart';
+import 'package:kreta_student/data/models/lesson_cache_model.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:home_widget/home_widget.dart';
 import 'package:isar_community/isar.dart';
-import 'package:kreta_api/kreta_api.dart';
-import 'package:firka/core/debug_helper.dart';
+import 'package:kreta_student/kreta_student.dart';
+import 'package:firka_common/core/debug_helper.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
-import 'package:firka_common/core/icon_helper.dart';
-import 'package:firka/ui/theme/style.dart';
+import 'package:firka_student_common/core/icon_helper.dart';
+import 'package:firka_common/ui/theme/style.dart';
 
 class WidgetCacheHelper {
   static Map<String, dynamic> lessonToJson(LessonCacheModel lesson) {

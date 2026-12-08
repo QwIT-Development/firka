@@ -1,22 +1,22 @@
 import 'dart:async';
 
 import 'package:firka/core/news.dart';
-import 'package:firka/ui/shared/back_header.dart';
+import 'package:firka_common/ui/shared/back_header.dart';
 import 'package:firka/ui/phone/widgets/tt_header.dart';
 import 'package:firka/ui/phone/widgets/tt_add_sheet.dart';
 import 'package:firka/core/day_notes.dart';
 import 'package:firka/ui/phone/widgets/bottom_tt_icon.dart';
 import 'package:firka/ui/phone/widgets/tt_day.dart';
-import 'package:firka_common/data/models/lesson_cache_model.dart';
-import 'package:firka_common/data/util.dart';
+import 'package:kreta_student/data/models/lesson_cache_model.dart';
+import 'package:kreta_student/data/util.dart';
 import 'package:isar_community/isar.dart';
-import 'package:firka/core/debug_helper.dart';
-import 'package:firka/core/extensions.dart';
+import 'package:firka_common/core/debug_helper.dart';
+import 'package:firka_common/core/extensions.dart';
 import 'package:firka/core/settings.dart';
 import 'package:firka/core/settings/settings_repository.dart';
 import 'package:firka/core/settings/settings_schema.dart';
-import 'package:firka/ui/theme/style.dart';
-import 'package:firka/ui/components/firka_icon_button.dart';
+import 'package:firka_common/ui/theme/style.dart';
+import 'package:firka_common/ui/components/firka_icon_button.dart';
 import 'package:firka/ui/phone/screens/settings/settings_screen.dart';
 import 'package:firka/ui/phone/widgets/bubble_test.dart';
 import 'package:flutter/material.dart';
@@ -25,12 +25,12 @@ import 'package:go_router/go_router.dart';
 import 'package:flutter/services.dart';
 import 'package:majesticons_flutter/majesticons_flutter.dart';
 
-import 'package:firka_common/core/consts.dart';
-import 'package:firka/core/state/firka_state.dart';
+import 'package:kreta_student/consts.dart';
+import 'package:firka_common/core/state/firka_state.dart';
 import 'package:firka/app/app_state.dart';
 import 'package:firka/core/bloc/home_refresh_cubit.dart';
-import 'package:firka/core/bloc/settings_cubit.dart';
-import 'package:firka/ui/shared/firka_icon.dart';
+import 'package:firka_common/core/bloc/settings_cubit.dart';
+import 'package:firka_common/ui/shared/firka_icon.dart';
 
 class HomeTimetableScreen extends StatefulWidget {
   final AppInitialization data;

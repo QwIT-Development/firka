@@ -1,22 +1,23 @@
-import 'package:firka_common/core/consts.dart';
-import 'package:firka/core/extensions.dart';
+import 'package:kreta_student/consts.dart';
+import 'package:firka_student_common/core/lesson_sync.dart';
+import 'package:firka_common/core/extensions.dart';
 import 'package:firka/core/settings/settings_repository.dart';
 import 'package:firka/core/settings/settings_schema.dart';
 import 'package:firka_common/ui/components/firka_card.dart';
 import 'package:firka/app/app_state.dart';
-import 'package:firka/ui/theme/style.dart';
-import 'package:firka_common/data/models/lesson_cache_model.dart';
-import 'package:firka_common/data/util.dart';
+import 'package:firka_common/ui/theme/style.dart';
+import 'package:kreta_student/data/models/lesson_cache_model.dart';
+import 'package:kreta_student/data/util.dart';
 import 'package:firka_common/ui/components/filled_circle.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:majesticons_flutter/majesticons_flutter.dart';
 
 import 'package:firka/ui/components/common_bottom_sheets.dart';
-import 'package:firka/ui/shared/class_icon.dart';
-import 'package:firka/ui/shared/firka_icon.dart';
+import 'package:firka_student_common/ui/shared/class_icon.dart';
+import 'package:firka_common/ui/shared/firka_icon.dart';
 import 'bubble_test.dart';
-import 'package:firka_common/core/subject_overrides.dart';
+import 'package:firka_student_common/core/subject_overrides.dart';
 
 class LessonWidget extends StatelessWidget {
   final AppInitialization data;

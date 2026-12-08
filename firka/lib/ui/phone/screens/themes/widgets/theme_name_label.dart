@@ -1,6 +1,6 @@
 import "package:flutter/material.dart";
 
-import "package:firka/ui/theme/style.dart";
+import "package:firka_common/ui/theme/style.dart";
 
 /// Plain-looking theme name that becomes an undecorated text field when tapped
 /// (own themes only).

@@ -2,8 +2,8 @@ import "dart:convert";
 
 import "package:firka/core/settings/settings_repository.dart";
 import "package:firka/core/settings/settings_schema.dart";
-import "package:firka_common/data/last_seen.dart";
-import "package:firka_common/data/models/grade_cache_model.dart";
+import "package:kreta_student/data/last_seen.dart";
+import "package:kreta_student/data/models/grade_cache_model.dart";
 
 class LastSeenHelper {
   static const grades = "grades";

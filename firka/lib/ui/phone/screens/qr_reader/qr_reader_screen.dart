@@ -1,11 +1,11 @@
 import 'dart:async';
 
 import 'package:firka/app/app_state.dart';
-import 'package:firka/core/state/firka_state.dart';
+import 'package:firka_common/core/state/firka_state.dart';
 import 'package:firka/ui/phone/screens/themes/user_theme.dart';
 import 'package:firka/ui/phone/widgets/qr_scanner_view.dart';
-import 'package:firka/ui/shared/back_header.dart';
-import 'package:firka/ui/theme/style.dart';
+import 'package:firka_common/ui/shared/back_header.dart';
+import 'package:firka_common/ui/theme/style.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';

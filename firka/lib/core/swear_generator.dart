@@ -1,5 +1,5 @@
 import 'dart:math';
-import 'package:firka/core/firka_bundle.dart';
+import 'package:firka_common/core/firka_bundle.dart';
 import 'package:xml/xml.dart';
 
 List<String> _nouns = [];

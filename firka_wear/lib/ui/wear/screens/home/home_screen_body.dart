@@ -2,7 +2,7 @@ part of 'home_screen.dart';
 
 /// The phone sends the icon the student picked, older phones none.
 ClassIcon? _iconOf(LessonCacheModel lesson) =>
-    lesson.icon ?? getIconTypeByName(lesson.name);
+    lesson.syncedIcon ?? getIconTypeByName(lesson.name);
 
 /// Cancelled by KRÉTA or excused on the phone, shown dimmed.
 bool _dismissed(LessonCacheModel lesson) =>

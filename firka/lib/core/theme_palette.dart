@@ -1,11 +1,11 @@
 import 'dart:async';
+import 'package:firka_common/core/settings/settings_repository.dart';
 
 import 'package:firka_common/data/isar_writes.dart';
-import 'package:firka/core/extensions.dart';
-import 'package:firka/core/settings/setting.dart';
-import 'package:firka/core/settings/settings_repository.dart';
+import 'package:firka_common/core/extensions.dart';
+import 'package:firka_common/core/settings/setting.dart';
 import 'package:firka/core/settings/settings_schema.dart';
-import 'package:firka/core/snowflake.dart';
+import 'package:firka_common/core/snowflake.dart';
 import 'package:firka/core/theme_sync.dart';
 import 'package:firka/ui/phone/screens/themes/builtin_theme_id.dart';
 import 'package:firka/ui/phone/screens/themes/user_theme.dart';

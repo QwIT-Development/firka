@@ -1,13 +1,14 @@
 import 'package:firka_common/data/isar_writes.dart';
+import 'package:firka/core/settings/settings_repository.dart';
 import "package:dart_jsonwebtoken/dart_jsonwebtoken.dart";
 import "package:firka/app/app_state.dart";
 import "package:firka/app/initialization.dart";
 import "package:firka/services/notification_delivery_service.dart";
 import "package:firka/ui/phone/screens/settings/settings_metrics.dart";
-import "package:firka/ui/shared/firka_icon.dart";
-import "package:firka/ui/theme/style.dart";
+import "package:firka_common/ui/shared/firka_icon.dart";
+import "package:firka_common/ui/theme/style.dart";
 import "package:firka/ui/phone/widgets/login_webview.dart";
-import "package:firka_common/data/models/token_model.dart";
+import "package:kreta_student/data/models/token_model.dart";
 import "package:firka_common/ui/components/firka_card.dart";
 import "package:flutter/material.dart";
 import "package:majesticons_flutter/majesticons_flutter.dart";

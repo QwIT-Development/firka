@@ -1,4 +1,4 @@
-import 'package:firka_common/core/icon_helper.dart';
+import 'package:firka_student_common/core/icon_helper.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:majesticons_flutter/majesticons_flutter.dart';
 

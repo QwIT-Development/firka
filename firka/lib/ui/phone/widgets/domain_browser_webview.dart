@@ -1,14 +1,14 @@
 import 'dart:async';
 
 import 'package:firka/app/app_state.dart';
-import 'package:firka/core/state/firka_state.dart';
-import 'package:firka/ui/theme/style.dart';
+import 'package:firka_common/core/state/firka_state.dart';
+import 'package:firka_common/ui/theme/style.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:majesticons_flutter/majesticons_flutter.dart';
 import 'package:webview_flutter/webview_flutter.dart';
-import 'package:firka/ui/shared/dave_mascot.dart';
+import 'package:firka_common/ui/shared/dave_mascot.dart';
 
 /// Lightweight in-app browser used outside the login flow (e.g. privacy policy).
 ///

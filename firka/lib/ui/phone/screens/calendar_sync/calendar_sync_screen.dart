@@ -5,23 +5,23 @@ import 'package:majesticons_flutter/majesticons_flutter.dart';
 import 'package:permission_handler/permission_handler.dart';
 
 import 'package:firka/app/app_state.dart';
-import 'package:firka/core/firka_bundle.dart';
-import 'package:firka/core/image_preloader.dart';
+import 'package:firka_common/core/firka_bundle.dart';
+import 'package:firka_common/core/image_preloader.dart';
 import 'package:firka/core/settings.dart';
 import 'package:firka/core/settings/settings_repository.dart';
 import 'package:firka/core/settings/settings_schema.dart';
-import 'package:firka/core/settings/settings_ui.dart';
-import 'package:firka/core/state/firka_state.dart';
+import 'package:firka_common/core/settings/settings_ui.dart';
+import 'package:firka_common/core/state/firka_state.dart';
 import 'package:firka/services/calendar_sync_service.dart';
 import 'package:firka/ui/components/firka_popup.dart';
 import 'package:firka/ui/phone/pages/extras/firka_toast.dart';
 import 'package:firka/ui/phone/screens/settings/settings_bool_row.dart';
 import 'package:firka/ui/phone/screens/settings/settings_segmented.dart';
 import 'package:firka/ui/phone/screens/settings/settings_metrics.dart';
-import 'package:firka/ui/shared/back_header.dart';
-import 'package:firka/ui/shared/delayed_spinner.dart';
-import 'package:firka/ui/shared/firka_icon.dart';
-import 'package:firka/ui/theme/style.dart';
+import 'package:firka_common/ui/shared/back_header.dart';
+import 'package:firka_common/ui/shared/delayed_spinner.dart';
+import 'package:firka_common/ui/shared/firka_icon.dart';
+import 'package:firka_common/ui/theme/style.dart';
 import 'package:firka_common/ui/components/firka_card.dart';
 
 class CalendarSyncScreen extends StatefulWidget {

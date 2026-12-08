@@ -1,7 +1,8 @@
 import 'package:isar_community/isar.dart';
 
-import 'package:firka_wear/core/debug_helper.dart';
+import 'package:firka_common/core/debug_helper.dart';
 import 'package:firka_wear/data/util.dart';
+import 'package:kreta_student/data/util.dart';
 
 part 'timetable_cache_model.g.dart';
 

@@ -1,8 +1,9 @@
-import 'package:firka_common/core/icon_helper.dart';
-import 'package:firka_common/data/models/grade_cache_model.dart';
-import 'package:firka_common/data/models/lesson_cache_model.dart';
-import 'package:firka_common/data/models/subject_cache_model.dart';
-import 'package:firka_common/data/models/test_cache_model.dart';
+import 'package:firka_student_common/core/icon_helper.dart';
+import 'package:firka_student_common/core/lesson_sync.dart';
+import 'package:kreta_student/data/models/grade_cache_model.dart';
+import 'package:kreta_student/data/models/lesson_cache_model.dart';
+import 'package:kreta_student/data/models/subject_cache_model.dart';
+import 'package:kreta_student/data/models/test_cache_model.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -17,7 +18,7 @@ void main() {
       ..topic = 'Törtek'
       ..method = 'írásbeli témazáró';
 
-    final test = LessonCacheModel.fromJson(lesson.toJson()).test.value!;
+    final test = lessonFromJson(lesson.toJson()).test.value!;
 
     expect(test.topic, 'Törtek');
     expect(test.method, 'írásbeli témazáró');
@@ -31,7 +32,7 @@ void main() {
       ..state = 'Normal'
       ..type = 'TanitasiOra';
 
-    expect(LessonCacheModel.fromJson(lesson.toJson()).test.value, isNull);
+    expect(lessonFromJson(lesson.toJson()).test.value, isNull);
   });
 
   test('a grade keeps its subject name on the way to the watch', () {
@@ -50,7 +51,7 @@ void main() {
   });
 
   test('an excused lesson and its icon reach the watch and stay', () {
-    final lesson = LessonCacheModel.fromJson({
+    final lesson = lessonFromJson({
       'start': DateTime(2026, 9, 8, 8).toIso8601String(),
       'end': DateTime(2026, 9, 8, 8, 45).toIso8601String(),
       'name': 'Matek',
@@ -61,12 +62,12 @@ void main() {
     });
 
     expect(lesson.isExcused, isTrue);
-    expect(lesson.icon, ClassIcon.physics);
+    expect(lesson.syncedIcon, ClassIcon.physics);
 
     // The watch saves its lessons through the same json
-    final saved = LessonCacheModel.fromJson(lesson.toJson());
+    final saved = lessonFromJson(lesson.toJson());
     expect(saved.isExcused, isTrue);
-    expect(saved.icon, ClassIcon.physics);
+    expect(saved.syncedIcon, ClassIcon.physics);
     expect(saved.name, 'Matek');
   });
 
@@ -81,8 +82,8 @@ void main() {
       ..remove('excused')
       ..remove('icon');
 
-    final back = LessonCacheModel.fromJson(json);
+    final back = lessonFromJson(json);
     expect(back.isExcused, isFalse);
-    expect(back.icon, isNull);
+    expect(back.syncedIcon, isNull);
   });
 }

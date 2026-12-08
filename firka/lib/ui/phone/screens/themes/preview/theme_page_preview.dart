@@ -1,8 +1,8 @@
 import "package:firka/app/app_state.dart";
-import "package:firka/core/firka_bundle.dart";
+import "package:firka_common/core/firka_bundle.dart";
 import "package:firka/ui/phone/screens/account/account_screen.dart";
 import "package:firka/ui/phone/widgets/bottom_nav_icon.dart";
-import "package:firka/ui/theme/style.dart";
+import "package:firka_common/ui/theme/style.dart";
 import "package:flutter/material.dart";
 import "package:intl/intl.dart";
 import "package:majesticons_flutter/majesticons_flutter.dart";

@@ -1,20 +1,20 @@
 import "dart:async";
 import "dart:math";
 
-import "package:firka/core/extensions.dart";
-import "package:firka/l10n/app_localizations.dart";
-import "package:firka/ui/theme/style.dart";
-import "package:firka_common/data/models/grade_cache_model.dart";
-import "package:firka_common/data/models/subject_cache_model.dart";
-import "package:firka_common/data/util.dart";
-import "package:firka_common/ui/components/grade.dart";
-import "package:firka_common/ui/shared/class_icon.dart";
+import "package:firka_common/core/extensions.dart";
+import "package:firka_common/l10n/app_localizations.dart";
+import "package:firka_common/ui/theme/style.dart";
+import "package:kreta_student/data/models/grade_cache_model.dart";
+import "package:kreta_student/data/models/subject_cache_model.dart";
+import "package:kreta_student/data/util.dart";
+import "package:firka_student_common/ui/components/grade.dart";
+import "package:firka_student_common/ui/shared/class_icon.dart";
 import "package:flutter/material.dart";
 import "package:flutter_svg/flutter_svg.dart";
 import "package:majesticons_flutter/majesticons_flutter.dart";
 import "package:vibration/vibration.dart";
-import "package:firka/ui/shared/back_header.dart";
-import "package:firka_common/core/subject_overrides.dart";
+import "package:firka_common/ui/shared/back_header.dart";
+import "package:firka_student_common/core/subject_overrides.dart";
 
 const _starLarge = "assets/images/surprise_grades/star_large.svg";
 const _starMedium = "assets/images/surprise_grades/star_medium.svg";

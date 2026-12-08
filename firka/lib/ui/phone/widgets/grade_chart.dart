@@ -1,7 +1,8 @@
 import 'package:firka/app/app_state.dart';
-import 'package:firka/core/extensions.dart';
-import 'package:firka_common/core/grade_helper.dart';
-import 'package:firka_common/data/models/grade_cache_model.dart';
+import 'package:firka/core/settings/settings_repository.dart';
+import 'package:firka_common/core/extensions.dart';
+import 'package:firka_student_common/core/grade_helper.dart';
+import 'package:kreta_student/data/models/grade_cache_model.dart';
 import 'package:firka_common/ui/components/filled_circle.dart';
 import 'package:firka_common/ui/components/firka_card.dart';
 import 'package:firka_common/ui/theme/style.dart';

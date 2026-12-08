@@ -1,19 +1,20 @@
 import 'dart:math';
+import 'package:firka_common/core/settings/settings_repository.dart';
 import 'dart:async';
 
 import 'package:firka_common/data/database.dart';
-import 'package:firka_common/data/models/token_model.dart';
+import 'package:kreta_student/data/models/token_model.dart';
 import 'package:firka/core/bloc/app_icon_picker_cubit.dart';
-import 'package:firka/core/bloc/theme_cubit.dart';
-import 'package:firka/core/settings/setting.dart';
+import 'package:firka_common/core/bloc/theme_cubit.dart';
+import 'package:firka_common/core/settings/setting.dart';
 import 'package:firka/core/settings/settings_repository.dart';
 import 'package:firka/core/settings/settings_schema.dart';
-import 'package:firka/core/settings/settings_ui.dart';
+import 'package:firka_common/core/settings/settings_ui.dart';
 import 'package:firka_common/ui/components/firka_card.dart';
 import 'package:firka/app/app_state.dart';
-import 'package:firka/ui/theme/style.dart';
-import 'package:firka/ui/shared/back_header.dart';
-import 'package:firka/ui/shared/firka_icon.dart';
+import 'package:firka_common/ui/theme/style.dart';
+import 'package:firka_common/ui/shared/back_header.dart';
+import 'package:firka_common/ui/shared/firka_icon.dart';
 import 'package:firka/ui/phone/pages/extras/firka_toast.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -21,8 +22,8 @@ import 'package:go_router/go_router.dart';
 import 'package:isar_community/isar.dart';
 import 'package:majesticons_flutter/majesticons_flutter.dart';
 import 'package:url_launcher/url_launcher_string.dart';
-import 'package:firka/core/firka_bundle.dart';
-import 'package:firka/core/state/firka_state.dart';
+import 'package:firka_common/core/firka_bundle.dart';
+import 'package:firka_common/core/state/firka_state.dart';
 import 'package:firka/ui/phone/screens/grade_backup/grade_backup_screen.dart';
 
 import 'settings_account_picker.dart';

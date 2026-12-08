@@ -1,29 +1,30 @@
 import 'dart:async';
+import 'package:firka/core/settings/settings_repository.dart';
 
-import 'package:firka_common/data/models/subject_cache_model.dart';
-import 'package:firka_common/data/util.dart';
+import 'package:kreta_student/data/models/subject_cache_model.dart';
+import 'package:kreta_student/data/util.dart';
 import 'package:isar_community/isar.dart';
 import 'package:firka_common/ui/components/firka_card.dart';
-import 'package:firka_common/core/grade_helper.dart';
-import 'package:firka_common/core/subject_overrides.dart';
+import 'package:firka_student_common/core/grade_helper.dart';
+import 'package:firka_student_common/core/subject_overrides.dart';
 import 'package:firka/core/news.dart';
-import 'package:firka/ui/shared/back_header.dart';
+import 'package:firka_common/ui/shared/back_header.dart';
 import 'package:firka/ui/phone/widgets/grade_chart.dart';
 import 'package:firka/ui/phone/widgets/grade_summary_bar.dart';
-import 'package:firka/ui/shared/grade_small_card.dart';
+import 'package:firka_student_common/ui/shared/grade_small_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
-import 'package:firka/core/state/firka_state.dart';
+import 'package:firka_common/core/state/firka_state.dart';
 import 'package:firka/app/app_state.dart';
 import 'package:firka/core/last_seen_helper.dart';
 import 'package:firka/core/bloc/home_refresh_cubit.dart';
-import 'package:firka/ui/theme/style.dart';
+import 'package:firka_common/ui/theme/style.dart';
 import 'package:firka/core/settings.dart';
-import 'package:firka/ui/components/firka_icon_button.dart';
+import 'package:firka_common/ui/components/firka_icon_button.dart';
 import 'package:firka/ui/phone/screens/settings/settings_screen.dart';
-import 'package:firka/ui/shared/firka_icon.dart';
+import 'package:firka_common/ui/shared/firka_icon.dart';
 import 'package:majesticons_flutter/majesticons_flutter.dart';
 
 class HomeGradesScreen extends StatefulWidget {

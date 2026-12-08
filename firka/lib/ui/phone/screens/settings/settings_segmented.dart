@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 
-import 'package:firka/core/settings/setting.dart';
+import 'package:firka_common/core/settings/setting.dart';
 import 'package:firka/core/settings/settings_repository.dart';
 import 'package:firka/ui/phone/screens/settings/settings_metrics.dart';
-import 'package:firka/ui/theme/style.dart';
+import 'package:firka_common/ui/theme/style.dart';
 
 /// Picks one value of an enum setting, one label per value in order
 class SettingsSegmented<T extends Enum> extends StatelessWidget {

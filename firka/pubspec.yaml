@@ -14,8 +14,12 @@ dependencies:
     sdk: flutter
   firka_common:
     path: ../firka_common
-  kreta_api:
-    path: ../kreta_api
+  kreta_common:
+    path: ../kreta_common
+  kreta_student:
+    path: ../kreta_student
+  firka_student_common:
+    path: ../firka_student_common
   firka_calendar:
     path: ../firka_calendar
 
@@ -89,7 +93,6 @@ android_notification_icons:
   icon_name: 'ic_notification'
 
 flutter:
-  generate: true
   uses-material-design: true
   assets:
     - .env

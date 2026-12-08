@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:isar_community/isar.dart';
 import 'package:logging/logging.dart';
 
-import 'package:firka_wear/l10n/app_localizations.dart';
+import 'package:firka_common/l10n/app_localizations.dart';
 import 'package:firka_wear/services/wear_sync_store.dart';
 
 late final Logger logger;

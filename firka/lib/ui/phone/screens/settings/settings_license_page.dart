@@ -1,5 +1,5 @@
 import "package:firka/app/app_state.dart";
-import "package:firka/ui/theme/style.dart";
+import "package:firka_common/ui/theme/style.dart";
 import "package:firka_common/ui/components/firka_card.dart";
 import "package:flutter/foundation.dart";
 import "package:flutter/material.dart";

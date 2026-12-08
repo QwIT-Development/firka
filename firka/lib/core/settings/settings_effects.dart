@@ -1,4 +1,5 @@
 import "dart:async";
+import 'package:firka_common/core/settings/settings_repository.dart';
 import "dart:io";
 
 import "package:permission_handler/permission_handler.dart";
@@ -16,10 +17,10 @@ import "package:firka/ui/phone/screens/themes/builtin_theme_id.dart";
 import "package:firka_common/ui/theme/core_theme.dart";
 
 import "package:firka/data/widget.dart";
-import "setting.dart";
+import "package:firka_common/core/settings/setting.dart";
 import "settings_repository.dart";
 import "settings_schema.dart";
-import "package:firka_common/core/subject_overrides.dart";
+import "package:firka_student_common/core/subject_overrides.dart";
 import "package:firka/core/settings.dart";
 
 /// Registers the side effects that used to live as `postUpdate` closures on

@@ -1,12 +1,12 @@
 import "package:firka_common/core/debug_helper.dart";
-import "package:firka_common/data/models/grade_cache_model.dart";
-import "package:firka_common/data/models/lesson_cache_model.dart";
-import "package:firka_common/data/models/message_cache_model.dart";
-import "package:firka_common/data/models/omission_cache_model.dart";
-import "package:firka_common/data/models/student_cache_model.dart";
-import "package:firka_common/data/models/subject_cache_model.dart";
-import "package:firka_common/data/models/test_cache_model.dart";
-import "package:kreta_api/kreta_api.dart";
+import "package:kreta_student/data/models/grade_cache_model.dart";
+import "package:kreta_student/data/models/lesson_cache_model.dart";
+import "package:kreta_student/data/models/message_cache_model.dart";
+import "package:kreta_student/data/models/omission_cache_model.dart";
+import "package:kreta_student/data/models/student_cache_model.dart";
+import "package:kreta_student/data/models/subject_cache_model.dart";
+import "package:kreta_student/data/models/test_cache_model.dart";
+import "package:kreta_student/kreta_student.dart";
 
 /// In-memory placeholder models for theme page previews (Figma sample content).
 class ThemePreviewData {

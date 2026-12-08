@@ -1,16 +1,17 @@
 import 'dart:convert';
+import 'package:firka_student_common/core/lesson_sync.dart';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:path_provider/path_provider.dart'
     show getApplicationDocumentsDirectory;
 
-import 'package:firka/api/client/kreta_client.dart';
-import 'package:firka/core/debug_helper.dart';
+import 'package:kreta_student/client/kreta_client.dart';
+import 'package:firka_common/core/debug_helper.dart';
 import 'package:firka/core/last_seen_helper.dart';
 import 'package:firka/core/settings/settings_repository.dart';
-import 'package:firka_common/data/models/grade_cache_model.dart';
-import 'package:firka_common/data/models/lesson_cache_model.dart';
+import 'package:kreta_student/data/models/grade_cache_model.dart';
+import 'package:kreta_student/data/models/lesson_cache_model.dart';
 import 'package:isar_community/isar.dart';
 
 /// File name for the Wear OS sync cache written by the phone (Dart isolate or main).

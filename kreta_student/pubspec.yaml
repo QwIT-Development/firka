@@ -1,0 +1,28 @@
+name: kreta_student
+description: KRÉTA student API client, models and Isar cache.
+publish_to: "none"
+version: 0.1.0
+
+environment:
+  sdk: ^3.11.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+  kreta_common:
+    path: ../kreta_common
+  firka_common:
+    path: ../firka_common
+  dio: ^5.8.0+1
+  logging: ^1.3.0
+  isar_community: 3.3.0
+  dart_jsonwebtoken: ^3.2.0
+  crypto: ^3.0.6
+  intl: any
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+  build_runner: any
+  isar_community_generator: 3.3.0

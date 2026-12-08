@@ -37,8 +37,12 @@ dependencies:
     sdk: flutter
   firka_common:
     path: ../firka_common
-  kreta_api:
-    path: ../kreta_api
+  kreta_common:
+    path: ../kreta_common
+  kreta_student:
+    path: ../kreta_student
+  firka_student_common:
+    path: ../firka_student_common
 
   cupertino_icons: ^1.0.8
   flutter_launcher_icons: ^0.14.3
@@ -87,7 +91,6 @@ android_notification_icons:
 
 # The following section is specific to Flutter packages.
 flutter:
-  generate: true
   uses-material-design: true
   assets:
     - assets/images/logos/colored_logo.png

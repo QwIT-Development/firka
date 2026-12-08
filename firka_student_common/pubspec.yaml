@@ -1,0 +1,25 @@
+name: firka_student_common
+description: Student UI and helpers shared by the Firka phone and Wear OS apps.
+publish_to: "none"
+version: 0.1.0
+
+environment:
+  sdk: ^3.11.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+  firka_common:
+    path: ../firka_common
+  kreta_student:
+    path: ../kreta_student
+  kreta_common:
+    path: ../kreta_common
+  isar_community: 3.3.0
+  majesticons_flutter: ^0.0.1
+  flutter_svg: ^1.1.6
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0

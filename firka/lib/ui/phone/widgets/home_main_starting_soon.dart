@@ -1,8 +1,8 @@
-import 'package:firka/core/extensions.dart';
-import 'package:firka/l10n/app_localizations.dart';
-import 'package:firka/ui/theme/style.dart';
-import 'package:firka/ui/shared/counter_digit.dart';
-import 'package:firka_common/data/models/lesson_cache_model.dart';
+import 'package:firka_common/core/extensions.dart';
+import 'package:firka_common/l10n/app_localizations.dart';
+import 'package:firka_common/ui/theme/style.dart';
+import 'package:firka_common/ui/shared/counter_digit.dart';
+import 'package:kreta_student/data/models/lesson_cache_model.dart';
 import 'package:firka_common/ui/components/filled_circle.dart';
 import 'package:firka_common/ui/components/firka_card.dart';
 import 'package:firka_common/ui/shared/firka_icon.dart';

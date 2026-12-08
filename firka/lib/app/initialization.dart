@@ -1,32 +1,36 @@
 import 'dart:async';
+import 'package:firka/data/database.dart';
+import 'package:firka/api/firka_kreta_host.dart';
+import 'package:kreta_student/client/kreta_host.dart';
+import 'package:firka_common/core/settings/settings_repository.dart';
 import 'dart:io';
 import 'dart:ui' as ui;
 import 'package:firka_common/data/isar_writes.dart';
 import 'package:firka_common/data/database.dart';
-import 'package:firka_common/data/models/lesson_cache_model.dart';
+import 'package:kreta_student/data/models/lesson_cache_model.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/painting.dart' show HSLColor;
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart' show WidgetsBinding;
 import 'package:firka/app/app_state.dart';
-import 'package:firka/api/client/kreta_client.dart';
-import 'package:firka_common/data/models/token_model.dart';
+import 'package:kreta_student/client/kreta_client.dart';
+import 'package:kreta_student/data/models/token_model.dart';
 import 'package:firka/services/calendar_sync_service.dart';
 import 'package:firka/services/notification_delivery_service.dart';
 import 'package:firka/services/progress_notification_service.dart';
 import 'package:firka/data/widget.dart';
-import 'package:firka/core/extensions.dart';
+import 'package:firka_common/core/extensions.dart';
 import 'package:firka/core/settings/settings_effects.dart';
 import 'package:firka/core/settings/settings_repository.dart';
 import 'package:firka/core/settings/settings_schema.dart';
 import 'package:firka/core/settings/title_font.dart';
-import 'package:firka/l10n/app_localizations_de.dart';
-import 'package:firka/l10n/app_localizations_en.dart';
-import 'package:firka/l10n/app_localizations_hu.dart';
+import 'package:firka_common/l10n/app_localizations_de.dart';
+import 'package:firka_common/l10n/app_localizations_en.dart';
+import 'package:firka_common/l10n/app_localizations_hu.dart';
 import 'package:firka/core/swear_generator.dart';
 import 'package:firka/ui/phone/screens/themes/builtin_theme_id.dart';
-import 'package:firka/ui/theme/style.dart';
+import 'package:firka_common/ui/theme/style.dart';
 import 'package:firka_common/ui/theme/core_theme.dart';
 import 'package:intl/intl.dart';
 import 'package:firka/core/theme_sync.dart';
@@ -35,7 +39,7 @@ import 'package:path/path.dart' as p;
 import 'package:isar_community/isar.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:path_provider/path_provider.dart';
-import 'package:firka_common/core/subject_overrides.dart';
+import 'package:firka_student_common/core/subject_overrides.dart';
 
 Future<void> initLang(AppInitialization data) async {
   switch (Settings.language.value) {
@@ -487,12 +491,13 @@ Future<void> initializeApp() async {
   logger.fine("Fetched device info: ${devInfoFetched ? "yes" : "no"}");
   logger.fine("Using device info: ${devInfo.toString()}");
 
+  kretaHost = FirkaKretaHost();
   initData = AppInitialization(
     isar: isar,
     appDir: await getApplicationDocumentsDirectory(),
     devInfo: devInfo,
     packageInfo: await PackageInfo.fromPlatform(),
-    settings: SettingsRepository(isar),
+    settings: SettingsRepository(isar, SettingsRegistry.all),
     l10n: AppLocalizationsHu(),
     navigatorKey: navigatorKey,
   );
