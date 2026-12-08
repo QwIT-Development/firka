@@ -19,13 +19,13 @@ Meglévő klónban, vagy ha egy `git pull` után a rögzített commit megváltoz
 $ git submodule update --init --recursive
 ```
 
-A fork teljes története kb. 2,9 GB. Ha csak a szükséges részt akarod letölteni (kb. 200 MB), hagyd ki a régi fájltartalmakat:
+A teljes flutter sdk kb. 2.9 GB. Ha csak a szükséges részt akarod letölteni (kb. 200 MB), hagyd ki a git history-t:
 
 ```shell
 $ git submodule update --init --recursive --filter=blob:none
 ```
 
-A `--depth 1` kapcsolót ne használd. A Flutter a verzióját a git tagekből olvassa ki, ezek nélkül `0.0.0-unknown` verziót jelez, és a `flutter pub get` hibával leáll.
+A `--depth 1` flaget ne használd. A Flutter a verzióját a git tagekből olvassa ki, ezek nélkül `0.0.0-unknown` verziót fog vissza adni, és a `flutter pub get` nem fog működni.
 
 Hogy melyik commiton vagy:
 
@@ -33,7 +33,7 @@ Hogy melyik commiton vagy:
 $ git submodule status
 ```
 
-Ha a sor elején `+` áll, a `.flutter` nem a rögzített commiton van. A `git submodule update --init --recursive` visszaállítja.
+Ha a sor elején `+` van, a `.flutter` nem a rögzített commiton van. A `git submodule update --init --recursive`val tudod visszaállítani alap állapotba.
 
 ## 2. Hozzáadás a PATH-hoz
 
