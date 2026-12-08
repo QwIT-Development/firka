@@ -1,7 +1,11 @@
-# Installing Flutter
+# Flutter SDK
 
-Flutter installation documentation can be found [here](https://docs.flutter.dev/get-started/install).
-The project currently uses Flutter SDK 3.41.2.
+The project uses a pinned Flutter SDK, the `.flutter` git submodule. How to get it, put it on PATH and initialize it: [FLUTTER_SDK_en.md](FLUTTER_SDK_en.md).
+
+```shell
+$ git submodule update --init --recursive
+$ export PATH="$PWD/.flutter/bin:$PATH"
+```
 
 # Keystore
 

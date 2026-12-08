@@ -1,7 +1,11 @@
-# Flutter telepítése
+# Flutter SDK
 
-A Flutter telepítéséhez a dokumentáció [itt](https://docs.flutter.dev/get-started/install) található.
-A projekt jelenleg a 3.41.2-es Flutter SDK-t használja.
+A projekt egy rögzített Flutter SDK-t használ, ami a `.flutter` git submodule-ban van. Letöltése, a PATH beállítása és az inicializálás: [FLUTTER_SDK.md](FLUTTER_SDK.md).
+
+```shell
+$ git submodule update --init --recursive
+$ export PATH="$PWD/.flutter/bin:$PATH"
+```
 
 # Keystore
 
