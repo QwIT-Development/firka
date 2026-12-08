@@ -50,6 +50,8 @@ steps:
       - export PUB_CACHE="$CI_WORKSPACE/.pub-cache"
       - cd firka
       - dart run scripts/codegen.dart
+      # settings_schema.gen.dart is git-ignored and codegen.dart does not make it.
+      - dart run build_runner build --delete-conflicting-outputs
 
   - name: clone-mock-kreta-server
     image: git.firka.app/firka/firka-builder:latest
