@@ -5,6 +5,7 @@ import 'package:firka/core/news.dart';
 import 'package:firka/core/state/firka_state.dart';
 import 'package:firka/ui/components/common_bottom_sheets.dart';
 import 'package:firka/ui/shared/back_header.dart';
+import 'package:firka/ui/shared/dave_mascot.dart';
 import 'package:firka/ui/theme/style.dart';
 import 'package:firka_common/ui/components/firka_card.dart';
 import 'package:flutter/material.dart';
@@ -42,49 +43,78 @@ class _NewsScreenState extends FirkaState<NewsScreen> {
       body: SafeArea(
         child: RefreshIndicator(
           onRefresh: _refresh,
-          child: ListView(
-            padding: const EdgeInsets.fromLTRB(20, 25, 20, 24),
-            children: [
-              BackHeader(l10n.news_title),
-              const SizedBox(height: 20),
+          child: CustomScrollView(
+            // so pulling to refresh works on the empty page too
+            physics: const AlwaysScrollableScrollPhysics(),
+            slivers: [
+              SliverPadding(
+                padding: const EdgeInsets.fromLTRB(20, 25, 20, 20),
+                sliver: SliverToBoxAdapter(child: BackHeader(l10n.news_title)),
+              ),
               if (_news.isEmpty)
-                Text(
-                  l10n.news_empty,
-                  style: appStyle.fonts.B_16R.apply(
-                    color: appStyle.colors.textSecondary,
-                  ),
-                ),
-              for (final news in _news) ...[
-                GestureDetector(
-                  onTap: () => showNewsBottomSheet(context, widget.data, news),
-                  child: FirkaCard.single(
-                    margin: EdgeInsets.zero,
-                    padding: const EdgeInsets.all(16),
+                SliverFillRemaining(
+                  hasScrollBody: false,
+                  child: Center(
                     child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      spacing: 4,
+                      mainAxisSize: MainAxisSize.min,
                       children: [
+                        const DaveMascot(width: 40, height: 40),
+                        const SizedBox(height: 12),
                         Text(
-                          news.title,
-                          style: appStyle.fonts.B_16SB.apply(
-                            color: appStyle.colors.textPrimary,
-                          ),
-                        ),
-                        Text(
-                          [
-                            news.createdAt.format(l10n, FormatMode.yyyymmdd),
-                            if (news.version != null) 'v${news.version}',
-                          ].join(' · '),
-                          style: appStyle.fonts.B_14R.apply(
+                          l10n.news_empty,
+                          textAlign: TextAlign.center,
+                          style: appStyle.fonts.B_16R.apply(
                             color: appStyle.colors.textSecondary,
                           ),
                         ),
                       ],
                     ),
                   ),
+                )
+              else
+                SliverPadding(
+                  padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
+                  sliver: SliverList.list(
+                    children: [
+                      for (final news in _news) ...[
+                        GestureDetector(
+                          onTap: () =>
+                              showNewsBottomSheet(context, widget.data, news),
+                          child: FirkaCard.single(
+                            margin: EdgeInsets.zero,
+                            padding: const EdgeInsets.all(16),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              spacing: 4,
+                              children: [
+                                Text(
+                                  news.title,
+                                  style: appStyle.fonts.B_16SB.apply(
+                                    color: appStyle.colors.textPrimary,
+                                  ),
+                                ),
+                                Text(
+                                  [
+                                    news.createdAt.format(
+                                      l10n,
+                                      FormatMode.yyyymmdd,
+                                    ),
+                                    if (news.version != null)
+                                      'v${news.version}',
+                                  ].join(' · '),
+                                  style: appStyle.fonts.B_14R.apply(
+                                    color: appStyle.colors.textSecondary,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 10),
+                      ],
+                    ],
+                  ),
                 ),
-                const SizedBox(height: 10),
-              ],
             ],
           ),
         ),
