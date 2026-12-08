@@ -563,6 +563,7 @@
   "s_notif_delivery_fcm": "Firebase Cloud Messaging (FCM)",
   "s_notif_delivery_alarm": "Ébresztő (háttérellenőrzés)",
   "s_notif_wakeup_interval_header": "Ellenőrzési gyakoriság",
+  "s_notif_advanced_link": "Ha tudod mit csinálsz, és nem működnek az értesítések, kattints ide.",
   "s_notif_wakeup_hourly": "Óránként",
   "s_notif_wakeup_two_hourly": "Kétóránként",
   "s_notif_categories_header": "Kategóriák",

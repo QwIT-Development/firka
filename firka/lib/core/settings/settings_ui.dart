@@ -61,6 +61,16 @@ class SettingsUiSubtitle extends SettingsUiNode {
     : super(visible);
 }
 
+/// A line of small text that opens [children] on a page of their own, for
+/// settings most people should never need
+class SettingsUiLink extends SettingsUiNode {
+  final String title;
+  final List<SettingsUiNode> children;
+
+  const SettingsUiLink(this.title, this.children, bool Function() visible)
+    : super(visible);
+}
+
 class SettingsUiSubGroup extends SettingsUiNode {
   final FirkaIconType? iconType;
   final Object? iconData;

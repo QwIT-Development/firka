@@ -563,6 +563,7 @@
   "s_notif_delivery_fcm": "Firebase Cloud Messaging (FCM)",
   "s_notif_delivery_alarm": "Alarm (background check)",
   "s_notif_wakeup_interval_header": "Check frequency",
+  "s_notif_advanced_link": "If you know what you're doing and notifications aren't working, tap here.",
   "s_notif_wakeup_hourly": "Hourly",
   "s_notif_wakeup_two_hourly": "Every 2 hours",
   "s_notif_categories_header": "Categories",

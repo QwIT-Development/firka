@@ -136,6 +136,30 @@ class _SettingsScreenState extends FirkaState<SettingsScreen> {
 
         continue;
       }
+      if (item is SettingsUiLink) {
+        widgets.add(
+          GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: () => context.push('/settings', extra: item.children),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: settingsItemGap),
+              // one line, shrunk on a narrow screen rather than wrapped
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  item.title,
+                  maxLines: 1,
+                  style: appStyle.fonts.B_12R.apply(
+                    color: appStyle.colors.textTertiary,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+
+        continue;
+      }
       if (item is SettingsUiHeader) {
         widgets.add(
           Text(

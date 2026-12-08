@@ -322,15 +322,6 @@ SettingsUiGroup buildSettingsTree(AppLocalizations l10n) {
           isPushNotificationsEnabled,
         ),
         SettingsUiHeaderSmall(
-          l10n.s_notif_delivery_method_header,
-          isPushNotificationsEnabled,
-        ),
-        SettingsUiEnum(SettingsRegistry.notificationDeliveryMethod, [
-          l10n.s_notif_delivery_auto,
-          l10n.s_notif_delivery_fcm,
-          l10n.s_notif_delivery_alarm,
-        ], isPushNotificationsEnabled),
-        SettingsUiHeaderSmall(
           l10n.s_notif_wakeup_interval_header,
           isPushNotificationsEnabled,
         ),
@@ -377,6 +368,18 @@ SettingsUiGroup buildSettingsTree(AppLocalizations l10n) {
           SettingsRegistry.notifyMessages,
           isPushNotificationsEnabled,
         ),
+        // "auto" (FCM with Google Play services, alarms without) works for
+        // nearly everyone, so the technical choices are kept out of sight
+        SettingsUiPadding(12, isPushNotificationsEnabled),
+        SettingsUiLink(l10n.s_notif_advanced_link, [
+          SettingsUiBackHeader(l10n.s_notif_delivery_method_header, always),
+          SettingsUiPadding(20, always),
+          SettingsUiEnum(SettingsRegistry.notificationDeliveryMethod, [
+            l10n.s_notif_delivery_auto,
+            l10n.s_notif_delivery_fcm,
+            l10n.s_notif_delivery_alarm,
+          ], always),
+        ], isPushNotificationsEnabled),
       ],
       isAndroid,
       null,
