@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:firka_common/data/last_seen.dart';
 import 'package:firka_common/data/models/grade_cache_model.dart';
 import 'package:firka_common/data/models/lesson_cache_model.dart';
+import 'package:firka/core/news.dart';
 import 'package:firka/ui/shared/back_header.dart';
 import 'package:firka/core/last_seen_helper.dart';
 import 'package:firka/core/settings/settings_repository.dart';
@@ -212,7 +213,10 @@ class _HomeMainScreen extends FirkaState<HomeMainScreen> {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 20.0),
       child: RefreshIndicator(
-        onRefresh: () => widget.data.client!.refreshHomeFeed(),
+        onRefresh: () {
+          unawaited(showNewNews());
+          return widget.data.client!.refreshHomeFeed();
+        },
         notificationPredicate: (ScrollNotification notification) {
           return notification.depth == 0;
         },

@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:firka/core/news.dart';
 import 'package:firka/app/app_state.dart';
 import 'package:firka/core/extensions.dart';
 import 'package:firka/core/state/firka_state.dart';
@@ -35,6 +38,7 @@ class _MessagesScreenState extends FirkaState<MessagesScreen> {
       body: SafeArea(
         child: RefreshIndicator(
           onRefresh: () async {
+            unawaited(showNewNews());
             await widget.data.client!.refreshHomeFeed();
             if (mounted) setState(() {});
           },

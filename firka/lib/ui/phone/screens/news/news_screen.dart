@@ -3,7 +3,7 @@ import 'package:firka/app/app_state.dart';
 import 'package:firka/core/extensions.dart';
 import 'package:firka/core/news.dart';
 import 'package:firka/core/state/firka_state.dart';
-import 'package:firka/ui/components/common_bottom_sheets.dart';
+import 'package:firka/ui/components/firka_popup.dart';
 import 'package:firka/ui/shared/back_header.dart';
 import 'package:firka/ui/shared/dave_mascot.dart';
 import 'package:firka/ui/theme/style.dart';
@@ -79,7 +79,7 @@ class _NewsScreenState extends FirkaState<NewsScreen> {
                       for (final news in _news) ...[
                         GestureDetector(
                           onTap: () =>
-                              showNewsBottomSheet(context, widget.data, news),
+                              showNewsPopup(context, widget.data, news),
                           child: FirkaCard.single(
                             margin: EdgeInsets.zero,
                             padding: const EdgeInsets.all(16),

@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:firka/core/news.dart';
 import 'package:firka/ui/phone/widgets/tt_header.dart';
 import 'package:firka/ui/components/firka_icon_button.dart';
 import 'package:firka/ui/phone/screens/settings/settings_screen.dart';
@@ -366,12 +369,15 @@ class _HomeTimetableMonthlyScreen
                 // display, but getLessonsCovering treats `to` as
                 // exclusive, so the last day of the month was never
                 // actually refreshed. Use the visible grid's own bounds.
-                onRefresh: () => widget.data.client!.pullRefresh(
-                  () => widget.data.client!.getLessonsCovering(
-                    dates.first,
-                    dates.last.add(const Duration(days: 1)),
-                  ),
-                ),
+                onRefresh: () {
+                  unawaited(showNewNews());
+                  return widget.data.client!.pullRefresh(
+                    () => widget.data.client!.getLessonsCovering(
+                      dates.first,
+                      dates.last.add(const Duration(days: 1)),
+                    ),
+                  );
+                },
                 child: GridView.count(
                   physics: const AlwaysScrollableScrollPhysics(),
                   crossAxisCount: 7,

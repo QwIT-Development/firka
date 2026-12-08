@@ -50,7 +50,7 @@ void main() {
       version: '1.3.0',
       buttons: const [
         NewsButton('Megnézem', '/themes', primary: true),
-        NewsButton('Később', '', primary: false),
+        NewsButton('Később', '', primary: false, sameRow: true),
       ],
       createdAt: DateTime(2026, 12, 8, 10),
     );
@@ -58,9 +58,9 @@ void main() {
     expect(back.id, 7);
     expect(back.version, '1.3.0');
     expect(back.createdAt, item.createdAt);
-    expect(back.buttons.map((b) => (b.label, b.url, b.primary)), [
-      ('Megnézem', '/themes', true),
-      ('Később', '', false),
+    expect(back.buttons.map((b) => (b.label, b.url, b.primary, b.sameRow)), [
+      ('Megnézem', '/themes', true, false),
+      ('Később', '', false, true),
     ]);
   });
 }

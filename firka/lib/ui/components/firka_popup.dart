@@ -1,7 +1,13 @@
+import 'package:firka/api/news_api.dart';
+import 'package:firka/app/app_state.dart';
+import 'package:firka/core/extensions.dart';
 import 'package:firka/ui/shared/firka_icon.dart';
 import 'package:firka/ui/theme/style.dart';
 import 'package:firka_common/ui/components/firka_card.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_html/flutter_html.dart';
+import 'package:majesticons_flutter/majesticons_flutter.dart';
+import 'package:url_launcher/url_launcher_string.dart';
 
 /// The round accent badge at the top of a sheet or popup.
 Widget popupIcon(Object icon) {
@@ -234,5 +240,149 @@ Future<InputPopupResult?> showInputPopup(
         ),
       ),
     ],
+  );
+}
+
+/// A news item or update note, with the buttons set on services.firka.app.
+/// The text scrolls, the buttons stay at the bottom. Completes when closed.
+Future<void> showNewsPopup(
+  BuildContext context,
+  AppInitialization data,
+  NewsItem news,
+) {
+  final buttons = news.buttons.isEmpty
+      ? [NewsButton(data.l10n.news_ok, '', primary: true)]
+      : news.buttons;
+  final rows = <List<NewsButton>>[];
+  for (final button in buttons) {
+    if (button.sameRow && rows.isNotEmpty) {
+      rows.last.add(button);
+    } else {
+      rows.add([button]);
+    }
+  }
+  TextStyle text(TextStyle style) =>
+      style.apply(color: appStyle.colors.textPrimary);
+
+  return showDialog<void>(
+    context: context,
+    barrierColor: appStyle.colors.a15p,
+    builder: (context) => Dialog(
+      backgroundColor: appStyle.colors.background,
+      surfaceTintColor: Colors.transparent,
+      insetPadding: const EdgeInsets.symmetric(horizontal: 20),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+      // short enough that the page stays visible around it
+      child: ConstrainedBox(
+        constraints: BoxConstraints(
+          maxHeight: MediaQuery.sizeOf(context).height * 0.7,
+        ),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 24, 20, 16),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              popupIcon(Majesticon.megaphoneSolid),
+              const SizedBox(height: 16),
+              Text(
+                headingText(news.title),
+                textAlign: TextAlign.center,
+                style: text(appStyle.fonts.H_H2),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                [
+                  news.createdAt.format(data.l10n, FormatMode.yyyymmdd),
+                  if (news.version != null) 'v${news.version}',
+                ].join(' · '),
+                style: appStyle.fonts.B_14R.apply(
+                  color: appStyle.colors.textSecondary,
+                ),
+              ),
+              const SizedBox(height: 12),
+              Flexible(
+                child: SingleChildScrollView(
+                  child: Html(
+                    data: news.html,
+                    onLinkTap: (url, map, element) {
+                      if (url != null) {
+                        launchUrlString(
+                          url,
+                          mode: LaunchMode.externalApplication,
+                        );
+                      }
+                    },
+                    extensions: [
+                      // flutter_html draws an image's pixels as logical
+                      // pixels, so a 512px logo came out wider than the
+                      // screen
+                      TagExtension(
+                        tagsToExtend: {'img'},
+                        builder: (ext) => Image.network(
+                          ext.attributes['src'] ?? '',
+                          scale: MediaQuery.devicePixelRatioOf(context),
+                          errorBuilder: (_, _, _) => const SizedBox.shrink(),
+                        ),
+                      ),
+                    ],
+                    style: {
+                      'body': Style.fromTextStyle(text(appStyle.fonts.B_16R))
+                        ..margin = Margins.zero,
+                      'h1': Style.fromTextStyle(text(appStyle.fonts.H_H2)),
+                      'h2': Style.fromTextStyle(text(appStyle.fonts.H_18px)),
+                      'h3': Style.fromTextStyle(text(appStyle.fonts.H_16px)),
+                      'a': Style(
+                        color: appStyle.colors.textPrimary,
+                        backgroundColor: appStyle.colors.accent.withAlpha(0x66),
+                        fontWeight: FontWeight.w600,
+                        textDecoration: TextDecoration.none,
+                      ),
+                      // flutter_html draws a bare hr about 300px tall, in
+                      // black
+                      'hr': Style(
+                        height: Height(1),
+                        margin: Margins.symmetric(vertical: 12),
+                        border: Border(
+                          top: BorderSide(color: appStyle.colors.textTertiary),
+                        ),
+                      ),
+                    },
+                  ),
+                ),
+              ),
+              const SizedBox(height: 16),
+              for (final (i, row) in rows.indexed) ...[
+                if (i > 0) const SizedBox(height: 8),
+                Row(
+                  spacing: 8,
+                  children: [
+                    for (final button in row)
+                      Expanded(
+                        child: popupButton(
+                          label: button.label,
+                          color: button.primary
+                              ? appStyle.colors.accent
+                              : appStyle.colors.buttonSecondaryFill,
+                          onTap: () {
+                            Navigator.of(context).pop();
+                            if (button.url.startsWith('/')) {
+                              appRouter?.push(button.url);
+                            } else if (button.url.isNotEmpty) {
+                              launchUrlString(
+                                button.url,
+                                mode: LaunchMode.externalApplication,
+                              );
+                            }
+                          },
+                        ),
+                      ),
+                  ],
+                ),
+              ],
+            ],
+          ),
+        ),
+      ),
+    ),
   );
 }

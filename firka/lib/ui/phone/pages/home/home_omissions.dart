@@ -1,3 +1,6 @@
+import 'dart:async';
+import 'package:firka/core/news.dart';
+
 import 'package:firka/core/extensions.dart';
 import 'package:firka/ui/shared/dave_mascot.dart';
 import 'package:firka/routing/nav_layout.dart';
@@ -266,9 +269,12 @@ class _HomeOmissionsScreen extends FirkaState<HomeOmissionsScreen> {
             SizedBox(height: 20),
             Expanded(
               child: RefreshIndicator(
-                onRefresh: () => widget.data.client!.pullRefresh(
-                  () => widget.data.client!.getOmissions(),
-                ),
+                onRefresh: () {
+                  unawaited(showNewNews());
+                  return widget.data.client!.pullRefresh(
+                    () => widget.data.client!.getOmissions(),
+                  );
+                },
                 child: ListView(
                   physics: const AlwaysScrollableScrollPhysics(),
                   children: [

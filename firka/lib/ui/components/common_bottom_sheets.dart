@@ -1,4 +1,3 @@
-import 'package:firka/api/news_api.dart';
 import 'package:firka_common/data/isar_writes.dart';
 import 'package:firka_common/core/consts.dart';
 import 'package:firka/core/bloc/home_refresh_cubit.dart';
@@ -34,14 +33,13 @@ import 'package:go_router/go_router.dart';
 import 'package:firka/ui/shared/class_icon.dart';
 import 'package:firka_common/ui/components/firka_card.dart';
 import 'package:firka/ui/components/stats_table.dart';
-import 'package:firka/ui/components/firka_button.dart';
 import 'package:firka_common/ui/components/grade.dart';
 
 Future<void> showFirkaBottomSheet(
   BuildContext context,
   List<Widget> children,
 ) async {
-  await showModalBottomSheet(
+  showModalBottomSheet(
     context: context,
     elevation: 100,
     isScrollControlled: true,
@@ -1034,85 +1032,6 @@ Future<void> showSubjectBottomSheetSettings(
           ],
         ),
       ),
-    ),
-  ]);
-}
-
-/// A news item or update note, with the buttons set on services.firka.app.
-/// Completes when the sheet is closed.
-Future<void> showNewsBottomSheet(
-  BuildContext context,
-  AppInitialization data,
-  NewsItem news,
-) {
-  final buttons = news.buttons.isEmpty
-      ? [NewsButton(data.l10n.news_ok, '', primary: true)]
-      : news.buttons;
-
-  return showFirkaBottomSheet(context, [
-    Text(
-      news.title,
-      style: appStyle.fonts.H_18px.apply(color: appStyle.colors.textPrimary),
-    ),
-    SizedBox(height: 4),
-    Text(
-      [
-        news.createdAt.format(data.l10n, FormatMode.yyyymmdd),
-        if (news.version != null) 'v${news.version}',
-      ].join(' · '),
-      style: appStyle.fonts.B_14R.apply(color: appStyle.colors.textSecondary),
-    ),
-    SizedBox(height: 20),
-    FirkaCard.single(
-      margin: EdgeInsets.zero,
-      padding: EdgeInsets.all(12),
-      child: SizedBox(
-        width: double.infinity,
-        child: Html(
-          data: news.html,
-          onLinkTap: (url, map, element) {
-            if (url != null) launchUrlString(url);
-          },
-          style: {
-            "*": Style.fromTextStyle(
-              appStyle.fonts.B_16R.apply(color: appStyle.colors.textPrimary),
-            ),
-            "img": Style(width: Width(100, Unit.percent)),
-          },
-        ),
-      ),
-    ),
-    SizedBox(height: 20),
-    Wrap(
-      spacing: 8,
-      runSpacing: 8,
-      children: [
-        for (final button in buttons)
-          GestureDetector(
-            onTap: () {
-              Navigator.of(context).pop();
-              if (button.url.startsWith('/')) {
-                appRouter?.push(button.url);
-              } else if (button.url.isNotEmpty) {
-                launchUrlString(
-                  button.url,
-                  mode: LaunchMode.externalApplication,
-                );
-              }
-            },
-            child: FirkaButton(
-              text: button.label,
-              bgColor: button.primary
-                  ? appStyle.colors.accent
-                  : appStyle.colors.buttonSecondaryFill,
-              fontStyle: appStyle.fonts.B_16SB.apply(
-                color: button.primary
-                    ? appStyle.colors.textPrimaryLight
-                    : appStyle.colors.textPrimary,
-              ),
-            ),
-          ),
-      ],
     ),
   ]);
 }

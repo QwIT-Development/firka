@@ -1,9 +1,12 @@
 import 'dart:convert';
 
+import 'package:flutter/widgets.dart';
+
 import 'package:firka/api/news_api.dart';
 import 'package:firka/app/app_state.dart';
 import 'package:firka/core/settings/settings_repository.dart';
 import 'package:firka/core/settings/settings_schema.dart';
+import 'package:firka/ui/components/firka_popup.dart';
 
 /// The news from the last fetch, empty when there was none yet.
 List<NewsItem> cachedNews() {
@@ -69,4 +72,38 @@ Set<int>? seenNews() {
 Future<void> markNewsSeen(Iterable<NewsItem> news) async {
   final seen = {...?seenNews(), for (final n in news) n.id};
   await Settings.newsSeen.set(jsonEncode(seen.toList()));
+}
+
+var _showing = false;
+
+/// Fetches the news and pops up the new ones one at a time. Started next to
+/// every KRÉTA refresh, so one started while popups are open does nothing.
+Future<void> showNewNews() async {
+  if (_showing) return;
+  // a refresh in the background has nowhere to show them, the next one will
+  final lifecycle = WidgetsBinding.instance.lifecycleState;
+  if ((lifecycle != null && lifecycle != AppLifecycleState.resumed) ||
+      navigatorKey.currentContext == null) {
+    return;
+  }
+  _showing = true;
+  try {
+    final news = await refreshNews();
+    if (news == null) return;
+    final seen = seenNews();
+    final toShow = newsToShow(news, seen, initData.packageInfo.version);
+    // Marked before showing so a closed app does not show them again. On the
+    // first fetch the news from before then count as seen.
+    await markNewsSeen([
+      ...toShow,
+      if (seen == null) ...news.where((n) => n.version == null),
+    ]);
+    for (final item in toShow) {
+      final context = navigatorKey.currentContext;
+      if (context == null || !context.mounted) return;
+      await showNewsPopup(context, initData, item);
+    }
+  } finally {
+    _showing = false;
+  }
 }

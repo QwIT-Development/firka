@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:firka/core/news.dart';
 import 'package:firka/ui/shared/back_header.dart';
 import 'package:firka/ui/phone/widgets/tt_header.dart';
 import 'package:firka/ui/phone/widgets/tt_add_sheet.dart';
@@ -181,6 +184,7 @@ class _HomeTimetableScreen extends FirkaState<HomeTimetableScreen>
       day: day,
       notes: notesOn(day),
       onRefresh: () async {
+        unawaited(showNewNews());
         await widget.data.client!.pullRefresh(
           () => widget.data.client!.getLessonsCovering(
             _currentTabWeekMonday,

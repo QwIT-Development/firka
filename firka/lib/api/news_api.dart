@@ -11,18 +11,28 @@ class NewsButton {
   final String url;
   final bool primary;
 
-  const NewsButton(this.label, this.url, {required this.primary});
+  /// Sits next to the previous button instead of below it.
+  final bool sameRow;
+
+  const NewsButton(
+    this.label,
+    this.url, {
+    required this.primary,
+    this.sameRow = false,
+  });
 
   factory NewsButton.fromJson(Map<String, dynamic> json) => NewsButton(
     json['label'] as String,
     (json['url'] as String?) ?? '',
     primary: json['style'] != 'secondary',
+    sameRow: json['same_row'] == true,
   );
 
   Map<String, dynamic> toJson() => {
     'label': label,
     'url': url,
     'style': primary ? 'primary' : 'secondary',
+    'same_row': sameRow,
   };
 }
 
