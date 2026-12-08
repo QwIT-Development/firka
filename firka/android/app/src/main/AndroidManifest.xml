@@ -18,7 +18,9 @@
 
     <application
         android:name=".AppMain"
-        android:icon="@mipmap/launcher_icon">
+        android:icon="@mipmap/launcher_icon"
+        android:fullBackupContent="@xml/backup_rules"
+        android:dataExtractionRules="@xml/data_extraction_rules">
 
         <service
             android:name=".WearSyncForegroundService"

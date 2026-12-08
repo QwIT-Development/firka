@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 12 and newer, see backup_rules.xml. -->
+<data-extraction-rules>
+    <cloud-backup>
+        <exclude domain="file" path="flutter_brotli/" />
+    </cloud-backup>
+    <device-transfer>
+        <exclude domain="file" path="flutter_brotli/" />
+    </device-transfer>
+</data-extraction-rules>

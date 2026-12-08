@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 11 and older. flutter_brotli unpacks the native libraries into
+     files/flutter_brotli; they are rebuilt from the APK and would eat the
+     backup quota. -->
+<full-backup-content>
+    <exclude domain="file" path="flutter_brotli/" />
+</full-backup-content>
