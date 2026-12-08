@@ -6,7 +6,6 @@ import 'package:majesticons_flutter/majesticons_flutter.dart';
 import 'package:firka/ui/theme/style.dart';
 
 class BubbleTest extends StatelessWidget {
-
   /// Renders from this style instead of the global one, so a preview can
   /// show a theme the user has not applied.
   final FirkaStyle? style;

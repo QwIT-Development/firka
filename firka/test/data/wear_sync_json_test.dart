@@ -1,3 +1,4 @@
+import 'package:firka_common/core/icon_helper.dart';
 import 'package:firka_common/data/models/grade_cache_model.dart';
 import 'package:firka_common/data/models/lesson_cache_model.dart';
 import 'package:firka_common/data/models/subject_cache_model.dart';
@@ -46,5 +47,42 @@ void main() {
     final subject = GradeCacheModel.fromJson(grade.toJson()).subject.value;
 
     expect(subject?.name, 'Matematika');
+  });
+
+  test('an excused lesson and its icon reach the watch and stay', () {
+    final lesson = LessonCacheModel.fromJson({
+      'start': DateTime(2026, 9, 8, 8).toIso8601String(),
+      'end': DateTime(2026, 9, 8, 8, 45).toIso8601String(),
+      'name': 'Matek',
+      'state': 'Normal',
+      'type': 'TanitasiOra',
+      'icon': ClassIcon.physics.name,
+      'excused': true,
+    });
+
+    expect(lesson.isExcused, isTrue);
+    expect(lesson.icon, ClassIcon.physics);
+
+    // The watch saves its lessons through the same json
+    final saved = LessonCacheModel.fromJson(lesson.toJson());
+    expect(saved.isExcused, isTrue);
+    expect(saved.icon, ClassIcon.physics);
+    expect(saved.name, 'Matek');
+  });
+
+  test('lessons from an older phone are not excused', () {
+    final lesson = LessonCacheModel()
+      ..name = 'Matematika'
+      ..start = DateTime(2026, 9, 8, 8)
+      ..end = DateTime(2026, 9, 8, 8, 45)
+      ..state = 'Normal'
+      ..type = 'TanitasiOra';
+    final json = lesson.toJson()
+      ..remove('excused')
+      ..remove('icon');
+
+    final back = LessonCacheModel.fromJson(json);
+    expect(back.isExcused, isFalse);
+    expect(back.icon, isNull);
   });
 }

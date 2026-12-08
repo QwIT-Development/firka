@@ -52,7 +52,7 @@ class LessonWidget extends StatelessWidget {
     final showSubstitutions =
         isSubstituted && Settings.ttToastSubstitution.value;
     final showLessonNos = Settings.ttToastLessonNo.value;
-    final isDismissed = lesson.type == "UresOra";
+    final isDismissed = lesson.type == "UresOra" || lesson.isExcused;
 
     var accent = style.colors.accent;
     var secondary = style.colors.secondary;
@@ -190,7 +190,9 @@ class LessonWidget extends StatelessWidget {
                         ),
                         isDismissed
                             ? Text(
-                                data.l10n.class_dismissed,
+                                lesson.isExcused
+                                    ? data.l10n.lesson_excused
+                                    : data.l10n.class_dismissed,
                                 style: style.fonts.B_14R.apply(
                                   color: style.colors.textSecondary,
                                 ),
@@ -373,7 +375,9 @@ class LessonWidget extends StatelessWidget {
             ),
             if (isDismissed)
               Text(
-                data.l10n.tt_lesson_cancelled,
+                lesson.isExcused
+                    ? data.l10n.lesson_excused
+                    : data.l10n.tt_lesson_cancelled,
                 style: small.apply(color: style.colors.textSecondary),
               )
             else ...[

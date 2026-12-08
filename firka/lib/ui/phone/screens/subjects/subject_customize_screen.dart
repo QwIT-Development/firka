@@ -18,8 +18,15 @@ import 'package:firka_common/data/util.dart';
 import 'package:firka_common/ui/components/firka_card.dart';
 import 'package:flutter/material.dart';
 import 'package:majesticons_flutter/majesticons_flutter.dart';
+import 'package:firka/ui/components/common_bottom_sheets.dart';
+import 'package:firka/core/extensions.dart';
+import 'package:firka_common/data/database.dart';
+import 'package:firka_common/data/models/lesson_cache_model.dart';
+import 'package:intl/intl.dart';
+import 'package:isar_community/isar.dart';
 
-/// One subject's rename, teacher rename, rounding, icon and notifications.
+/// One subject's rename, teacher rename, rounding, icon, notifications and
+/// excusal.
 class SubjectCustomizeScreen extends StatefulWidget {
   final AppInitialization data;
   final SubjectCacheModel subject;
@@ -35,6 +42,21 @@ class _SubjectCustomizeScreenState extends FirkaState<SubjectCustomizeScreen> {
 
   SubjectOverride get _override =>
       subjectOverrides.putIfAbsent(_subject.cacheKey, SubjectOverride.new);
+
+  /// The subject's cached lessons, the weekly ones the excusal can pick
+  List<LessonCacheModel> _lessons = const [];
+  late final Future<void> _lessonsLoaded;
+
+  @override
+  void initState() {
+    super.initState();
+    _lessonsLoaded = isarInit.lessonCacheModels
+        .filter()
+        .subject((q) => q.cacheKeyEqualTo(_subject.cacheKey))
+        .sortByStart()
+        .findAll()
+        .then((lessons) => _lessons = lessons);
+  }
 
   /// Writes every subject's overrides back, which reloads them app wide
   Future<void> _save(void Function(SubjectOverride o) change) async {
@@ -165,6 +187,20 @@ class _SubjectCustomizeScreenState extends FirkaState<SubjectCustomizeScreen> {
                   ),
               ],
             ),
+            const SizedBox(height: 20),
+            _label(l10n.s_subj_timetable),
+            const SizedBox(height: settingsItemGap),
+            _row(
+              icon: Majesticon.timerSolid,
+              title: l10n.s_subj_excuse,
+              value: switch (_override.excusal?.kind) {
+                null => l10n.s_subj_excuse_none,
+                ExcusalKind.week => l10n.s_subj_excuse_week,
+                ExcusalKind.abWeek => l10n.s_subj_excuse_ab,
+                ExcusalKind.subject => l10n.s_subj_excuse_all,
+              },
+              onTap: _excusalSheet,
+            ),
           ],
         ),
       ),
@@ -179,7 +215,7 @@ class _SubjectCustomizeScreenState extends FirkaState<SubjectCustomizeScreen> {
   }
 
   Widget _row({
-    required Object icon,
+    Object? icon,
     required String title,
     String? value,
     required VoidCallback onTap,
@@ -193,12 +229,13 @@ class _SubjectCustomizeScreenState extends FirkaState<SubjectCustomizeScreen> {
         child: Row(
           spacing: 12,
           children: [
-            FirkaIconWidget(
-              FirkaIconType.majesticons,
-              icon,
-              size: 24,
-              color: appStyle.colors.accent,
-            ),
+            if (icon != null)
+              FirkaIconWidget(
+                FirkaIconType.majesticons,
+                icon,
+                size: 24,
+                color: appStyle.colors.accent,
+              ),
             Expanded(
               child: Text(
                 title,
@@ -221,7 +258,7 @@ class _SubjectCustomizeScreenState extends FirkaState<SubjectCustomizeScreen> {
   }
 
   Widget _toggle({
-    required Object icon,
+    Object? icon,
     required String title,
     required bool value,
     required ValueChanged<bool>? onChanged,
@@ -237,12 +274,13 @@ class _SubjectCustomizeScreenState extends FirkaState<SubjectCustomizeScreen> {
         child: Row(
           spacing: 12,
           children: [
-            FirkaIconWidget(
-              FirkaIconType.majesticons,
-              icon,
-              size: 24,
-              color: appStyle.colors.accent,
-            ),
+            if (icon != null)
+              FirkaIconWidget(
+                FirkaIconType.majesticons,
+                icon,
+                size: 24,
+                color: appStyle.colors.accent,
+              ),
             Expanded(
               child: Text(
                 title,
@@ -377,5 +415,156 @@ class _SubjectCustomizeScreenState extends FirkaState<SubjectCustomizeScreen> {
         ),
       ],
     );
+  }
+
+  Widget _sheetTitle(String title, String subtitle) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: 2,
+      children: [
+        Text(
+          title,
+          style: appStyle.fonts.H_18px.apply(
+            color: appStyle.colors.textPrimary,
+          ),
+        ),
+        Text(
+          subtitle,
+          style: appStyle.fonts.B_14R.apply(
+            color: appStyle.colors.textSecondary,
+          ),
+        ),
+      ],
+    );
+  }
+
+  /// Which lessons the excusal is for: chosen weekly ones, chosen ones of
+  /// the A or B week, or every lesson of the subject
+  void _excusalSheet() {
+    final l10n = widget.data.l10n;
+    void pick(VoidCallback then) {
+      Navigator.of(context).pop();
+      then();
+    }
+
+    showFirkaBottomSheet(context, [
+      _sheetTitle(l10n.s_subj_excuse, l10n.s_subj_excuse_desc),
+      const SizedBox(height: 20),
+      Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: settingsItemGap,
+        children: [
+          _row(
+            title: l10n.s_subj_excuse_week,
+            onTap: () => pick(() => _slotsSheet(ExcusalKind.week)),
+          ),
+          _row(
+            title: l10n.s_subj_excuse_ab,
+            onTap: () => pick(() => _slotsSheet(ExcusalKind.abWeek)),
+          ),
+          _row(
+            title: l10n.s_subj_excuse_all,
+            onTap: () => pick(
+              () => _save(
+                (o) => o.excusal = const SubjectExcusal(ExcusalKind.subject),
+              ),
+            ),
+          ),
+        ],
+      ),
+      if (_override.excusal != null) ...[
+        const SizedBox(height: 16),
+        popupButton(
+          label: l10n.s_subj_reset,
+          color: appStyle.colors.buttonSecondaryFill,
+          onTap: () => pick(() => _save((o) => o.excusal = null)),
+        ),
+      ],
+    ]);
+  }
+
+  /// One switch per weekly lesson of the subject, split into the A and B
+  /// week for [ExcusalKind.abWeek]. Each switch saves at once, like the
+  /// settings.
+  Future<void> _slotsSheet(ExcusalKind kind) async {
+    // Opened right after the screen, the lessons may still be loading
+    await _lessonsLoaded;
+    if (!mounted) return;
+    final l10n = widget.data.l10n;
+    final current = _override.excusal;
+
+    // The first lesson in each slot stands for it, in week order
+    int minuteOfWeek(DateTime t) => t.weekday * 1440 + t.hour * 60 + t.minute;
+    final slots = <String, LessonCacheModel>{};
+    final ordered = [..._lessons]
+      ..sort((a, b) => minuteOfWeek(a.start).compareTo(minuteOfWeek(b.start)));
+    for (final lesson in ordered) {
+      final aWeek = kind == ExcusalKind.abWeek ? lesson.start.isAWeek() : null;
+      slots.putIfAbsent(SubjectExcusal.slot(lesson.start, aWeek), () => lesson);
+    }
+    // Switching from another kind starts from the lessons it already covers
+    final picked = current?.kind == kind
+        ? {...current!.slots}
+        : {
+            for (final e in slots.entries)
+              if (current?.covers(e.value.start) ?? false) e.key,
+          };
+
+    String label(LessonCacheModel lesson) =>
+        '${DateFormat.EEEE(l10n.localeName).format(lesson.start)} '
+        '${lesson.start.format(l10n, FormatMode.hmm)} – '
+        '${lesson.end.format(l10n, FormatMode.hmm)}';
+
+    showFirkaBottomSheet(context, [
+      _sheetTitle(
+        kind == ExcusalKind.week
+            ? l10n.s_subj_excuse_week
+            : l10n.s_subj_excuse_ab,
+        _subject.displayName,
+      ),
+      const SizedBox(height: 20),
+      StatefulBuilder(
+        builder: (context, setSheetState) {
+          List<Widget> group(String prefix) => [
+            for (final e in slots.entries)
+              if (e.key.startsWith(prefix))
+                _toggle(
+                  title: label(e.value),
+                  value: picked.contains(e.key),
+                  onChanged: (on) async {
+                    on ? picked.add(e.key) : picked.remove(e.key);
+                    await _save(
+                      (o) => o.excusal = picked.isEmpty
+                          ? null
+                          : SubjectExcusal(kind, {...picked}),
+                    );
+                    if (context.mounted) setSheetState(() {});
+                  },
+                ),
+          ];
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: settingsItemGap,
+            children: [
+              if (slots.isEmpty)
+                Text(
+                  l10n.s_subj_excuse_no_lessons,
+                  style: appStyle.fonts.B_14R.apply(
+                    color: appStyle.colors.textSecondary,
+                  ),
+                )
+              else if (kind == ExcusalKind.week)
+                ...group('')
+              else ...[
+                _label(l10n.s_subj_excuse_a),
+                ...group('A-'),
+                _label(l10n.s_subj_excuse_b),
+                ...group('B-'),
+              ],
+            ],
+          );
+        },
+      ),
+    ]);
   }
 }

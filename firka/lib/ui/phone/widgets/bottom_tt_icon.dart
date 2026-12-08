@@ -46,9 +46,7 @@ class BottomTimeTableNavIconWidget extends StatelessWidget {
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(12),
           ),
-          color: active
-              ? style.colors.buttonSecondaryFill
-              : Colors.transparent,
+          color: active ? style.colors.buttonSecondaryFill : Colors.transparent,
         ),
         child: Center(
           child: Column(

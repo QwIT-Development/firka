@@ -15,7 +15,11 @@ import 'package:firka/core/bloc/settings_cubit.dart';
 import 'package:firka/core/bloc/toast_cubit.dart';
 import 'package:firka/l10n/app_localizations.dart';
 import 'package:firka/ui/phone/pages/home/home_timetable_mo.dart';
+import 'package:firka_common/core/subject_overrides.dart';
 import 'package:firka_common/data/database.dart';
+import 'package:firka_common/data/models/lesson_cache_model.dart';
+import 'package:firka_common/data/util.dart';
+import 'package:isar_community/isar.dart';
 import 'package:firka_common/data/models/token_model.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -45,7 +49,9 @@ class _MockNotificationsPlatform extends FlutterLocalNotificationsPlatform
   Future<List<ActiveNotification>> getActiveNotifications() async => [];
 }
 
-Future<TokenGrantResponse> _authenticateMockServer(HttpClient httpClient) async {
+Future<TokenGrantResponse> _authenticateMockServer(
+  HttpClient httpClient,
+) async {
   final loginReq = await httpClient.getUrl(
     Uri.parse('$_mockServerUrl/Account/Login'),
   );
@@ -57,15 +63,24 @@ Future<TokenGrantResponse> _authenticateMockServer(HttpClient httpClient) async 
   final tokenReq = await httpClient.postUrl(
     Uri.parse('$_mockServerUrl/connect/token'),
   );
-  tokenReq.headers.contentType = ContentType('application', 'x-www-form-urlencoded');
-  tokenReq.write('grant_type=authorization_code&code=${Uri.encodeQueryComponent(code)}');
+  tokenReq.headers.contentType = ContentType(
+    'application',
+    'x-www-form-urlencoded',
+  );
+  tokenReq.write(
+    'grant_type=authorization_code&code=${Uri.encodeQueryComponent(code)}',
+  );
   final tokenResp = await tokenReq.close();
   final tokenBody = await tokenResp.transform(utf8.decoder).join();
-  return TokenGrantResponse.fromJson(jsonDecode(tokenBody) as Map<String, dynamic>);
+  return TokenGrantResponse.fromJson(
+    jsonDecode(tokenBody) as Map<String, dynamic>,
+  );
 }
 
 Future<void> _resetMockServer(HttpClient httpClient) async {
-  final req = await httpClient.postUrl(Uri.parse('$_mockServerUrl/admin/api/reset'));
+  final req = await httpClient.postUrl(
+    Uri.parse('$_mockServerUrl/admin/api/reset'),
+  );
   final resp = await req.close();
   await resp.drain();
 }
@@ -74,7 +89,9 @@ Future<void> _putTimetable(
   HttpClient httpClient,
   List<Map<String, dynamic>> lessons,
 ) async {
-  final req = await httpClient.putUrl(Uri.parse('$_mockServerUrl/admin/api/timetable'));
+  final req = await httpClient.putUrl(
+    Uri.parse('$_mockServerUrl/admin/api/timetable'),
+  );
   req.headers.contentType = ContentType.json;
   req.write(jsonEncode(lessons));
   final resp = await req.close();
@@ -105,7 +122,11 @@ Map<String, dynamic> _lesson({
     'Tantargy': {
       'Uid': '1,MATEK',
       'Nev': name,
-      'Kategoria': {'Uid': '1', 'Nev': 'Kötelező', 'Leiras': 'Kötelező tantárgy'},
+      'Kategoria': {
+        'Uid': '1',
+        'Nev': 'Kötelező',
+        'Leiras': 'Kötelező tantárgy',
+      },
       'SortIndex': 1,
     },
     'TeremNeve': '101',
@@ -122,6 +143,138 @@ Map<String, dynamic> _lesson({
   };
 }
 
+/// Seeds lessons today, in 5 and in 12 days, syncs them and shows the
+/// month view.
+Future<HttpClient> _seedAndPump(WidgetTester tester) async {
+  HttpOverrides.global = _RealHttpOverrides();
+  final httpClient = HttpClient()
+    ..connectionTimeout = const Duration(seconds: 5);
+
+  TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+      .setMockMethodCallHandler(
+        const MethodChannel('plugins.flutter.io/path_provider'),
+        (MethodCall methodCall) async => Directory.systemTemp.path,
+      );
+  TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+      .setMockMethodCallHandler(
+        const MethodChannel('dev.fluttercommunity.plus/package_info'),
+        (MethodCall methodCall) async => {
+          'appName': 'firka',
+          'packageName': 'app.firka.naplo',
+          'version': '1.0.0',
+          'buildNumber': '1',
+        },
+      );
+  TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+      .setMockMethodCallHandler(
+        const MethodChannel('firka.app/main'),
+        (MethodCall methodCall) async => 'SM-A705FN;11;30',
+      );
+
+  await tester.runAsync(() async {
+    await _resetMockServer(httpClient);
+    // Lessons on 3 different days within the visible 49-day grid.
+    await _putTimetable(httpClient, [
+      _lesson(
+        uid: 'd0',
+        start: '07:30',
+        end: '08:15',
+        name: 'Matematika',
+        daysFromToday: 0,
+      ),
+      _lesson(
+        uid: 'd5',
+        start: '07:30',
+        end: '08:15',
+        name: 'Fizika',
+        daysFromToday: 5,
+      ),
+      _lesson(
+        uid: 'd12',
+        start: '07:30',
+        end: '08:15',
+        name: 'Kémia',
+        daysFromToday: 12,
+      ),
+    ]);
+
+    final isar = await initDB();
+    await isar.writeTxn(() async {
+      await isar.clear();
+    });
+    Settings = SettingsRepository(isar);
+    await Settings.loadAll();
+    await Settings.mockBackendEnabled.set(true);
+    await Settings.mockBackendUrl.set(_mockServerUrl);
+
+    final tokenResp = await _authenticateMockServer(httpClient);
+    final tokenModel = TokenModel.fromResp(tokenResp);
+    await isar.writeTxn(() async {
+      await isar.tokenModels.clear();
+      await isar.tokenModels.put(tokenModel);
+    });
+
+    await initializeApp();
+    expect(initDone, isTrue);
+
+    final client = initData.client!;
+    await client.init();
+    await client.renewCache(reInit: false);
+    // Make sure the whole visible grid (7 weeks) is actually synced,
+    // not just renewCache's default 2-week window.
+    await client.getLessonsCovering(
+      DateTime.now().subtract(const Duration(days: 21)),
+      DateTime.now().add(const Duration(days: 28)),
+    );
+  });
+
+  await tester.pumpWidget(
+    MultiBlocProvider(
+      providers: [
+        BlocProvider<SettingsCubit>.value(value: initData.settingsCubit),
+        BlocProvider<ProfilePictureCubit>.value(
+          value: initData.profilePictureCubit,
+        ),
+        BlocProvider<ToastCubit>.value(value: initData.toastCubit),
+        BlocProvider<HomeRefreshCubit>.value(value: initData.homeRefreshCubit),
+      ],
+      child: MaterialApp(
+        localizationsDelegates: const [
+          AppLocalizations.delegate,
+          GlobalMaterialLocalizations.delegate,
+          GlobalWidgetsLocalizations.delegate,
+        ],
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: HomeTimetableMonthlyScreen(initData),
+      ),
+    ),
+  );
+  await tester.pumpAndSettle();
+  return httpClient;
+}
+
+/// Each cell's lesson count badge, null where it shows none. Read out of
+/// the cells directly, as all on-screen Text would also match the
+/// day-of-month labels.
+List<String?> _badgeTexts(WidgetTester tester) {
+  final columns = tester
+      .widgetList<Column>(
+        find.descendant(
+          of: find.byType(GridView),
+          matching: find.byType(Column),
+        ),
+      )
+      .toList();
+  return columns.map((col) {
+    final container = col.children.first as Container;
+    final body = container.child;
+    if (body is Center && body.child is Text) {
+      return (body.child as Text).data;
+    }
+    return null;
+  }).toList();
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   HttpOverrides.global = _RealHttpOverrides();
@@ -132,116 +285,9 @@ void main() {
     'repeated HomeRefreshCubit triggers never drop an already-rendered '
     'day\'s lesson count when the underlying data is unchanged',
     (tester) async {
-      HttpOverrides.global = _RealHttpOverrides();
-      final httpClient = HttpClient()..connectionTimeout = const Duration(seconds: 5);
+      final httpClient = await _seedAndPump(tester);
 
-      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-          .setMockMethodCallHandler(
-            const MethodChannel('plugins.flutter.io/path_provider'),
-            (MethodCall methodCall) async => Directory.systemTemp.path,
-          );
-      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-          .setMockMethodCallHandler(
-            const MethodChannel('dev.fluttercommunity.plus/package_info'),
-            (MethodCall methodCall) async => {
-              'appName': 'firka',
-              'packageName': 'app.firka.naplo',
-              'version': '1.0.0',
-              'buildNumber': '1',
-            },
-          );
-      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-          .setMockMethodCallHandler(
-            const MethodChannel('firka.app/main'),
-            (MethodCall methodCall) async => 'SM-A705FN;11;30',
-          );
-
-      await tester.runAsync(() async {
-        await _resetMockServer(httpClient);
-        // Lessons on 3 different days within the visible 49-day grid.
-        await _putTimetable(httpClient, [
-          _lesson(uid: 'd0', start: '07:30', end: '08:15', name: 'Matematika', daysFromToday: 0),
-          _lesson(uid: 'd5', start: '07:30', end: '08:15', name: 'Fizika', daysFromToday: 5),
-          _lesson(uid: 'd12', start: '07:30', end: '08:15', name: 'Kémia', daysFromToday: 12),
-        ]);
-
-        final isar = await initDB();
-        await isar.writeTxn(() async {
-          await isar.clear();
-        });
-        Settings = SettingsRepository(isar);
-        await Settings.loadAll();
-        await Settings.mockBackendEnabled.set(true);
-        await Settings.mockBackendUrl.set(_mockServerUrl);
-
-        final tokenResp = await _authenticateMockServer(httpClient);
-        final tokenModel = TokenModel.fromResp(tokenResp);
-        await isar.writeTxn(() async {
-          await isar.tokenModels.clear();
-          await isar.tokenModels.put(tokenModel);
-        });
-
-        await initializeApp();
-        expect(initDone, isTrue);
-
-        final client = initData.client!;
-        await client.init();
-        await client.renewCache(reInit: false);
-        // Make sure the whole visible grid (7 weeks) is actually synced,
-        // not just renewCache's default 2-week window.
-        await client.getLessonsCovering(
-          DateTime.now().subtract(const Duration(days: 21)),
-          DateTime.now().add(const Duration(days: 28)),
-        );
-      });
-
-      await tester.pumpWidget(
-        MultiBlocProvider(
-          providers: [
-            BlocProvider<SettingsCubit>.value(value: initData.settingsCubit),
-            BlocProvider<ProfilePictureCubit>.value(
-              value: initData.profilePictureCubit,
-            ),
-            BlocProvider<ToastCubit>.value(value: initData.toastCubit),
-            BlocProvider<HomeRefreshCubit>.value(
-              value: initData.homeRefreshCubit,
-            ),
-          ],
-          child: MaterialApp(
-            localizationsDelegates: const [
-              AppLocalizations.delegate,
-              GlobalMaterialLocalizations.delegate,
-              GlobalWidgetsLocalizations.delegate,
-            ],
-            supportedLocales: AppLocalizations.supportedLocales,
-            home: HomeTimetableMonthlyScreen(initData),
-          ),
-        ),
-      );
-      await tester.pumpAndSettle();
-
-      // Read the badge Text out of each cell directly — scanning all
-      // on-screen Text would also match the day-of-month labels.
-      List<String?> badgeTexts() {
-        final columns = tester
-            .widgetList<Column>(
-              find.descendant(
-                of: find.byType(GridView),
-                matching: find.byType(Column),
-              ),
-            )
-            .toList();
-        return columns.map((col) {
-          final container = col.children.first as Container;
-          final body = container.child;
-          if (body is Center && body.child is Text) {
-            return (body.child as Text).data;
-          }
-          return null;
-        }).toList();
-      }
-
-      final baseline = badgeTexts();
+      final baseline = _badgeTexts(tester);
       final baselineNonEmptyCount = baseline.whereType<String>().length;
       expect(
         baselineNonEmptyCount,
@@ -255,7 +301,7 @@ void main() {
       for (var i = 0; i < 15; i++) {
         initData.homeRefreshCubit.requestRefresh();
         await tester.pump();
-        final current = badgeTexts();
+        final current = _badgeTexts(tester);
         for (var cell = 0; cell < baseline.length; cell++) {
           if (baseline[cell] != null && current[cell] == null) {
             everLostABadge = true;
@@ -277,4 +323,31 @@ void main() {
       httpClient.close(force: true);
     },
   );
+
+  testWidgets('excused lessons are left out of the day\'s lesson count', (
+    tester,
+  ) async {
+    final httpClient = await _seedAndPump(tester);
+    final before = _badgeTexts(tester).whereType<String>().length;
+
+    // The lessons in 5 and 12 days fall on the same weekday at 7:30, the one
+    // today does not
+    final inFive = isarInit.lessonCacheModels
+        .filter()
+        .startGreaterThan(DateTime.now().add(const Duration(days: 4)))
+        .sortByStart()
+        .findFirstSync()!;
+    final subject = inFive.subject.loadAndGet()!;
+    final slot = SubjectExcusal.slot(inFive.start);
+    subjectOverrides[subject.cacheKey] = SubjectOverride(
+      excusal: SubjectExcusal(ExcusalKind.week, {slot}),
+    );
+    addTearDown(subjectOverrides.clear);
+    initData.homeRefreshCubit.requestRefresh();
+    await tester.pumpAndSettle();
+
+    expect(_badgeTexts(tester).whereType<String>().length, before - 2);
+
+    httpClient.close(force: true);
+  });
 }

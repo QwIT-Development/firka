@@ -16,6 +16,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:majesticons_flutter/majesticons_flutter.dart';
+import 'package:firka_common/core/subject_overrides.dart';
 import 'package:transparent_pointer/transparent_pointer.dart';
 
 import 'package:firka/app/app_state.dart';
@@ -85,6 +86,18 @@ class _HomeTimetableMonthlyScreen
         .getMidnight()
         .subtract(Duration(microseconds: 1));
 
+    // Excused lessons are not attended, so the lesson count leaves them out.
+    // Only subjects with an excusal have any, so most months load nothing.
+    final excusedDays = subjectOverrides.values.any((o) => o.excusal != null)
+        ? widget.data.client!.cache
+              .getClassLessons()
+              .between(dates.first, dates.last)
+              .findAllSync()
+              .where((l) => l.isExcused)
+              .map((l) => l.start.getMidnight())
+              .toList()
+        : const <DateTime>[];
+
     // column-major -> row-major
     for (var week = 0; week < 7; week++) {
       for (var day = 0; day < 7; day++) {
@@ -105,6 +118,9 @@ class _HomeTimetableMonthlyScreen
         var lessonsToday = widget.data.client!.cache.getClassLessons().on(d);
 
         int lessonCountToday = lessonsToday.countSync();
+        final attendedToday =
+            lessonCountToday -
+            excusedDays.where((e) => e == d.getMidnight()).length;
 
         // TODO: Nézze meg a többi órát is
         var omittedLesson = lessonsToday
@@ -116,9 +132,10 @@ class _HomeTimetableMonthlyScreen
         if (lessonCountToday > 0) {
           switch (activeFilter) {
             case ActiveFilter.lessonNo:
+              if (attendedToday == 0) break;
               body = Center(
                 child: Text(
-                  lessonCountToday.toString(),
+                  attendedToday.toString(),
                   style: appStyle.fonts.H_16px.apply(
                     color:
                         (todayAccent ??
@@ -402,7 +419,14 @@ class _HomeTimetableMonthlyScreen
                       color: appStyle.colors.accent,
                       size: 16,
                     ),
-                    lessonsInMonth.countSync(),
+                    lessonsInMonth.countSync() -
+                        excusedDays
+                            .where(
+                              (e) =>
+                                  !e.isBefore(currentMonthStart) &&
+                                  !e.isAfter(currentMonthEnd),
+                            )
+                            .length,
                     activeFilter == ActiveFilter.lessonNo,
                     () {
                       setState(() {

@@ -48,45 +48,52 @@ void main() {
       expect(json['HelyettesTanarNeve'], equals('Nagy Anna'));
     });
 
-    test('toJson generates complete widget state with colors and timetable', () {
-      final start = DateTime(2026, 9, 8, 8, 55);
-      final end = DateTime(2026, 9, 8, 9, 40);
+    test(
+      'toJson generates complete widget state with colors and timetable',
+      () {
+        final start = DateTime(2026, 9, 8, 8, 55);
+        final end = DateTime(2026, 9, 8, 9, 40);
 
-      final lesson = LessonCacheModel()
-        ..name = 'Történelem'
-        ..start = start
-        ..end = end
-        ..dailyNth = 2
-        ..state = 'Megtartott óra'
-        ..type = 'Tanóra';
+        final lesson = LessonCacheModel()
+          ..name = 'Történelem'
+          ..start = start
+          ..end = end
+          ..dailyNth = 2
+          ..state = 'Megtartott óra'
+          ..type = 'Tanóra';
 
-      final result = WidgetCacheHelper.toJson(null, [lesson]);
+        final result = WidgetCacheHelper.toJson(null, [lesson]);
 
-      expect(result.containsKey('colors'), isTrue);
-      expect(result.containsKey('timetable'), isTrue);
-      expect(result['timetable'], hasLength(1));
+        expect(result.containsKey('colors'), isTrue);
+        expect(result.containsKey('timetable'), isTrue);
+        expect(result['timetable'], hasLength(1));
 
-      final first = (result['timetable'] as List).first as Map<String, dynamic>;
-      expect(first['name'], equals('Történelem'));
-      expect(first['dailyNth'], equals(2));
-    });
+        final first =
+            (result['timetable'] as List).first as Map<String, dynamic>;
+        expect(first['name'], equals('Történelem'));
+        expect(first['dailyNth'], equals(2));
+      },
+    );
 
-    test('toJson preserves existing colors in headless mode when style is null', () {
-      final customColors = <String, dynamic>{
-        'background': 0xFF123456,
-        'card': 0xFF654321,
-      };
+    test(
+      'toJson preserves existing colors in headless mode when style is null',
+      () {
+        final customColors = <String, dynamic>{
+          'background': 0xFF123456,
+          'card': 0xFF654321,
+        };
 
-      final result = WidgetCacheHelper.toJson(
-        null,
-        [],
-        existingColors: customColors,
-      );
+        final result = WidgetCacheHelper.toJson(
+          null,
+          [],
+          existingColors: customColors,
+        );
 
-      expect(result['colors']['background'], equals(0xFF123456));
-      expect(result['colors']['card'], equals(0xFF654321));
-      expect(result['timetable'], isEmpty);
-    });
+        expect(result['colors']['background'], equals(0xFF123456));
+        expect(result['colors']['card'], equals(0xFF654321));
+        expect(result['timetable'], isEmpty);
+      },
+    );
   });
 
   group('Timetable change detection for FCM wakeups', () {
@@ -126,7 +133,10 @@ void main() {
         ..state = 'Megtartott óra'
         ..type = 'Tanóra';
 
-      expect(tt[0]['substituteTeacher'], isNot(equals(updatedLesson.substituteTeacher)));
+      expect(
+        tt[0]['substituteTeacher'],
+        isNot(equals(updatedLesson.substituteTeacher)),
+      );
 
       tempDir.deleteSync(recursive: true);
     });
