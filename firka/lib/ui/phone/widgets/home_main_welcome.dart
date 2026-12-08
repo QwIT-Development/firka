@@ -176,6 +176,7 @@ class _WelcomeWidgetState extends State<WelcomeWidget> {
             const SizedBox(height: 16.0),
             Text(
               headingText(getTitle(dayCycle)),
+              textAlign: TextAlign.center,
               style: style.fonts.H_H2.copyWith(color: style.colors.textPrimary),
             ),
             const SizedBox(height: 4.0),
