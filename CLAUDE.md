@@ -39,7 +39,7 @@ The style guide always wins. If the user asks for a different code, comment or c
 
 - At the start of a session, read it if it exists. Never ask anything that is already in it.
 - If it does not exist, it is created during setup (see Before anything else).
-- Save only machine and setup facts: OS and PC, phone or device type, adb device serials, emulator AVD names, which device to debug on, the mock server address that works, whether `.flutter` is set up, and their answers to the contributor and license questions below.
+- Save only machine and setup facts: OS and PC, phone or device type, adb device serials, emulator AVD names, which device to debug on, the mock server address that works, whether `.flutter` is set up, their role (see Roles), and whether the license was explained.
 - Never save code style, comment style or commit preferences. Those come from the style guide.
 - When a fact changes (a new device, a removed emulator), update the file.
 
@@ -47,12 +47,22 @@ The style guide always wins. If the user asks for a different code, comment or c
 
 If `claude_user.md` doesn't say these were done yet, do them once and save the answers:
 
-1. Ask whether the user wants to become a Firka contributor. If yes, point them to [CONTRIBUTING_en.md](CONTRIBUTING_en.md): changes go to the `dev` branch through a pull request on git.firka.app, never to `main`.
+1. Ask whether the user wants to become a Firka contributor. If yes, upgrade their role to contributor (see Roles) and point them to [CONTRIBUTING.md](CONTRIBUTING.md) (Hungarian), [CONTRIBUTING_en.md](CONTRIBUTING_en.md) (English) or [CONTRIBUTING_de.md](CONTRIBUTING_de.md) (German).
 2. Explain the license ([LICENSE.txt](LICENSE.txt)), Creative Commons Attribution-NonCommercial-ShareAlike 4.0 (CC BY-NC-SA 4.0):
    - **Attribution:** anyone can copy and change the code, but must credit Firka and link the license.
    - **NonCommercial:** no commercial use. They can't sell it, put it behind a paywall or earn money from it.
    - **ShareAlike:** changed versions must be released under the same license.
    - What they contribute is released under this license too. This is a summary, not legal advice; the text in LICENSE.txt is what counts.
+
+## Roles
+
+Everyone is a **user** by default. Save the role in `claude_user.md` and act on it:
+
+- **User:** changes stay on their machine. No pull requests, no pushes.
+- **Contributor:** they said yes to the contributor question. Their changes go to `dev` through a pull request on git.firka.app, opened only when they ask. No direct pushes. Point them to [CONTRIBUTING.md](CONTRIBUTING.md) (Hungarian), [CONTRIBUTING_en.md](CONTRIBUTING_en.md) (English) or [CONTRIBUTING_de.md](CONTRIBUTING_de.md) (German) for how to set up, build and send changes.
+- **Main developer:** only if they say so themselves. Never ask whether they are one. They push to `dev` or a feature branch directly when they ask, without a pull request.
+
+Nobody pushes or merges to `main`, whatever their role.
 
 ## Flutter SDK
 
