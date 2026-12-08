@@ -498,7 +498,7 @@
   "s_seasonal_only_toast": "This is only available seasonally, watch out for when it opens!",
   "s_sticker_map": "Sticker map",
   "s_qr_reader": "QR code reader",
-  "qr_reader_hint": "Point the camera at a theme QR code",
+  "qr_reader_hint": "Point the camera at a Firka QR code",
   "qr_reader_camera_unavailable": "Camera unavailable",
   "qr_reader_use_other_option": "Use the Image or Text option.",
   "qr_reader_invalid": "This is not a Firka theme QR code",
@@ -718,5 +718,8 @@
   "om_tab_absences": "Absences",
   "om_tab_lates": "Lates",
   "om_no_missing": "Nothing missing, nice work!",
-  "om_tab_missing": "Missing items"
+  "om_tab_missing": "Missing items",
+  "news_title": "News",
+  "news_empty": "No news yet.",
+  "news_ok": "OK"
 }

@@ -1,6 +1,8 @@
 import 'dart:async';
 import 'dart:io';
 import 'package:firka/core/bloc/toast_cubit.dart';
+import 'package:firka/core/news.dart';
+import 'package:firka/ui/components/common_bottom_sheets.dart';
 import 'package:firka/app/app_state.dart';
 import 'package:firka/services/progress_notification_service.dart';
 import 'package:firka/ui/theme/style.dart';
@@ -97,6 +99,27 @@ class _HomeScreenState extends FirkaState<HomeScreen>
     _setupNotificationListener();
 
     prefetch();
+    _showNews();
+  }
+
+  /// Pops up this version's update note and the news not shown yet, one
+  /// after the other.
+  Future<void> _showNews() async {
+    await WidgetsBinding.instance.waitUntilFirstFrameRasterized;
+    final news = await refreshNews();
+    if (news == null) return;
+    final seen = seenNews();
+    final toShow = newsToShow(news, seen, initData.packageInfo.version);
+    // Marked before showing so a closed app does not show them again. On the
+    // first fetch the news from before then count as seen.
+    await markNewsSeen([
+      ...toShow,
+      if (seen == null) ...news.where((n) => n.version == null),
+    ]);
+    for (final item in toShow) {
+      if (!mounted) return;
+      await showNewsBottomSheet(context, initData, item);
+    }
   }
 
   @override

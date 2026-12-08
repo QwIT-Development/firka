@@ -1,0 +1,66 @@
+import 'package:firka/api/news_api.dart';
+import 'package:firka/core/news.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+NewsItem _news(int id, {String? version}) => NewsItem(
+  id: id,
+  title: 'hír $id',
+  html: '<p>szia</p>',
+  version: version,
+  buttons: const [],
+  createdAt: DateTime(2026, 12, id),
+);
+
+void main() {
+  // newest first, like the api sends them
+  final news = [
+    _news(4, version: '1.4.0'),
+    _news(3),
+    _news(2, version: '1.3.0'),
+    _news(1),
+  ];
+
+  test('an update note matches its version and ci builds of it', () {
+    expect(isForVersion('1.3.0', '1.3.0'), isTrue);
+    expect(isForVersion('1.3.0', '1.3.0-abc1234'), isTrue);
+    expect(isForVersion('1.3.0', '1.3.01'), isFalse);
+    expect(isForVersion('1.3.0', '1.4.0'), isFalse);
+  });
+
+  test('shows the update note first, then unseen news oldest first', () {
+    final shown = newsToShow(news, {}, '1.3.0-abc1234');
+    expect(shown.map((n) => n.id), [2, 1, 3]);
+  });
+
+  test('never shows news twice', () {
+    final shown = newsToShow(news, {1, 2}, '1.3.0');
+    expect(shown.map((n) => n.id), [3]);
+  });
+
+  test('a first fetch shows only the update note', () {
+    final shown = newsToShow(news, null, '1.4.0');
+    expect(shown.map((n) => n.id), [4]);
+  });
+
+  test('a news item round trips through the offline cache', () {
+    final item = NewsItem(
+      id: 7,
+      title: 'Új verzió',
+      html: '<p><img src="https://firka.app/a.png" /></p>',
+      version: '1.3.0',
+      buttons: const [
+        NewsButton('Megnézem', '/themes', primary: true),
+        NewsButton('Később', '', primary: false),
+      ],
+      createdAt: DateTime(2026, 12, 8, 10),
+    );
+    final back = NewsItem.fromJson(item.toJson());
+    expect(back.id, 7);
+    expect(back.version, '1.3.0');
+    expect(back.createdAt, item.createdAt);
+    expect(back.buttons.map((b) => (b.label, b.url, b.primary)), [
+      ('Megnézem', '/themes', true),
+      ('Később', '', false),
+    ]);
+  });
+}

@@ -447,6 +447,17 @@ class _MorePanelState extends State<MorePanel> {
                   );
                 },
               ),
+              // Not a page that can go in the bar, so it sits below them
+              // and is not moved or hidden in edit mode
+              if (!widget.editing)
+                MoreTileView(
+                  icon: Majesticon.megaphoneSolid,
+                  label: l10n.news_title,
+                  onTap: () {
+                    widget.onClose();
+                    context.push('/news');
+                  },
+                ),
               Align(
                 alignment: Alignment.centerLeft,
                 child: GestureDetector(

@@ -498,7 +498,7 @@
   "s_seasonal_only_toast": "Ez csak szezonálisan érhető el, figyeld, mikor nyílik meg!",
   "s_sticker_map": "Matrica térkép",
   "s_qr_reader": "QR-kód olvasó",
-  "qr_reader_hint": "Irányítsd a kamerát egy téma QR kódra",
+  "qr_reader_hint": "Irányítsd a kamerát egy Firka QR kódra",
   "qr_reader_camera_unavailable": "Kamera nem elérhető",
   "qr_reader_use_other_option": "Használd a Kép vagy Szöveg opciót.",
   "qr_reader_invalid": "Ez nem egy Firka téma QR kód",
@@ -718,5 +718,8 @@
   "om_tab_absences": "Hiányzások",
   "om_tab_lates": "Késések",
   "om_no_missing": "Nincs hiányod, szép munka!",
-  "om_tab_missing": "Hiányok"
+  "om_tab_missing": "Hiányok",
+  "news_title": "Hírek",
+  "news_empty": "Még nincsenek hírek.",
+  "news_ok": "Rendben"
 }

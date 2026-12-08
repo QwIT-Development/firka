@@ -26,6 +26,7 @@ import 'package:firka/ui/phone/screens/grade_colors/grade_colors_screen.dart';
 import 'package:firka/ui/phone/screens/subjects/subject_customize_screen.dart';
 import 'package:firka/ui/phone/screens/account/account_screen.dart';
 import 'package:firka/ui/phone/screens/messages/messages_screen.dart';
+import 'package:firka/ui/phone/screens/news/news_screen.dart';
 import 'package:firka/ui/phone/screens/subjects/subjects_screen.dart';
 import 'package:firka/ui/phone/screens/theme_editor/theme_editor_screen.dart';
 import 'package:firka/ui/phone/screens/qr_reader/qr_reader_screen.dart';
@@ -189,6 +190,13 @@ GoRouter createAppRouter() {
         builder: (context, state) => DefaultAssetBundle(
           bundle: FirkaBundle(),
           child: MessagesScreen(initData, key: state.pageKey),
+        ),
+      ),
+      GoRoute(
+        path: '/news',
+        builder: (context, state) => DefaultAssetBundle(
+          bundle: FirkaBundle(),
+          child: NewsScreen(initData, key: state.pageKey),
         ),
       ),
       // A main page kept in "Több" opens over the whole screen

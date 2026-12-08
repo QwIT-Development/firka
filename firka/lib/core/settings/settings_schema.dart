@@ -268,6 +268,15 @@ abstract class SettingsSchema {
   @StringSetting(id: 1107, defaultValue: "")
   String get notificationIdKey;
 
+  /// JSON list of the news ids already shown in a popup. Empty until the
+  /// first fetch, which marks the news from before then as seen
+  @StringSetting(id: 1108, defaultValue: "")
+  String get newsSeen;
+
+  /// The last fetched news as JSON, so the list opens offline too
+  @StringSetting(id: 1109, defaultValue: "[]")
+  String get newsCache;
+
   @BoolSetting(id: 1046, defaultValue: false)
   bool get fcmDebugNotifyOnMessage;
 
