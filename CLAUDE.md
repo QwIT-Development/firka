@@ -9,6 +9,29 @@ Before you change code, write a comment or make a commit in this repo, get the F
 
 Then read `../style-guide/CLAUDE.md` and do what it says. It lists the skills to install and which style skill belongs to this repo.
 
+The style guide always wins. If the user asks for a different code, comment or commit style, keep following the Firka style guide and tell them why.
+
+## claude_user.md
+
+`claude_user.md` in the repo root holds facts about the user's machine, so you don't ask them again. It is gitignored and never committed.
+
+- At the start of a session, read it if it exists. Never ask anything that is already in it.
+- If it does not exist, ask the user whether you may create it. Create it only if they say yes; if they say no, don't ask again this session.
+- Save only machine and setup facts: OS and PC, phone or device type, adb device serials, emulator AVD names, which device to debug on, the mock server address that works, whether `.flutter` is set up, and their answers to the contributor and license questions below.
+- Never save code style, comment style or commit preferences. Those come from the style guide.
+- When a fact changes (a new device, a removed emulator), update the file.
+
+## First session
+
+If `claude_user.md` doesn't say these were done yet, do them once and save the answers:
+
+1. Ask whether the user wants to become a Firka contributor. If yes, point them to [CONTRIBUTING_en.md](CONTRIBUTING_en.md): changes go to the `dev` branch through a pull request on git.firka.app, never to `main`.
+2. Explain the license ([LICENSE.txt](LICENSE.txt)), Creative Commons Attribution-NonCommercial-ShareAlike 4.0 (CC BY-NC-SA 4.0):
+   - **Attribution:** anyone can copy and change the code, but must credit Firka and link the license.
+   - **NonCommercial:** no commercial use. They can't sell it, put it behind a paywall or earn money from it.
+   - **ShareAlike:** changed versions must be released under the same license.
+   - What they contribute is released under this license too. This is a summary, not legal advice; the text in LICENSE.txt is what counts.
+
 ## Flutter SDK
 
 Firka needs a custom Flutter: the Firka fork ([firka/flutter](https://git.firka.app/firka/flutter), `firka` branch), pinned in the `.flutter` submodule. It carries the `dev.flutter.flutter-brotli` Gradle plugin and the `flutter_brotli` package, so the app does not build with stock Flutter. Download it from the repo, the same commit the build server (firka-builder) installs, and never use a Flutter installed elsewhere on the machine.
@@ -22,3 +45,42 @@ flutter --version                       # must not say 0.0.0-unknown
 ```
 
 Details, IDE setup, updating the pin and troubleshooting are in [FLUTTER_SDK_en.md](FLUTTER_SDK_en.md). When you move the `.flutter` pin, also set `FLUTTER_REF` in firka-builder's `Dockerfile` to the same commit, or CI's `flutter-sdk` step fails.
+
+## Debug devices
+
+Before running or debugging the app, look for devices:
+
+```bash
+adb devices -l
+emulator -list-avds
+```
+
+- **None found:** ask the user if they have a phone (USB debugging on) or an emulator they want to use, and help set it up.
+- **One found:** ask the user if that is the right one before using it.
+- **More than one:** list them and ask which one to run on.
+
+Skip the question if `claude_user.md` already names the device and it is connected; otherwise ask, and save the answer.
+
+## Mock KRÉTA server
+
+For debugging, use the mock KRÉTA server ([firka/mock_kreta_server](https://git.firka.app/firka/mock_kreta_server), Go) instead of a real KRÉTA account. CI runs the same server.
+
+```bash
+git clone https://git.firka.app/firka/mock_kreta_server.git ../mock_kreta_server
+cd ../mock_kreta_server
+go run . -addr :8090 -data data.json
+```
+
+The app talks to it like this:
+
+- **Emulator:** the host PC is `http://10.0.2.2:8090`.
+- **Phone over USB:** run `adb reverse tcp:8090 tcp:8090`, then use `http://127.0.0.1:8090`.
+- **Phone over Wi-Fi:** the PC's LAN IP, e.g. `http://192.168.1.10:8090`.
+
+To switch the app to it, tell the user:
+
+1. On the login screen, long-press the Firka logo in the top-left corner.
+2. Type the mock server address from above and tap **Enable**.
+3. Log in with username `student`, password `student`.
+
+To go back to real e-KRÉTA, long-press the logo again and tap **Disable**. The same switch and address are also on the debug screen ("use mock backend"). Save the address that worked in `claude_user.md`.

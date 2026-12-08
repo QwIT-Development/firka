@@ -115,3 +115,6 @@ secrets (2)/upload_certificate.pem
 # generated
 **/*.gen.dart
 firka/lib/l10n/app_localizations*.dart
+
+# per-user agent notes
+claude_user.md
