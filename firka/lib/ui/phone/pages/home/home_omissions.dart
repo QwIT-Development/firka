@@ -1,6 +1,6 @@
 import 'dart:async';
-import 'package:firka/core/news.dart';
 
+import 'package:firka/core/news.dart';
 import 'package:firka/core/extensions.dart';
 import 'package:firka/ui/shared/dave_mascot.dart';
 import 'package:firka/routing/nav_layout.dart';
@@ -420,19 +420,21 @@ class _HomeOmissionsScreen extends FirkaState<HomeOmissionsScreen> {
       return type.contains('hiany') || type.contains('hiány');
     }).toList()..sort((a, b) => b.createdAt.compareTo(a.createdAt));
     if (notes.isEmpty) {
-      return Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          const DaveMascot(width: 40, height: 40),
-          const SizedBox(height: 12),
-          Text(
-            l10n.om_no_missing,
-            textAlign: TextAlign.center,
-            style: appStyle.fonts.B_16R.apply(
-              color: appStyle.colors.textSecondary,
+      return Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const DaveMascot(width: 40, height: 40),
+            const SizedBox(height: 12),
+            Text(
+              l10n.om_no_missing,
+              textAlign: TextAlign.center,
+              style: appStyle.fonts.B_16R.apply(
+                color: appStyle.colors.textSecondary,
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       );
     }
     final byDay = notes.groupList((m) => m.createdAt);
