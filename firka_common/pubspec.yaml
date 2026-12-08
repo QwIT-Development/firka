@@ -9,6 +9,8 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  flutter_brotli:
+    sdk: flutter
   kreta_api:
     path: ../kreta_api
   majesticons_flutter: ^0.0.1

@@ -121,8 +121,6 @@ flutter {
 }
 
 flutterBrotli {
-    // libisar.so is left out: it has no DT_SONAME, so the app could not find
-    // an unpacked copy of it.
     pluginLibs.addAll(
         "libbarhopper_v3.so",
         "libdartjni.so",
@@ -131,6 +129,11 @@ flutterBrotli {
         "libimage_processing_util_jni.so",
         "libsurface_util_jni.so",
     )
+    // No DT_SONAME, firka_common's useUnpackedIsarCore opens it by path.
+    loadedByPath.add("libisar.so")
     // The icon picker draws these from the launcher icons in res/mipmap instead.
     excludedAssets.add("assets/images/icons/")
+    images {
+        quality = 80
+    }
 }

@@ -12,6 +12,7 @@ import 'package:firka_common/data/models/teacher_model.dart';
 import 'package:firka_common/data/models/test_cache_model.dart';
 import 'package:firka_common/data/models/token_model.dart';
 import 'package:firka_common/data/models/user_theme_model.dart';
+import 'package:firka_common/data/isar_core.dart';
 import 'package:isar_community/isar.dart';
 import 'package:path_provider/path_provider.dart';
 
@@ -22,6 +23,7 @@ Future<Isar> initDB() async {
     return isarInit = Isar.getInstance()!;
   }
   final dir = await getApplicationDocumentsDirectory();
+  await useUnpackedIsarCore();
 
   isarInit = await Isar.open(
     [

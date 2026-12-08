@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:isar_community/isar.dart';
 import 'package:path_provider/path_provider.dart';
 
+import 'package:firka_common/data/isar_core.dart';
 import 'package:firka_wear/app/app_state.dart';
 import 'package:firka_wear/data/models/generic_cache_model.dart';
 import 'package:firka_wear/data/models/homework_cache_model.dart';
@@ -20,6 +21,7 @@ Isar? isarInit;
 Future<Isar> initDB() async {
   if (isarInit != null) return isarInit!;
   final dir = await getApplicationDocumentsDirectory();
+  await useUnpackedIsarCore();
 
   isarInit = await Isar.open(
     [

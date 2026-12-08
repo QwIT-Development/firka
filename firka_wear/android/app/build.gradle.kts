@@ -90,9 +90,9 @@ flutter {
 }
 
 flutterBrotli {
-    // libisar.so is left out: it has no DT_SONAME, so the app could not find
-    // an unpacked copy of it.
     pluginLibs.add("libdartjni.so")
+    // No DT_SONAME, firka_common's useUnpackedIsarCore opens it by path.
+    loadedByPath.add("libisar.so")
 }
 
 fun checkReleaseKey() {
