@@ -412,7 +412,12 @@ class _MorePanelState extends State<MorePanel> {
               LayoutBuilder(
                 builder: (context, constraints) {
                   final tileWidth = (constraints.maxWidth - _gap) / 2;
-                  final rows = max(1, (items.length / 2).ceil());
+                  final newsHidden = Settings.newsTileHidden.value;
+                  // Not a page that can go in the bar, so it cannot be
+                  // dragged there, but it can still be hidden like the rest.
+                  final showNewsTile = widget.editing || !newsHidden;
+                  final cellCount = items.length + (showNewsTile ? 1 : 0);
+                  final rows = max(1, (cellCount / 2).ceil());
                   final height = rows * _tileHeight + (rows - 1) * _gap;
                   return DragTarget<NavItem>(
                     onWillAcceptWithDetails: (_) => widget.editing,
@@ -441,23 +446,46 @@ class _MorePanelState extends State<MorePanel> {
                               height: _tileHeight,
                               child: _tile(item, tileWidth),
                             ),
+                          if (showNewsTile)
+                            AnimatedPositioned(
+                              key: const ValueKey('news'),
+                              duration: navAnim,
+                              curve: Curves.easeOutCubic,
+                              left: items.length % 2 * (tileWidth + _gap),
+                              top: items.length ~/ 2 * (_tileHeight + _gap),
+                              width: tileWidth,
+                              height: _tileHeight,
+                              child: !widget.editing
+                                  ? MoreTileView(
+                                      icon: Majesticon.megaphoneSolid,
+                                      label: l10n.news_title,
+                                      onTap: () {
+                                        widget.onClose();
+                                        context.push('/news');
+                                      },
+                                    )
+                                  : Wiggle(
+                                      seed: items.length,
+                                      child: MoreTileView(
+                                        icon: Majesticon.megaphoneSolid,
+                                        label: l10n.news_title,
+                                        hidden: newsHidden,
+                                        editing: true,
+                                        onTap: () async {
+                                          await Settings.newsTileHidden.set(
+                                            !newsHidden,
+                                          );
+                                          if (mounted) setState(() {});
+                                        },
+                                      ),
+                                    ),
+                            ),
                         ],
                       ),
                     ),
                   );
                 },
               ),
-              // Not a page that can go in the bar, so it sits below them
-              // and is not moved or hidden in edit mode
-              if (!widget.editing)
-                MoreTileView(
-                  icon: Majesticon.megaphoneSolid,
-                  label: l10n.news_title,
-                  onTap: () {
-                    widget.onClose();
-                    context.push('/news');
-                  },
-                ),
               Align(
                 alignment: Alignment.centerLeft,
                 child: GestureDetector(

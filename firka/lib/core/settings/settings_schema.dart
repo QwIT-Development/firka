@@ -277,6 +277,10 @@ abstract class SettingsSchema {
   @StringSetting(id: 1109, defaultValue: "[]")
   String get newsCache;
 
+  /// The news tile in "Több", hidden like any other tile there
+  @BoolSetting(id: 1110, defaultValue: false)
+  bool get newsTileHidden;
+
   @BoolSetting(id: 1046, defaultValue: false)
   bool get fcmDebugNotifyOnMessage;
 
