@@ -185,4 +185,28 @@ extension LessonExtension on List<LessonCacheModel> {
   LessonCacheModel? getNextLesson(DateTime now) {
     return firstWhereOrNull((lesson) => !lesson.start.isBefore(now));
   }
+
+  /// Lessons of the days after [now], by day and in order: the rest of this
+  /// week (Monday start), or the next school day when none is left.
+  Map<DateTime, List<LessonCacheModel>> upcomingDays(DateTime now) {
+    final tomorrow = DateTime(now.year, now.month, now.day + 1);
+    final weekEnd = DateTime(
+      now.year,
+      now.month,
+      now.day + (DateTime.sunday - now.weekday) + 1,
+    );
+    final byDay = <DateTime, List<LessonCacheModel>>{};
+    for (final l in this) {
+      if (l.start.isBefore(tomorrow)) continue;
+      final day = DateTime(l.start.year, l.start.month, l.start.day);
+      byDay.putIfAbsent(day, () => []).add(l);
+    }
+    final days = byDay.keys.toList()..sort();
+    var shown = days.where((d) => d.isBefore(weekEnd)).toList();
+    if (shown.isEmpty && days.isNotEmpty) shown = [days.first];
+    return {
+      for (final d in shown)
+        d: byDay[d]!..sort((a, b) => a.start.compareTo(b.start)),
+    };
+  }
 }

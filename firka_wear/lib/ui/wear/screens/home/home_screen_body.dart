@@ -209,33 +209,168 @@ class _Card extends StatelessWidget {
   }
 }
 
-class _PastLessonCard extends StatelessWidget {
+/// One lesson of today on a screen of its own, like the heroes.
+class _LessonPage extends StatelessWidget {
+  final double height;
   final LessonCacheModel lesson;
+  final int number;
+  final bool past;
 
-  const _PastLessonCard(this.lesson);
+  const _LessonPage({
+    required this.height,
+    required this.lesson,
+    required this.number,
+    required this.past,
+  });
 
   @override
   Widget build(BuildContext context) {
-    return _Card(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-      child: Row(
-        children: [
-          ClassIconWidget.icon(
-            getIconTypeByName(lesson.name),
-            color: wearStyle.colors.accent,
-            size: 14,
+    final l10n = AppLocalizations.of(context)!;
+    final time = DateFormat.Hm(Localizations.localeOf(context).toString());
+    final primary = past
+        ? wearStyle.colors.textSecondary
+        : wearStyle.colors.textPrimary;
+
+    return SizedBox(
+      height: height,
+      child: Center(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                l10n.wearTitle(number),
+                style: wearStyle.fonts.H_12px.apply(
+                  color: wearStyle.colors.secondary,
+                ),
+              ),
+              const SizedBox(height: 8),
+              ClassIconWidget.icon(
+                getIconTypeByName(lesson.name),
+                color: wearStyle.colors.accent,
+                size: 16,
+              ),
+              const SizedBox(height: 8),
+              Text(
+                lesson.name,
+                maxLines: 2,
+                textAlign: TextAlign.center,
+                overflow: TextOverflow.ellipsis,
+                style: wearStyle.fonts.H_18px.apply(color: primary),
+              ),
+              if (lesson.roomName?.isNotEmpty ?? false) ...[
+                const SizedBox(height: 4),
+                Text(
+                  lesson.roomName!,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: wearStyle.fonts.B_12R.apply(
+                    color: wearStyle.colors.textTertiary,
+                  ),
+                ),
+              ],
+              const SizedBox(height: 8),
+              Text(
+                '${time.format(lesson.start)} - ${time.format(lesson.end)}',
+                style: wearStyle.fonts.B_12R.apply(color: primary),
+              ),
+            ],
           ),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Text(
-              lesson.name,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: wearStyle.fonts.H_12px.apply(
-                color: wearStyle.colors.textSecondary,
+        ),
+      ),
+    );
+  }
+}
+
+/// A later day of the week: one small card holding all of that day's lessons.
+class _DayCard extends StatelessWidget {
+  static const _rowHeight = 20.0;
+  static const _gap = 6.0;
+  static const _padding = 8.0;
+  static const _sidePadding = 12.0;
+  static const _edgeInset = _listPadding + _sidePadding;
+  static const _minRowWidth = 96.0;
+
+  final String title;
+  final List<LessonCacheModel> lessons;
+
+  const _DayCard({required this.title, required this.lessons});
+
+  /// Side inset of row [i] (0 is the title) that keeps it inside the round
+  /// screen when the card is centered, leaving [_minRowWidth] for its text
+  /// when the card is taller than the screen.
+  double _inset(int i, double width) {
+    final rows = lessons.length + 1;
+    final cardHeight = _padding * 2 + rows * _rowHeight + (rows - 1) * _gap;
+    final center = _padding + i * (_rowHeight + _gap) + _rowHeight / 2;
+    final dy = (center - cardHeight / 2).abs() + _rowHeight / 2;
+    final r = width / 2 - 6;
+    final half = sqrt(max(r * r - dy * dy, 0));
+    final maxInset = max((width - 2 * _edgeInset - _minRowWidth) / 2, 0.0);
+    return (width / 2 - half - _edgeInset).clamp(0.0, maxInset);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final width = MediaQuery.of(context).size.width;
+
+    Widget row(int i, Widget child) => Padding(
+      padding: EdgeInsets.only(
+        top: i == 0 ? 0 : _gap,
+        left: _inset(i, width),
+        right: _inset(i, width),
+      ),
+      child: SizedBox(height: _rowHeight, child: child),
+    );
+
+    return _Card(
+      padding: const EdgeInsets.symmetric(
+        horizontal: _sidePadding,
+        vertical: _padding,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          row(
+            0,
+            Align(
+              alignment: Alignment.centerLeft,
+              child: Text(
+                title,
+                style: wearStyle.fonts.H_12px.apply(
+                  color: wearStyle.colors.secondary,
+                ),
               ),
             ),
           ),
+          for (var i = 0; i < lessons.length; i++)
+            row(
+              i + 1,
+              Row(
+                children: [
+                  ClassIconWidget.icon(
+                    getIconTypeByName(lessons[i].name),
+                    color: wearStyle.colors.accent,
+                    size: 14,
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      lessons[i].roomName == null ||
+                              lessons[i].roomName!.isEmpty
+                          ? lessons[i].name
+                          : '${lessons[i].name}, ${lessons[i].roomName}',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: wearStyle.fonts.B_12R.apply(
+                        color: wearStyle.colors.textPrimary,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
         ],
       ),
     );

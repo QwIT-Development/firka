@@ -25,9 +25,10 @@ import 'package:firka_wear/ui/components/grade.dart';
 import 'package:firka_wear/ui/shared/class_icon.dart';
 import 'package:firka_wear/ui/theme/style.dart';
 import 'package:firka_wear/ui/wear/widgets/circular_progress_indicator.dart';
-import 'package:firka_wear/ui/wear/widgets/lesson_card_small.dart';
 
 part 'home_screen_body.dart';
+
+const _listPadding = 16.0;
 
 class WearHomeScreen extends StatefulWidget {
   final WearAppInitialization data;
@@ -241,16 +242,16 @@ class _WearHomeScreenState extends State<WearHomeScreen> {
         .toList();
   }
 
-  /// Lessons of the first day after today that has any, empty if none synced.
-  List<LessonCacheModel> _nextSchoolDay() {
-    final tomorrow = DateTime(now.year, now.month, now.day + 1);
-    final next = data.syncStore.timetable
-        .where((l) => !l.start.isBefore(tomorrow))
-        .fold<LessonCacheModel?>(
-          null,
-          (a, l) => a == null || l.start.isBefore(a.start) ? l : a,
-        );
-    return next == null ? [] : data.syncStore.getLessonsForDate(next.start);
+  List<Widget> _upcomingDays(BuildContext context) {
+    final locale = Localizations.localeOf(context).toString();
+    return [
+      for (final MapEntry(key: day, value: lessons)
+          in data.syncStore.timetable.upcomingDays(now).entries)
+        _DayCard(
+          title: DateFormat.EEEE(locale).format(day).firstUpper(),
+          lessons: lessons,
+        ),
+    ];
   }
 
   /// The first screen of the list on a school day, and the ring progress
@@ -310,7 +311,36 @@ class _WearHomeScreenState extends State<WearHomeScreen> {
     );
   }
 
+  /// Index of the hero among the snap targets: the past lessons are above it.
+  int _heroIndex = 0;
+
+  double? _heroOffset;
+
+  /// Opens the list on the hero, and keeps the view on the same content when
+  /// lessons ending above it change the hero's position.
+  void _anchorHero() {
+    if (!mounted || !_scrollController.hasClients) return;
+    final offsets = _snapOffsets();
+    if (_heroIndex >= offsets.length) return;
+    final target = offsets[_heroIndex];
+    final previous = _heroOffset;
+    _heroOffset = target;
+    if (previous == null) {
+      _scrollController.jumpTo(target);
+      setState(() {});
+    } else if ((target - previous).abs() > 1) {
+      final position = _scrollController.position;
+      _scrollController.jumpTo(
+        (_scrollController.offset + target - previous).clamp(
+          position.minScrollExtent,
+          position.maxScrollExtent,
+        ),
+      );
+    }
+  }
+
   (List<Widget>, double?) buildBody(BuildContext context, double height) {
+    _heroIndex = 0;
     final l10n = AppLocalizations.of(context)!;
     if (!init) return (const [], null);
 
@@ -336,18 +366,11 @@ class _WearHomeScreenState extends State<WearHomeScreen> {
 
     if (today.isEmpty) {
       platform.invokeMethod('activity_cancel');
-      final nextDay = _nextSchoolDay();
-      final locale = Localizations.localeOf(context).toString();
+      final nextDays = _upcomingDays(context);
       return (
         [
           _NoSchoolHero(height: height * 0.75, now: now),
-          if (nextDay.isNotEmpty)
-            _SectionTitle(
-              DateFormat.EEEE(locale).format(nextDay.first.start).firstUpper(),
-            ),
-          ...nextDay.map(
-            (l) => _Spaced(LessonCardSmall.fromLesson(l, shadow: false)),
-          ),
+          ...nextDays,
           ...testsSection,
           ...gradesSection,
         ],
@@ -356,39 +379,24 @@ class _WearHomeScreenState extends State<WearHomeScreen> {
     }
 
     final (hero, progress) = buildSchoolDayHero(context, height);
-    final headerLesson =
-        today.getCurrentLesson(now) ?? today.getNextLesson(now);
-    final locale = Localizations.localeOf(context).toString();
+    final current = today.getCurrentLesson(now);
+    final past = today.where((l) => l != current && l.end.isBefore(now));
+    final upcoming = today.where((l) => l != current && !l.end.isBefore(now));
+    _heroIndex = past.length;
+
+    _LessonPage page(LessonCacheModel l, bool isPast) => _LessonPage(
+      height: height,
+      lesson: l,
+      number: today.getLessonNo(l),
+      past: isPast,
+    );
 
     return (
       [
+        ...past.map((l) => page(l, true)),
         hero,
-        const SizedBox(height: 12),
-        Text(
-          DateFormat.E(locale).format(now).firstUpper(),
-          textAlign: TextAlign.center,
-          style: wearStyle.fonts.H_12px.apply(
-            color: wearStyle.colors.textTertiary,
-          ),
-        ),
-        if (headerLesson != null) ...[
-          const SizedBox(height: 4),
-          Text(
-            headerLesson.name,
-            textAlign: TextAlign.center,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: wearStyle.fonts.H_14px.apply(
-              color: wearStyle.colors.textPrimary,
-            ),
-          ),
-        ],
-        const SizedBox(height: 6),
-        ...today.map(
-          (l) => l.end.isBefore(now)
-              ? _PastLessonCard(l)
-              : _Spaced(LessonCardSmall.fromLesson(l, shadow: false)),
-        ),
+        ...upcoming.map((l) => page(l, false)),
+        ..._upcomingDays(context),
         ...gradesSection,
         ...testsSection,
       ],
@@ -406,10 +414,11 @@ class _WearHomeScreenState extends State<WearHomeScreen> {
         var snapIndex = 0;
         final children = [
           for (final w in body)
-            w is _SectionTitle || w is SizedBox || w is Text
+            w is _SectionTitle
                 ? w
                 : KeyedSubtree(key: _snapKey(snapIndex++), child: w),
         ];
+        WidgetsBinding.instance.addPostFrameCallback((_) => _anchorHero());
 
         return AmbientMode(
           builder: (context, mode, child) => Scaffold(
@@ -418,19 +427,28 @@ class _WearHomeScreenState extends State<WearHomeScreen> {
                 : wearStyle.colors.backgroundAmoled,
             body: Stack(
               children: [
-                NotificationListener<ScrollEndNotification>(
-                  onNotification: (_) {
-                    WidgetsBinding.instance.addPostFrameCallback(
-                      (_) => _snapToNearest(),
-                    );
-                    return false;
-                  },
-                  child: SingleChildScrollView(
-                    controller: _scrollController,
-                    padding: EdgeInsets.fromLTRB(16, 0, 16, size.height / 4),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: children,
+                // Hidden until the first jump to the hero, a frame late.
+                Opacity(
+                  opacity: _heroOffset == null ? 0 : 1,
+                  child: NotificationListener<ScrollEndNotification>(
+                    onNotification: (_) {
+                      WidgetsBinding.instance.addPostFrameCallback(
+                        (_) => _snapToNearest(),
+                      );
+                      return false;
+                    },
+                    child: SingleChildScrollView(
+                      controller: _scrollController,
+                      padding: EdgeInsets.fromLTRB(
+                        _listPadding,
+                        0,
+                        _listPadding,
+                        size.height / 4,
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: children,
+                      ),
                     ),
                   ),
                 ),

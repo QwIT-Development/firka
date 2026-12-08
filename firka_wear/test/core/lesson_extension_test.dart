@@ -35,4 +35,43 @@ void main() {
     expect(today.getPrevLesson(atStart), same(first));
     expect(today.getNextLesson(atStart), same(second));
   });
+
+  group('upcomingDays', () {
+    LessonCacheModel at(int day, int hour) => LessonCacheModel()
+      ..name = 'Matematika'
+      ..start = DateTime(2026, 9, day, hour)
+      ..end = DateTime(2026, 9, day, hour, 45);
+
+    final todayLesson = at(8, 10);
+    final thursdayLate = at(10, 10);
+    final thursdayEarly = at(10, 8);
+    final friday = at(11, 8);
+    final monday = at(14, 8);
+    final tuesday = at(15, 8);
+    final timetable = [
+      tuesday,
+      todayLesson,
+      thursdayLate,
+      monday,
+      friday,
+      thursdayEarly,
+    ];
+
+    test('shows the rest of this week, each day in order', () {
+      final days = timetable.upcomingDays(DateTime(2026, 9, 8, 9));
+
+      expect(days.keys, [DateTime(2026, 9, 10), DateTime(2026, 9, 11)]);
+      expect(days[DateTime(2026, 9, 10)], [thursdayEarly, thursdayLate]);
+    });
+
+    test('falls back to the next school day at the end of the week', () {
+      final fridayEvening = DateTime(2026, 9, 11, 18);
+      final sunday = DateTime(2026, 9, 13, 12);
+
+      expect(timetable.upcomingDays(fridayEvening).keys, [
+        DateTime(2026, 9, 14),
+      ]);
+      expect(timetable.upcomingDays(sunday).keys, [DateTime(2026, 9, 14)]);
+    });
+  });
 }
