@@ -284,7 +284,7 @@ class _WearHomeScreenState extends State<WearHomeScreen> {
         _LessonHero(
           height: height,
           title: l10n.wearTitle(today.getLessonNo(current)),
-          subjectName: current.name,
+          lesson: current,
           heading: '${current.name}, ${current.roomName}',
           timeLeft: l10n.timeLeft(current.end.difference(now).inMinutes + 1),
           next: next,

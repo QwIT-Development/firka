@@ -7,8 +7,10 @@ import 'package:watch_connectivity/watch_connectivity.dart';
 
 import 'package:firka/api/client/kreta_client.dart';
 import 'package:firka/core/settings/settings_repository.dart';
+import 'package:firka/core/settings/settings_schema.dart';
 import 'package:firka/services/fcm_headless_bootstrap.dart';
 import 'package:firka/services/wear_sync_cache.dart';
+import 'package:firka_common/core/subject_overrides.dart';
 
 /// Background isolate entrypoint for Wear sync (Android).
 /// Native invokes with MethodCall 'request_sync' and arguments: {cachePath, appDirPath}.
@@ -29,6 +31,8 @@ void wearSyncBackgroundEntrypoint() {
       // This isolate outlives many syncs, while the phone UI keeps changing
       // lastSeen and the surprise grades setting.
       await Settings.loadAll();
+      // The lessons go to the watch with the student's renames and excusals
+      loadSubjectOverrides(Settings.subjectOverrides.value);
       final token = Settings.getSelectedToken();
       if (token == null) return null;
       final client = KretaClient(token);

@@ -32,8 +32,7 @@ void showReauthBottomSheet(
                 padding: const EdgeInsets.all(16.0),
                 decoration: BoxDecoration(
                   color: appStyle.colors.errorCard,
-                  borderRadius:
-                      BorderRadius.vertical(top: Radius.circular(16)),
+                  borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
                 ),
                 child: Text(
                   message,

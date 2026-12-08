@@ -34,6 +34,10 @@ import 'package:firka/ui/shared/class_icon.dart';
 import 'package:firka_common/ui/components/firka_card.dart';
 import 'package:firka/ui/components/stats_table.dart';
 import 'package:firka_common/ui/components/grade.dart';
+import 'package:firka/core/day_notes.dart';
+import 'package:firka/ui/components/firka_popup.dart';
+import 'package:firka_common/data/database.dart';
+import 'package:isar_community/isar.dart';
 
 Future<void> showFirkaBottomSheet(
   BuildContext context,
@@ -49,42 +53,48 @@ Future<void> showFirkaBottomSheet(
     builder: (BuildContext context) => Stack(
       children: [
         Positioned.fill(child: GestureDetector(onTap: () => context.pop())),
-        Align(
-          alignment: AlignmentGeometry.bottomCenter,
-          child: Container(
-            width: double.infinity,
-            constraints: BoxConstraints(
-              maxHeight: MediaQuery.sizeOf(context).height * 0.85,
-            ),
-            padding: const EdgeInsets.all(20) - EdgeInsets.only(top: 20),
-            decoration: BoxDecoration(
-              color: appStyle.colors.background,
-              borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-            ),
-            child: SelectionArea(
-              child: SingleChildScrollView(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Align(
-                      heightFactor: 0,
-                      alignment: Alignment.topCenter,
-                      child: Container(
-                        margin: EdgeInsets.only(top: 20),
-                        width: 40,
-                        height: 4,
-                        foregroundDecoration: ShapeDecoration(
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadiusGeometry.circular(2),
+        Padding(
+          // A text field in the sheet stays above the keyboard
+          padding: EdgeInsets.only(
+            bottom: MediaQuery.viewInsetsOf(context).bottom,
+          ),
+          child: Align(
+            alignment: AlignmentGeometry.bottomCenter,
+            child: Container(
+              width: double.infinity,
+              constraints: BoxConstraints(
+                maxHeight: MediaQuery.sizeOf(context).height * 0.85,
+              ),
+              padding: const EdgeInsets.all(20) - EdgeInsets.only(top: 20),
+              decoration: BoxDecoration(
+                color: appStyle.colors.background,
+                borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+              ),
+              child: SelectionArea(
+                child: SingleChildScrollView(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Align(
+                        heightFactor: 0,
+                        alignment: Alignment.topCenter,
+                        child: Container(
+                          margin: EdgeInsets.only(top: 20),
+                          width: 40,
+                          height: 4,
+                          foregroundDecoration: ShapeDecoration(
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadiusGeometry.circular(2),
+                            ),
+                            color: appStyle.colors.shadowColor,
                           ),
-                          color: appStyle.colors.shadowColor,
                         ),
                       ),
-                    ),
-                    SizedBox(height: 44),
-                    ...children,
-                  ],
+                      SizedBox(height: 44),
+                      ...children,
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -153,6 +163,9 @@ Future<void> showLessonBottomSheet(
     ];
     statsForNerds = StatsForNerdsTable(rows: rows);
   }
+  final subject = lesson.subject.loadAndGet()!;
+  final excused = lesson.isExcused;
+  final dismissed = excused || lesson.type == "UresOra";
   showFirkaBottomSheet(context, [
     Row(
       children: [
@@ -189,7 +202,7 @@ Future<void> showLessonBottomSheet(
           SizedBox(width: 6),
           Card(
             shadowColor: Colors.transparent,
-            color: appStyle.colors.a15p,
+            color: dismissed ? bgColor : appStyle.colors.a15p,
             margin: EdgeInsets.all(0),
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(10),
@@ -199,7 +212,7 @@ Future<void> showLessonBottomSheet(
               child: Text(
                 lesson.roomName!,
                 style: appStyle.fonts.B_14R.apply(
-                  color: appStyle.colors.secondary,
+                  color: dismissed ? secondary : appStyle.colors.secondary,
                 ),
                 overflow: TextOverflow.ellipsis,
                 textAlign: TextAlign.center,
@@ -207,6 +220,23 @@ Future<void> showLessonBottomSheet(
             ),
           ),
         ],
+        Spacer(),
+        GestureDetector(
+          onTap: () {
+            Navigator.pop(context);
+            context.push('/subject-customize', extra: subject);
+          },
+          child: FilledCircle(
+            diameter: 40,
+            color: appStyle.colors.a15p,
+            child: FirkaIconWidget(
+              FirkaIconType.majesticons,
+              Majesticon.editPen2Solid,
+              size: 20,
+              color: appStyle.colors.accent,
+            ),
+          ),
+        ),
       ],
     ),
     SizedBox(height: 20),
@@ -216,7 +246,9 @@ Future<void> showLessonBottomSheet(
           child: Text(
             "${lesson.subject.loadAndGet()?.override?.name ?? lesson.name} ${statsForNerdsEnabled ? "(${lesson.subject.loadAndGet()!.name})" : ""}",
             style: appStyle.fonts.H_18px.apply(
-              color: appStyle.colors.textPrimary,
+              color: excused
+                  ? appStyle.colors.textSecondary
+                  : appStyle.colors.textPrimary,
             ),
             softWrap: true,
           ),
@@ -245,6 +277,36 @@ Future<void> showLessonBottomSheet(
       style: appStyle.fonts.B_14R.apply(color: appStyle.colors.textSecondary),
     ),
     SizedBox(height: 20),
+    if (excused) ...[
+      FirkaCard(
+        margin: EdgeInsets.all(0),
+        padding: EdgeInsets.all(14),
+        left: [
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: 8,
+            children: [
+              Text(
+                data.l10n.lesson_excused_title,
+                style: appStyle.fonts.H_14px.apply(
+                  color: appStyle.colors.textPrimary,
+                ),
+              ),
+              SizedBox(
+                width: MediaQuery.of(context).size.width * 0.7,
+                child: Text(
+                  data.l10n.lesson_excused_desc,
+                  style: appStyle.fonts.B_16R.apply(
+                    color: appStyle.colors.textPrimary,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+      SizedBox(height: 6),
+    ],
     FirkaCard(
       margin: EdgeInsets.all(0),
       padding: EdgeInsets.all(14),
@@ -296,6 +358,67 @@ Future<void> showLessonBottomSheet(
     SizedBox(height: 6),
     if (lesson.test.loadAndGet() != null)
       InfoCard.testDesc(lesson.test.loadAndGet()!),
+    ValueListenableBuilder(
+      valueListenable: dayNotes,
+      builder: (context, _, _) {
+        // Without a lesson number it was due on a day the subject had no
+        // cached lesson yet, so it goes to that day's lesson of the subject
+        // Homework from before the subject's key was kept only has its name
+        final homework = notesOn(lesson.start).where(
+          (n) =>
+              n.homework &&
+              (n.subjectKey == null
+                  ? n.subject == subject.displayName.firstUpper()
+                  : n.subjectKey == subject.cacheKey) &&
+              (n.lessonNth == null || n.lessonNth == lesson.dailyNth),
+        );
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            for (final hw in homework)
+              InfoCard(
+                icon: FilledCircle(
+                  diameter: 36,
+                  color: appStyle.colors.accent.withAlpha(38),
+                  child: FirkaIconWidget(
+                    FirkaIconType.majesticons,
+                    Majesticon.homeSolid,
+                    color: appStyle.colors.accent,
+                    size: 24,
+                  ),
+                ),
+                texts: [hw.text, data.l10n.homework],
+              ),
+          ],
+        );
+      },
+    ),
+    SizedBox(height: 10),
+    GestureDetector(
+      onTap: () => showAddHomeworkSheet(context, data, lesson),
+      child: FirkaCard.single(
+        margin: EdgeInsets.all(0),
+        height: 56,
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        child: Row(
+          spacing: 8,
+          children: [
+            FirkaIconWidget(
+              FirkaIconType.majesticons,
+              Majesticon.plusLine,
+              size: 24,
+              color: appStyle.colors.accent,
+            ),
+            Text(
+              data.l10n.lesson_hw_add,
+              style: appStyle.fonts.B_16SB.apply(
+                color: appStyle.colors.textPrimary,
+              ),
+            ),
+          ],
+        ),
+      ),
+    ),
     SizedBox(height: 16),
     GestureDetector(
       child: FirkaCard(
@@ -316,6 +439,196 @@ Future<void> showLessonBottomSheet(
       },
     ),
   ]);
+}
+
+/// "Házi feladat hozzáadása": homework for [lesson]'s subject, due at its
+/// next lesson unless the student picks another day.
+Future<void> showAddHomeworkSheet(
+  BuildContext context,
+  AppInitialization data,
+  LessonCacheModel lesson,
+) async {
+  // Homework is for a later day, not the next lesson of a double lesson
+  final next = await _subjectLessons(lesson)
+      .and()
+      .startGreaterThan(lesson.start.getMidnight().add(const Duration(days: 1)))
+      .sortByStart()
+      .findFirst();
+  if (!context.mounted) return;
+  showFirkaBottomSheet(context, [
+    _HomeworkForm(
+      data: data,
+      lesson: lesson,
+      due: next?.start ?? lesson.start.add(const Duration(days: 7)),
+      dueNth: next?.dailyNth,
+    ),
+  ]);
+}
+
+QueryBuilder<LessonCacheModel, LessonCacheModel, QAfterFilterCondition>
+_subjectLessons(LessonCacheModel lesson) {
+  final key = lesson.subject.loadAndGet()!.cacheKey;
+  return isarInit.lessonCacheModels.filter().subject(
+    (q) => q.cacheKeyEqualTo(key),
+  );
+}
+
+class _HomeworkForm extends StatefulWidget {
+  final AppInitialization data;
+  final LessonCacheModel lesson;
+  final DateTime due;
+  final int? dueNth;
+
+  const _HomeworkForm({
+    required this.data,
+    required this.lesson,
+    required this.due,
+    required this.dueNth,
+  });
+
+  @override
+  State<_HomeworkForm> createState() => _HomeworkFormState();
+}
+
+class _HomeworkFormState extends State<_HomeworkForm> {
+  final _text = TextEditingController();
+
+  /// Homework is due on [_due], in lesson [_dueNth] that day if the subject
+  /// has one then
+  late DateTime _due = widget.due;
+  late int? _dueNth = widget.dueNth;
+
+  @override
+  void dispose() {
+    _text.dispose();
+    super.dispose();
+  }
+
+  Future<void> _pickDue() async {
+    final now = DateTime.now();
+    final day = await showDatePicker(
+      context: context,
+      initialDate: _due,
+      firstDate: now.isBefore(_due) ? now : _due,
+      lastDate: now.add(const Duration(days: 365)),
+    );
+    if (day == null) return;
+    final lesson = await _subjectLessons(
+      widget.lesson,
+    ).and().on(day).sortByStart().findFirst();
+    if (!mounted) return;
+    setState(() {
+      _due = day;
+      _dueNth = lesson?.dailyNth;
+    });
+  }
+
+  Future<void> _add() async {
+    final text = _text.text.trim();
+    if (text.isEmpty) return;
+    await addDayNote(
+      _due,
+      DayNote.homework(
+        text,
+        subject: widget.lesson.subject.loadAndGet()?.displayName.firstUpper(),
+        subjectKey: widget.lesson.subject.loadAndGet()?.cacheKey,
+        lessonNth: _dueNth,
+      ),
+    );
+    if (mounted) Navigator.of(context).pop();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = widget.data.l10n;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(
+          l10n.lesson_hw_add,
+          style: appStyle.fonts.H_18px.apply(
+            color: appStyle.colors.textPrimary,
+          ),
+        ),
+        SizedBox(height: 2),
+        Text(
+          widget.lesson.subject.loadAndGet()!.displayName.firstUpper(),
+          style: appStyle.fonts.B_14R.apply(
+            color: appStyle.colors.textSecondary,
+          ),
+        ),
+        SizedBox(height: 20),
+        FirkaCard.single(
+          margin: EdgeInsets.all(0),
+          height: 56,
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          child: Center(
+            child: TextField(
+              controller: _text,
+              autofocus: true,
+              maxLength: 120,
+              cursorColor: appStyle.colors.accent,
+              textInputAction: TextInputAction.done,
+              onSubmitted: (_) => _add(),
+              style: appStyle.fonts.B_16R.apply(
+                color: appStyle.colors.textPrimary,
+              ),
+              decoration: InputDecoration(
+                hintText: l10n.lesson_hw_hint,
+                hintStyle: appStyle.fonts.B_16R.apply(
+                  color: appStyle.colors.textTertiary,
+                ),
+                counterText: '',
+                border: InputBorder.none,
+                isDense: true,
+                contentPadding: EdgeInsets.zero,
+              ),
+            ),
+          ),
+        ),
+        SizedBox(height: 10),
+        GestureDetector(
+          onTap: _pickDue,
+          child: FirkaCard.single(
+            margin: EdgeInsets.all(0),
+            height: 56,
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: Row(
+              children: [
+                FirkaIconWidget(
+                  FirkaIconType.majesticons,
+                  Majesticon.calendarSolid,
+                  size: 24,
+                  color: appStyle.colors.accent,
+                ),
+                SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    l10n.lesson_hw_due,
+                    style: appStyle.fonts.B_16SB.apply(
+                      color: appStyle.colors.textPrimary,
+                    ),
+                  ),
+                ),
+                Text(
+                  _due.format(l10n, FormatMode.mmmd),
+                  style: appStyle.fonts.B_14R.apply(
+                    color: appStyle.colors.textSecondary,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+        SizedBox(height: 16),
+        popupButton(
+          label: l10n.lesson_hw_save,
+          color: appStyle.colors.accent,
+          onTap: _add,
+        ),
+      ],
+    );
+  }
 }
 
 Future<void> showOmissionBottomSheet(

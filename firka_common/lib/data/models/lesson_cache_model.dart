@@ -10,6 +10,8 @@ import 'package:firka_common/data/models/test_cache_model.dart';
 import 'package:firka_common/data/util.dart';
 import 'package:isar_community/isar.dart';
 import 'package:kreta_api/kreta_api.dart';
+import 'package:firka_common/core/icon_helper.dart';
+import 'package:firka_common/core/subject_overrides.dart';
 
 part 'lesson_cache_model.g.dart';
 
@@ -95,25 +97,42 @@ class LessonCacheModel extends GenericCacheModel<Lesson> {
     return type == TimetableConsts.event;
   }
 
+  /// Set on the watch from [toJson], which has no subject overrides to
+  /// work these out from
+  @ignore
+  bool excused = false;
+  @ignore
+  ClassIcon? icon;
+
+  /// Unattached for lessons built in memory, like the watch's or a preview's
+  SubjectCacheModel? get _attachedSubject =>
+      subject.isAttached ? subject.loadAndGet() : null;
+
   /// Plain JSON for cross-process sync, e.g. Wear OS. The test link is
-  /// flattened to its topic and method.
+  /// flattened to its topic and method, and the student's renames, icon and
+  /// excusal of the subject are applied, as the watch has no overrides.
   Map<String, dynamic> toJson() {
+    final shown = _attachedSubject;
     return {
       'uid': uid,
       'start': start.toIso8601String(),
       'end': end.toIso8601String(),
       'dailyNth': dailyNth,
       'yearlyNth': yearlyNth,
-      'name': name,
+      'name': shown?.override?.name ?? name,
       'topic': topic,
       'roomName': roomName,
       'state': state,
       'type': type,
-      'teacher': teacher,
+      'teacher': teacher == null
+          ? null
+          : shown?.displayTeacher(teacher!) ?? teacher,
       'substituteTeacher': substituteTeacher,
       'test': test.value == null
           ? null
           : {'topic': test.value!.topic, 'method': test.value!.method},
+      'icon': (shown?.displayIcon ?? icon)?.name,
+      'excused': isExcused,
     };
   }
 
@@ -130,7 +149,9 @@ class LessonCacheModel extends GenericCacheModel<Lesson> {
       ..state = json['state'] as String
       ..type = json['type'] as String
       ..teacher = json['teacher'] as String?
-      ..substituteTeacher = json['substituteTeacher'] as String?;
+      ..substituteTeacher = json['substituteTeacher'] as String?
+      ..excused = json['excused'] as bool? ?? false
+      ..icon = ClassIcon.values.asNameMap()[json['icon']];
     final test = json['test'] as Map?;
     if (test != null) {
       lesson.test.value = TestCacheModel()
@@ -146,6 +167,12 @@ extension LessonCancelledExtension on LessonCacheModel {
   /// "elmarad" both mean the lesson does not happen.
   bool get isCancelled =>
       type == 'UresOra' || state.toLowerCase().contains('elmarad');
+}
+
+extension LessonExcusalExtension on LessonCacheModel {
+  /// The student set this lesson as excused in its subject's settings
+  bool get isExcused =>
+      excused || (_attachedSubject?.override?.excusal?.covers(start) ?? false);
 }
 
 typedef AfterQBFilter<OBJ> = QueryBuilder<OBJ, OBJ, QAfterFilterCondition>;

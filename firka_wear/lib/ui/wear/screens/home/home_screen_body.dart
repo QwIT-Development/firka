@@ -1,5 +1,17 @@
 part of 'home_screen.dart';
 
+/// The phone sends the icon the student picked, older phones none.
+ClassIcon? _iconOf(LessonCacheModel lesson) =>
+    lesson.icon ?? getIconTypeByName(lesson.name);
+
+/// Cancelled by KRÉTA or excused on the phone, shown dimmed.
+bool _dismissed(LessonCacheModel lesson) =>
+    lesson.isCancelled || lesson.isExcused;
+
+/// Dismissed lessons get the error color, like on the phone.
+Color _iconColor(LessonCacheModel lesson) =>
+    _dismissed(lesson) ? wearStyle.colors.errorAccent : wearStyle.colors.accent;
+
 class _HeroMessage extends StatelessWidget {
   final String text;
   final double height;
@@ -29,8 +41,8 @@ class _LessonHero extends StatelessWidget {
   /// Lesson number shown along the top edge, null during a break.
   final String? title;
 
-  /// Subject whose icon is shown, null during a break.
-  final String? subjectName;
+  /// The running lesson, whose icon is shown, null during a break.
+  final LessonCacheModel? lesson;
   final String heading;
   final String timeLeft;
   final LessonCacheModel? next;
@@ -41,7 +53,7 @@ class _LessonHero extends StatelessWidget {
     required this.timeLeft,
     required this.next,
     this.title,
-    this.subjectName,
+    this.lesson,
   });
 
   @override
@@ -71,11 +83,10 @@ class _LessonHero extends StatelessWidget {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                if (subjectName != null) ...[
-                  // Overrides are not synced and this subject has no cacheKey.
+                if (lesson != null) ...[
                   ClassIconWidget.icon(
-                    getIconTypeByName(subjectName!),
-                    color: wearStyle.colors.accent,
+                    _iconOf(lesson!),
+                    color: _iconColor(lesson!),
                     size: 16,
                   ),
                   const SizedBox(height: 8),
@@ -85,7 +96,9 @@ class _LessonHero extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: wearStyle.fonts.H_14px.apply(
-                    color: wearStyle.colors.textPrimary,
+                    color: lesson != null && _dismissed(lesson!)
+                        ? wearStyle.colors.textSecondary
+                        : wearStyle.colors.textPrimary,
                   ),
                 ),
                 const SizedBox(height: 4),
@@ -227,7 +240,7 @@ class _LessonPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final time = DateFormat.Hm(Localizations.localeOf(context).toString());
-    final primary = past
+    final primary = past || _dismissed(lesson)
         ? wearStyle.colors.textSecondary
         : wearStyle.colors.textPrimary;
 
@@ -247,8 +260,8 @@ class _LessonPage extends StatelessWidget {
               ),
               const SizedBox(height: 8),
               ClassIconWidget.icon(
-                getIconTypeByName(lesson.name),
-                color: wearStyle.colors.accent,
+                _iconOf(lesson),
+                color: _iconColor(lesson),
                 size: 16,
               ),
               const SizedBox(height: 8),
@@ -350,8 +363,8 @@ class _DayCard extends StatelessWidget {
               Row(
                 children: [
                   ClassIconWidget.icon(
-                    getIconTypeByName(lessons[i].name),
-                    color: wearStyle.colors.accent,
+                    _iconOf(lessons[i]),
+                    color: _iconColor(lessons[i]),
                     size: 14,
                   ),
                   const SizedBox(width: 8),
@@ -364,7 +377,9 @@ class _DayCard extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: wearStyle.fonts.B_12R.apply(
-                        color: wearStyle.colors.textPrimary,
+                        color: _dismissed(lessons[i])
+                            ? wearStyle.colors.textSecondary
+                            : wearStyle.colors.textPrimary,
                       ),
                     ),
                   ),

@@ -4,26 +4,44 @@ import 'package:firka/core/settings/settings_repository.dart';
 import 'package:firka/core/settings/settings_schema.dart';
 import 'package:flutter/foundation.dart';
 
-/// Something the student wrote on a day of the timetable: a note, or a test
-/// KRÉTA does not know about yet. Kept on the device only.
+/// Something the student wrote on a day of the timetable: a note, a test
+/// KRÉTA does not know about yet, or homework due that day. Kept on the
+/// device only.
 class DayNote {
   final bool test;
+  final bool homework;
   final String text;
 
-  /// The lesson a test is in, its subject and number that day
+  /// The lesson a test or homework is in, its subject and number that day
   final String? subject;
   final int? lessonNth;
 
+  /// The subject's cacheKey for homework, which finds its lesson even after
+  /// the subject is renamed
+  final int? subjectKey;
+
   const DayNote.note(this.text)
     : test = false,
+      homework = false,
       subject = null,
-      lessonNth = null;
+      lessonNth = null,
+      subjectKey = null;
 
   const DayNote.test(
     this.text, {
     required this.subject,
     required this.lessonNth,
-  }) : test = true;
+  }) : test = true,
+       homework = false,
+       subjectKey = null;
+
+  const DayNote.homework(
+    this.text, {
+    required this.subject,
+    required this.subjectKey,
+    required this.lessonNth,
+  }) : test = false,
+       homework = true;
 
   factory DayNote.fromJson(Map<String, dynamic> json) => json['test'] == true
       ? DayNote.test(
@@ -31,11 +49,24 @@ class DayNote {
           subject: json['subject'] as String?,
           lessonNth: json['nth'] as int?,
         )
+      : json['homework'] == true
+      ? DayNote.homework(
+          json['text'] as String,
+          subject: json['subject'] as String?,
+          subjectKey: json['subjectKey'] as int?,
+          lessonNth: json['nth'] as int?,
+        )
       : DayNote.note(json['text'] as String);
 
   Map<String, dynamic> toJson() => {
     'text': text,
     if (test) ...{'test': true, 'subject': subject, 'nth': lessonNth},
+    if (homework) ...{
+      'homework': true,
+      'subject': subject,
+      'subjectKey': subjectKey,
+      'nth': lessonNth,
+    },
   };
 }
 

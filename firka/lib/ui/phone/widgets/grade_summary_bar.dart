@@ -47,7 +47,10 @@ class _GradeSummaryBarState extends State<GradeSummaryBar> {
           final flex = total > 0 ? countsByGrade[i] : 1;
           return Expanded(
             flex: flex,
-            child: Container(height: 12, color: getGradeColor(i + 1, style: style)),
+            child: Container(
+              height: 12,
+              color: getGradeColor(i + 1, style: style),
+            ),
           );
         }),
       ),
@@ -97,8 +100,7 @@ class _GradeSummaryBarState extends State<GradeSummaryBar> {
                     mainAxisSize: MainAxisSize.min,
                     spacing: 6,
                     children: [
-                      GradeWidget.gradeValue(
-                        style: style,grade, size: 27),
+                      GradeWidget.gradeValue(style: style, grade, size: 27),
                       Text(
                         countsByGrade[i].toString(),
                         style: style.fonts.B_16SB.apply(

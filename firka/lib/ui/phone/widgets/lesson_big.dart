@@ -46,7 +46,7 @@ class LessonBigWidget extends StatelessWidget {
     // we dont like events
     assert(lesson.type != TimetableConsts.event);
     final isSubstituted = lesson.substituteTeacher != null;
-    final isDismissed = lesson.type == "UresOra";
+    final isDismissed = lesson.type == "UresOra" || lesson.isExcused;
     final test = lesson.test.loadAndGet();
 
     var accent = style.colors.accent;

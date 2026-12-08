@@ -20,6 +20,7 @@ import "setting.dart";
 import "settings_repository.dart";
 import "settings_schema.dart";
 import "package:firka_common/core/subject_overrides.dart";
+import "package:firka/core/settings.dart";
 
 /// Registers the side effects that used to live as `postUpdate` closures on
 /// each SettingsItem. Called once after the repository is loaded at startup.
@@ -97,6 +98,15 @@ void registerSettingsEffects(
     loadSubjectOverrides(json);
     initData.homeRefreshCubit.requestRefresh();
     syncCalendar();
+    // The watch gets the renames, icons and excusals with its lessons
+    if (initDone && initData.client != null && isWearOsSupportEnabled()) {
+      unawaited(
+        WatchSyncHelper.runWearSyncInForeground(
+          initData.client!,
+          fromCache: true,
+        ).catchError((Object e) => logger.warning('Wear sync failed: $e')),
+      );
+    }
   });
 
   repo.onChange(SettingsRegistry.selectedCoreThemeId, refreshPresetTheme);

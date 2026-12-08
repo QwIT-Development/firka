@@ -14,6 +14,7 @@ class GradeChart extends StatefulWidget {
   final List<GradeCacheModel> grades;
   final bool halfYearFallback;
   final bool plotRawValues;
+
   /// Renders from this style instead of the global one, so a preview can
   /// show a theme the user has not applied.
   final FirkaStyle? style;
@@ -204,7 +205,9 @@ class _GradeChartState extends State<GradeChart> {
   }
 
   Color colorForY(double y) {
-    return y == 0 ? style.colors.card : initData.settings.getGradeColor(y, style: style);
+    return y == 0
+        ? style.colors.card
+        : initData.settings.getGradeColor(y, style: style);
   }
 
   Widget leftTitleWidgets(double value, TitleMeta meta) {

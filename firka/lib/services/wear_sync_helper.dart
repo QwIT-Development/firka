@@ -89,14 +89,43 @@ class WatchSyncHelper {
     await _wearSyncChannel.invokeMethod<void>('stopWearSyncService');
   }
 
+  /// The writes and sends of this isolate, one after the other, so an older
+  /// payload never reaches the watch after a newer one
+  static Future<void> _lastSend = Future.value();
+
+  /// The KRÉTA sync in progress, which a second request joins instead of
+  /// fetching the same data again
+  static Future<void>? _fetching;
+
   /// Runs sync in foreground: fetches timetable + grades, writes cache, sends sync_data to watch.
   /// Used when app is in foreground and watch sends request_sync (Android) or equivalent.
-  static Future<void> runWearSyncInForeground(KretaClient client) async {
-    final payload = await buildWearSyncPayload(client);
+  /// [fromCache] sends what the phone has without asking KRÉTA.
+  static Future<void> runWearSyncInForeground(
+    KretaClient client, {
+    bool fromCache = false,
+  }) {
+    if (fromCache) return _sync(client, fromCache: true);
+    return _fetching ??= _sync(client).whenComplete(() => _fetching = null);
+  }
+
+  static Future<void> _sync(
+    KretaClient client, {
+    bool fromCache = false,
+  }) async {
+    // Built outside the queue, so a payload from the cache never waits for
+    // a KRÉTA fetch stuck on a bad connection
+    final payload = await buildWearSyncPayload(client, fromCache: fromCache);
     if (payload == null) return;
-    final path = await getWearSyncCachePath();
-    await writeWearSyncCache(path, payload);
-    await sendMessageToWatch(<String, dynamic>{'id': 'sync_data', ...payload});
+    final send = _lastSend.then((_) async {
+      final path = await getWearSyncCachePath();
+      await writeWearSyncCache(path, payload);
+      await sendMessageToWatch(<String, dynamic>{
+        'id': 'sync_data',
+        ...payload,
+      });
+    });
+    _lastSend = send.catchError((_) {});
+    await send;
   }
 
   /// Stream of messages from the watch (Android: watch_connectivity). Use for request_sync etc.

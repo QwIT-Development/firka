@@ -174,8 +174,10 @@ class NotificationDiffService {
     }
 
     if (Settings.notifyLessons.value) {
+      // The student does not attend excused lessons, so their changes do
+      // not matter to them
       final notified = _bySubject(
-        lessons,
+        lessons.where((l) => !l.isExcused).toList(),
         (l) => l.subject.value,
         SubjectNotify.lessons,
       );

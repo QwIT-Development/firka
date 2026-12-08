@@ -349,7 +349,7 @@ class CalendarSyncService {
   }
 
   static CalendarSlot? _slotFor(LessonCacheModel lesson) {
-    final cancelled = lesson.isCancelled;
+    final cancelled = lesson.isCancelled || lesson.isExcused;
     if (cancelled &&
         Settings.calendarSyncCancelled.value == CalendarSyncCancelled.delete) {
       return null;

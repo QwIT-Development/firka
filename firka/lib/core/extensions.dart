@@ -200,15 +200,6 @@ extension DateExtension on DateTime {
     }
   }
 
-  int weekNumber() {
-    int dayOfYear = int.parse(DateFormat("D").format(this));
-    return ((dayOfYear - weekday + 10) / 7).floor();
-  }
-
-  bool isAWeek() {
-    return weekNumber() % 2 == 0;
-  }
-
   DateTime getMonday() {
     return subtract(Duration(days: weekday - 1));
   }

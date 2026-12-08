@@ -248,13 +248,15 @@ class TimeTableDayWidget extends StatelessWidget {
                   FirkaIconType.majesticons,
                   note.test
                       ? Majesticon.editPen4Solid
+                      : note.homework
+                      ? Majesticon.homeSolid
                       : Majesticon.noteTextSolid,
                   size: 16,
                   color: style.colors.accent,
                 ),
                 Expanded(
                   child: Text(
-                    note.test && note.subject != null
+                    note.subject != null
                         ? "${note.subject}: ${note.text}"
                         : note.text,
                     style: text,

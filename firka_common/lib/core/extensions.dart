@@ -1,3 +1,5 @@
+import 'package:intl/intl.dart';
+
 extension IterableExtensionMap on Iterable<MapEntry<String, dynamic>> {
   Map<String, dynamic> toMap() {
     var map = <String, dynamic>{};
@@ -37,5 +39,16 @@ extension MidnightExtension on DateTime {
         microseconds: microsecond,
       ),
     );
+  }
+}
+
+extension SchoolWeekExtension on DateTime {
+  int weekNumber() {
+    int dayOfYear = int.parse(DateFormat("D").format(this));
+    return ((dayOfYear - weekday + 10) / 7).floor();
+  }
+
+  bool isAWeek() {
+    return weekNumber() % 2 == 0;
   }
 }
