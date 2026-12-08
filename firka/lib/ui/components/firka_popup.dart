@@ -244,6 +244,26 @@ Future<InputPopupResult?> showInputPopup(
   );
 }
 
+/// A picture in a news item. flutter_html draws an image's pixels as logical
+/// pixels, so a 512px logo came out wider than the screen; it is drawn at the
+/// screen's density instead. With the size the api measured, its space is kept
+/// while it loads, so the text under it does not jump.
+Widget _newsImage(ExtensionContext ext, double pixelRatio) {
+  final image = Image.network(
+    ext.attributes['src'] ?? '',
+    scale: pixelRatio,
+    fit: BoxFit.contain,
+    errorBuilder: (_, _, _) => const SizedBox.shrink(),
+  );
+  final width = double.tryParse(ext.attributes['width'] ?? '') ?? 0;
+  final height = double.tryParse(ext.attributes['height'] ?? '') ?? 0;
+  if (width <= 0 || height <= 0) return image;
+  return ConstrainedBox(
+    constraints: BoxConstraints(maxWidth: width / pixelRatio),
+    child: AspectRatio(aspectRatio: width / height, child: image),
+  );
+}
+
 /// A news item or update note, with the buttons set on services.firka.app.
 /// The text scrolls, the buttons stay at the bottom. Completes when closed.
 Future<void> showNewsPopup(
@@ -331,16 +351,11 @@ Future<void> showNewsPopup(
                         },
                         extensions: [
                           const TableHtmlExtension(),
-                          // flutter_html draws an image's pixels as logical
-                          // pixels, so a 512px logo came out wider than the
-                          // screen
                           TagExtension(
                             tagsToExtend: {'img'},
-                            builder: (ext) => Image.network(
-                              ext.attributes['src'] ?? '',
-                              scale: MediaQuery.devicePixelRatioOf(context),
-                              errorBuilder: (_, _, _) =>
-                                  const SizedBox.shrink(),
+                            builder: (ext) => _newsImage(
+                              ext,
+                              MediaQuery.devicePixelRatioOf(context),
                             ),
                           ),
                         ],
