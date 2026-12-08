@@ -65,7 +65,6 @@ class _QrReaderScreenState extends FirkaState<QrReaderScreen> {
                   child: QrScannerView(
                     onScanned: _onScanned,
                     unavailableTitle: l10n.qr_reader_camera_unavailable,
-                    unavailableHint: l10n.qr_reader_use_other_option,
                   ),
                 ),
               ),

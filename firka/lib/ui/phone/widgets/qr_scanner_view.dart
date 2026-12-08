@@ -36,6 +36,10 @@ class _QrScannerViewState extends State<QrScannerView> {
     autoStart: false,
   );
 
+  /// Set once the camera fails, so the scan frame and torch button (which
+  /// overlay the error message otherwise) are hidden.
+  bool _hasError = false;
+
   @override
   void initState() {
     super.initState();
@@ -72,68 +76,77 @@ class _QrScannerViewState extends State<QrScannerView> {
             }
           },
           errorBuilder: (context, error) {
+            if (!_hasError) {
+              WidgetsBinding.instance.addPostFrameCallback((_) {
+                if (mounted) setState(() => _hasError = true);
+              });
+            }
             return Container(
               color: appStyle.colors.card,
               padding: const EdgeInsets.all(16),
               child: Center(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Majesticon(
-                      Majesticon.cameraOffLine,
-                      color: appStyle.colors.textSecondary,
-                      size: 32,
-                    ),
-                    const SizedBox(height: 8),
-                    Text(
-                      widget.unavailableTitle,
-                      textAlign: TextAlign.center,
-                      style: appStyle.fonts.B_14SB.apply(
-                        color: appStyle.colors.textPrimary,
+                child: SingleChildScrollView(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Majesticon(
+                        Majesticon.cameraOffLine,
+                        color: appStyle.colors.textSecondary,
+                        size: 32,
                       ),
-                    ),
-                    if (widget.unavailableHint != null) ...[
-                      const SizedBox(height: 4),
+                      const SizedBox(height: 8),
                       Text(
-                        widget.unavailableHint!,
+                        widget.unavailableTitle,
                         textAlign: TextAlign.center,
-                        style: appStyle.fonts.B_12R.apply(
-                          color: appStyle.colors.textSecondary,
+                        style: appStyle.fonts.B_14SB.apply(
+                          color: appStyle.colors.textPrimary,
                         ),
                       ),
+                      if (widget.unavailableHint != null) ...[
+                        const SizedBox(height: 4),
+                        Text(
+                          widget.unavailableHint!,
+                          textAlign: TextAlign.center,
+                          style: appStyle.fonts.B_12R.apply(
+                            color: appStyle.colors.textSecondary,
+                          ),
+                        ),
+                      ],
                     ],
-                  ],
+                  ),
                 ),
               ),
             );
           },
         ),
-        Container(
-          width: 150,
-          height: 150,
-          decoration: BoxDecoration(
-            border: Border.all(
-              color: appStyle.colors.accent.withValues(alpha: 0.8),
-              width: 2,
+        if (!_hasError) ...[
+          Container(
+            width: 150,
+            height: 150,
+            decoration: BoxDecoration(
+              border: Border.all(
+                color: appStyle.colors.accent.withValues(alpha: 0.8),
+                width: 2,
+              ),
+              borderRadius: BorderRadius.circular(16),
             ),
-            borderRadius: BorderRadius.circular(16),
           ),
-        ),
-        Positioned(
-          top: 8,
-          right: 8,
-          child: IconButton(
-            icon: Majesticon(
-              Majesticon.lightningBoltSolid,
-              color: Colors.white,
-              size: 18,
+          Positioned(
+            top: 8,
+            right: 8,
+            child: IconButton(
+              icon: Majesticon(
+                Majesticon.lightningBoltSolid,
+                color: Colors.white,
+                size: 18,
+              ),
+              style: IconButton.styleFrom(
+                backgroundColor: Colors.black.withValues(alpha: 0.45),
+              ),
+              onPressed: () => _controller.toggleTorch(),
             ),
-            style: IconButton.styleFrom(
-              backgroundColor: Colors.black.withValues(alpha: 0.45),
-            ),
-            onPressed: () => _controller.toggleTorch(),
           ),
-        ),
+        ],
       ],
     );
   }
