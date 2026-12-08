@@ -61,6 +61,7 @@ dependencies:
   xml: ^6.6.1
   confetti: ^0.8.0
   flutter_html: ^3.0.0
+  flutter_html_table: ^3.0.0
   fl_chart: ^1.1.1
   flutter_native_splash: ^2.4.7
   go_router: ^17.1.0

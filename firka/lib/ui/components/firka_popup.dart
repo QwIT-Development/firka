@@ -6,6 +6,7 @@ import 'package:firka/ui/theme/style.dart';
 import 'package:firka_common/ui/components/firka_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_html/flutter_html.dart';
+import 'package:flutter_html_table/flutter_html_table.dart';
 import 'package:majesticons_flutter/majesticons_flutter.dart';
 import 'package:url_launcher/url_launcher_string.dart';
 
@@ -264,6 +265,8 @@ Future<void> showNewsPopup(
   TextStyle text(TextStyle style) =>
       style.apply(color: appStyle.colors.textPrimary);
 
+  final scroll = ScrollController();
+
   return showDialog<void>(
     context: context,
     barrierColor: appStyle.colors.a15p,
@@ -301,52 +304,110 @@ Future<void> showNewsPopup(
               ),
               const SizedBox(height: 12),
               Flexible(
-                child: SingleChildScrollView(
-                  child: Html(
-                    data: news.html,
-                    onLinkTap: (url, map, element) {
-                      if (url != null) {
-                        launchUrlString(
-                          url,
-                          mode: LaunchMode.externalApplication,
-                        );
-                      }
-                    },
-                    extensions: [
-                      // flutter_html draws an image's pixels as logical
-                      // pixels, so a 512px logo came out wider than the
-                      // screen
-                      TagExtension(
-                        tagsToExtend: {'img'},
-                        builder: (ext) => Image.network(
-                          ext.attributes['src'] ?? '',
-                          scale: MediaQuery.devicePixelRatioOf(context),
-                          errorBuilder: (_, _, _) => const SizedBox.shrink(),
-                        ),
+                // no stretch or glow at the ends on android
+                child: ScrollConfiguration(
+                  behavior: ScrollConfiguration.of(
+                    context,
+                  ).copyWith(overscroll: false),
+                  child: RawScrollbar(
+                    controller: scroll,
+                    thumbVisibility: true,
+                    thickness: 4,
+                    radius: const Radius.circular(2),
+                    thumbColor: appStyle.colors.accent,
+                    child: SingleChildScrollView(
+                      controller: scroll,
+                      // room for the scrollbar next to the text
+                      padding: const EdgeInsets.only(right: 12),
+                      child: Html(
+                        data: news.html,
+                        onLinkTap: (url, map, element) {
+                          if (url != null) {
+                            launchUrlString(
+                              url,
+                              mode: LaunchMode.externalApplication,
+                            );
+                          }
+                        },
+                        extensions: [
+                          const TableHtmlExtension(),
+                          // flutter_html draws an image's pixels as logical
+                          // pixels, so a 512px logo came out wider than the
+                          // screen
+                          TagExtension(
+                            tagsToExtend: {'img'},
+                            builder: (ext) => Image.network(
+                              ext.attributes['src'] ?? '',
+                              scale: MediaQuery.devicePixelRatioOf(context),
+                              errorBuilder: (_, _, _) =>
+                                  const SizedBox.shrink(),
+                            ),
+                          ),
+                        ],
+                        style: {
+                          'body': Style.fromTextStyle(
+                            text(appStyle.fonts.B_16R),
+                          )..margin = Margins.zero,
+                          'h1': Style.fromTextStyle(text(appStyle.fonts.H_H2)),
+                          'h2': Style.fromTextStyle(
+                            text(appStyle.fonts.H_18px),
+                          ),
+                          'h3': Style.fromTextStyle(
+                            text(appStyle.fonts.H_16px),
+                          ),
+                          'a': Style(
+                            color: appStyle.colors.textPrimary,
+                            backgroundColor: appStyle.colors.accent.withAlpha(
+                              0x66,
+                            ),
+                            fontWeight: FontWeight.w600,
+                            textDecoration: TextDecoration.none,
+                          ),
+                          'th': Style(
+                            fontWeight: FontWeight.w600,
+                            padding: HtmlPaddings.symmetric(
+                              horizontal: 8,
+                              vertical: 6,
+                            ),
+                            border: Border.all(
+                              color: appStyle.colors.textTertiary,
+                            ),
+                          ),
+                          'td': Style(
+                            padding: HtmlPaddings.symmetric(
+                              horizontal: 8,
+                              vertical: 6,
+                            ),
+                            border: Border.all(
+                              color: appStyle.colors.textTertiary,
+                            ),
+                          ),
+                          // by default a quote is only indented, with no mark
+                          'blockquote': Style(
+                            color: appStyle.colors.textSecondary,
+                            margin: Margins.only(top: 8, bottom: 8),
+                            padding: HtmlPaddings.only(left: 12),
+                            border: Border(
+                              left: BorderSide(
+                                color: appStyle.colors.accent,
+                                width: 3,
+                              ),
+                            ),
+                          ),
+                          // flutter_html draws a bare hr about 300px tall, in
+                          // black
+                          'hr': Style(
+                            height: Height(1),
+                            margin: Margins.symmetric(vertical: 12),
+                            border: Border(
+                              top: BorderSide(
+                                color: appStyle.colors.textTertiary,
+                              ),
+                            ),
+                          ),
+                        },
                       ),
-                    ],
-                    style: {
-                      'body': Style.fromTextStyle(text(appStyle.fonts.B_16R))
-                        ..margin = Margins.zero,
-                      'h1': Style.fromTextStyle(text(appStyle.fonts.H_H2)),
-                      'h2': Style.fromTextStyle(text(appStyle.fonts.H_18px)),
-                      'h3': Style.fromTextStyle(text(appStyle.fonts.H_16px)),
-                      'a': Style(
-                        color: appStyle.colors.textPrimary,
-                        backgroundColor: appStyle.colors.accent.withAlpha(0x66),
-                        fontWeight: FontWeight.w600,
-                        textDecoration: TextDecoration.none,
-                      ),
-                      // flutter_html draws a bare hr about 300px tall, in
-                      // black
-                      'hr': Style(
-                        height: Height(1),
-                        margin: Margins.symmetric(vertical: 12),
-                        border: Border(
-                          top: BorderSide(color: appStyle.colors.textTertiary),
-                        ),
-                      ),
-                    },
+                    ),
                   ),
                 ),
               ),
@@ -384,5 +445,5 @@ Future<void> showNewsPopup(
         ),
       ),
     ),
-  );
+  ).whenComplete(scroll.dispose);
 }
