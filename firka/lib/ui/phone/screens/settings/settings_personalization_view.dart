@@ -1,5 +1,6 @@
 import "dart:io";
 
+import "package:firka/ui/components/tab_chips.dart";
 import "package:firka/ui/phone/screens/subjects/subjects_screen.dart";
 import "package:firka/app/app_state.dart";
 import "package:firka/core/bloc/theme_cubit.dart";
@@ -10,6 +11,7 @@ import "package:firka/core/settings/title_font.dart";
 import "package:firka/l10n/app_localizations.dart";
 import "package:firka/core/theme_palette.dart";
 import "package:firka/ui/phone/screens/settings/settings_metrics.dart";
+import "package:firka/ui/phone/screens/settings/settings_toggle.dart";
 import "package:firka/ui/phone/screens/themes/builtin_theme_id.dart";
 import "package:firka/ui/phone/screens/themes/user_theme.dart";
 import "package:firka/ui/shared/back_header.dart";
@@ -115,31 +117,27 @@ class _SettingsPersonalizationViewState
   /// Which part of the page shows: appearance, subjects or fonts
   var _tab = 0;
 
-  /// Switches the page below in place, like the chips on the home pages
-  Widget _chip(String label, int tab) {
-    final selected = _tab == tab;
-    return GestureDetector(
-      onTap: () => setState(() => _tab = tab),
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 180),
-        height: 36,
-        padding: const EdgeInsets.symmetric(horizontal: 16),
-        alignment: Alignment.center,
-        decoration: BoxDecoration(
-          color: selected ? appStyle.colors.accent : Colors.transparent,
-          borderRadius: BorderRadius.circular(22),
+  Widget _syncThemeRow() {
+    final value = _settings.get(SettingsRegistry.syncAccountTheme);
+    return _row(
+      left: [
+        Text(
+          _l10n.s_ag_sync_theme,
+          style: appStyle.fonts.B_16SB.apply(
+            color: appStyle.colors.textPrimary,
+          ),
         ),
-        child: Text(
-          label,
-          style: selected
-              ? appStyle.fonts.B_14SB.apply(
-                  color: appStyle.colors.textPrimaryLight,
-                )
-              : appStyle.fonts.B_14R.apply(
-                  color: appStyle.colors.textSecondary,
-                ),
+      ],
+      right: [
+        SettingsToggle(
+          value: value,
+          scale: settingsScale(context),
+          onChanged: (v) async {
+            await _settings.set(SettingsRegistry.syncAccountTheme, v);
+            setState(() {});
+          },
         ),
-      ),
+      ],
     );
   }
 
@@ -638,62 +636,79 @@ class _SettingsPersonalizationViewState
             spacing: 20,
             children: [
               BackHeader(_l10n.s_customization),
-              SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                child: Row(
-                  spacing: 8,
+              TabChips(
+                labels: [
+                  _l10n.s_c_tab_appearance,
+                  _l10n.s_c_tab_subjects,
+                  _l10n.s_c_tab_fonts,
+                ],
+                selected: _tab,
+                onSelected: (tab) => setState(() => _tab = tab),
+              ),
+              TabPage(
+                index: _tab,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: 20,
                   children: [
-                    _chip(_l10n.s_c_tab_appearance, 0),
-                    _chip(_l10n.s_c_tab_subjects, 1),
-                    _chip(_l10n.s_c_tab_fonts, 2),
+                    if (_tab == 0) ...[
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        spacing: settingsItemGap,
+                        children: [
+                          _shortcutRow(
+                            title: _l10n.s_c_my_themes,
+                            iconType: FirkaIconType.majesticons,
+                            iconData: Majesticon.editPen4Solid,
+                            onTap: () => context.push("/themes"),
+                          ),
+                          _syncThemeRow(),
+                          if (Platform.isAndroid)
+                            _shortcutRow(
+                              title: _l10n.s_c_change_app_icon,
+                              onTap: () {
+                                context.push(
+                                  "/settings",
+                                  extra: [...widget.item.appIconPickerChildren],
+                                );
+                              },
+                            ),
+                        ],
+                      ),
+                      _section(_l10n.s_c_colors_header, [
+                        _coreThemePager(),
+                        _customizeButton(route: "/theme-editor"),
+                      ]),
+                      _section(_l10n.s_c_theme_header, [
+                        _themeOption(
+                          _l10n.s_c_theme_auto,
+                          ThemeBrightness.auto,
+                        ),
+                        _themeOption(
+                          _l10n.s_c_theme_light,
+                          ThemeBrightness.light,
+                        ),
+                        _themeOption(
+                          _l10n.s_c_theme_dark,
+                          ThemeBrightness.dark,
+                        ),
+                      ]),
+                      _section(_l10n.s_c_grade_colors_header, [
+                        _gradeThemePager(),
+                        _customizeButton(route: "/grade-colors"),
+                      ]),
+                    ] else if (_tab == 1)
+                      SubjectList(widget.data)
+                    else ...[
+                      _section(_l10n.s_c_title_style_header, [
+                        _fontPicker(selectedFont),
+                      ]),
+                      _weightSlider(),
+                      _capitalizationControl(),
+                    ],
                   ],
                 ),
               ),
-              if (_tab == 0) ...[
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  spacing: settingsItemGap,
-                  children: [
-                    _shortcutRow(
-                      title: _l10n.s_c_my_themes,
-                      iconType: FirkaIconType.majesticons,
-                      iconData: Majesticon.editPen4Solid,
-                      onTap: () => context.push("/themes"),
-                    ),
-                    if (Platform.isAndroid)
-                      _shortcutRow(
-                        title: _l10n.s_c_change_app_icon,
-                        onTap: () {
-                          context.push(
-                            "/settings",
-                            extra: [...widget.item.appIconPickerChildren],
-                          );
-                        },
-                      ),
-                  ],
-                ),
-                _section(_l10n.s_c_colors_header, [
-                  _coreThemePager(),
-                  _customizeButton(route: "/theme-editor"),
-                ]),
-                _section(_l10n.s_c_theme_header, [
-                  _themeOption(_l10n.s_c_theme_auto, ThemeBrightness.auto),
-                  _themeOption(_l10n.s_c_theme_light, ThemeBrightness.light),
-                  _themeOption(_l10n.s_c_theme_dark, ThemeBrightness.dark),
-                ]),
-                _section(_l10n.s_c_grade_colors_header, [
-                  _gradeThemePager(),
-                  _customizeButton(route: "/grade-colors"),
-                ]),
-              ] else if (_tab == 1)
-                SubjectList(widget.data)
-              else ...[
-                _section(_l10n.s_c_title_style_header, [
-                  _fontPicker(selectedFont),
-                ]),
-                _weightSlider(),
-                _capitalizationControl(),
-              ],
             ],
           );
         },

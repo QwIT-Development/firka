@@ -272,13 +272,6 @@ SettingsUiGroup buildSettingsTree(AppLocalizations l10n) {
           SettingsRegistry.leftHandedMode,
           always,
         ),
-        SettingsUiBoolean(
-          null,
-          null,
-          l10n.s_ag_sync_theme,
-          SettingsRegistry.syncAccountTheme,
-          always,
-        ),
         SettingsUiHeaderSmall(l10n.s_ag_language_header, always),
         SettingsUiEnum(SettingsRegistry.language, [
           l10n.s_ag_language_auto,
