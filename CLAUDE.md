@@ -1,5 +1,24 @@
 # Firka
 
+## Before anything else
+
+Your first reply in a session is the setup question, before any other work and before answering the request. Check quietly what is already installed (read-only: `ls`, `git submodule status`, `graphify --help`, reading `claude_user.md`), then send one short message that:
+
+1. says you need to install a few things to work on Firka,
+2. lists only what is missing, in plain words, each with one line on why:
+   - the Firka style guide, cloned to `../style-guide`, and its skills copied to `~/.claude/skills/` (`firka-style`, `anti-over-engineering`, `graphify`), plus the `graphify` command line tool,
+   - the custom Flutter in `.flutter` (about 200 MB, see Flutter SDK below),
+   - `claude_user.md`, to remember their machine so you don't ask again,
+3. asks if you may install them.
+
+Ask the `.flutter` part with the cat-style question from the Flutter SDK section. Everything else is asked normally. Don't install anything until the user answers, and install only what they agree to.
+
+Don't narrate the checks or what you are about to read, install or confirm, e.g. no "I'll first pull the style guide…", "Confirmed — this is firka/firka…" or "let me install it, then read it". The user sees the question and, once they answer, a short line on what was installed.
+
+If everything is already there, skip the message and go straight to the request. Record in `claude_user.md` that setup is done, so the next session doesn't ask.
+
+## Style guide
+
 Before you change code, write a comment or make a commit in this repo, get the Firka style guide and follow it. It is in a separate repo so it stays the same across all Firka projects.
 
 ```bash
