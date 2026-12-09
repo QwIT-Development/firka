@@ -126,7 +126,7 @@ steps:
   - name: build-release
     image: git.firka.app/firka/firka-builder:latest
     when:
-      - branch: [main, staging]
+      - branch: [main, staging, beta]
     commands:
       - export PUB_CACHE="$CI_WORKSPACE/.pub-cache"
       - cd firka
@@ -137,14 +137,16 @@ steps:
       - BUILD_NAME="$BASE_VERSION-$SHA"
       - VERSION_CODE=$((2000 + COMMIT_COUNT))
       - flutter build appbundle --release --obfuscate --split-debug-info=debug-info --build-name="$BUILD_NAME" --build-number="$VERSION_CODE"
-      # universal apk for the website's download button, the .aab is for stores
-      - flutter build apk --release --obfuscate --split-debug-info=debug-info --build-name="$BUILD_NAME" --build-number="$VERSION_CODE"
+      # universal apk for the website's download button on main and staging,
+      # per-ABI apks on beta for the package registry; the .aab is for stores
+      - 'if [ "$CI_COMMIT_BRANCH" = beta ]; then SPLIT=--split-per-abi; fi'
+      - flutter build apk --release $SPLIT --obfuscate --split-debug-info=debug-info --build-name="$BUILD_NAME" --build-number="$VERSION_CODE"
 
   - name: build-debug
     image: git.firka.app/firka/firka-builder:latest
     when:
       - branch:
-          exclude: [main, staging]
+          exclude: [main, staging, beta]
     commands:
       - export PUB_CACHE="$CI_WORKSPACE/.pub-cache"
       - cd firka
@@ -191,12 +193,86 @@ steps:
       file_name: app-release.apk
       update: 'true'
 
+  # Draft only, so the release notes get written in Play Console before rollout.
+  - name: publish-play-beta
+    image: ruby:3.3
+    when:
+      - branch: beta
+        event: [push, manual]
+    environment:
+      SUPPLY_JSON_KEY_DATA:
+        from_secret: google_play_json_key
+    commands:
+      - gem install fastlane --no-document
+      - >-
+        fastlane run upload_to_play_store
+        package_name:app.firka.naplo
+        track:teszt
+        release_status:draft
+        aab:firka/build/app/outputs/bundle/release/app-release.aab
+        skip_upload_apk:true
+        skip_upload_metadata:true
+        skip_upload_changelogs:true
+        skip_upload_images:true
+        skip_upload_screenshots:true
+
+  - name: publish-beta-arm64-v8a
+    image: woodpeckercommunity/plugin-gitea-package:latest
+    pull: true
+    when:
+      - branch: beta
+    settings:
+      user:
+        from_secret: gitea_username
+      password:
+        from_secret: gitea_token
+      owner: firka
+      package_name: firka
+      package_version: ${CI_COMMIT_SHA}
+      file_source: ./firka/build/app/outputs/flutter-apk/app-arm64-v8a-release.apk
+      file_name: app-arm64-v8a-release.apk
+      update: 'true'
+
+  - name: publish-beta-armeabi-v7a
+    image: woodpeckercommunity/plugin-gitea-package:latest
+    pull: true
+    when:
+      - branch: beta
+    settings:
+      user:
+        from_secret: gitea_username
+      password:
+        from_secret: gitea_token
+      owner: firka
+      package_name: firka
+      package_version: ${CI_COMMIT_SHA}
+      file_source: ./firka/build/app/outputs/flutter-apk/app-armeabi-v7a-release.apk
+      file_name: app-armeabi-v7a-release.apk
+      update: 'true'
+
+  - name: publish-beta-x86_64
+    image: woodpeckercommunity/plugin-gitea-package:latest
+    pull: true
+    when:
+      - branch: beta
+    settings:
+      user:
+        from_secret: gitea_username
+      password:
+        from_secret: gitea_token
+      owner: firka
+      package_name: firka
+      package_version: ${CI_COMMIT_SHA}
+      file_source: ./firka/build/app/outputs/flutter-apk/app-x86_64-release.apk
+      file_name: app-x86_64-release.apk
+      update: 'true'
+
   - name: publish-debug-arm64-v8a
     image: woodpeckercommunity/plugin-gitea-package:latest
     pull: true
     when:
       - branch:
-          exclude: [main, staging]
+          exclude: [main, staging, beta]
     settings:
       user:
         from_secret: gitea_username
@@ -214,7 +290,7 @@ steps:
     pull: true
     when:
       - branch:
-          exclude: [main, staging]
+          exclude: [main, staging, beta]
     settings:
       user:
         from_secret: gitea_username
@@ -232,7 +308,7 @@ steps:
     pull: true
     when:
       - branch:
-          exclude: [main, staging]
+          exclude: [main, staging, beta]
     settings:
       user:
         from_secret: gitea_username
