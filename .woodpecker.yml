@@ -123,10 +123,13 @@ steps:
       - '[ -f .env ] || cp .env.example .env 2>/dev/null || touch .env'
       - flutter test integration_test/widget_e2e_test.dart
 
+  # Every channel ships the same version name and code, only the file names
+  # differ: dev is bleeding-edge, beta is beta, main is release.
   - name: build-release
     image: git.firka.app/firka/firka-builder:latest
     when:
-      - branch: [main, staging, beta]
+      - branch: [main, beta, dev]
+        event: [push, manual]
     commands:
       - export PUB_CACHE="$CI_WORKSPACE/.pub-cache"
       - cd firka
@@ -136,62 +139,21 @@ steps:
       - 'BASE_VERSION=$(grep "^version:" pubspec.yaml | cut -d: -f2 | cut -d+ -f1 | tr -d " ")'
       - BUILD_NAME="$BASE_VERSION-$SHA"
       - VERSION_CODE=$((2000 + COMMIT_COUNT))
-      - flutter build appbundle --release --obfuscate --split-debug-info=debug-info --build-name="$BUILD_NAME" --build-number="$VERSION_CODE"
-      # universal apk for the website's download button on main and staging,
-      # per-ABI apks on beta for the package registry; the .aab is for stores
-      - 'if [ "$CI_COMMIT_BRANCH" = beta ]; then SPLIT=--split-per-abi; fi'
-      - flutter build apk --release $SPLIT --obfuscate --split-debug-info=debug-info --build-name="$BUILD_NAME" --build-number="$VERSION_CODE"
+      # the .aab is only needed for the play closed testing upload
+      - 'if [ "$CI_COMMIT_BRANCH" = beta ]; then flutter build appbundle --release --obfuscate --split-debug-info=debug-info --build-name="$BUILD_NAME" --build-number="$VERSION_CODE"; fi'
+      - flutter build apk --release --split-per-abi --obfuscate --split-debug-info=debug-info --build-name="$BUILD_NAME" --build-number="$VERSION_CODE"
 
+  # Feature branches and pull requests only check that the app builds.
   - name: build-debug
     image: git.firka.app/firka/firka-builder:latest
     when:
       - branch:
-          exclude: [main, staging, beta]
+          exclude: [main, beta, dev]
+      - event: pull_request
     commands:
       - export PUB_CACHE="$CI_WORKSPACE/.pub-cache"
       - cd firka
-      - '[ -f "$(git rev-parse --git-dir)/shallow" ] && git fetch --unshallow 2>/dev/null || true'
-      - SHA=$(git rev-parse --short HEAD)
-      - COMMIT_COUNT=$(git rev-list --count HEAD)
-      - 'BASE_VERSION=$(grep "^version:" pubspec.yaml | cut -d: -f2 | cut -d+ -f1 | tr -d " ")'
-      - BUILD_NAME="$BASE_VERSION-$SHA"
-      - VERSION_CODE=$((2000 + COMMIT_COUNT))
-      - flutter build apk --debug --split-per-abi --build-name="$BUILD_NAME" --build-number="$VERSION_CODE"
-
-
-  - name: publish-release
-    image: woodpeckercommunity/plugin-gitea-package:latest
-    pull: true
-    when:
-      - branch: [main, staging]
-    settings:
-      user:
-        from_secret: gitea_username
-      password:
-        from_secret: gitea_token
-      owner: firka
-      package_name: firka
-      package_version: ${CI_COMMIT_SHA}
-      file_source: ./firka/build/app/outputs/bundle/release/app-release.aab
-      file_name: app-release.aab
-      update: 'true'
-
-  - name: publish-release-apk
-    image: woodpeckercommunity/plugin-gitea-package:latest
-    pull: true
-    when:
-      - branch: [main, staging]
-    settings:
-      user:
-        from_secret: gitea_username
-      password:
-        from_secret: gitea_token
-      owner: firka
-      package_name: firka
-      package_version: ${CI_COMMIT_SHA}
-      file_source: ./firka/build/app/outputs/flutter-apk/app-release.apk
-      file_name: app-release.apk
-      update: 'true'
+      - flutter build apk --debug --split-per-abi
 
   # Draft only, so the release notes get written in Play Console before rollout.
   - name: publish-play-beta
@@ -216,108 +178,27 @@ steps:
         skip_upload_images:true
         skip_upload_screenshots:true
 
-  - name: publish-beta-arm64-v8a
-    image: woodpeckercommunity/plugin-gitea-package:latest
-    pull: true
+  - name: publish-apks
+    image: git.firka.app/firka/firka-builder:latest
     when:
-      - branch: beta
-    settings:
-      user:
+      - branch: [main, beta, dev]
+        event: [push, manual]
+    environment:
+      GITEA_USERNAME:
         from_secret: gitea_username
-      password:
+      GITEA_TOKEN:
         from_secret: gitea_token
-      owner: firka
-      package_name: firka
-      package_version: ${CI_COMMIT_SHA}
-      file_source: ./firka/build/app/outputs/flutter-apk/app-arm64-v8a-release.apk
-      file_name: app-arm64-v8a-release.apk
-      update: 'true'
-
-  - name: publish-beta-armeabi-v7a
-    image: woodpeckercommunity/plugin-gitea-package:latest
-    pull: true
-    when:
-      - branch: beta
-    settings:
-      user:
-        from_secret: gitea_username
-      password:
-        from_secret: gitea_token
-      owner: firka
-      package_name: firka
-      package_version: ${CI_COMMIT_SHA}
-      file_source: ./firka/build/app/outputs/flutter-apk/app-armeabi-v7a-release.apk
-      file_name: app-armeabi-v7a-release.apk
-      update: 'true'
-
-  - name: publish-beta-x86_64
-    image: woodpeckercommunity/plugin-gitea-package:latest
-    pull: true
-    when:
-      - branch: beta
-    settings:
-      user:
-        from_secret: gitea_username
-      password:
-        from_secret: gitea_token
-      owner: firka
-      package_name: firka
-      package_version: ${CI_COMMIT_SHA}
-      file_source: ./firka/build/app/outputs/flutter-apk/app-x86_64-release.apk
-      file_name: app-x86_64-release.apk
-      update: 'true'
-
-  - name: publish-debug-arm64-v8a
-    image: woodpeckercommunity/plugin-gitea-package:latest
-    pull: true
-    when:
-      - branch:
-          exclude: [main, staging, beta]
-    settings:
-      user:
-        from_secret: gitea_username
-      password:
-        from_secret: gitea_token
-      owner: firka
-      package_name: firka
-      package_version: ${CI_COMMIT_SHA}
-      file_source: ./firka/build/app/outputs/flutter-apk/app-arm64-v8a-debug.apk
-      file_name: app-arm64-v8a-debug.apk
-      update: 'true'
-
-  - name: publish-debug-armeabi-v7a
-    image: woodpeckercommunity/plugin-gitea-package:latest
-    pull: true
-    when:
-      - branch:
-          exclude: [main, staging, beta]
-    settings:
-      user:
-        from_secret: gitea_username
-      password:
-        from_secret: gitea_token
-      owner: firka
-      package_name: firka
-      package_version: ${CI_COMMIT_SHA}
-      file_source: ./firka/build/app/outputs/flutter-apk/app-armeabi-v7a-debug.apk
-      file_name: app-armeabi-v7a-debug.apk
-      update: 'true'
-
-  - name: publish-debug-x86_64
-    image: woodpeckercommunity/plugin-gitea-package:latest
-    pull: true
-    when:
-      - branch:
-          exclude: [main, staging, beta]
-    settings:
-      user:
-        from_secret: gitea_username
-      password:
-        from_secret: gitea_token
-      owner: firka
-      package_name: firka
-      package_version: ${CI_COMMIT_SHA}
-      file_source: ./firka/build/app/outputs/flutter-apk/app-x86_64-debug.apk
-      file_name: app-x86_64-debug.apk
-      update: 'true'
+    commands:
+      - |
+        case "$CI_COMMIT_BRANCH" in
+          dev) CHANNEL=bleeding-edge ;;
+          beta) CHANNEL=beta ;;
+          main) CHANNEL=release ;;
+        esac
+        for ABI in arm64-v8a armeabi-v7a x86_64; do
+          URL="https://git.firka.app/api/packages/firka/generic/firka/$CI_COMMIT_SHA/app-$ABI-$CHANNEL.apk"
+          # a rerun of the same commit replaces the old file
+          curl -sS -o /dev/null -X DELETE -u "$GITEA_USERNAME:$GITEA_TOKEN" "$URL" || true
+          curl -fsS -u "$GITEA_USERNAME:$GITEA_TOKEN" --upload-file "firka/build/app/outputs/flutter-apk/app-$ABI-release.apk" "$URL"
+        done
 
