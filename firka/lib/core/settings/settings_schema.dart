@@ -70,9 +70,6 @@ abstract class SettingsSchema {
   @BoolSetting(id: 1010, defaultValue: true)
   bool get childProtection;
 
-  @BoolSetting(id: 1011, defaultValue: false)
-  bool get betaWarning;
-
   @BoolSetting(id: 1012, defaultValue: true)
   bool get ttToastLessonNo;
 

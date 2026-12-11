@@ -520,13 +520,6 @@ SettingsUiGroup buildSettingsTree(AppLocalizations l10n) {
       ],
       isDeveloper,
     ),
-    SettingsUiBoolean(
-      null,
-      null,
-      l10n.s_beta_warning,
-      SettingsRegistry.betaWarning,
-      never,
-    ),
     SettingsUiSubGroup(
       null,
       null,

@@ -4,8 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:firka/core/firka_bundle.dart';
 import 'package:firka/app/app_state.dart';
 import 'package:firka/core/settings.dart';
-import 'package:firka/core/settings/settings_repository.dart';
-import 'package:firka/core/settings/settings_schema.dart';
 import 'package:firka/core/settings/settings_ui.dart';
 import 'package:firka/ui/phone/pages/home/home_grades.dart';
 import 'package:firka/ui/phone/pages/home/home_grades_subject.dart';
@@ -16,7 +14,6 @@ import 'package:firka/ui/phone/screens/calendar_sync/calendar_sync_screen.dart';
 import 'package:firka/ui/phone/screens/grade_backup/grade_backup_screen.dart';
 import 'package:firka/ui/phone/screens/welcome_message/welcome_message_screen.dart';
 import 'package:firka/ui/phone/screens/debug/debug_screen.dart';
-import 'package:firka/ui/phone/screens/home/beta_screen.dart';
 import 'package:firka/ui/phone/pages/error/error_page.dart';
 import 'package:firka/ui/phone/screens/feedback/feedback_screen.dart';
 import 'package:firka/ui/phone/screens/login/login_screen.dart';
@@ -81,13 +78,6 @@ GoRouter createAppRouter() {
         builder: (context, state) => DefaultAssetBundle(
           bundle: FirkaBundle(),
           child: LoginScreen(initData, key: state.pageKey),
-        ),
-      ),
-      GoRoute(
-        path: '/beta',
-        builder: (context, state) => DefaultAssetBundle(
-          bundle: FirkaBundle(),
-          child: BetaScreen(initData, key: state.pageKey),
         ),
       ),
       GoRoute(
@@ -415,12 +405,10 @@ GoRouter createAppRouter() {
 String get _initialLocation {
   if (!initDone) return '/';
   if (initData.client == null) return '/login';
-  final betaWarning = Settings.betaWarning.value;
-  if (!betaWarning) return '/beta';
   return '/home';
 }
 
-/// Share link opened before the user could see it (init, login, beta)
+/// Share link opened before the user could see it (init, login)
 Map<String, String>? _pendingThemeLink;
 
 String? _redirect(BuildContext context, GoRouterState state) {
@@ -432,19 +420,10 @@ String? _redirect(BuildContext context, GoRouterState state) {
   // people who can not log in need it the most
   if (location == '/feedback') return null;
   final hasTokens = initData.client != null;
-  final betaWarning = Settings.betaWarning.value;
 
   if (!hasTokens) {
     if (location != '/login') return '/login';
     return null;
-  }
-
-  if (!betaWarning && location != '/beta') {
-    return '/beta';
-  }
-
-  if (betaWarning && location == '/beta') {
-    return '/home';
   }
 
   if (hasTokens && location == '/login') {
