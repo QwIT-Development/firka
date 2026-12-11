@@ -24,14 +24,16 @@
   "refreshing": "Adatok frissítése...",
   "reauth": "Bejelentkezés szükséges",
   "api_error": "Kréta API hiba",
+  "kreta_error_kicker": "eKréta, te",
+  "kreta_error_body": "Az eKréta API nem adott választ. Ez valószínűleg egy ideiglenes leállás, várj egy kicsit, és próbáld újra! Ha sokáig nem javul, jelentsd a hibát!",
+  "kreta_error_ok": "Értem",
+  "kreta_error_report": "Hiba jelentése",
   "pairing": "Óra párosítása",
   "pairing_description": "Szeretnéd ezt az órát párosítani a Firka appal?\nPárosítás láthatod az órarendet, és a legújabb jegyeidet, számonkéréseidet, és a feladataidat.",
   "cancel": "Mégse",
   "save": "Mentés",
   "okay": "Rendben",
   "pair": "Párosítás",
-  "beta_title": "Firka - Publikus béta",
-  "beta_body": "Az alkalmazás fejlesztés alatt áll; egyes funkciók hibásan működhetnek, nem működnek, vagy még nem készültek el.",
   "good_morning": "Jó reggelt, {p}!",
   "@good_morning": {
     "placeholders": {
@@ -104,6 +106,25 @@
   "mark_as_done": "Megjelölés befejezettként",
   "mark_as_not_done": "Megjelölés befejezetlenként",
   "starting_soon": "Hamarosan kezdődik az első órád!",
+  "widget_next_lesson": "Következő óra",
+  "widget_lesson_number": "{n}. óra",
+  "@widget_lesson_number": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "widget_time_left": "{t} van hátra",
+  "@widget_time_left": {
+    "placeholders": {
+      "t": {
+        "type": "String"
+      }
+    }
+  },
+  "widget_timetable_today": "Mai órarend",
+  "widget_no_lessons": "Ezen a napon nincs órád.",
   "lesson_free_after": "és szabad vagy",
   "starting_hour": "óra",
   "starting_hour_plural": "óra",
@@ -183,7 +204,6 @@
   "stats_last_mod": "Utoljára módosítva",
   "s_developer": "Fejlesztői beállítások",
   "s_stats_for_nerds": "Extra információ mutatása",
-  "s_beta_warning": "Béta figyelmeztetés",
   "s_settings": "Beállítások",
   "s_a": "Alkalmazás",
   "s_ag": "Általános",

@@ -23,14 +23,16 @@
   "refreshing": "Refreshing...",
   "reauth": "Reauthentication required",
   "api_error": "Kréta API error",
+  "kreta_error_kicker": "eKréta, you",
+  "kreta_error_body": "The eKréta API didn't answer. This is most likely a temporary outage, so wait a little and try again! If it doesn't get better for a long time, please report it!",
+  "kreta_error_ok": "Got it",
+  "kreta_error_report": "Report a problem",
   "pairing": "Pair your watch",
   "pairing_description": "Would you like to pair this watch with the Firka app?\nAfter pairing, you will be able to see your timetable, new grades, tests and tasks.",
   "cancel": "Cancel",
   "save": "Save",
   "okay": "Okay",
   "pair": "Pair",
-  "beta_title": "Firka - Public Beta",
-  "beta_body": "The application is still in development; some features may be unfinished, not work correctly, or be buggy.",
   "good_morning": "Good morning, {p}!",
   "@good_morning": {
     "placeholders": {
@@ -82,6 +84,11 @@
     }
   },
   "starting_soon": "Your first lesson will start soon!",
+  "widget_next_lesson": "Next lesson",
+  "widget_lesson_number": "Lesson {n}",
+  "widget_time_left": "{t} left",
+  "widget_timetable_today": "Today's timetable",
+  "widget_no_lessons": "No lessons on this day.",
   "lesson_free_after": "and you're free",
   "starting_hour": "hour",
   "starting_hour_plural": "hours",
@@ -420,7 +427,6 @@
       }
     }
   },
-  "s_beta_warning": "Beta warning",
   "s_ag_privacy_ever_declined": "Privacy previously declined",
   "s_c_tab_appearance": "Appearance",
   "s_c_tab_subjects": "Subjects",
