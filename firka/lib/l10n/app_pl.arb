@@ -635,5 +635,22 @@
   "om_tab_missing": "Braki",
   "news_title": "Aktualności",
   "news_empty": "Na razie brak aktualności.",
-  "news_ok": "OK"
+  "news_ok": "OK",
+  "lesson_excused": "Zwolniony",
+  "lesson_excused_title": "Zwolnienie z lekcji",
+  "lesson_excused_desc": "Jesteś zwolniony z tej lekcji. Możesz to zmienić w ustawieniach przedmiotu.",
+  "lesson_hw_add": "Dodaj zadanie domowe",
+  "lesson_hw_hint": "Jakie jest zadanie domowe?",
+  "lesson_hw_due": "Termin",
+  "lesson_hw_save": "Dodaj",
+  "s_subj_timetable": "Plan lekcji",
+  "s_subj_excuse": "Zwolnienie",
+  "s_subj_excuse_none": "Brak",
+  "s_subj_excuse_desc": "Wybierz, czego dotyczy zwolnienie.",
+  "s_subj_excuse_week": "Wybrane lekcje co tydzień",
+  "s_subj_excuse_ab": "Wybrane lekcje w tygodniach A/B",
+  "s_subj_excuse_all": "Cały przedmiot",
+  "s_subj_excuse_a": "Tydzień A",
+  "s_subj_excuse_b": "Tydzień B",
+  "s_subj_excuse_no_lessons": "Ten przedmiot nie ma jeszcze lekcji w planie."
 }

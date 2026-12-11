@@ -642,5 +642,22 @@
   "om_tab_missing": "Fehlendes",
   "news_title": "Neuigkeiten",
   "news_empty": "Noch keine Neuigkeiten.",
-  "news_ok": "OK"
+  "news_ok": "OK",
+  "lesson_excused": "Befreit",
+  "lesson_excused_title": "Befreite Stunde",
+  "lesson_excused_desc": "Du bist von dieser Stunde befreit. Das kannst du in den Einstellungen des Fachs ändern.",
+  "lesson_hw_add": "Hausaufgabe hinzufügen",
+  "lesson_hw_hint": "Was ist die Hausaufgabe?",
+  "lesson_hw_due": "Fällig",
+  "lesson_hw_save": "Hinzufügen",
+  "s_subj_timetable": "Stundenplan",
+  "s_subj_excuse": "Befreiung",
+  "s_subj_excuse_none": "Keine",
+  "s_subj_excuse_desc": "Wähle, wofür die Befreiung gilt.",
+  "s_subj_excuse_week": "Bestimmte Stunden jede Woche",
+  "s_subj_excuse_ab": "Bestimmte Stunden in A/B-Wochen",
+  "s_subj_excuse_all": "Das ganze Fach",
+  "s_subj_excuse_a": "A-Woche",
+  "s_subj_excuse_b": "B-Woche",
+  "s_subj_excuse_no_lessons": "Dieses Fach hat noch keine Stunden im Stundenplan."
 }

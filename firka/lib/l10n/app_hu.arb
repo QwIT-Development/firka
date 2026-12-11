@@ -108,21 +108,7 @@
   "starting_soon": "Hamarosan kezdődik az első órád!",
   "widget_next_lesson": "Következő óra",
   "widget_lesson_number": "{n}. óra",
-  "@widget_lesson_number": {
-    "placeholders": {
-      "n": {
-        "type": "String"
-      }
-    }
-  },
   "widget_time_left": "{t} van hátra",
-  "@widget_time_left": {
-    "placeholders": {
-      "t": {
-        "type": "String"
-      }
-    }
-  },
   "widget_timetable_today": "Mai órarend",
   "widget_no_lessons": "Ezen a napon nincs órád.",
   "lesson_free_after": "és szabad vagy",
