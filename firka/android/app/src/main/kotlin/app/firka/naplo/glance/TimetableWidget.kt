@@ -1,177 +1,152 @@
 package app.firka.naplo.glance
 
-import HomeWidgetGlanceState
-import HomeWidgetGlanceStateDefinition
 import android.content.Context
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.datastore.preferences.core.Preferences
+import androidx.glance.ColorFilter
 import androidx.glance.GlanceId
 import androidx.glance.GlanceModifier
+import androidx.glance.Image
+import androidx.glance.ImageProvider
 import androidx.glance.LocalSize
+import androidx.glance.action.actionParametersOf
+import androidx.glance.action.clickable
 import androidx.glance.appwidget.GlanceAppWidget
-import androidx.glance.appwidget.provideContent
 import androidx.glance.appwidget.SizeMode
+import androidx.glance.appwidget.action.actionRunCallback
+import androidx.glance.appwidget.cornerRadius
+import androidx.glance.appwidget.lazy.LazyColumn
+import androidx.glance.appwidget.lazy.items
+import androidx.glance.appwidget.provideContent
 import androidx.glance.background
 import androidx.glance.color.ColorProvider
 import androidx.glance.currentState
 import androidx.glance.layout.Alignment
 import androidx.glance.layout.Box
 import androidx.glance.layout.Column
+import androidx.glance.layout.Row
 import androidx.glance.layout.Spacer
 import androidx.glance.layout.fillMaxSize
+import androidx.glance.layout.fillMaxWidth
 import androidx.glance.layout.height
 import androidx.glance.layout.padding
-import androidx.glance.state.GlanceStateDefinition
+import androidx.glance.layout.size
+import androidx.glance.layout.width
 import androidx.glance.text.FontWeight
 import androidx.glance.text.Text
 import androidx.glance.text.TextStyle
-import app.firka.naplo.model.Colors
-import app.firka.naplo.glance.WidgetLesson
+import app.firka.naplo.R
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import org.json.JSONObject
-import java.io.File
 import java.time.LocalDate
-import java.time.LocalDateTime
+import java.time.format.DateTimeFormatter
+import java.util.Locale
 
 class TimetableWidget : GlanceAppWidget() {
-
-    override val stateDefinition: GlanceStateDefinition<*>?
-        get() = HomeWidgetGlanceStateDefinition()
 
     override val sizeMode: SizeMode
         get() = SizeMode.Exact
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
-        val data = withContext(Dispatchers.IO) {
-            loadWidgetData(context)
-        }
+        // read once up front so the first frame isn't empty
+        val first = withContext(Dispatchers.IO) { WidgetData.load(context) }
         provideContent {
-            GlanceContent(context, currentState(), data)
-        }
-    }
-
-    private fun loadWidgetData(context: Context): WidgetData? {
-        try {
-            val appFlutter = File(context.applicationContext.dataDir, "app_flutter")
-            val widgetStateFile = File(appFlutter, "widget_state.json")
-            if (!widgetStateFile.exists()) return null
-            val text = widgetStateFile.readText(Charsets.UTF_8)
-            val widgetState = JSONObject(text)
-            val colors = Colors(widgetState)
-            val tt = widgetState.getJSONArray("timetable")
-            val lessons = mutableListOf<WidgetLesson>()
-            for (i in 0..<tt.length()) {
-                lessons.add(WidgetLesson(tt.getJSONObject(i)))
-            }
-            val displayDateStr = widgetState.optString("displayDate", "")
-            val targetDate = if (displayDateStr.isNotEmpty()) {
-                try {
-                    LocalDate.parse(displayDateStr)
-                } catch (_: Exception) {
-                    LocalDate.now()
-                }
-            } else {
-                LocalDate.now()
-            }
-            val filtered = lessons.filter { it.start.toLocalDate() == targetDate }
-            val headerText = if (displayDateStr.isNotEmpty()) displayDateStr else "Mai órarend"
-            return WidgetData(colors, headerText, filtered)
-        } catch (e: Throwable) {
-            android.util.Log.e("TimetableWidget", "Error in loadWidgetData", e)
-            return null
+            val state = currentState<Preferences>()
+            val data = if (state[DATA_VERSION] == null) first else WidgetData.load(context)
+            // "today" moves at midnight
+            scheduleWidgetRefresh(
+                context,
+                TimetableWidgetReceiver::class.java,
+                TimetableWidgetReceiver.ACTION_MIDNIGHT,
+                data?.let { LocalDate.now().plusDays(1).atStartOfDay() },
+            )
+            if (data == null) SignedOut() else Content(data, state)
         }
     }
 
     @Composable
-    private fun GlanceContent(context: Context, currentState: HomeWidgetGlanceState, data: WidgetData?) {
-        if (data == null) {
-            Box(
-                modifier = GlanceModifier
-                    .background(Color(0xFFFAFFF0))
-                    .padding(16.dp)
-                    .fillMaxSize(),
-                contentAlignment = Alignment.Center,
-            ) {
-                Text(
-                    "Widget használata előtt jelentkezz be",
-                    style = TextStyle(
-                        color = ColorProvider(Color(0xFF394C0A), Color(0xFF394C0A)),
-                        fontSize = 12.sp,
-                        fontWeight = FontWeight.Medium
-                    )
-                )
-            }
-            return
-        }
+    private fun Content(data: WidgetData, state: Preferences) {
+        val c = data.colors
+        val today = LocalDate.now()
+        val days = data.lessons.map { it.start.toLocalDate() }.distinct()
+        // the first school day from today (or the day the app asked for) on
+        val base = data.displayDate ?: today
+        val baseIndex = days.indexOfFirst { !it.isBefore(base) }.let { if (it < 0) days.lastIndex else it }
+        val offset = if (state[PICKED_ON] == today.toEpochDay()) state[DAY_OFFSET] ?: 0 else 0
+        val index = (baseIndex + offset).coerceIn(0, (days.size - 1).coerceAtLeast(0))
+        val day = days.getOrNull(index)
+        val lessons = data.lessons.filter { it.start.toLocalDate() == day }
 
-        val size = LocalSize.current
-        val lessonRowHeightDp = 52f
-        val scale = lessonRowHeightDp / 52f
-        val headerHeightDp = 20f * scale
-        val verticalPaddingDp = 32f * scale
-        val spacerDp = 4f * scale
-        val paddingDp = 16f * scale
-        val availableHeightDp = size.height.value - verticalPaddingDp - headerHeightDp - spacerDp
-        val maxVisibleLessons = (availableHeightDp / lessonRowHeightDp).toInt().coerceAtLeast(0)
-        val maxLessons = (maxVisibleLessons.coerceAtMost(16) / 2 * 2).coerceAtLeast(1)
-        val displayLessons = data.lessons.take(maxLessons)
-        val lessonChunks = displayLessons.chunked(2)
-        val showDate = maxLessons > 1
-        val roomBadgeWidthDp = 48f
-        val minWidthForTimeAndChipDp = 8f + 40f + roomBadgeWidthDp
-        val subjectColumnWidthDp = (size.width.value - 2 * paddingDp - 32f - minWidthForTimeAndChipDp)
-            .coerceIn(80f, 226f)
-        val dateSectionHeight = if (showDate) headerHeightDp + spacerDp else 0f
-        val lessonListHeight = when (val n = displayLessons.size) {
-            0 -> 0f
-            else -> n * lessonRowHeightDp + (n - 1) * spacerDp
-        }
-        val remainingHeight = (size.height.value - 2 * paddingDp - dateSectionHeight - lessonListHeight).coerceAtLeast(0f)
-        val verticalPaddingAroundLessons = remainingHeight / 2f
-
-        Box(
+        Column(
             modifier = GlanceModifier
-                .background(data.colors.background)
-                .padding(paddingDp.dp)
                 .fillMaxSize()
+                .cornerRadius(24.dp)
+                .background(c.background)
+                .padding(12.dp),
         ) {
-            Column {
-                if (showDate) {
-                    Text(
-                        data.headerText,
-                        style = TextStyle(
-                            color = ColorProvider(data.colors.textSecondary, data.colors.textSecondary),
-                            fontSize = 12.sp,
-                            fontWeight = FontWeight.Medium
-                        )
-                    )
-                    Spacer(modifier = GlanceModifier.height(spacerDp.dp))
+            Row(
+                modifier = GlanceModifier.fillMaxWidth().padding(4.dp, 0.dp, 4.dp, 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Box(modifier = GlanceModifier.defaultWeight()) {
+                    FontText(dayLabel(data, day, today), WidgetFont.Body, c.textSecondary, maxWidth = LocalSize.current.width - 100.dp)
                 }
-                Spacer(modifier = GlanceModifier.height(verticalPaddingAroundLessons.dp))
-                for (chunk in lessonChunks) {
-                    Column {
-                        for (lesson in chunk) {
-                            LessonCard(
-                                lesson,
-                                data.colors,
-                                roomBadgeWidthDp = roomBadgeWidthDp,
-                                subjectColumnWidthDp = subjectColumnWidthDp,
-                            )
-                            Spacer(modifier = GlanceModifier.height(spacerDp.dp))
+                Arrow(R.drawable.widget_ic_chevron_left, -1, enabled = index > 0, data)
+                Spacer(GlanceModifier.width(4.dp))
+                Arrow(R.drawable.widget_ic_chevron_right, 1, enabled = index < days.size - 1, data)
+            }
+            if (lessons.isEmpty()) {
+                FontText(data.text("no_lessons", ""), WidgetFont.BodyLarge, c.textSecondary, GlanceModifier.padding(4.dp))
+            } else {
+                LazyColumn {
+                    items(lessons, itemId = { it.start.toEpochSecond(java.time.ZoneOffset.UTC) }) { lesson ->
+                        Column {
+                            LessonCard(lesson, data.colors)
+                            Spacer(GlanceModifier.height(4.dp))
                         }
                     }
                 }
-                Spacer(modifier = GlanceModifier.height(verticalPaddingAroundLessons.dp))
             }
         }
     }
-}
 
-private data class WidgetData(
-    val colors: Colors,
-    val headerText: String,
-    val lessons: List<WidgetLesson>,
-)
+    private fun dayLabel(data: WidgetData, day: LocalDate?, today: LocalDate): String {
+        if (day == null) return ""
+        if (day == today) return data.text("timetable_today", "")
+        val pattern = if (data.language == "hu") "MMMM d., EEEE" else "EEEE, MMMM d"
+        return day.format(DateTimeFormatter.ofPattern(pattern, Locale.forLanguageTag(data.language)))
+            .replaceFirstChar { it.uppercase() }
+    }
+
+    @Composable
+    private fun Arrow(icon: Int, by: Int, enabled: Boolean, data: WidgetData) {
+        val c = data.colors
+        val tint = if (enabled) c.accent else c.a15p
+        var modifier = GlanceModifier.size(28.dp).cornerRadius(14.dp).background(c.card)
+        if (enabled) modifier = modifier.clickable(actionRunCallback<ShiftDayAction>(actionParametersOf(SHIFT_BY to by)))
+        Box(modifier = modifier, contentAlignment = Alignment.Center) {
+            Image(
+                provider = ImageProvider(icon),
+                contentDescription = null,
+                colorFilter = ColorFilter.tint(ColorProvider(tint, tint)),
+                modifier = GlanceModifier.size(18.dp),
+            )
+        }
+    }
+
+    @Composable
+    private fun SignedOut() {
+        Box(
+            modifier = GlanceModifier.background(Color(0xFFFAFFF0)).padding(16.dp).fillMaxSize(),
+            contentAlignment = Alignment.Center,
+        ) {
+            Text(
+                "Widget használata előtt jelentkezz be",
+                style = TextStyle(color = ColorProvider(Color(0xFF394C0A), Color(0xFF394C0A)), fontSize = 12.sp, fontWeight = FontWeight.Medium),
+            )
+        }
+    }
+}

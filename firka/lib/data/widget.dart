@@ -2,13 +2,16 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:ui' as ui;
 
+import 'package:firka/app/app_state.dart';
 import 'package:firka/core/settings/settings_repository.dart';
+import 'package:firka/l10n/app_localizations.dart';
+import 'package:firka_common/data/util.dart';
 import 'package:firka/core/settings/settings_schema.dart';
 import 'package:firka/api/client/kreta_client.dart';
 import 'package:firka_common/data/database.dart';
 import 'package:firka_common/data/models/lesson_cache_model.dart';
+import 'package:firka_common/data/models/test_cache_model.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/services.dart';
 import 'package:home_widget/home_widget.dart';
 import 'package:isar_community/isar.dart';
 import 'package:kreta_api/kreta_api.dart';
@@ -20,6 +23,10 @@ import 'package:firka_common/core/icon_helper.dart';
 import 'package:firka/ui/theme/style.dart';
 
 class WidgetCacheHelper {
+  /// The theme the app is showing, set by initTheme. Background isolates
+  /// never load a theme, so they keep the colors already in the file.
+  static FirkaStyle? appTheme;
+
   static Map<String, dynamic> lessonToJson(LessonCacheModel lesson) {
     return {
       'name': lesson.name,
@@ -34,6 +41,10 @@ class WidgetCacheHelper {
       'state': lesson.state,
       'type': lesson.type,
       'icon': getIconTypeByName(lesson.name)?.name,
+      'test': switch (_test(lesson)) {
+        null => null,
+        final test => {'topic': test.topic, 'method': test.method},
+      },
       // Backward-compatibility aliases for legacy receivers
       'Nev': lesson.name,
       'KezdetIdopont': lesson.start.toIso8601String(),
@@ -64,6 +75,55 @@ class WidgetCacheHelper {
       'colors': colors,
       'timetable': timetableJson,
       if (languageCode != null) 'language': languageCode,
+      'name': _greetingName(),
+      'strings': _strings(languageCode),
+    };
+  }
+
+  static TestCacheModel? _test(LessonCacheModel lesson) {
+    try {
+      return lesson.test.loadAndGet();
+    } catch (_) {
+      // a lesson not stored in Isar has no link to load
+      return lesson.test.value;
+    }
+  }
+
+  /// The name the home screen greets with: the nickname, else the first name
+  static String _greetingName() {
+    try {
+      final nickname = Settings.profileNickname.value.trim();
+      if (nickname.isNotEmpty) return nickname;
+      final name = initData.client?.cache.findStudentOrNull()?.name ?? '';
+      final parts = name.split(' ');
+      return parts.length > 1 ? parts[1] : name;
+    } catch (_) {
+      // nothing loaded yet, e.g. a refresh from a background isolate
+      return '';
+    }
+  }
+
+  /// The smart widget's texts in the app's language. {p} and {n} are filled
+  /// in on the Android side.
+  static Map<String, String> _strings(String? languageCode) {
+    final AppLocalizations l10n;
+    try {
+      l10n = lookupAppLocalizations(ui.Locale(languageCode ?? 'hu'));
+    } catch (_) {
+      return const {};
+    }
+    return {
+      'good_morning': l10n.good_morning('{p}'),
+      'good_day': l10n.good_day('{p}'),
+      'good_afternoon': l10n.good_afternoon('{p}'),
+      'good_night': l10n.good_night('{p}'),
+      'starting_soon': l10n.starting_soon,
+      'get_ready': l10n.get_ready,
+      'next_lesson': l10n.widget_next_lesson,
+      'lesson_number': l10n.widget_lesson_number('{n}'),
+      'time_left': l10n.widget_time_left('{t}'),
+      'timetable_today': l10n.widget_timetable_today,
+      'no_lessons': l10n.widget_no_lessons,
     };
   }
 
@@ -155,19 +215,20 @@ class WidgetCacheHelper {
     };
   }
 
+  /// Redraws the home screen widgets, if any are placed. Works from the
+  /// background isolates too, which is where most syncs happen.
   static Future<void> refreshWidget() async {
     if (!Platform.isAndroid) return;
     try {
-      await HomeWidget.updateWidget(
-        name: 'TimetableWidget',
-        qualifiedAndroidName: 'app.firka.naplo.glance.TimetableWidgetReceiver',
-      );
-      try {
-        const channel = MethodChannel("firka.app/main");
-        await channel.invokeMethod<void>('refreshTimetableWidget');
-      } catch (_) {}
+      final placed = await HomeWidget.getInstalledWidgets();
+      for (final receiver in {
+        for (final widget in placed) widget.androidClassName,
+      }) {
+        if (receiver == null) continue;
+        await HomeWidget.updateWidget(qualifiedAndroidName: receiver);
+      }
     } catch (e) {
-      debugPrint('Error refreshing timetable widget: $e');
+      debugPrint('Error refreshing widgets: $e');
     }
   }
 
@@ -180,7 +241,7 @@ class WidgetCacheHelper {
     final widgetFile = File(p.join(dataDir.path, "widget_state.json"));
 
     Map<String, dynamic>? existingColors;
-    if (style == null && await widgetFile.exists()) {
+    if (style == null && appTheme == null && await widgetFile.exists()) {
       try {
         final content = jsonDecode(await widgetFile.readAsString());
         if (content is Map && content['colors'] is Map) {
@@ -189,7 +250,11 @@ class WidgetCacheHelper {
       } catch (_) {}
     }
 
-    final data = toJson(style, lessons, existingColors: existingColors);
+    final data = toJson(
+      style ?? appTheme,
+      lessons,
+      existingColors: existingColors,
+    );
     if (displayDate != null) {
       data['displayDate'] = displayDate;
     }

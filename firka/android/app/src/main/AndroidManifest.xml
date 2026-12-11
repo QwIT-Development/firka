@@ -721,14 +721,25 @@
         </activity-alias>
 
         <receiver android:name=".glance.TimetableWidgetReceiver"
+            android:label="@string/widget_timetable_name"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-                <action android:name="app.firka.naplo.ACTION_REFRESH_WIDGET" />
             </intent-filter>
             <meta-data
                 android:name="android.appwidget.provider"
                 android:resource="@xml/timetable_widget" />
+        </receiver>
+
+        <receiver android:name=".glance.SmartWidgetReceiver"
+            android:label="@string/widget_smart_name"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/smart_widget" />
         </receiver>
 
         <!-- Don't delete the meta-data below.

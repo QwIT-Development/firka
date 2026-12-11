@@ -78,6 +78,9 @@ configurations.all {
 }
 dependencies {
     implementation("androidx.glance:glance-appwidget:1.1.1")
+    // the widgets read the app's fonts out of the brotli-compressed flutter
+    // assets; flutter_brotli already ships this decoder
+    implementation("org.brotli:dec:0.1.2")
     implementation("com.google.android.gms:play-services-wearable:18.1.0")
     implementation("com.google.android.gms:play-services-base:18.5.0")
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")

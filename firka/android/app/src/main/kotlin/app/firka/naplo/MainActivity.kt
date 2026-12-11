@@ -11,8 +11,6 @@ import android.graphics.Canvas
 import android.graphics.drawable.AdaptiveIconDrawable
 import android.os.Bundle
 import android.util.Log
-import androidx.glance.appwidget.updateAll
-import app.firka.naplo.glance.TimetableWidget
 import app.firka.naplo.glance.TimetableWidgetReceiver
 import com.google.android.gms.common.ConnectionResult
 import com.google.android.gms.common.GoogleApiAvailability
@@ -246,21 +244,6 @@ class MainActivity : FlutterActivity() {
                         e.printStackTrace()
                     }
                         result.success(true)
-                }
-                "refreshTimetableWidget" -> {
-                    CoroutineScope(SupervisorJob() + Dispatchers.Default).launch {
-                        try {
-                            val appContext = context.applicationContext
-                            val intent = Intent(appContext, TimetableWidgetReceiver::class.java).apply {
-                                action = TimetableWidgetReceiver.ACTION_REFRESH_WIDGET
-                            }
-                            appContext.sendBroadcast(intent)
-                            TimetableWidget().updateAll(appContext)
-                            result.success(true)
-                        } catch (e: Exception) {
-                            result.error("refresh_failed", e.message, null)
-                        }
-                    }
                 }
                 "app_icon_png" -> {
                     val icon = call.argument<String>("icon")!!

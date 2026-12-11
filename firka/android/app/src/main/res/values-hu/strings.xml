@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_timetable_name">Órarend</string>
+    <string name="widget_smart_name">Mai nap</string>
+</resources>

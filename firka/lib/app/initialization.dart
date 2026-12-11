@@ -118,6 +118,9 @@ void initTheme(AppInitialization data) {
   };
   themeCubit.setLightMode(isLight);
   appStyle = buildStyleForBrightness(isLight);
+  WidgetCacheHelper.appTheme = appStyle;
+  // at startup the widgets are refreshed after the first sync instead
+  if (initDone) unawaited(WidgetCacheHelper.updateWidgetCacheFromIsar());
 }
 
 void _applyCustomColors(
@@ -419,8 +422,9 @@ Future<void> _initData(AppInitialization init) async {
       ),
     );
 
-    // Immediately refresh widget state from cached Isar lessons so widget is up to date
-    unawaited(WidgetCacheHelper.updateWidgetCacheFromIsar());
+    // The widgets are refreshed after the sync below. A refresh sent during
+    // it waits on the main thread the sync is holding, and Android kills the
+    // app for not answering.
     unawaited(ProgressNotificationService.checkAndStartOnMorning());
 
     // Don't block first paint on the network: render whatever is already

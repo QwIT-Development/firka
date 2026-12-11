@@ -46,4 +46,6 @@ class WidgetLesson(data: JSONObject) {
     val substituteTeacher: String? = (data.getStringOrNull("substituteTeacher") ?: data.getStringOrNull("HelyettesTanarNeve"))
         ?.takeIf { it != "null" && it != "-" && it.isNotBlank() }
     val icon: String? = data.getStringOrNull("icon")
+    val testTopic: String? = data.optJSONObject("test")?.getStringOrNull("topic")
+    val testMethod: String? = data.optJSONObject("test")?.getStringOrNull("method")
 }
