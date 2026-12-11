@@ -2,11 +2,13 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:carousel_slider/carousel_slider.dart';
+import 'package:firka/ui/theme/scroll_behavior.dart';
 import 'package:firka/core/firka_bundle.dart';
 import 'package:firka/app/app_state.dart';
 import 'package:flutter/foundation.dart';
 import 'package:firka/ui/phone/widgets/domain_browser_webview.dart';
 import 'package:firka/ui/phone/widgets/login_webview.dart';
+import 'package:firka/ui/shared/dave_mascot.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -23,7 +25,6 @@ import 'package:firka/core/settings/settings_schema.dart';
 import 'package:firka/core/state/firka_state.dart';
 import 'package:firka/core/image_preloader.dart';
 import 'package:firka/ui/theme/style.dart';
-import 'package:firka/ui/shared/delayed_spinner.dart';
 
 class LoginScreen extends StatefulWidget {
   final AppInitialization data;
@@ -202,7 +203,6 @@ class _LoginScreenState extends FirkaState<LoginScreen> {
       "assets/images/carousel_dark/slide3.webp",
       "assets/images/carousel_dark/slide4.webp",
       "assets/images/logos/colored_logo.webp",
-      "assets/images/logos/loading.gif",
     ];
     try {
       await ImagePreloader.preloadMultipleAssets(FirkaBundle(), imagePaths);
@@ -338,7 +338,7 @@ class _LoginScreenState extends FirkaState<LoginScreen> {
             ),
             child: Center(
               child: _mockLoginInProgress
-                  ? const DelayedSpinnerWidget()
+                  ? const DaveLoading()
                   : Text(
                       widget.data.l10n.loginBtn,
                       textAlign: TextAlign.center,
@@ -358,6 +358,7 @@ class _LoginScreenState extends FirkaState<LoginScreen> {
   Widget build(BuildContext context) {
     if (!_preloadDone) {
       return MaterialApp(
+        scrollBehavior: const FirkaScrollBehavior(),
         home: Scaffold(
           backgroundColor: appStyle.colors.background,
           body: Column(
@@ -366,7 +367,7 @@ class _LoginScreenState extends FirkaState<LoginScreen> {
               SizedBox(),
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [SizedBox(), DelayedSpinnerWidget(), SizedBox()],
+                children: [SizedBox(), DaveLoading(), SizedBox()],
               ),
               SizedBox(),
             ],
@@ -431,6 +432,7 @@ class _LoginScreenState extends FirkaState<LoginScreen> {
     ];
 
     return MaterialApp(
+      scrollBehavior: const FirkaScrollBehavior(),
       home: Scaffold(
         backgroundColor: appStyle.colors.background,
         body: SafeArea(

@@ -1,5 +1,5 @@
-import 'package:firka/core/firka_bundle.dart';
-import 'package:firka/core/image_preloader.dart';
+import 'dart:async';
+
 import 'package:firka/ui/theme/style.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
@@ -89,38 +89,14 @@ class DaveMascot extends StatelessWidget {
     this.width = 50,
     this.height = 50,
     this.color,
-    this.asset = 'assets/images/logos/dave_error.png',
+    this.asset = 'assets/images/logos/dave_error.svg',
     this.isError = true,
-    this.fit = BoxFit.cover,
+    this.fit = BoxFit.contain,
   });
 
   @override
   Widget build(BuildContext context) {
     final filter = getDaveColorFilter(color);
-
-    if (isError) {
-      Widget image = Image(
-        image: PreloadedImageProvider(
-          FirkaBundle(),
-          'assets/images/logos/dave_error.png',
-        ),
-        width: width,
-        height: height,
-        fit: fit,
-      );
-
-      if (filter != null) {
-        image = ColorFiltered(colorFilter: filter, child: image);
-      }
-
-      return Container(
-        width: width,
-        height: height,
-        clipBehavior: Clip.antiAlias,
-        decoration: const ShapeDecoration(shape: ContinuousRectangleBorder()),
-        child: image,
-      );
-    }
 
     Widget svg = SvgPicture.asset(
       asset,
@@ -134,5 +110,57 @@ class DaveMascot extends StatelessWidget {
     }
 
     return svg;
+  }
+}
+
+/// Dave waving his arms while something loads, in the theme's accent like the
+/// other Daves.
+class DaveLoading extends StatefulWidget {
+  final double size;
+
+  const DaveLoading({this.size = 50, super.key});
+
+  @override
+  State<DaveLoading> createState() => _DaveLoadingState();
+}
+
+class _DaveLoadingState extends State<DaveLoading> {
+  static const _frames = 4;
+
+  var _frame = 0;
+  late final Timer _timer;
+
+  @override
+  void initState() {
+    super.initState();
+    _timer = Timer.periodic(const Duration(milliseconds: 200), (_) {
+      if (mounted) setState(() => _frame = (_frame + 1) % _frames);
+    });
+  }
+
+  @override
+  void dispose() {
+    _timer.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    // every frame stays built, switching an svg in would flash empty while
+    // it loads
+    return SizedBox.square(
+      dimension: widget.size,
+      child: IndexedStack(
+        index: _frame,
+        children: [
+          for (var i = 1; i <= _frames; i++)
+            DaveMascot(
+              asset: 'assets/images/logos/dave_loading_$i.svg',
+              width: widget.size,
+              height: widget.size,
+            ),
+        ],
+      ),
+    );
   }
 }

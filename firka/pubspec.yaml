@@ -95,7 +95,10 @@ flutter:
     - .env
     - assets/images/logos/colored_logo.webp
     - assets/images/logos/dave.svg
-    - assets/images/logos/loading.gif
+    - assets/images/logos/dave_loading_1.svg
+    - assets/images/logos/dave_loading_2.svg
+    - assets/images/logos/dave_loading_3.svg
+    - assets/images/logos/dave_loading_4.svg
     - assets/images/carousel/
     - assets/images/carousel_dark/
     - assets/images/icons/
@@ -106,7 +109,7 @@ flutter:
     - assets/majesticons/
     - assets/swears/DirtyWords.xml
     - assets/images/cactus_error_screen.png
-    - assets/images/logos/dave_error.png
+    - assets/images/logos/dave_error.svg
     - assets/icons/button/colorwheel.png
     - assets/images/surprise_grades/
 

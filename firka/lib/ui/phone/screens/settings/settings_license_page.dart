@@ -1,3 +1,4 @@
+import "package:firka/ui/shared/dave_mascot.dart";
 import "package:firka/app/app_state.dart";
 import "package:firka/ui/theme/style.dart";
 import "package:firka_common/ui/components/firka_card.dart";
@@ -16,9 +17,7 @@ class SettingsLicensePageView extends StatelessWidget {
       builder:
           (BuildContext context, AsyncSnapshot<List<LicenseEntry>> snapshot) {
             if (!snapshot.hasData) {
-              return Center(
-                child: CircularProgressIndicator(color: appStyle.colors.accent),
-              );
+              return Center(child: const DaveLoading());
             }
 
             final licenses = snapshot.data!;

@@ -187,13 +187,7 @@ class _DomainBrowserWebviewWidgetState
                             duration: const Duration(milliseconds: 300),
                             child: Container(
                               color: appStyle.colors.background,
-                              child: Center(
-                                child: Image.asset(
-                                  "assets/images/logos/loading.gif",
-                                  width: 50,
-                                  height: 50,
-                                ),
-                              ),
+                              child: Center(child: const DaveLoading()),
                             ),
                           ),
                         ),

@@ -1,3 +1,4 @@
+import "package:firka/ui/shared/dave_mascot.dart";
 import 'package:firka_common/data/isar_writes.dart';
 import "package:flutter/material.dart";
 import "package:go_router/go_router.dart";
@@ -357,7 +358,7 @@ class _ThemesScreenState extends State<ThemesScreen> {
               const SizedBox(height: 16),
               Expanded(
                 child: _loading
-                    ? const Center(child: CircularProgressIndicator())
+                    ? const Center(child: DaveLoading())
                     : ListView(
                         padding: const EdgeInsets.only(bottom: 24),
                         children: [

@@ -1,4 +1,5 @@
 import 'package:firka_calendar/firka_calendar.dart';
+import 'package:firka/ui/shared/dave_mascot.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:majesticons_flutter/majesticons_flutter.dart';
@@ -19,7 +20,6 @@ import 'package:firka/ui/phone/screens/settings/settings_bool_row.dart';
 import 'package:firka/ui/phone/screens/settings/settings_segmented.dart';
 import 'package:firka/ui/phone/screens/settings/settings_metrics.dart';
 import 'package:firka/ui/shared/back_header.dart';
-import 'package:firka/ui/shared/delayed_spinner.dart';
 import 'package:firka/ui/shared/firka_icon.dart';
 import 'package:firka/ui/theme/style.dart';
 import 'package:firka_common/ui/components/firka_card.dart';
@@ -278,7 +278,7 @@ class _CalendarSyncScreenState extends FirkaState<CalendarSyncScreen> {
 
     final calendars = _calendars;
     if (calendars == null) {
-      return [const Center(child: DelayedSpinnerWidget())];
+      return [const Center(child: DaveLoading())];
     }
 
     final selectedId = Settings.calendarSyncCalendarId.value;
