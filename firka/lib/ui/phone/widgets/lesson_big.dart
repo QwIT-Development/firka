@@ -107,14 +107,21 @@ class LessonBigWidget extends StatelessWidget {
           ),
           ClipRRect(
             borderRadius: BorderRadius.circular(16),
-            child: LinearProgressIndicator(
-              value:
-                  (now.difference(lesson.start).inMilliseconds /
-                          lesson.end.difference(lesson.start).inMilliseconds)
-                      .clamp(0.0, 1.0),
-              backgroundColor: style.colors.a15p,
-              color: style.colors.accent,
-              minHeight: 8,
+            // the value changes once a second, the bar slides between them
+            child: TweenAnimationBuilder<double>(
+              tween: Tween(
+                end:
+                    (now.difference(lesson.start).inMilliseconds /
+                            lesson.end.difference(lesson.start).inMilliseconds)
+                        .clamp(0.0, 1.0),
+              ),
+              duration: const Duration(seconds: 1),
+              builder: (context, value, _) => LinearProgressIndicator(
+                value: value,
+                backgroundColor: style.colors.a15p,
+                color: style.colors.accent,
+                minHeight: 8,
+              ),
             ),
           ),
         ],
@@ -233,9 +240,6 @@ class LessonBigWidget extends StatelessWidget {
                               if ((roomName ?? "").isNotEmpty)
                                 SizedBox(
                                   child: Container(
-                                    // Same width on every card, so the times
-                                    // line up while swiping
-                                    width: 64,
                                     height: 18,
                                     padding: const EdgeInsets.symmetric(
                                       horizontal: 6,

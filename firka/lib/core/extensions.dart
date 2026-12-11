@@ -74,8 +74,9 @@ extension DurationExtension on Duration {
   }
 
   String? timeLeft(AppLocalizations l10n) {
+    // a started minute counts as a whole one: 44:30 is 45, 45:00 stays 45
     return inMinutes > 0
-        ? "${inMinutes + 1} ${l10n.starting_min_plural}"
+        ? "${(inSeconds + 59) ~/ 60} ${l10n.starting_min_plural}"
         : inSeconds > 0
         ? "$inSeconds ${inSeconds == 1 ? l10n.starting_sec : l10n.starting_sec_plural}"
         : null;

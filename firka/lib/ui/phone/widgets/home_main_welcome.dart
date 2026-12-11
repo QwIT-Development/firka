@@ -182,6 +182,7 @@ class _WelcomeWidgetState extends State<WelcomeWidget> {
             const SizedBox(height: 4.0),
             Text(
               getSubtitle(dayCycle),
+              textAlign: TextAlign.center,
               style: style.fonts.B_16R.copyWith(
                 color: style.colors.textSecondary,
               ),
