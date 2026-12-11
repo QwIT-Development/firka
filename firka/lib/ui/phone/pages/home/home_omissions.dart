@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:firka/ui/components/dave_refresh.dart';
 import 'package:firka/core/news.dart';
 import 'package:firka/ui/components/tab_chips.dart';
 import 'package:firka/core/extensions.dart';
@@ -232,7 +233,7 @@ class _HomeOmissionsScreen extends FirkaState<HomeOmissionsScreen> {
                         OmissionBar(),
                         SizedBox(height: 20),
                         Expanded(
-                          child: RefreshIndicator(
+                          child: DaveRefresh(
                             onRefresh: () {
                               unawaited(showNewNews());
                               return widget.data.client!.pullRefresh(

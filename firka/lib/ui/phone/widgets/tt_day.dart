@@ -1,3 +1,4 @@
+import 'package:firka/ui/components/dave_refresh.dart';
 import 'package:firka/ui/phone/widgets/tt_header.dart';
 import 'package:firka/core/extensions.dart';
 import 'package:firka/core/settings/settings_repository.dart';
@@ -81,7 +82,7 @@ class TimeTableDayWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     final style = this.style ?? appStyle;
     if (lessons.isEmpty) {
-      return RefreshIndicator(
+      return DaveRefresh(
         onRefresh: onRefresh ?? () async {},
         child: ListView(
           physics: const AlwaysScrollableScrollPhysics(),
@@ -199,7 +200,7 @@ class TimeTableDayWidget extends StatelessWidget {
         left: 20,
         right: 20,
       ),
-      child: RefreshIndicator(
+      child: DaveRefresh(
         onRefresh: onRefresh ?? () async {},
         child: ListView.separated(
           physics: const AlwaysScrollableScrollPhysics(),

@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:firka/ui/components/dave_refresh.dart';
 import 'package:firka/core/news.dart';
 import 'package:firka/app/app_state.dart';
 import 'package:firka/core/extensions.dart';
@@ -36,7 +37,7 @@ class _MessagesScreenState extends FirkaState<MessagesScreen> {
           ? Colors.transparent
           : appStyle.colors.background,
       body: SafeArea(
-        child: RefreshIndicator(
+        child: DaveRefresh(
           onRefresh: () async {
             unawaited(showNewNews());
             await widget.data.client!.refreshHomeFeed();

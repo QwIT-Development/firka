@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:firka/ui/components/dave_refresh.dart';
 import 'package:firka_common/data/last_seen.dart';
 import 'package:firka_common/data/models/grade_cache_model.dart';
 import 'package:firka_common/data/models/lesson_cache_model.dart';
@@ -16,6 +17,7 @@ import 'package:firka/ui/phone/widgets/lesson_slider.dart';
 import 'package:firka_common/data/util.dart';
 import 'package:isar_community/isar.dart';
 import 'package:firka/core/extensions.dart';
+import 'package:firka/ui/shared/dave_mascot.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -24,7 +26,6 @@ import 'package:firka/core/state/firka_state.dart';
 import 'package:firka/app/app_state.dart';
 import 'package:firka/core/bloc/home_refresh_cubit.dart';
 import 'package:firka/core/bloc/toast_cubit.dart';
-import 'package:firka/ui/shared/delayed_spinner.dart';
 import 'package:firka/ui/theme/style.dart';
 import '../../widgets/home_main_welcome.dart';
 
@@ -212,7 +213,7 @@ class _HomeMainScreen extends FirkaState<HomeMainScreen> {
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 20.0),
-      child: RefreshIndicator(
+      child: DaveRefresh(
         onRefresh: () {
           unawaited(showNewNews());
           return widget.data.client!.refreshHomeFeed();
@@ -237,7 +238,7 @@ class _HomeMainScreen extends FirkaState<HomeMainScreen> {
             if (showInnerSpinner)
               SizedBox(
                 height: MediaQuery.sizeOf(context).height * 0.35,
-                child: const Center(child: DelayedSpinnerWidget()),
+                child: const Center(child: DaveLoading()),
               ),
             _FadeInWhenLoaded(
               loaded: todayLesson.isNotEmpty || newGrades.isNotEmpty,

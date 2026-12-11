@@ -324,104 +324,93 @@ Future<void> showNewsPopup(
               ),
               const SizedBox(height: 12),
               Flexible(
-                // no stretch or glow at the ends on android
-                child: ScrollConfiguration(
-                  behavior: ScrollConfiguration.of(
-                    context,
-                  ).copyWith(overscroll: false),
-                  child: RawScrollbar(
+                child: RawScrollbar(
+                  controller: scroll,
+                  thumbVisibility: true,
+                  thickness: 4,
+                  radius: const Radius.circular(2),
+                  thumbColor: appStyle.colors.accent,
+                  child: SingleChildScrollView(
                     controller: scroll,
-                    thumbVisibility: true,
-                    thickness: 4,
-                    radius: const Radius.circular(2),
-                    thumbColor: appStyle.colors.accent,
-                    child: SingleChildScrollView(
-                      controller: scroll,
-                      // room for the scrollbar next to the text
-                      padding: const EdgeInsets.only(right: 12),
-                      child: Html(
-                        data: news.html,
-                        onLinkTap: (url, map, element) {
-                          if (url != null) {
-                            launchUrlString(
-                              url,
-                              mode: LaunchMode.externalApplication,
-                            );
-                          }
-                        },
-                        extensions: [
-                          const TableHtmlExtension(),
-                          TagExtension(
-                            tagsToExtend: {'img'},
-                            builder: (ext) => _newsImage(
-                              ext,
-                              MediaQuery.devicePixelRatioOf(context),
+                    // room for the scrollbar next to the text
+                    padding: const EdgeInsets.only(right: 12),
+                    child: Html(
+                      data: news.html,
+                      onLinkTap: (url, map, element) {
+                        if (url != null) {
+                          launchUrlString(
+                            url,
+                            mode: LaunchMode.externalApplication,
+                          );
+                        }
+                      },
+                      extensions: [
+                        const TableHtmlExtension(),
+                        TagExtension(
+                          tagsToExtend: {'img'},
+                          builder: (ext) => _newsImage(
+                            ext,
+                            MediaQuery.devicePixelRatioOf(context),
+                          ),
+                        ),
+                      ],
+                      style: {
+                        'body': Style.fromTextStyle(text(appStyle.fonts.B_16R))
+                          ..margin = Margins.zero,
+                        'h1': Style.fromTextStyle(text(appStyle.fonts.H_H2)),
+                        'h2': Style.fromTextStyle(text(appStyle.fonts.H_18px)),
+                        'h3': Style.fromTextStyle(text(appStyle.fonts.H_16px)),
+                        'a': Style(
+                          color: appStyle.colors.textPrimary,
+                          backgroundColor: appStyle.colors.accent.withAlpha(
+                            0x66,
+                          ),
+                          fontWeight: FontWeight.w600,
+                          textDecoration: TextDecoration.none,
+                        ),
+                        'th': Style(
+                          fontWeight: FontWeight.w600,
+                          padding: HtmlPaddings.symmetric(
+                            horizontal: 8,
+                            vertical: 6,
+                          ),
+                          border: Border.all(
+                            color: appStyle.colors.textTertiary,
+                          ),
+                        ),
+                        'td': Style(
+                          padding: HtmlPaddings.symmetric(
+                            horizontal: 8,
+                            vertical: 6,
+                          ),
+                          border: Border.all(
+                            color: appStyle.colors.textTertiary,
+                          ),
+                        ),
+                        // by default a quote is only indented, with no mark
+                        'blockquote': Style(
+                          color: appStyle.colors.textSecondary,
+                          margin: Margins.only(top: 8, bottom: 8),
+                          padding: HtmlPaddings.only(left: 12),
+                          border: Border(
+                            left: BorderSide(
+                              color: appStyle.colors.accent,
+                              width: 3,
                             ),
                           ),
-                        ],
-                        style: {
-                          'body': Style.fromTextStyle(
-                            text(appStyle.fonts.B_16R),
-                          )..margin = Margins.zero,
-                          'h1': Style.fromTextStyle(text(appStyle.fonts.H_H2)),
-                          'h2': Style.fromTextStyle(
-                            text(appStyle.fonts.H_18px),
-                          ),
-                          'h3': Style.fromTextStyle(
-                            text(appStyle.fonts.H_16px),
-                          ),
-                          'a': Style(
-                            color: appStyle.colors.textPrimary,
-                            backgroundColor: appStyle.colors.accent.withAlpha(
-                              0x66,
-                            ),
-                            fontWeight: FontWeight.w600,
-                            textDecoration: TextDecoration.none,
-                          ),
-                          'th': Style(
-                            fontWeight: FontWeight.w600,
-                            padding: HtmlPaddings.symmetric(
-                              horizontal: 8,
-                              vertical: 6,
-                            ),
-                            border: Border.all(
+                        ),
+                        // flutter_html draws a bare hr about 300px tall, in
+                        // black
+                        'hr': Style(
+                          height: Height(1),
+                          margin: Margins.symmetric(vertical: 12),
+                          border: Border(
+                            top: BorderSide(
                               color: appStyle.colors.textTertiary,
                             ),
                           ),
-                          'td': Style(
-                            padding: HtmlPaddings.symmetric(
-                              horizontal: 8,
-                              vertical: 6,
-                            ),
-                            border: Border.all(
-                              color: appStyle.colors.textTertiary,
-                            ),
-                          ),
-                          // by default a quote is only indented, with no mark
-                          'blockquote': Style(
-                            color: appStyle.colors.textSecondary,
-                            margin: Margins.only(top: 8, bottom: 8),
-                            padding: HtmlPaddings.only(left: 12),
-                            border: Border(
-                              left: BorderSide(
-                                color: appStyle.colors.accent,
-                                width: 3,
-                              ),
-                            ),
-                          ),
-                          // flutter_html draws a bare hr about 300px tall, in
-                          // black
-                          'hr': Style(
-                            height: Height(1),
-                            margin: Margins.symmetric(vertical: 12),
-                            border: Border(
-                              top: BorderSide(
-                                color: appStyle.colors.textTertiary,
-                              ),
-                            ),
-                          ),
-                        },
-                      ),
+                        ),
+                      },
                     ),
                   ),
                 ),

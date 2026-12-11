@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_native_splash/flutter_native_splash.dart';
+import 'package:firka/ui/theme/scroll_behavior.dart';
 import 'package:firka/app/app_state.dart';
 import 'package:firka/app/initialization.dart';
 import 'package:firka/core/bloc/home_refresh_cubit.dart';
@@ -104,6 +105,7 @@ class _InitializationScreenState extends State<InitializationScreen>
 
             return MaterialApp(
               key: const ValueKey('errorPage'),
+              scrollBehavior: const FirkaScrollBehavior(),
               home: DefaultAssetBundle(
                 bundle: FirkaBundle(),
                 child: Scaffold(
@@ -236,6 +238,7 @@ class _InitializationScreenState extends State<InitializationScreen>
 
                 return MaterialApp.router(
                   title: 'Firka',
+                  scrollBehavior: const FirkaScrollBehavior(),
                   key: const ValueKey('firkaApp'),
                   routerConfig: _router!,
                   theme: _buildTheme(lightStyle),
@@ -263,6 +266,7 @@ class _InitializationScreenState extends State<InitializationScreen>
         }
 
         return MaterialApp(
+          scrollBehavior: const FirkaScrollBehavior(),
           home: DefaultAssetBundle(
             bundle: FirkaBundle(),
             child: Scaffold(

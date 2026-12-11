@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:firka/ui/components/dave_refresh.dart';
 import 'package:firka/core/news.dart';
 import 'package:firka/ui/phone/widgets/tt_header.dart';
 import 'package:firka/ui/components/firka_icon_button.dart';
@@ -381,7 +382,7 @@ class _HomeTimetableMonthlyScreen
                 left: 20,
                 right: 20,
               ),
-              child: RefreshIndicator(
+              child: DaveRefresh(
                 // NOT currentMonthStart/End: End is built inclusive for
                 // display, but getLessonsCovering treats `to` as
                 // exclusive, so the last day of the month was never
