@@ -18,6 +18,14 @@ class ProgressAlarmReceiver : BroadcastReceiver() {
 
         scheduleNext6AmAlarm(context)
 
+        // Android 15 forbids starting foreground services from BOOT_COMPLETED,
+        // so after a reboot an exact alarm a few seconds later starts it, alarms
+        // are still allowed to
+        if (intent?.action == Intent.ACTION_BOOT_COMPLETED) {
+            scheduleAfterBoot(context)
+            return
+        }
+
         val data = ProgressNotificationForegroundService.loadTodayTimetable(context)
         if (data == null || data.lessons.isEmpty()) {
             Log.d(TAG, "No timetable for today at 6 AM wakeup; skipping service start")
@@ -45,6 +53,33 @@ class ProgressAlarmReceiver : BroadcastReceiver() {
         private const val TAG = "ProgressAlarmReceiver"
         const val ACTION_PROGRESS_6AM_ALARM = "app.firka.naplo.ACTION_PROGRESS_6AM_ALARM"
         const val ALARM_REQUEST_CODE = 400201
+
+        const val AFTER_BOOT_REQUEST_CODE = 400202
+        private const val AFTER_BOOT_DELAY_MS = 10_000L
+
+        /** The same check as the 6 AM alarm, run shortly after a reboot. */
+        private fun scheduleAfterBoot(context: Context) {
+            val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as? AlarmManager ?: return
+            val intent = Intent(context, ProgressAlarmReceiver::class.java).apply {
+                action = ACTION_PROGRESS_6AM_ALARM
+            }
+            val pendingIntent = PendingIntent.getBroadcast(
+                context,
+                AFTER_BOOT_REQUEST_CODE,
+                intent,
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            )
+            val at = System.currentTimeMillis() + AFTER_BOOT_DELAY_MS
+            try {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                    alarmManager.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pendingIntent)
+                } else {
+                    alarmManager.setExact(AlarmManager.RTC_WAKEUP, at, pendingIntent)
+                }
+            } catch (e: SecurityException) {
+                Log.w(TAG, "No exact alarm after boot, the progress starts when the app opens", e)
+            }
+        }
 
         fun scheduleNext6AmAlarm(context: Context) {
             val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as? AlarmManager ?: return
