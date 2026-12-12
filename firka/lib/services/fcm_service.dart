@@ -52,12 +52,16 @@ Future<void> firebaseMessagingBackgroundHandler(RemoteMessage message) async {
 /// Push is enabled by default; the master switch is SettingsRegistry.notifyAll,
 /// toggleable from the notifications settings page.
 class FcmService {
-  static final Logger _logger = Logger('FcmService');
+  static final Logger _logger = Logger('Firka.FcmService');
   static final NotificationBackendClient _backendClient =
       NotificationBackendClient();
 
   static bool _isInitialized = false;
   static String? _cachedToken;
+
+  /// Bumped by every login, so an unsubscribe that finishes after someone
+  /// logged in again can tell, and subscribe back
+  static int _logins = 0;
   static DateTime? _lastTokenRefreshAt;
 
   /// Debug/status accessors for the developer settings screen.
@@ -120,6 +124,7 @@ class FcmService {
 
       _isInitialized = true;
       _logger.info('FcmService initialized');
+      unawaited(retryPendingUnsubscribe());
     } catch (e, st) {
       _logger.severe('Failed to initialize FcmService: $e', e, st);
     }
@@ -204,16 +209,29 @@ class FcmService {
 
   /// Subscribes to the wakeup topic matching the user's chosen interval and
   /// unsubscribes from the other one, so only one cadence of pushes arrives.
-  static Future<void> _subscribeToWakeupTopic() async {
+  static Future<void> _subscribeToWakeupTopic() => _queued(() async {
     final topic = _topicFor(Settings.notifyWakeupInterval.value);
     final other = topic == _hourlyTopic ? _twoHourlyTopic : _hourlyTopic;
     await FirebaseMessaging.instance.subscribeToTopic(topic);
     await FirebaseMessaging.instance.unsubscribeFromTopic(other);
-  }
+  });
 
-  static Future<void> _unsubscribeFromWakeupTopics() async {
+  static Future<void> _unsubscribeFromWakeupTopics() =>
+      _queued(_dropWakeupTopics);
+
+  static Future<void> _dropWakeupTopics() async {
     await FirebaseMessaging.instance.unsubscribeFromTopic(_hourlyTopic);
     await FirebaseMessaging.instance.unsubscribeFromTopic(_twoHourlyTopic);
+  }
+
+  static Future<void> _topicQueue = Future.value();
+
+  /// Runs the topic changes one after the other, in the order they were asked
+  /// for, so a login's subscribe never overtakes a logout's unsubscribe.
+  static Future<T> _queued<T>(Future<T> Function() change) {
+    final result = _topicQueue.then((_) => change());
+    _topicQueue = result.then((_) {}, onError: (_) {});
+    return result;
   }
 
   /// Called from the notifyWakeupInterval settings effect when the user
@@ -270,6 +288,9 @@ class FcmService {
     SettingsRepository? settingsStore,
   }) async {
     if (!_isInitialized) return;
+    // a logout's unsubscribe still waiting must not undo this login
+    _logins++;
+    await Settings.fcmUnsubscribePending.set(false);
     if (!Settings.notifyAll.value) {
       _logger.info('onUserLogin: push notifications disabled, skipping');
       return;
@@ -291,19 +312,52 @@ class FcmService {
     await _subscribeToWakeupTopic();
   }
 
-  /// Called on logout: unregisters the current token from the backend.
+  /// Called on logout: drops the wakeup topics and the backend registration.
+  /// Kept pending when it can't go through, see [retryPendingUnsubscribe].
   static Future<void> onUserLogout() async {
-    await _unsubscribeFromWakeupTopics();
+    await Settings.fcmUnsubscribePending.set(true);
+    await _unsubscribe();
+  }
 
-    final token = _cachedToken;
-    if (token == null) return;
-
-    try {
-      await _backendClient.unregisterToken(fcmToken: token);
-    } catch (e, st) {
-      _logger.severe('Failed to unregister FCM token: $e', e, st);
+  /// At start: finishes a logout's unsubscribe that failed before. If someone
+  /// logged in since, it is dropped and the subscription made sure of.
+  static Future<void> retryPendingUnsubscribe() async {
+    if (!_isInitialized || !Settings.fcmUnsubscribePending.value) return;
+    if (Settings.getSelectedToken() != null) {
+      await Settings.fcmUnsubscribePending.set(false);
+      if (Settings.notifyAll.value) await _subscribeToWakeupTopic();
+      return;
     }
-    _cachedToken = null;
+    await _unsubscribe();
+  }
+
+  static Future<void> _unsubscribe() async {
+    final logins = _logins;
+    try {
+      // waits for its turn in the queue, and is dropped if someone logged in
+      // before then. a login's subscribe is queued behind it, so it can't be
+      // undone by an unsubscribe still running
+      final dropped = await _queued(() async {
+        if (logins != _logins) return false;
+        await _dropWakeupTopics();
+        return true;
+      });
+      if (!dropped || logins != _logins) return;
+      await Settings.fcmUnsubscribePending.set(false);
+      _logger.info('Unsubscribed from the wakeup topics');
+
+      final token = _cachedToken ?? await FirebaseMessaging.instance.getToken();
+      if (token != null) {
+        await _backendClient.unregisterToken(fcmToken: token);
+      }
+      _cachedToken = null;
+    } catch (e, st) {
+      _logger.warning(
+        'Unsubscribe failed, retried at the next start: $e',
+        e,
+        st,
+      );
+    }
   }
 
   /// Called from the notifyAll settings effect when the master toggle changes.

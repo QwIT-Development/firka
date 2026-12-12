@@ -617,14 +617,18 @@ Future<void> setupLogging() async {
       sink = fileForDate(currentDate).openWrite(mode: FileMode.append);
     }
 
-    final censored = censorLog(record.message);
+    // child loggers like Firka.FcmService keep their name in the line
+    final source = record.loggerName == logger.name
+        ? ''
+        : '[${record.loggerName.split('.').last}] ';
+    final censored = censorLog('$source${record.message}');
     final timestamp = DateFormat('yyyy-MM-dd HH:mm:ss.SSS').format(now);
     final level = record.level.name;
     final line = '[$timestamp] [$level] [$censored]';
     sink.writeln(line);
 
     debugPrint(
-      "[Firka] [${record.level.name}] ${kDebugMode ? record.message : censored}",
+      "[Firka] [${record.level.name}] ${kDebugMode ? '$source${record.message}' : censored}",
     );
   });
 

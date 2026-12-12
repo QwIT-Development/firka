@@ -15,7 +15,7 @@ import 'package:firka/services/fcm_service.dart';
 import 'package:firka/services/progress_notification_service.dart';
 
 class NotificationDeliveryService {
-  static final Logger _logger = Logger('NotificationDeliveryService');
+  static final Logger _logger = Logger('Firka.NotificationDeliveryService');
   static const MethodChannel _mainChannel = MethodChannel('firka.app/main');
 
   static bool? _cachedGmsAvailable;

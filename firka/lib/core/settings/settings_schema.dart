@@ -302,6 +302,11 @@ abstract class SettingsSchema {
   @StringSetting(id: 1116, defaultValue: "")
   String get privacyVersion;
 
+  /// A logout's push unsubscribe that hasn't gone through yet, offline for
+  /// example. Retried at every start until it works or someone logs in
+  @BoolSetting(id: 1117, defaultValue: false)
+  bool get fcmUnsubscribePending;
+
   @BoolSetting(id: 1046, defaultValue: false)
   bool get fcmDebugNotifyOnMessage;
 

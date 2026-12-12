@@ -5,7 +5,7 @@ import 'package:flutter_dotenv/flutter_dotenv.dart';
 /// Client for registering FCM push tokens with firka's backend.
 /// Requires the backend to expose the `/notifications/*` routes below.
 class NotificationBackendClient {
-  static final Logger _logger = Logger('NotificationBackendClient');
+  static final Logger _logger = Logger('Firka.NotificationBackendClient');
 
   final Dio _dio;
 
