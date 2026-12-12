@@ -4,6 +4,10 @@ import 'package:firka/app/app_state.dart';
 
 const _url = 'https://api.firka.app/v1/news';
 
+/// Button links that do something in the app instead of opening a page
+const acceptPrivacyAction = '/accept-privacy';
+const logoutAction = '/logout';
+
 class NewsButton {
   final String label;
 

@@ -1,6 +1,9 @@
 import 'package:firka/api/news_api.dart';
 import 'package:firka/app/app_state.dart';
 import 'package:firka/core/extensions.dart';
+import 'package:firka/core/logout.dart';
+import 'package:firka/core/settings/settings_repository.dart';
+import 'package:firka/core/settings/settings_schema.dart';
 import 'package:firka/ui/shared/firka_icon.dart';
 import 'package:firka/ui/theme/style.dart';
 import 'package:firka_common/ui/components/firka_card.dart';
@@ -430,7 +433,11 @@ Future<void> showNewsPopup(
                               : appStyle.colors.buttonSecondaryFill,
                           onTap: () {
                             Navigator.of(context).pop();
-                            if (button.url.startsWith('/')) {
+                            if (button.url == acceptPrivacyAction) {
+                              Settings.privacyAccepted.set(true);
+                            } else if (button.url == logoutAction) {
+                              logOut(initData);
+                            } else if (button.url.startsWith('/')) {
                               appRouter?.push(button.url);
                             } else if (button.url.isNotEmpty) {
                               launchUrlString(

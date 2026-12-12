@@ -18,6 +18,7 @@ const _idLifetime = Duration(days: 396);
 /// services.firka.app. Sends a random install id, the app version, the
 /// platform, the OS version and the app language, nothing from Kréta. When the
 /// user turned the statistics off, asks the server to delete the id's rows.
+/// Sends nothing before the privacy policy is accepted or while logged out.
 Future<void> reportAppUsage(AppInitialization data) async {
   if (!kReleaseMode) return;
   try {
@@ -26,6 +27,11 @@ Future<void> reportAppUsage(AppInitialization data) async {
       if (id.isEmpty) return;
       await dio.delete('$_url/$id');
       await Settings.installId.set('');
+      return;
+    }
+    // only for a logged-in user who accepted the privacy policy
+    if (!Settings.privacyAccepted.value ||
+        Settings.getSelectedToken() == null) {
       return;
     }
     await dio.post(

@@ -292,6 +292,11 @@ abstract class SettingsSchema {
   @BoolSetting(id: 1113, defaultValue: true)
   bool get usageStats;
 
+  /// Accepted the privacy policy, by logging in or with the accept button of
+  /// a news popup. Nothing is sent for the statistics before that
+  @BoolSetting(id: 1114, defaultValue: false)
+  bool get privacyAccepted;
+
   @BoolSetting(id: 1046, defaultValue: false)
   bool get fcmDebugNotifyOnMessage;
 

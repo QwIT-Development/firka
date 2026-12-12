@@ -1,7 +1,7 @@
-import 'package:firka_common/data/isar_writes.dart';
 import "package:dart_jsonwebtoken/dart_jsonwebtoken.dart";
 import "package:firka/app/app_state.dart";
 import "package:firka/app/initialization.dart";
+import "package:firka/core/logout.dart";
 import "package:firka/services/notification_delivery_service.dart";
 import "package:firka/ui/phone/screens/settings/settings_metrics.dart";
 import "package:firka/ui/shared/firka_icon.dart";
@@ -11,7 +11,6 @@ import "package:firka_common/data/models/token_model.dart";
 import "package:firka_common/ui/components/firka_card.dart";
 import "package:flutter/material.dart";
 import "package:majesticons_flutter/majesticons_flutter.dart";
-import "package:isar_community/isar.dart";
 
 class SettingsAccountPickerView extends StatelessWidget {
   final AppInitialization data;
@@ -155,42 +154,10 @@ class SettingsAccountPickerView extends StatelessWidget {
   }
 
   Future<void> _logout(BuildContext context) async {
-    try {
-      await NotificationDeliveryService.onUserLogout();
-
-      final active = data.client!.cache.token.key;
-
-      try {
-        await data.client!.cache.clearAccountData();
-      } catch (e) {
-        logger.warning('[Settings] Failed to clear cached data on logout: $e');
-      }
-
-      await isarWrite(
-        () => data.isar.writeTxn(() => data.isar.tokenModels.delete(active)),
-      );
-      await data.settings.setSelectedAccountKey(0);
-
-      final accounts = await data.isar.tokenModels.where().findAll();
-
-      await initializeApp();
-
-      if (context.mounted) {
-        final nav = Navigator.of(context);
-        if (nav.canPop()) nav.pop();
-      }
-      if (accounts.isEmpty) {
-        appRouter?.go('/login');
-      } else {
-        appRouter?.go('/home');
-      }
-    } catch (e, st) {
-      logger.shout('[Settings] Logout failed: $e', e, st);
-      if (context.mounted) {
-        final nav = Navigator.of(context);
-        if (nav.canPop()) nav.pop();
-      }
-      appRouter?.go('/login');
+    if (context.mounted) {
+      final nav = Navigator.of(context);
+      if (nav.canPop()) nav.pop();
     }
+    await logOut(data);
   }
 }
