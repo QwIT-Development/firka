@@ -746,15 +746,34 @@ class _LoginScreenState extends FirkaState<LoginScreen> {
                     const SizedBox(height: 8),
                     GestureDetector(
                       onTap: _showPrivacyPolicyWebview,
-                      child: SizedBox(
-                        height: 32,
-                        child: Center(
-                          child: Text(
-                            widget.data.l10n.privacyLabel,
-                            textAlign: TextAlign.center,
-                            style: appStyle.fonts.B_16R.copyWith(
-                              color: appStyle.colors.textTertiary,
-                            ),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 24,
+                          vertical: 6,
+                        ),
+                        child: Text.rich(
+                          TextSpan(
+                            children: [
+                              TextSpan(
+                                text: widget.data.l10n.login_privacy_before,
+                              ),
+                              TextSpan(
+                                text: widget.data.l10n.login_privacy_link,
+                                style: TextStyle(
+                                  color: appStyle.colors.textSecondary,
+                                  decoration: TextDecoration.underline,
+                                  decorationColor:
+                                      appStyle.colors.textSecondary,
+                                ),
+                              ),
+                              TextSpan(
+                                text: widget.data.l10n.login_privacy_after,
+                              ),
+                            ],
+                          ),
+                          textAlign: TextAlign.center,
+                          style: appStyle.fonts.B_14R.copyWith(
+                            color: appStyle.colors.textTertiary,
                           ),
                         ),
                       ),

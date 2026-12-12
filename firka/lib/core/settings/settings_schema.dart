@@ -278,6 +278,20 @@ abstract class SettingsSchema {
   @BoolSetting(id: 1110, defaultValue: false)
   bool get newsTileHidden;
 
+  /// Random id for the usage statistics, made on the phone and never tied to
+  /// the Kréta account. Replaced after 13 months
+  @StringSetting(id: 1111, defaultValue: "")
+  String get installId;
+
+  /// When [installId] was made, as an ISO date
+  @StringSetting(id: 1112, defaultValue: "")
+  String get installIdCreated;
+
+  /// Sends the anonymous usage statistics. Turning it off also asks the
+  /// server to delete what it has for [installId]
+  @BoolSetting(id: 1113, defaultValue: true)
+  bool get usageStats;
+
   @BoolSetting(id: 1046, defaultValue: false)
   bool get fcmDebugNotifyOnMessage;
 

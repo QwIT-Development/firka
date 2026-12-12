@@ -544,6 +544,13 @@ SettingsUiGroup buildSettingsTree(AppLocalizations l10n) {
       always,
       "privacy",
     ),
+    SettingsUiBoolean(
+      FirkaIconType.majesticons,
+      Majesticon.analyticsSolid,
+      l10n.s_usage_stats,
+      SettingsRegistry.usageStats,
+      always,
+    ),
     SettingsUiSubGroup(
       FirkaIconType.majesticons,
       Majesticon.awardSolid,

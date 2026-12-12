@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:io';
+import 'package:firka/core/app_stats.dart';
 import 'package:firka/core/bloc/toast_cubit.dart';
 import 'package:firka/core/news.dart';
 import 'package:firka/app/app_state.dart';
@@ -69,6 +70,7 @@ class _HomeScreenState extends FirkaState<HomeScreen>
       _fetching = true;
     });
     unawaited(showNewNews());
+    unawaited(reportAppUsage(initData));
     try {
       await initData.client!.renewCache(reInit: true);
 
