@@ -292,10 +292,15 @@ abstract class SettingsSchema {
   @BoolSetting(id: 1113, defaultValue: true)
   bool get usageStats;
 
-  /// Accepted the privacy policy, by logging in or with the accept button of
-  /// a news popup. Nothing is sent for the statistics before that
-  @BoolSetting(id: 1114, defaultValue: false)
-  bool get privacyAccepted;
+  /// When the privacy policy was last accepted, by logging in or with the
+  /// accept button of a news popup, as ISO time. Nothing is sent for the
+  /// statistics while it is older than the policy
+  @StringSetting(id: 1115, defaultValue: "")
+  String get privacyAcceptedAt;
+
+  /// The effective date of the privacy policy, as last read from the website
+  @StringSetting(id: 1116, defaultValue: "")
+  String get privacyVersion;
 
   @BoolSetting(id: 1046, defaultValue: false)
   bool get fcmDebugNotifyOnMessage;

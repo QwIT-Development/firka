@@ -6,6 +6,7 @@ import 'package:flutter/foundation.dart';
 import 'package:uuid/uuid.dart';
 
 import 'package:firka/app/app_state.dart';
+import 'package:firka/core/privacy.dart';
 import 'package:firka/core/settings/settings_repository.dart';
 import 'package:firka/core/settings/settings_schema.dart';
 
@@ -18,7 +19,8 @@ const _idLifetime = Duration(days: 396);
 /// services.firka.app. Sends a random install id, the app version, the
 /// platform, the OS version and the app language, nothing from Kréta. When the
 /// user turned the statistics off, asks the server to delete the id's rows.
-/// Sends nothing before the privacy policy is accepted or while logged out.
+/// Sends nothing while logged out, or until the current privacy policy is
+/// accepted.
 Future<void> reportAppUsage(AppInitialization data) async {
   if (!kReleaseMode) return;
   try {
@@ -30,8 +32,7 @@ Future<void> reportAppUsage(AppInitialization data) async {
       return;
     }
     // only for a logged-in user who accepted the privacy policy
-    if (!Settings.privacyAccepted.value ||
-        Settings.getSelectedToken() == null) {
+    if (Settings.getSelectedToken() == null || !await privacyPolicyAccepted()) {
       return;
     }
     await dio.post(

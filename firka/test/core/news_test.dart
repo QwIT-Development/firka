@@ -63,4 +63,36 @@ void main() {
       ('Később', '', false, true),
     ]);
   });
+
+  test('a privacy news does not pop up when accepted after it came out', () {
+    final privacy = NewsItem(
+      id: 9,
+      title: 'adatvédelem',
+      html: '<p>új</p>',
+      version: null,
+      buttons: const [
+        NewsButton('Elfogadom', acceptPrivacyAction, primary: true),
+      ],
+      createdAt: DateTime(2026, 12, 12, 10),
+    );
+    expect(newsToShow([privacy], {}, '1.3.0'), [privacy]);
+    expect(
+      newsToShow(
+        [privacy],
+        {},
+        '1.3.0',
+        privacyAcceptedAt: DateTime(2026, 12, 12, 9),
+      ),
+      [privacy],
+    );
+    expect(
+      newsToShow(
+        [privacy],
+        {},
+        '1.3.0',
+        privacyAcceptedAt: DateTime(2026, 12, 12, 11),
+      ),
+      isEmpty,
+    );
+  });
 }

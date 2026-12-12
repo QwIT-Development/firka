@@ -4,6 +4,7 @@ import 'package:flutter/widgets.dart';
 
 import 'package:firka/api/news_api.dart';
 import 'package:firka/app/app_state.dart';
+import 'package:firka/core/privacy.dart';
 import 'package:firka/core/settings/settings_repository.dart';
 import 'package:firka/core/settings/settings_schema.dart';
 import 'package:firka/ui/components/firka_popup.dart';
@@ -42,13 +43,22 @@ bool isForVersion(String noteVersion, String appVersion) =>
 /// What to pop up: the update note of this version first, then the news
 /// not shown yet, oldest first. Update notes of other versions never pop up.
 /// [seen] null means news were never fetched on this phone, then only the
-/// update note shows, older news stay in the list.
+/// update note shows, older news stay in the list. A news asking to accept
+/// the privacy policy doesn't pop up if it was accepted after it came out,
+/// at login for example.
 List<NewsItem> newsToShow(
   List<NewsItem> news,
   Set<int>? seen,
-  String appVersion,
-) {
-  final unseen = news.where((n) => !(seen?.contains(n.id) ?? false));
+  String appVersion, {
+  DateTime? privacyAcceptedAt,
+}) {
+  final unseen = news.where(
+    (n) =>
+        !(seen?.contains(n.id) ?? false) &&
+        !(privacyAcceptedAt != null &&
+            !privacyAcceptedAt.isBefore(n.createdAt) &&
+            n.buttons.any((b) => b.url == acceptPrivacyAction)),
+  );
   return [
     ...unseen.where(
       (n) => n.version != null && isForVersion(n.version!, appVersion),
@@ -91,7 +101,12 @@ Future<void> showNewNews() async {
     final news = await refreshNews();
     if (news == null) return;
     final seen = seenNews();
-    final toShow = newsToShow(news, seen, initData.packageInfo.version);
+    final toShow = newsToShow(
+      news,
+      seen,
+      initData.packageInfo.version,
+      privacyAcceptedAt: privacyAcceptedAt(),
+    );
     // Marked before showing so a closed app does not show them again. On the
     // first fetch the news from before then count as seen.
     await markNewsSeen([
