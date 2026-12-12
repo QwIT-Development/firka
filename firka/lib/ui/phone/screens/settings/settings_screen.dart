@@ -15,6 +15,7 @@ import 'package:firka/ui/theme/style.dart';
 import 'package:firka/ui/shared/back_header.dart';
 import 'package:firka/ui/shared/firka_icon.dart';
 import 'package:firka/ui/phone/pages/extras/firka_toast.dart';
+import 'package:firka/ui/phone/widgets/domain_browser_webview.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -269,7 +270,7 @@ class _SettingsScreenState extends FirkaState<SettingsScreen> {
                 return;
               } else if (item.redirectTo != null &&
                   item.redirectTo == "privacy") {
-                launchUrlString("https://firka.app/privacy");
+                showPrivacyPolicy(context, widget.data);
                 return;
               } else if (item.redirectTo == "feedback") {
                 context.push('/feedback');

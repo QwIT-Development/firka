@@ -171,27 +171,6 @@ class _LoginScreenState extends FirkaState<LoginScreen> {
     }
   }
 
-  String _getPrivacyPolicyUrl() {
-    return "https://firka.app/privacy";
-  }
-
-  Future<void> _showPrivacyPolicyWebview() async {
-    final url = _getPrivacyPolicyUrl();
-    if (!mounted) return;
-
-    await showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      showDragHandle: false,
-      builder: (BuildContext context) {
-        return SizedBox(
-          height: MediaQuery.sizeOf(context).height,
-          child: DomainBrowserWebviewWidget(data: widget.data, url: url),
-        );
-      },
-    );
-  }
-
   Future<void> _preloadImages() async {
     final imagePaths = [
       "assets/images/carousel/slide1.webp",
@@ -745,7 +724,7 @@ class _LoginScreenState extends FirkaState<LoginScreen> {
                     ),
                     const SizedBox(height: 8),
                     GestureDetector(
-                      onTap: _showPrivacyPolicyWebview,
+                      onTap: () => showPrivacyPolicy(context, widget.data),
                       child: Padding(
                         padding: const EdgeInsets.symmetric(
                           horizontal: 24,

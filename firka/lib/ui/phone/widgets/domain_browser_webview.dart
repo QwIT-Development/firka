@@ -1,14 +1,33 @@
 import 'dart:async';
 
 import 'package:firka/app/app_state.dart';
+import 'package:firka/core/settings/settings_repository.dart';
+import 'package:firka/core/settings/settings_schema.dart';
+import 'package:firka/core/theme_sync.dart';
 import 'package:firka/core/state/firka_state.dart';
 import 'package:firka/ui/theme/style.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:majesticons_flutter/majesticons_flutter.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 import 'package:firka/ui/shared/dave_mascot.dart';
+import 'package:firka/ui/phone/pages/extras/firka_toast.dart';
+
+const privacyPolicyUrl = 'https://firka.app/privacy';
+
+/// Opens the privacy policy in the in-app browser.
+Future<void> showPrivacyPolicy(BuildContext context, AppInitialization data) =>
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: false,
+      builder: (context) => SizedBox(
+        height: MediaQuery.sizeOf(context).height,
+        child: DomainBrowserWebviewWidget(data: data, url: privacyPolicyUrl),
+      ),
+    );
 
 /// Lightweight in-app browser used outside the login flow (e.g. privacy policy).
 ///
@@ -83,6 +102,26 @@ class _DomainBrowserWebviewWidgetState
   void dispose() {
     _fadeAnimationController?.dispose();
     super.dispose();
+  }
+
+  /// Copies the ids our servers know this user by, the usage statistics id
+  /// and the theme sync key, so they can ask for their data or its deletion
+  Future<void> _copyIds() async {
+    final data = widget.data;
+    if (data == null) return;
+    final l10n = data.l10n;
+    final installId = Settings.installId.value;
+    final token = Settings.getSelectedToken();
+    final lines = [
+      if (installId.isNotEmpty) '${l10n.privacy_install_id}: $installId',
+      if (token != null) '${l10n.privacy_theme_id}: ${computeVault(token)}',
+    ];
+    if (lines.isEmpty) {
+      showInfoToast(context, l10n.privacy_no_ids);
+      return;
+    }
+    await Clipboard.setData(ClipboardData(text: lines.join('\n')));
+    if (mounted) showInfoToast(context, l10n.privacy_ids_copied);
   }
 
   @override
@@ -237,25 +276,28 @@ class _DomainBrowserWebviewWidgetState
                   ),
                 ),
                 const SizedBox(width: 8),
-                Container(
-                  width: 34,
-                  height: 34,
-                  decoration: BoxDecoration(
-                    color: appStyle.colors.buttonSecondaryFill,
-                    borderRadius: BorderRadius.circular(8),
-                    boxShadow: [
-                      BoxShadow(
-                        color: appStyle.colors.shadowColor,
-                        offset: const Offset(0, 1),
-                        blurRadius: appStyle.colors.shadowBlur.toDouble(),
+                GestureDetector(
+                  onTap: _copyIds,
+                  child: Container(
+                    width: 34,
+                    height: 34,
+                    decoration: BoxDecoration(
+                      color: appStyle.colors.buttonSecondaryFill,
+                      borderRadius: BorderRadius.circular(8),
+                      boxShadow: [
+                        BoxShadow(
+                          color: appStyle.colors.shadowColor,
+                          offset: const Offset(0, 1),
+                          blurRadius: appStyle.colors.shadowBlur.toDouble(),
+                        ),
+                      ],
+                    ),
+                    child: Center(
+                      child: Majesticon(
+                        Majesticon.clipboardSolid,
+                        color: appStyle.colors.accent,
+                        size: 22,
                       ),
-                    ],
-                  ),
-                  child: Center(
-                    child: Image.asset(
-                      "assets/icons/button/colorwheel.png",
-                      width: 22,
-                      height: 22,
                     ),
                   ),
                 ),
