@@ -57,14 +57,25 @@ List<NewsItem> newsToShow(
         !(seen?.contains(n.id) ?? false) &&
         !(privacyAcceptedAt != null &&
             !privacyAcceptedAt.isBefore(n.createdAt) &&
-            n.buttons.any((b) => b.url == acceptPrivacyAction)),
+            _asksPrivacy(n)),
   );
+  // after a long break only the newest privacy news asks, the older ones
+  // are about policies that no longer apply
+  final newestPrivacy = unseen
+      .where(_asksPrivacy)
+      .fold<NewsItem?>(
+        null,
+        (newest, n) => newest == null || n.createdAt.isAfter(newest.createdAt)
+            ? n
+            : newest,
+      );
+  final current = unseen.where((n) => !_asksPrivacy(n) || n == newestPrivacy);
   return [
-    ...unseen.where(
+    ...current.where(
       (n) => n.version != null && isForVersion(n.version!, appVersion),
     ),
     if (seen != null)
-      ...unseen.where((n) => n.version == null).toList().reversed,
+      ...current.where((n) => n.version == null).toList().reversed,
   ];
 }
 
@@ -83,6 +94,9 @@ Future<void> markNewsSeen(Iterable<NewsItem> news) async {
   final seen = {...?seenNews(), for (final n in news) n.id};
   await Settings.newsSeen.set(jsonEncode(seen.toList()));
 }
+
+bool _asksPrivacy(NewsItem n) =>
+    n.buttons.any((b) => b.url == acceptPrivacyAction);
 
 var _showing = false;
 

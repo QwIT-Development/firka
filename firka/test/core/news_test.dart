@@ -95,4 +95,21 @@ void main() {
       isEmpty,
     );
   });
+
+  test('only the newest of several privacy news pops up', () {
+    NewsItem privacy(int id, int day) => NewsItem(
+      id: id,
+      title: 'adatvédelem $id',
+      html: '<p>új</p>',
+      version: null,
+      buttons: const [
+        NewsButton('Elfogadom', acceptPrivacyAction, primary: true),
+      ],
+      createdAt: DateTime(2026, 12, day),
+    );
+    final older = privacy(10, 1);
+    final newer = privacy(11, 5);
+    final other = _news(3);
+    expect(newsToShow([newer, other, older], {}, '1.3.0'), [other, newer]);
+  });
 }

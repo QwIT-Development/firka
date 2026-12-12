@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:firka_common/data/isar_writes.dart';
 import 'package:firka_common/data/models/token_model.dart';
 import 'package:isar_community/isar.dart';
@@ -10,12 +12,13 @@ import 'package:firka/services/notification_delivery_service.dart';
 /// screen when it was the last one.
 Future<void> logOut(AppInitialization data) async {
   try {
-    await NotificationDeliveryService.onUserLogout();
-
-    final active = data.client!.cache.token.key;
+    // the client is missing when the token expired, the account still goes
+    final active =
+        data.client?.cache.token.key ?? data.settings.getSelectedToken()?.key;
+    if (active == null) throw StateError('no account is selected');
 
     try {
-      await data.client!.cache.clearAccountData();
+      await data.client?.cache.clearAccountData();
     } catch (e) {
       logger.warning('[Logout] Failed to clear cached data: $e');
     }
@@ -30,6 +33,15 @@ Future<void> logOut(AppInitialization data) async {
     await initializeApp();
 
     appRouter?.go(accounts.isEmpty ? '/login' : '/home');
+
+    // the account is already gone, so being offline or Google not answering
+    // can't keep anyone logged in. the notifications stop in the background
+    unawaited(
+      NotificationDeliveryService.onUserLogout().catchError(
+        (Object e) =>
+            logger.warning('[Logout] Could not unregister notifications: $e'),
+      ),
+    );
   } catch (e, st) {
     logger.shout('[Logout] Failed: $e', e, st);
     appRouter?.go('/login');
