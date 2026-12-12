@@ -139,12 +139,12 @@ steps:
       - 'BASE_VERSION=$(grep "^version:" pubspec.yaml | cut -d: -f2 | cut -d+ -f1 | tr -d " ")'
       - BUILD_NAME="$BASE_VERSION-$SHA"
       - VERSION_CODE=$((2000 + COMMIT_COUNT))
-      # the .aab is only needed for the play closed testing upload
-      - 'if [ "$CI_COMMIT_BRANCH" = beta ]; then flutter build appbundle --release --obfuscate --split-debug-info=debug-info --build-name="$BUILD_NAME" --build-number="$VERSION_CODE"; fi'
+      # the .aab is only needed for the play upload
+      - 'if [ "$CI_COMMIT_BRANCH" != dev ]; then flutter build appbundle --release --obfuscate --split-debug-info=debug-info --build-name="$BUILD_NAME" --build-number="$VERSION_CODE"; fi'
       - flutter build apk --release --split-per-abi --obfuscate --split-debug-info=debug-info --build-name="$BUILD_NAME" --build-number="$VERSION_CODE"
       # the watch shares the package name, so it needs its own version code
       - |
-        if [ "$CI_COMMIT_BRANCH" = beta ]; then
+        if [ "$CI_COMMIT_BRANCH" != dev ]; then
           cd ../firka_wear
           flutter pub get
           dart run scripts/codegen.dart
@@ -164,21 +164,26 @@ steps:
       - flutter build apk --debug --split-per-abi
 
   # Draft only, so the release notes get written in Play Console before rollout.
-  # The phone goes to teszt, the watch to its own Wear OS track.
-  - name: publish-play-beta
+  # beta goes to closed testing, main to open testing.
+  - name: publish-play
     image: ruby:3.3
     when:
-      - branch: beta
+      - branch: [main, beta]
         event: [push, manual]
     environment:
       SUPPLY_JSON_KEY_DATA:
         from_secret: google_play_json_key
     commands:
       - gem install fastlane --no-document
+      - |
+        case "$CI_COMMIT_BRANCH" in
+          beta) TRACK=teszt WEAR_TRACK="wear:WearOS Beta" ;;
+          main) TRACK=beta WEAR_TRACK=wear:beta ;;
+        esac
       - >-
         fastlane run upload_to_play_store
         package_name:app.firka.naplo
-        track:teszt
+        "track:$TRACK"
         release_status:draft
         aab:firka/build/app/outputs/bundle/release/app-release.aab
         skip_upload_apk:true
@@ -189,7 +194,7 @@ steps:
       - >-
         fastlane run upload_to_play_store
         package_name:app.firka.naplo
-        "track:wear:WearOS Beta"
+        "track:$WEAR_TRACK"
         release_status:draft
         aab:firka_wear/build/app/outputs/bundle/release/app-release.aab
         skip_upload_apk:true
