@@ -272,6 +272,13 @@ SettingsUiGroup buildSettingsTree(AppLocalizations l10n) {
           SettingsRegistry.leftHandedMode,
           always,
         ),
+        SettingsUiBoolean(
+          null,
+          null,
+          l10n.s_usage_stats,
+          SettingsRegistry.usageStats,
+          always,
+        ),
         SettingsUiHeaderSmall(l10n.s_ag_language_header, always),
         SettingsUiEnum(SettingsRegistry.language, [
           l10n.s_ag_language_auto,
@@ -543,13 +550,6 @@ SettingsUiGroup buildSettingsTree(AppLocalizations l10n) {
       const [],
       always,
       "privacy",
-    ),
-    SettingsUiBoolean(
-      FirkaIconType.majesticons,
-      Majesticon.analyticsSolid,
-      l10n.s_usage_stats,
-      SettingsRegistry.usageStats,
-      always,
     ),
     SettingsUiSubGroup(
       FirkaIconType.majesticons,
