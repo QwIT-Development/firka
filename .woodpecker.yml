@@ -142,6 +142,14 @@ steps:
       # the .aab is only needed for the play closed testing upload
       - 'if [ "$CI_COMMIT_BRANCH" = beta ]; then flutter build appbundle --release --obfuscate --split-debug-info=debug-info --build-name="$BUILD_NAME" --build-number="$VERSION_CODE"; fi'
       - flutter build apk --release --split-per-abi --obfuscate --split-debug-info=debug-info --build-name="$BUILD_NAME" --build-number="$VERSION_CODE"
+      # the watch shares the package name, so it needs its own version code
+      - |
+        if [ "$CI_COMMIT_BRANCH" = beta ]; then
+          cd ../firka_wear
+          flutter pub get
+          dart run scripts/codegen.dart
+          flutter build appbundle --release --obfuscate --split-debug-info=debug-info --build-name="$BUILD_NAME" --build-number="$((VERSION_CODE + 1))"
+        fi
 
   # Feature branches and pull requests only check that the app builds.
   - name: build-debug
@@ -156,6 +164,7 @@ steps:
       - flutter build apk --debug --split-per-abi
 
   # Draft only, so the release notes get written in Play Console before rollout.
+  # The phone goes to teszt, the watch to its own Wear OS track.
   - name: publish-play-beta
     image: ruby:3.3
     when:
@@ -172,6 +181,17 @@ steps:
         track:teszt
         release_status:draft
         aab:firka/build/app/outputs/bundle/release/app-release.aab
+        skip_upload_apk:true
+        skip_upload_metadata:true
+        skip_upload_changelogs:true
+        skip_upload_images:true
+        skip_upload_screenshots:true
+      - >-
+        fastlane run upload_to_play_store
+        package_name:app.firka.naplo
+        "track:wear:WearOS Beta"
+        release_status:draft
+        aab:firka_wear/build/app/outputs/bundle/release/app-release.aab
         skip_upload_apk:true
         skip_upload_metadata:true
         skip_upload_changelogs:true
