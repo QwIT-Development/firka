@@ -277,7 +277,7 @@ class _DomainBrowserWebviewWidgetState
                 ),
                 const SizedBox(width: 8),
                 GestureDetector(
-                  onTap: _copyIds,
+                  onTap: widget.url == privacyPolicyUrl ? _copyIds : null,
                   child: Container(
                     width: 34,
                     height: 34,
@@ -293,11 +293,19 @@ class _DomainBrowserWebviewWidgetState
                       ],
                     ),
                     child: Center(
-                      child: Majesticon(
-                        Majesticon.clipboardSolid,
-                        color: appStyle.colors.accent,
-                        size: 22,
-                      ),
+                      // the privacy policy gets a button to copy the ids,
+                      // every other page keeps the colour wheel
+                      child: widget.url == privacyPolicyUrl
+                          ? Majesticon(
+                              Majesticon.clipboardSolid,
+                              color: appStyle.colors.accent,
+                              size: 22,
+                            )
+                          : Image.asset(
+                              "assets/icons/button/colorwheel.png",
+                              width: 22,
+                              height: 22,
+                            ),
                     ),
                   ),
                 ),
