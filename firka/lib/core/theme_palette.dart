@@ -183,11 +183,17 @@ Future<void> applyGradeColors(
   await settings.set(_gradeSettings.last, values.last.toHexSetting());
 }
 
-/// Editing a built-in theme saves the result as a new own theme and selects
-/// it, the built-ins themselves never change. Does nothing for a custom theme.
+/// Editing a built-in theme or someone else's shared theme saves the result
+/// as a new own theme and selects it. The built-ins never change, and a
+/// shared theme stays its owner's: edits to it would never reach the server,
+/// and following the link would paint the owner's colors back over them.
+/// Does nothing for an own theme.
 Future<void> forkBuiltinTheme(SettingsRepository settings, String name) async {
-  if (!isBuiltinThemeId(settings.get(SettingsRegistry.selectedThemeId))) {
-    return;
+  final id = settings.get(SettingsRegistry.selectedThemeId);
+  if (!isBuiltinThemeId(id)) {
+    final stored = await isarInit.userThemeModels.getByThemeId(id);
+    if (stored == null || stored.origin != 'downloaded') return;
+    name = stored.name;
   }
   final theme = UserTheme(
     id: Snowflake.nextId(),
