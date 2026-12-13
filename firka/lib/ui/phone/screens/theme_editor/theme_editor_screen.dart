@@ -151,8 +151,13 @@ class _ThemeEditorScreenState extends State<ThemeEditorScreen> {
   /// Whether the strip shows the single slots or just "Saját színek"
   bool _customOpen = false;
   String? _seedCode;
-  Timer? _seedSaveTimer;
+
+  /// Dragging only moves the preview, the colors are written once the
+  /// finger stops, since every write rebuilds the whole app theme
+  Timer? _saveTimer;
+  Future<void> Function()? _pendingSave;
   final _pillKeys = <Object?, GlobalKey>{};
+  Object? _scrolledTo;
   _BrightnessMode _mode = _BrightnessMode.both;
   int _bgStopIndex = 0;
   late HSVColor _hsv;
@@ -180,10 +185,8 @@ class _ThemeEditorScreenState extends State<ThemeEditorScreen> {
 
   @override
   void dispose() {
-    if (_seedSaveTimer?.isActive ?? false) {
-      _seedSaveTimer!.cancel();
-      _saveSeed();
-    }
+    _saveTimer?.cancel();
+    unawaited(_pendingSave?.call());
     initTheme(widget.data);
     _hexController.dispose();
     super.dispose();
@@ -367,25 +370,39 @@ class _ThemeEditorScreenState extends State<ThemeEditorScreen> {
     await forkBuiltinTheme(_settings, widget.data.l10n.s_c_themes_own_label);
   }
 
+  void _scheduleSave(Future<void> Function() save) {
+    _saveTimer?.cancel();
+    _pendingSave = save;
+    _saveTimer = Timer(const Duration(milliseconds: 300), _flushSave);
+  }
+
+  /// Writes what is waiting, so anything reading the settings next sees the
+  /// colors on screen
+  Future<void> _flushSave() async {
+    _saveTimer?.cancel();
+    final save = _pendingSave;
+    _pendingSave = null;
+    if (save == null) return;
+    await save();
+    if (!mounted) return;
+    setState(() {});
+    context.read<ThemeCubit>().refresh();
+  }
+
   /// The preview follows the sliders at once, the forty-odd settings are
   /// written once the user stops dragging
   void _applySeed(HSVColor hsv) {
     setState(() {
       _hsv = hsv;
       _seedCode = _seedThemeCode(hsv.toColor());
-      _refreshPreviewStyle();
     });
     _syncHexField();
-    _seedSaveTimer?.cancel();
-    _seedSaveTimer = Timer(const Duration(milliseconds: 300), () async {
-      await _saveSeed();
-      if (!mounted) return;
-      setState(_refreshPreviewStyle);
-      context.read<ThemeCubit>().refresh();
-    });
+    _scheduleSave(_saveSeed);
   }
 
-  void _selectSeed() {
+  Future<void> _selectSeed() async {
+    await _flushSave();
+    if (!mounted) return;
     setState(() {
       _seedMode = !_seedMode;
       _slot = null;
@@ -402,19 +419,24 @@ class _ThemeEditorScreenState extends State<ThemeEditorScreen> {
     _selectSlot(_ThemeSlot.accent);
   }
 
-  Future<void> _applyHsv(HSVColor hsv) async {
+  void _applyHsv(HSVColor hsv) {
     if (_seedMode) return _applySeed(hsv);
     final slot = _slot;
     if (slot == null) return;
 
-    setState(() {
-      _hsv = hsv;
-      // Instant feedback: patch the preview before the settings roundtrip.
-      _refreshPreviewStyle();
-    });
+    setState(() => _hsv = hsv);
     _syncHexField();
+    final mode = _mode;
+    final stopIndex = _bgStopIndex;
+    _scheduleSave(() => _saveSlot(slot, mode, stopIndex, hsv.toColor()));
+  }
 
-    final color = hsv.toColor();
+  Future<void> _saveSlot(
+    _ThemeSlot slot,
+    _BrightnessMode mode,
+    int stopIndex,
+    Color color,
+  ) async {
     final hex = color.toHexSetting();
 
     if (slot == _ThemeSlot.background) {
@@ -425,9 +447,7 @@ class _ThemeEditorScreenState extends State<ThemeEditorScreen> {
         final stops = List<Color>.from(
           _currentGradient(isLightSource: isLightSource),
         );
-        final idx = _bgStopIndex
-            .clamp(0, math.max(0, stops.length - 1))
-            .toInt();
+        final idx = stopIndex.clamp(0, math.max(0, stops.length - 1)).toInt();
         if (stops.isNotEmpty) {
           stops[idx] = color;
         } else {
@@ -442,7 +462,7 @@ class _ThemeEditorScreenState extends State<ThemeEditorScreen> {
         }
       }
 
-      switch (_mode) {
+      switch (mode) {
         case _BrightnessMode.both:
           await updateForSource(true);
           await updateForSource(false);
@@ -453,7 +473,7 @@ class _ThemeEditorScreenState extends State<ThemeEditorScreen> {
       }
     } else {
       final (light, dark) = _settingsFor(slot);
-      switch (_mode) {
+      switch (mode) {
         case _BrightnessMode.both:
           await _settings.set(light, hex);
           await _settings.set(dark, hex);
@@ -465,16 +485,11 @@ class _ThemeEditorScreenState extends State<ThemeEditorScreen> {
     }
 
     await forkBuiltinTheme(_settings, widget.data.l10n.s_c_themes_own_label);
-
-    if (!mounted) return;
-    // Persisting re-triggers initTheme via the settings effect, which
-    // resets `appStyle` to the app's real brightness — reassert the
-    // preview override on top of that.
-    setState(_refreshPreviewStyle);
-    context.read<ThemeCubit>().refresh();
   }
 
-  void _selectSlot(_ThemeSlot slot) {
+  Future<void> _selectSlot(_ThemeSlot slot) async {
+    await _flushSave();
+    if (!mounted) return;
     setState(() {
       _seedMode = false;
       if (_slot == slot) {
@@ -495,7 +510,9 @@ class _ThemeEditorScreenState extends State<ThemeEditorScreen> {
     _syncHexField();
   }
 
-  void _selectMode(_BrightnessMode mode) {
+  Future<void> _selectMode(_BrightnessMode mode) async {
+    await _flushSave();
+    if (!mounted) return;
     setState(() {
       _mode = mode;
       final slot = _slot;
@@ -514,6 +531,7 @@ class _ThemeEditorScreenState extends State<ThemeEditorScreen> {
   }
 
   Future<void> _addGradientStop() async {
+    await _flushSave();
     Future<void> addForSource(bool isLightSource) async {
       final setting = isLightSource
           ? SettingsRegistry.customBackgroundGradientLight
@@ -552,6 +570,7 @@ class _ThemeEditorScreenState extends State<ThemeEditorScreen> {
   }
 
   Future<void> _removeGradientStop(int index) async {
+    await _flushSave();
     final currentStops = _gradientForMode(_mode);
     if (currentStops.length <= 1) return;
 
@@ -597,6 +616,8 @@ class _ThemeEditorScreenState extends State<ThemeEditorScreen> {
   }
 
   Future<void> _reset() async {
+    _saveTimer?.cancel();
+    _pendingSave = null;
     if (_seedMode) {
       _applySeed(HSVColor.fromColor(_defaults[_ThemeSlot.accent]!.$1));
       return;
@@ -694,9 +715,7 @@ class _ThemeEditorScreenState extends State<ThemeEditorScreen> {
     context.read<ThemeCubit>().refresh();
   }
 
-  Future<void> _randomize() async {
-    await _applyHsv(math.Random().nextVividHSVColor());
-  }
+  void _randomize() => _applyHsv(math.Random().nextVividHSVColor());
 
   void _onHexSubmit(String value) {
     final cleaned = value.replaceAll("#", "").trim();
@@ -723,6 +742,9 @@ class _ThemeEditorScreenState extends State<ThemeEditorScreen> {
         value: widget.data.themeCubit,
         child: BlocBuilder<ThemeCubit, ThemeState>(
           builder: (context, _) {
+            // a settings write resets appStyle to the app's own theme, so the
+            // preview is put back on every build instead of after each write
+            _refreshPreviewStyle();
             return Scaffold(
               backgroundColor: Colors.transparent,
               body: Container(
@@ -848,32 +870,34 @@ class _ThemeEditorScreenState extends State<ThemeEditorScreen> {
     );
   }
 
+  /// Every track shows the colors the slider would really give, at the
+  /// current values of the other sliders
   Widget _hueSlider() {
+    final solid = _hsv.withAlpha(1);
     return ColorSlider(
       value: _hsv.hue / 360,
-      trackGradient: const LinearGradient(
+      trackGradient: LinearGradient(
         colors: [
-          Color(0xFFFF0000),
-          Color(0xFFFFFF00),
-          Color(0xFF00FF00),
-          Color(0xFF00FFFF),
-          Color(0xFF0000FF),
-          Color(0xFFFF00FF),
-          Color(0xFFFF0000),
+          for (var h = 0; h <= 360; h += 60)
+            solid.withHue(h.toDouble()).toColor(),
         ],
       ),
-      thumbColor: _hsv.toColor(),
+      thumbColor: solid.toColor(),
       onChanged: (t) => _applyHsv(_hsv.withHue(t * 360)),
     );
   }
 
   Widget _saturationSlider() {
-    final grey = _hsv.withSaturation(0).toColor();
-    final full = _hsv.withSaturation(1).toColor();
+    final solid = _hsv.withAlpha(1);
     return ColorSlider(
       value: _hsv.saturation,
-      trackGradient: LinearGradient(colors: [grey, full]),
-      thumbColor: _hsv.toColor(),
+      trackGradient: LinearGradient(
+        colors: [
+          solid.withSaturation(0).toColor(),
+          solid.withSaturation(1).toColor(),
+        ],
+      ),
+      thumbColor: solid.toColor(),
       onChanged: (t) => _applyHsv(_hsv.withSaturation(t)),
     );
   }
@@ -888,17 +912,16 @@ class _ThemeEditorScreenState extends State<ThemeEditorScreen> {
     );
   }
 
+  /// Brightness on its own, so moving it leaves the hue and saturation
+  /// where they are
   Widget _valueSlider() {
-    final hsl = HSLColor.fromColor(_hsv.toColor());
     return ColorSlider(
-      value: hsl.lightness,
-      trackGradient: const LinearGradient(colors: [Colors.black, Colors.white]),
-      thumbColor: _hsv.toColor(),
-      onChanged: (t) => _applyHsv(
-        HSVColor.fromColor(
-          hsl.withLightness(t.clamp(0.0, 1.0)).toColor(),
-        ).withAlpha(_hsv.alpha),
+      value: _hsv.value,
+      trackGradient: LinearGradient(
+        colors: [Colors.black, _hsv.withValue(1).withAlpha(1).toColor()],
       ),
+      thumbColor: _hsv.toColor(),
+      onChanged: (t) => _applyHsv(_hsv.withValue(t)),
     );
   }
 
@@ -1014,17 +1037,21 @@ class _ThemeEditorScreenState extends State<ThemeEditorScreen> {
     };
 
     // The picked pill is scrolled to the middle of the strip
-    final selectedKey = _seedMode ? _pillKeys["seed"] : _pillKeys[_slot];
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      final ctx = selectedKey?.currentContext;
-      if (ctx == null) return;
-      Scrollable.ensureVisible(
-        ctx,
-        alignment: 0.5,
-        duration: const Duration(milliseconds: 250),
-        curve: Curves.easeOutCubic,
-      );
-    });
+    final selected = _seedMode ? "seed" : _slot;
+    if (selected != _scrolledTo) {
+      _scrolledTo = selected;
+      final selectedKey = _pillKeys[selected];
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        final ctx = selectedKey?.currentContext;
+        if (ctx == null) return;
+        Scrollable.ensureVisible(
+          ctx,
+          alignment: 0.5,
+          duration: const Duration(milliseconds: 250),
+          curve: Curves.easeOutCubic,
+        );
+      });
+    }
 
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
@@ -1102,10 +1129,13 @@ class _ThemeEditorScreenState extends State<ThemeEditorScreen> {
             _pill(
               "${l10n.s_c_slot_background} ${i + 1}",
               selected: i == _bgStopIndex,
-              onTap: () {
+              onTap: () async {
+                await _flushSave();
+                if (!mounted) return;
+                final saved = _gradientForMode(_mode);
                 setState(() {
                   _bgStopIndex = i;
-                  _hsv = HSVColor.fromColor(stops[i]);
+                  _hsv = HSVColor.fromColor(saved[i]);
                   _refreshPreviewStyle();
                 });
                 _syncHexField();
