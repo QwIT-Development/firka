@@ -203,30 +203,42 @@ class _SettingsPersonalizationViewState
 
   Widget _gradeThemePager() {
     final grades = gradeThemes.values.toList(growable: false);
+    final isCustomTheme = !isBuiltinThemeId(
+      _settings.get(SettingsRegistry.selectedThemeId),
+    );
     final selectedId = _settings.get(SettingsRegistry.selectedGradeThemeId);
-    var selectedIndex = grades.indexWhere((theme) => theme.id == selectedId);
-    if (selectedIndex < 0) selectedIndex = 0;
+    var presetIndex = grades.indexWhere((theme) => theme.id == selectedId);
+    if (presetIndex < 0) presetIndex = 0;
+
+    // A custom theme keeps its own grade colors, they are the first page
+    final c = appStyle.colors;
+    final own = [c.grade5, c.grade4, c.grade3, c.grade2, c.grade1];
+    final offset = isCustomTheme ? 1 : 0;
+    final usesPreset =
+        _gradeSwatch(
+          grades[presetIndex].forBrightness(appStyle.isLight),
+        ).toString() ==
+        own.toString();
 
     return _PresetSwatchPager(
-      key: const ValueKey("grade-themes"),
+      key: ValueKey("grade-themes-$isCustomTheme"),
       height: 80,
       swatches: [
+        if (isCustomTheme) own,
         for (final grade in grades)
           _gradeSwatch(grade.forBrightness(appStyle.isLight)),
       ],
-      selectedIndex: selectedIndex,
+      selectedIndex: isCustomTheme && !usesPreset ? 0 : presetIndex + offset,
+      editedIndex: isCustomTheme ? 0 : null,
       onSelected: (index) async {
-        await _settings.set(
-          SettingsRegistry.selectedGradeThemeId,
-          grades[index].id,
-        );
+        if (index < offset) return;
+        final grade = grades[index - offset];
+        await _settings.set(SettingsRegistry.selectedGradeThemeId, grade.id);
         // A custom theme draws its own grade colors, so copy the preset in
-        if (!isBuiltinThemeId(
-          _settings.get(SettingsRegistry.selectedThemeId),
-        )) {
+        if (isCustomTheme) {
           await applyGradeColors(
             _settings,
-            grades[index].forBrightness(appStyle.isLight),
+            grade.forBrightness(appStyle.isLight),
           );
         }
       },
@@ -723,12 +735,16 @@ class _PresetSwatchPager extends StatefulWidget {
   final int selectedIndex;
   final ValueChanged<int> onSelected;
 
+  /// The page of the theme's own colors, marked with a pencil in the dots
+  final int? editedIndex;
+
   const _PresetSwatchPager({
     super.key,
     required this.height,
     required this.swatches,
     required this.selectedIndex,
     required this.onSelected,
+    this.editedIndex,
   });
 
   @override
@@ -819,6 +835,7 @@ class _PresetSwatchPagerState extends State<_PresetSwatchPager> {
                         child: _SwatchPageDots(
                           count: widget.swatches.length,
                           page: page,
+                          editedIndex: widget.editedIndex,
                           accent: _accentFor(page),
                         ),
                       );
@@ -837,11 +854,13 @@ class _SwatchPageDots extends StatelessWidget {
   final int count;
   final double page;
   final Color accent;
+  final int? editedIndex;
 
   const _SwatchPageDots({
     required this.count,
     required this.page,
     required this.accent,
+    this.editedIndex,
   });
 
   @override
@@ -862,6 +881,14 @@ class _SwatchPageDots extends StatelessWidget {
 
   Widget _dot(int index) {
     final t = (1 - (index - page).abs()).clamp(0.0, 1.0);
+    if (index == editedIndex) {
+      return FirkaIconWidget(
+        FirkaIconType.majesticons,
+        Majesticon.editPen2Solid,
+        size: 10,
+        color: Color.lerp(accent.withAlpha(120), accent, t)!,
+      );
+    }
     final size = 6.0 + 2.0 * t;
     return Container(
       width: size,
