@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:firka/app/app_state.dart';
+import 'package:firka/ui/components/common_bottom_sheets.dart';
 import 'package:firka/core/settings.dart';
 import 'package:firka/routing/nav_layout.dart';
 import 'package:firka/ui/phone/pages/extras/extras.dart';
@@ -69,6 +70,7 @@ class _ShellWithNavBarState extends State<ShellWithNavBar> {
   }
 
   void _setPanel(bool open) {
+    if (open) closeOpenSheets();
     setState(() {
       _panelOpen = open;
       if (!open) _editing = false;
@@ -133,71 +135,80 @@ class _ShellWithNavBarState extends State<ShellWithNavBar> {
             // The closed panel is only slid down, so it has to be cut off
             // here or it shows under the bar
             body: ClipRect(
-              child: Stack(
-                children: [
-                  Positioned.fill(
-                    child: Container(
-                      decoration: BoxDecoration(
-                        color: appStyle.colors.backgroundLinearGradient == null
-                            ? appStyle.colors.background
-                            : null,
-                        gradient: appStyle.colors.backgroundLinearGradient,
+              child: LayoutBuilder(
+                builder: (context, page) => Stack(
+                  children: [
+                    Positioned.fill(
+                      child: Container(
+                        decoration: BoxDecoration(
+                          color:
+                              appStyle.colors.backgroundLinearGradient == null
+                              ? appStyle.colors.background
+                              : null,
+                          gradient: appStyle.colors.backgroundLinearGradient,
+                        ),
+                        child: widget.child,
                       ),
-                      child: widget.child,
                     ),
-                  ),
-                  // The page dims behind the panel, a tap on it closes the panel
-                  Positioned.fill(
-                    child: IgnorePointer(
-                      ignoring: !_panelOpen,
-                      child: AnimatedOpacity(
-                        duration: navAnim,
-                        opacity: _panelOpen ? 1 : 0,
-                        child: GestureDetector(
-                          onTap: () => _setPanel(false),
-                          child: ColoredBox(color: appStyle.colors.a15p),
+                    // The page dims behind the panel, a tap on it closes the panel
+                    Positioned.fill(
+                      child: IgnorePointer(
+                        ignoring: !_panelOpen,
+                        child: AnimatedOpacity(
+                          duration: navAnim,
+                          opacity: _panelOpen ? 1 : 0,
+                          child: GestureDetector(
+                            onTap: () => _setPanel(false),
+                            child: ColoredBox(color: appStyle.colors.a15p),
+                          ),
                         ),
                       ),
                     ),
-                  ),
-                  // The panel ends where the bar starts, so the bar stays
-                  // visible below it
-                  Positioned(
-                    left: 0,
-                    right: 0,
-                    bottom: 0,
-                    child: AnimatedSlide(
-                      duration: _pulling
-                          ? Duration.zero
-                          : const Duration(milliseconds: 280),
-                      curve: Curves.easeOutCubic,
-                      offset: _panelOpen
-                          ? Offset(0, _pull)
-                          : const Offset(0, 1.1),
-                      child: MorePanel(
-                        key: _panelKey,
-                        onPull: _onPull,
-                        onPullEnd: _onPullEnd,
-                        data: data,
-                        layout: layout,
-                        editing: _editing,
-                        onToggleEdit: () =>
-                            setState(() => _editing = !_editing),
-                        onClose: () => _setPanel(false),
-                        onOpen: _open,
-                        drag: _drag,
+                    // The panel ends where the bar starts, so the bar stays
+                    // visible below it
+                    Positioned(
+                      left: 0,
+                      right: 0,
+                      bottom: 0,
+                      child: AnimatedSlide(
+                        duration: _pulling
+                            ? Duration.zero
+                            : const Duration(milliseconds: 280),
+                        curve: Curves.easeOutCubic,
+                        offset: _panelOpen
+                            ? Offset(0, _pull)
+                            : const Offset(0, 1.1),
+                        child: MorePanel(
+                          key: _panelKey,
+                          onPull: _onPull,
+                          onPullEnd: _onPullEnd,
+                          data: data,
+                          layout: layout,
+                          editing: _editing,
+                          onToggleEdit: () =>
+                              setState(() => _editing = !_editing),
+                          onClose: () => _setPanel(false),
+                          onOpen: _open,
+                          drag: _drag,
+                          pageHeight: page.maxHeight,
+                        ),
                       ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
-            bottomNavigationBar: Container(
+            // With the panel open the bar is the end of the page gradient
+            // the panel runs into, so the two read as one sheet
+            bottomNavigationBar: AnimatedContainer(
+              duration: navAnim,
               decoration: BoxDecoration(
                 gradient: LinearGradient(
                   begin: Alignment.bottomCenter,
                   end: Alignment.topCenter,
-                  colors: [bottomBg, bottomBg, bottomBg.withValues(alpha: 0.0)],
+                  colors: _panelOpen
+                      ? List.filled(3, bottomBg)
+                      : [bottomBg, bottomBg, bottomBg.withValues(alpha: 0.0)],
                   stops: const [0.0, 0.66, 1.0],
                 ),
               ),

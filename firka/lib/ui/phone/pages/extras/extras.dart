@@ -299,6 +299,10 @@ class MorePanel extends StatefulWidget {
   final GestureDragUpdateCallback onPull;
   final GestureDragEndCallback onPullEnd;
 
+  /// The height of the page the panel sits at the bottom of, so its
+  /// background goes on with the page's gradient instead of one flat color
+  final double pageHeight;
+
   const MorePanel({
     required this.data,
     required this.layout,
@@ -309,6 +313,7 @@ class MorePanel extends StatefulWidget {
     required this.drag,
     required this.onPull,
     required this.onPullEnd,
+    required this.pageHeight,
     super.key,
   });
 
@@ -345,9 +350,18 @@ class _MorePanelState extends State<MorePanel> {
     final l10n = widget.data.l10n;
     final items = widget.editing ? widget.layout.more : widget.layout.shownMore;
 
+    final gradient = appStyle.colors.backgroundLinearGradient;
     return Container(
       decoration: BoxDecoration(
-        color: appStyle.colors.background,
+        color: gradient == null ? appStyle.colors.background : null,
+        gradient: gradient == null
+            ? null
+            : LinearGradient(
+                begin: gradient.begin,
+                end: gradient.end,
+                colors: gradient.colors,
+                transform: _PageSpan(widget.pageHeight),
+              ),
         borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
       ),
       child: AnimatedSize(
@@ -704,5 +718,24 @@ class _NavBarRowState extends State<NavBarRow> {
         child: view,
       ),
     );
+  }
+}
+
+/// Stretches a top-to-bottom gradient from the panel's own height to the
+/// page's, keeping the bottoms together, so the panel shows the part of the
+/// page gradient that is behind it
+class _PageSpan extends GradientTransform {
+  final double pageHeight;
+
+  const _PageSpan(this.pageHeight);
+
+  @override
+  Matrix4 transform(Rect bounds, {TextDirection? textDirection}) {
+    if (bounds.height <= 0 || pageHeight <= bounds.height) {
+      return Matrix4.identity();
+    }
+    return Matrix4.translationValues(0, bounds.bottom, 0)
+      ..scaleByDouble(1, pageHeight / bounds.height, 1, 1)
+      ..translateByDouble(0, -bounds.bottom, 0, 1);
   }
 }
