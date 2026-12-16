@@ -1,3 +1,4 @@
+import 'package:firka/core/demo_mode.dart';
 import 'package:firka/core/extensions.dart';
 import 'package:firka_common/core/consts.dart';
 import 'package:firka_common/ui/components/firka_card.dart';
@@ -79,7 +80,7 @@ class LessonBigWidget extends StatelessWidget {
     final started = !now.isBefore(lesson.start);
     // The test shows until the lesson starts, then its progress takes over
     if (test != null && !started) {
-      extra = _testRow(style, test.topic ?? "", test.method);
+      extra = _testRow(style, shownText(test.topic ?? ""), test.method);
     } else if (countdown) {
       extra = _countdown(style, left);
     } else {

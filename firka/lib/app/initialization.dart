@@ -523,6 +523,12 @@ Future<void> initializeApp() async {
   await Settings.loadAll();
   loadSubjectOverrides(Settings.subjectOverrides.value);
   registerSettingsEffects(initData.settings, initData);
+  // demo mode only lasts until the app is closed, so a forgotten switch never
+  // leaves someone looking at made-up grades
+  GradeCacheModel.demo = false;
+  if (Settings.demoMode.value) {
+    await initData.settings.setSilently(SettingsRegistry.demoMode, false);
+  }
 
   // nothing on the first frame needs notifications, and starting them here
   // held the splash: the alarm service boots a second flutter engine, and

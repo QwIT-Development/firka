@@ -82,7 +82,7 @@ class _GradeChartState extends State<GradeChart> {
           spots.add(
             DateSpot(
               spots.length.toDouble(),
-              grade.numericValue!.toDouble(),
+              grade.shownValue!.toDouble(),
               grade.writtenAt,
             ),
           );

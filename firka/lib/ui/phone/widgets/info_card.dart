@@ -1,3 +1,4 @@
+import 'package:firka/core/demo_mode.dart';
 import 'package:firka/app/app_state.dart';
 import 'package:firka/core/extensions.dart';
 import 'package:firka_common/core/grade_helper.dart';
@@ -77,7 +78,7 @@ class InfoCard extends StatelessWidget {
         ),
       ),
       texts: [
-        test.topic?.firstUpper() ?? test.method,
+        (shownTopic(test.topic) ?? test.method).firstUpper(),
         subject.displayName.firstUpper(),
       ],
       right: [buildSubject(color, subject)],
@@ -107,7 +108,7 @@ class InfoCard extends StatelessWidget {
           size: 24,
         ),
       ),
-      texts: [test.topic!.firstUpper(), test.method.firstUpper()],
+      texts: [shownText(test.topic!.firstUpper()), test.method.firstUpper()],
       right: [buildSubject(color, subject)],
       onTap: (context) => showTestBottomSheet(context, initData, test),
     );
@@ -121,11 +122,11 @@ class InfoCard extends StatelessWidget {
         diameter: 36,
         color: s.colors.accent,
         child: Text(
-          item.author[0],
+          shownName(item.author)[0],
           style: s.fonts.H_H2.apply(color: s.colors.textPrimary),
         ),
       ),
-      texts: [item.title, item.author],
+      texts: [shownText(item.title), shownName(item.author)],
       onTap: (context) => showMessageBottomSheet(context, initData, item),
     );
   }
@@ -223,18 +224,19 @@ class InfoCard extends StatelessWidget {
     void Function(BuildContext)? onTap,
   }) {
     final s = style ?? appStyle;
-    String? value = grade.numericValue == null ? grade.textValue : null;
+    String? value = grade.shownValue == null ? grade.shownText : null;
     return InfoCard(
       style: style,
       icon: GradeWidget(grade, style: style),
       texts: [
-        (value ?? grade.topic ?? grade.mode ?? grade.type).firstUpper(),
+        value ??
+            (shownTopic(grade.topic) ?? grade.mode ?? grade.type).firstUpper(),
         grade.subject.loadAndGet()!.displayName.firstUpper(),
       ],
       right: [
         buildSubject(
-          grade.numericValue != null
-              ? getGradeColor(grade.numericValue!, style: style)
+          grade.shownValue != null
+              ? getGradeColor(grade.shownValue!, style: style)
               : s.colors.accent,
           grade.subject.loadAndGet()!,
         ),
@@ -272,7 +274,7 @@ class InfoCard extends StatelessWidget {
     List<String> texts = [(grade.mode ?? grade.type).firstUpper()];
 
     if (grade.topic != null) {
-      texts = [grade.topic!.firstUpper(), ...texts];
+      texts = [shownText(grade.topic!.firstUpper()), ...texts];
     }
 
     return InfoCard(

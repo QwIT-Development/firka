@@ -1,3 +1,4 @@
+import 'package:firka/core/demo_mode.dart';
 import 'package:firka_common/core/consts.dart';
 import 'package:firka/core/extensions.dart';
 import 'package:firka/core/settings/settings_repository.dart';
@@ -259,7 +260,7 @@ class LessonWidget extends StatelessWidget {
     );
 
     if (test != null && showTests) {
-      var topic = test.topic?.firstUpper() ?? "";
+      var topic = shownText(test.topic?.firstUpper() ?? "");
       var method = test.method.firstUpper();
 
       elements.add(

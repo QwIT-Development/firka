@@ -20,6 +20,7 @@ import "setting.dart";
 import "settings_repository.dart";
 import "settings_schema.dart";
 import "package:firka_common/core/subject_overrides.dart";
+import "package:firka_common/data/models/grade_cache_model.dart";
 import "package:firka/core/settings.dart";
 
 /// Registers the side effects that used to live as `postUpdate` closures on
@@ -40,6 +41,12 @@ void registerSettingsEffects(
     await WidgetCacheHelper.updateWidgetCacheFromIsar();
     await ProgressNotificationService.syncStrings(initData.l10n);
     syncCalendar();
+  });
+
+  repo.onChange(SettingsRegistry.demoMode, (on) async {
+    GradeCacheModel.demo = on;
+    initData.themeCubit.refresh();
+    initData.homeRefreshCubit.requestRefresh();
   });
 
   repo.onChange(SettingsRegistry.themeBrightness, (_) async {

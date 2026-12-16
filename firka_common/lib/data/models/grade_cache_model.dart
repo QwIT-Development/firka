@@ -22,6 +22,15 @@ class GradeCacheModel extends GenericCacheModel<Grade> {
   late String textValue;
   late String teacherName;
 
+  /// Set by the app while its demo mode is on: every grade reads as a 1.
+  static bool demo = false;
+
+  /// [numericValue] as shown on screen and counted in averages
+  int? get shownValue => demo && numericValue != null ? 1 : numericValue;
+
+  /// [textValue] as shown on screen
+  String get shownText => demo && numericValue != null ? '1' : textValue;
+
   final classGroup = IsarLink<ClassGroupCacheModel>();
   final subject = IsarLink<SubjectCacheModel>();
 

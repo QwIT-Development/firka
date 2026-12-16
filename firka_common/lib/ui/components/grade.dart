@@ -37,7 +37,7 @@ class GradeWidget extends StatelessWidget {
 
     final g = grade!;
 
-    if (g.numericValue == null) {
+    if (g.shownValue == null) {
       final gradeColor = style.colors.accent;
       return FilledCircle(
         diameter: size,
@@ -58,7 +58,7 @@ class GradeWidget extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(
-              g.numericValue!.toString(),
+              g.shownValue!.toString(),
               style: style.fonts.P_14.copyWith(color: gradeColor),
             ),
             Text('%', style: style.fonts.P_12.copyWith(color: gradeColor)),
@@ -67,7 +67,7 @@ class GradeWidget extends StatelessWidget {
       );
     }
 
-    return _buildNumericCircle(g.numericValue!, g.weightPercentage ?? 100);
+    return _buildNumericCircle(g.shownValue!, g.weightPercentage ?? 100);
   }
 
   Widget _buildNumericCircle(int value, int weight) {

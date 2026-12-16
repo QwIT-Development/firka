@@ -2,6 +2,7 @@ import 'package:confetti/confetti.dart';
 import 'package:firka_common/data/models/lesson_cache_model.dart';
 import 'package:firka_common/data/models/student_cache_model.dart';
 import 'package:intl/intl.dart';
+import 'package:firka/core/demo_mode.dart';
 import 'package:firka/core/extensions.dart';
 import 'package:firka/l10n/app_localizations.dart';
 import 'package:firka/ui/shared/firka_icon.dart';
@@ -104,14 +105,15 @@ class _WelcomeWidgetState extends State<WelcomeWidget> {
   String getTitle(Cycle dayCycle) {
     var name = "";
 
+    final studentName = shownName(widget.student.name);
     try {
-      name = widget.student.name.split(" ")[1];
+      name = studentName.split(" ")[1];
     } catch (ex) {
-      name = widget.student.name;
+      name = studentName;
     }
     // The nickname from the profile editor wins over the first name
     final nickname = Settings.profileNickname.value.trim();
-    if (nickname.isNotEmpty) name = nickname;
+    if (nickname.isNotEmpty) name = shownName(nickname);
 
     final birthDate = DateFormat("MM-dd").format(widget.student.birthday);
     final custom = Settings.welcomeTitle.value.trim();

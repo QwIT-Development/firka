@@ -59,7 +59,7 @@ extension GradeCacheModelListExtension on Iterable<GradeCacheModel> {
     final filtered = where((g) => g.shouldIncludeInAverage());
     final counts = [0, 0, 0, 0, 0];
     for (final g in filtered) {
-      counts[g.numericValue! - 1]++;
+      counts[g.shownValue! - 1]++;
     }
     return (filtered.length, counts);
   }
@@ -140,7 +140,7 @@ extension GradeCacheModelListExtension on Iterable<GradeCacheModel> {
     int? fallback;
     for (final grade in this) {
       if (grade.hasClassicValue() && halfYearFallback) {
-        fallback = grade.numericValue!;
+        fallback = grade.shownValue!;
       }
 
       if (!grade.shouldIncludeInAverage()) {
@@ -149,7 +149,7 @@ extension GradeCacheModelListExtension on Iterable<GradeCacheModel> {
 
       double weight = grade.weightPercentage! / 100.0;
       weightTotal += weight;
-      sum += grade.numericValue! * weight;
+      sum += grade.shownValue! * weight;
     }
 
     if (sum == 0) {

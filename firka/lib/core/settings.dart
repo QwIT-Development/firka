@@ -279,6 +279,14 @@ SettingsUiGroup buildSettingsTree(AppLocalizations l10n) {
           SettingsRegistry.usageStats,
           always,
         ),
+        // hides names, the school and personal data for screen sharing
+        SettingsUiBoolean(
+          null,
+          null,
+          l10n.s_demo_mode,
+          SettingsRegistry.demoMode,
+          always,
+        ),
         SettingsUiHeaderSmall(l10n.s_ag_language_header, always),
         SettingsUiEnum(SettingsRegistry.language, [
           l10n.s_ag_language_auto,

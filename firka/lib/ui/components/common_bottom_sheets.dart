@@ -1,5 +1,6 @@
 import 'package:firka_common/data/isar_writes.dart';
 import 'package:firka_common/core/consts.dart';
+import 'package:firka/core/demo_mode.dart';
 import 'package:firka/core/bloc/home_refresh_cubit.dart';
 import 'package:firka_common/core/grade_helper.dart';
 import 'package:firka_common/core/subject_overrides.dart';
@@ -55,6 +56,7 @@ Future<void> showFirkaBottomSheet(
   BuildContext context,
   List<Widget> children,
 ) async {
+  Route<dynamic>? sheet;
   showModalBottomSheet(
     context: context,
     elevation: 100,
@@ -116,10 +118,10 @@ Widget _sheetBody(BuildContext context, List<Widget> children) => Stack(
             ),
           ),
         ),
-      ],
+      ),
     ),
-  );
-}
+  ],
+);
 
 Future<void> showLessonBottomSheet(
   BuildContext context,
@@ -274,8 +276,10 @@ Future<void> showLessonBottomSheet(
     SizedBox(height: 2),
     if (lesson.teacher != null && lesson.teacher!.isNotEmpty)
       Text(
-        lesson.subject.loadAndGet()?.displayTeacher(lesson.teacher!) ??
-            lesson.teacher!,
+        shownName(
+          lesson.subject.loadAndGet()?.displayTeacher(lesson.teacher!) ??
+              lesson.teacher!,
+        ),
         style: appStyle.fonts.B_14R.apply(
           color: appStyle.colors.textSecondary,
           decoration: lesson.substituteTeacher != null
@@ -709,7 +713,7 @@ Future<void> showTestBottomSheet(
       spacing: 4,
       children: [
         Text(
-          test.topic ?? test.method,
+          shownTopic(test.topic) ?? test.method,
           style: appStyle.fonts.H_18px.apply(
             color: appStyle.colors.textPrimary,
           ),
@@ -816,7 +820,7 @@ Future<void> showGradeBottomSheet(
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(
-                  grade.textValue,
+                  grade.shownText,
                   style: appStyle.fonts.H_18px.apply(
                     color: appStyle.colors.accent,
                   ),
@@ -827,7 +831,7 @@ Future<void> showGradeBottomSheet(
         : GradeWidget(grade, size: 40),
     SizedBox(height: 20),
     Text(
-      (grade.topic ?? grade.type).firstUpper(),
+      (shownTopic(grade.topic) ?? grade.type).firstUpper(),
       style: appStyle.fonts.H_18px.apply(color: appStyle.colors.textPrimary),
     ),
     grade.mode != null
@@ -853,7 +857,7 @@ Future<void> showGradeBottomSheet(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              "${data.l10n.grade_teacherName}${grade.subject.loadAndGet()?.displayTeacher(grade.teacherName) ?? grade.teacherName}",
+              "${data.l10n.grade_teacherName}${shownName(grade.subject.loadAndGet()?.displayTeacher(grade.teacherName) ?? grade.teacherName)}",
               style: appStyle.fonts.B_16R.apply(
                 color: appStyle.colors.textPrimary,
               ),
@@ -915,7 +919,7 @@ Future<void> showHomeworkBottomSheet(
         margin: EdgeInsets.all(0),
         padding: EdgeInsets.all(12),
         child: Html(
-          data: homework.description.withoutFontFeatureSettings(),
+          data: shownHtml(homework.description).withoutFontFeatureSettings(),
           style: {
             "*": Style.fromTextStyle(
               appStyle.fonts.B_16R.apply(color: appStyle.colors.textPrimary),
@@ -1014,7 +1018,7 @@ Future<void> showMessageBottomSheet(
 
   showFirkaBottomSheet(context, [
     Text(
-      message.title,
+      shownText(message.title),
       style: appStyle.fonts.H_18px.apply(color: appStyle.colors.textPrimary),
     ),
     SizedBox(height: 4),
@@ -1030,7 +1034,7 @@ Future<void> showMessageBottomSheet(
           diameter: 40,
           color: appStyle.colors.accent,
           child: Text(
-            message.author.isNotEmpty ? message.author[0] : '?',
+            message.author.isNotEmpty ? shownName(message.author)[0] : '?',
             style: appStyle.fonts.H_H2.apply(
               color: appStyle.colors.textPrimary,
             ),
@@ -1038,7 +1042,7 @@ Future<void> showMessageBottomSheet(
         ),
         Expanded(
           child: Text(
-            message.author,
+            shownName(message.author),
             style: appStyle.fonts.B_16SB.apply(
               color: appStyle.colors.textPrimary,
             ),
@@ -1053,7 +1057,7 @@ Future<void> showMessageBottomSheet(
       child: SizedBox(
         width: double.infinity,
         child: Html(
-          data: message.contentHtml.withoutFontFeatureSettings(),
+          data: shownHtml(message.contentHtml).withoutFontFeatureSettings(),
           onLinkTap: (url, map, element) {
             if (url != null) launchUrlString(url);
           },

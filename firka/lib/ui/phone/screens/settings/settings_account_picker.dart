@@ -1,4 +1,5 @@
 import "package:dart_jsonwebtoken/dart_jsonwebtoken.dart";
+import "package:firka/core/demo_mode.dart";
 import "package:firka/app/app_state.dart";
 import "package:firka/app/initialization.dart";
 import "package:firka/core/logout.dart";
@@ -107,7 +108,7 @@ class SettingsAccountPickerView extends StatelessWidget {
         color: active ? null : appStyle.colors.card.withAlpha(128),
         left: [
           Text(
-            payload["name"],
+            shownName(payload["name"]),
             style: (active ? appStyle.fonts.B_16SB : appStyle.fonts.B_16R)
                 .apply(color: appStyle.colors.textPrimary),
           ),

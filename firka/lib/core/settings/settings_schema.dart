@@ -307,6 +307,11 @@ abstract class SettingsSchema {
   @BoolSetting(id: 1117, defaultValue: false)
   bool get fcmUnsubscribePending;
 
+  /// Hides the student's and everyone else's names, the school and the
+  /// personal data, for showing the app on a screen or in screenshots
+  @BoolSetting(id: 1118, defaultValue: false)
+  bool get demoMode;
+
   @BoolSetting(id: 1046, defaultValue: false)
   bool get fcmDebugNotifyOnMessage;
 

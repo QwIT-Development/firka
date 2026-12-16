@@ -1,3 +1,4 @@
+import 'package:firka/core/demo_mode.dart';
 import 'package:firka/ui/phone/widgets/grade_summary_bar.dart';
 import 'package:firka/ui/phone/widgets/info_card.dart';
 import 'package:firka_common/data/models/grade_cache_model.dart';
@@ -47,7 +48,9 @@ class HomeGradesSubjectScreen extends StatefulWidget {
   HomeGradesSubjectScreen(this.subject, this.grades, {super.key})
     : teacherName = subject.teachers
           .loadAndGet()
-          .map((t) => "${t.name} (${t.classGroup.loadAndGet()!.type})")
+          .map(
+            (t) => "${shownName(t.name)} (${t.classGroup.loadAndGet()!.type})",
+          )
           .join("\n");
 
   @override
@@ -235,7 +238,11 @@ class _HomeGradesSubjectScreen extends FirkaState<HomeGradesSubjectScreen> {
                     ),
                     SizedBox(height: 4),
                     Text(
-                      widget.subject.displayTeacher(widget.teacherName),
+                      // the teachers are already hidden, a rename of them
+                      // is the user's own text about the same person
+                      widget.subject.override?.teacher == null
+                          ? widget.teacherName
+                          : shownName(widget.subject.override!.teacher!),
                       textAlign: TextAlign.center,
                       style: appStyle.fonts.B_16R.apply(
                         color: appStyle.colors.textSecondary,

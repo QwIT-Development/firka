@@ -2,6 +2,7 @@ import 'dart:math';
 import 'dart:typed_data';
 
 import 'package:dart_jsonwebtoken/dart_jsonwebtoken.dart';
+import 'package:firka/core/demo_mode.dart';
 import 'package:firka/app/app_state.dart';
 import 'package:firka/core/profile_picture.dart';
 import 'package:firka/core/settings/settings_repository.dart';
@@ -26,7 +27,7 @@ import 'package:majesticons_flutter/majesticons_flutter.dart';
 /// The name the app shows for the user, their nickname when they set one.
 String profileDisplayName(String kretaName) {
   final nick = Settings.profileNickname.value.trim();
-  return nick.isEmpty ? kretaName : nick;
+  return shownName(nick.isEmpty ? kretaName : nick);
 }
 
 /// "Fiókod": who is logged in, their details and the eKRÉTA accounts.
@@ -74,7 +75,7 @@ class _AccountScreenState extends FirkaState<AccountScreen> {
     _ => '',
   };
 
-  String get _school => Settings.getSelectedToken()?.iss ?? '';
+  String get _school => shownPrivate(Settings.getSelectedToken()?.iss ?? '');
 
   @override
   Widget build(BuildContext context) {
@@ -191,7 +192,9 @@ class _AccountScreenState extends FirkaState<AccountScreen> {
       if (student != null)
         (
           l10n.s_profile_birthday,
-          DateFormat.yMMMMd(l10n.localeName).format(student.birthday),
+          shownPrivate(
+            DateFormat.yMMMMd(l10n.localeName).format(student.birthday),
+          ),
         ),
       if (_school.isNotEmpty) ('eKRÉTA', _school),
     ];
@@ -199,7 +202,7 @@ class _AccountScreenState extends FirkaState<AccountScreen> {
       context,
       icon: Majesticon.tagSolid,
       title: l10n.s_acc_personal_info,
-      subtitle: _kretaName,
+      subtitle: shownName(_kretaName),
       children: [
         for (final (label, value) in rows)
           Padding(

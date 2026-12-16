@@ -1,3 +1,4 @@
+import "package:firka/core/demo_mode.dart";
 import "dart:async";
 import "dart:math";
 
@@ -718,7 +719,7 @@ class _SurpriseCardFace extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final subject = grade.subject.loadAndGet();
-    final headline = (grade.topic ?? grade.type).firstUpper();
+    final headline = (shownTopic(grade.topic) ?? grade.type).firstUpper();
 
     return Container(
       width: double.infinity,
