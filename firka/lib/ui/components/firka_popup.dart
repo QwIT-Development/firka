@@ -1,3 +1,5 @@
+import "dart:math" as math;
+
 import 'package:firka/api/news_api.dart';
 import 'package:firka/app/app_state.dart';
 import 'package:firka/core/extensions.dart';
@@ -96,14 +98,26 @@ Widget popupButton({
         center: [
           Text(
             label,
-            style: appStyle.fonts.B_16SB.apply(
-              color: appStyle.colors.textPrimary,
-            ),
+            style: appStyle.fonts.B_16SB.apply(color: _textOn(color)),
           ),
         ],
       ),
     ),
   );
+}
+
+/// The theme's dark or light text, whichever reads better on [fill]. A dark
+/// theme's light text vanishes on a light accent button otherwise.
+Color _textOn(Color fill) {
+  final colors = appStyle.colors;
+  double contrast(Color text) {
+    final a = fill.computeLuminance(), b = text.computeLuminance();
+    return (math.max(a, b) + 0.05) / (math.min(a, b) + 0.05);
+  }
+
+  return contrast(colors.textPrimary) >= contrast(colors.textPrimaryLight)
+      ? colors.textPrimary
+      : colors.textPrimaryLight;
 }
 
 /// A card in the middle of the screen. Unlike a bottom sheet it moves up
