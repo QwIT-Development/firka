@@ -423,6 +423,10 @@ class _ThemeEditorScreenState extends State<ThemeEditorScreen> {
     if (_seedMode) return _applySeed(hsv);
     final slot = _slot;
     if (slot == null) return;
+    // a typed in hex can be clearer than the slider allows
+    if (slot != _ThemeSlot.shadow && hsv.alpha < minThemeAlpha) {
+      hsv = hsv.withAlpha(minThemeAlpha);
+    }
 
     setState(() => _hsv = hsv);
     _syncHexField();
@@ -925,13 +929,21 @@ class _ThemeEditorScreenState extends State<ThemeEditorScreen> {
     );
   }
 
+  /// No more than 60% see-through, see [minThemeAlpha]. Shadows are faint on
+  /// purpose and keep the whole range.
   Widget _opacitySlider() {
     final solid = _hsv.toColor().withAlpha(255);
+    final floor = _slot == _ThemeSlot.shadow ? 0.0 : minThemeAlpha;
     return ColorSlider(
-      value: _hsv.alpha,
-      trackGradient: LinearGradient(colors: [solid.withAlpha(0), solid]),
+      value: ((_hsv.alpha - floor) / (1 - floor)).clamp(0.0, 1.0),
+      trackGradient: LinearGradient(
+        colors: [
+          solid.withValues(alpha: floor),
+          solid,
+        ],
+      ),
       thumbColor: _hsv.toColor(),
-      onChanged: (t) => _applyHsv(_hsv.withAlpha(t.clamp(0.0, 1.0))),
+      onChanged: (t) => _applyHsv(_hsv.withAlpha(floor + t * (1 - floor))),
     );
   }
 

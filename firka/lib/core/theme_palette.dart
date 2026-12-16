@@ -183,6 +183,14 @@ Future<void> applyGradeColors(
   await settings.set(_gradeSettings.last, values.last.toHexSetting());
 }
 
+/// The most a theme color may let through, 60%. More and cards and buttons
+/// turn into glass that the page shows through and nothing on them reads.
+/// Shadows are meant to be faint and are left alone.
+const minThemeAlpha = 0.4;
+
+Color opaqueEnough(Color color) =>
+    color.a < minThemeAlpha ? color.withValues(alpha: minThemeAlpha) : color;
+
 /// Editing a built-in theme or someone else's shared theme saves the result
 /// as a new own theme and selects it. The built-ins never change, and a
 /// shared theme stays its owner's: edits to it would never reach the server,

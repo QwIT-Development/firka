@@ -20,6 +20,8 @@ import 'package:firka/core/extensions.dart';
 import 'package:firka/core/settings/settings_effects.dart';
 import 'package:firka/core/settings/settings_repository.dart';
 import 'package:firka/core/settings/settings_schema.dart';
+import 'package:firka/core/theme_palette.dart';
+import 'package:firka_common/data/models/grade_cache_model.dart';
 import 'package:firka/core/settings/title_font.dart';
 import 'package:firka/l10n/app_localizations_de.dart';
 import 'package:firka/l10n/app_localizations_en.dart';
@@ -150,9 +152,15 @@ void _applyCustomColors(
 
   final isLight = style.isLight;
 
-  colors.accent = read(
-    isLight ? Settings.customAccentColorLight : Settings.customAccentColorDark,
-  ).toColorFromHexSetting();
+  // themes saved before the limit can still be too clear, so it is applied
+  // here as well as in the editor
+  colors.accent = opaqueEnough(
+    read(
+      isLight
+          ? Settings.customAccentColorLight
+          : Settings.customAccentColorDark,
+    ).toColorFromHexSetting(),
+  );
   colors.a10p = colors.accent.withAlpha(0x1a);
   colors.a15p = colors.accent.withAlpha(0x26);
 
@@ -163,32 +171,42 @@ void _applyCustomColors(
   ).toColorListFromHexSetting();
 
   if (bgGrad.isNotEmpty) {
-    colors.backgroundGradient = bgGrad;
-    colors.background = bgGrad.first;
+    colors.backgroundGradient = [for (final c in bgGrad) opaqueEnough(c)];
+    colors.background = colors.backgroundGradient!.first;
   } else {
-    colors.background = read(
-      isLight
-          ? Settings.customBackgroundColorLight
-          : Settings.customBackgroundColorDark,
-    ).toColorFromHexSetting();
+    colors.background = opaqueEnough(
+      read(
+        isLight
+            ? Settings.customBackgroundColorLight
+            : Settings.customBackgroundColorDark,
+      ).toColorFromHexSetting(),
+    );
     colors.backgroundGradient = null;
   }
   colors.background0p = colors.background.withAlpha(0);
 
-  colors.card = read(
-    isLight ? Settings.customCardColorLight : Settings.customCardColorDark,
-  ).toColorFromHexSetting();
+  colors.card = opaqueEnough(
+    read(
+      isLight ? Settings.customCardColorLight : Settings.customCardColorDark,
+    ).toColorFromHexSetting(),
+  );
   colors.cardTranslucent = colors.card.withAlpha(0x80);
 
-  colors.buttonSecondaryFill = read(
-    isLight ? Settings.customButtonColorLight : Settings.customButtonColorDark,
-  ).toColorFromHexSetting();
+  colors.buttonSecondaryFill = opaqueEnough(
+    read(
+      isLight
+          ? Settings.customButtonColorLight
+          : Settings.customButtonColorDark,
+    ).toColorFromHexSetting(),
+  );
 
-  colors.secondary = read(
-    isLight
-        ? Settings.customSecondaryColorLight
-        : Settings.customSecondaryColorDark,
-  ).toColorFromHexSetting();
+  colors.secondary = opaqueEnough(
+    read(
+      isLight
+          ? Settings.customSecondaryColorLight
+          : Settings.customSecondaryColorDark,
+    ).toColorFromHexSetting(),
+  );
   colors.buttonDisabledIcon = colors.secondary.withAlpha(0x80);
 
   final customTextLight = read(Settings.customTextColorLight);
