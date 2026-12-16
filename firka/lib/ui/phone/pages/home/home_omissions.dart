@@ -60,6 +60,13 @@ class _HomeOmissionsScreen extends FirkaState<HomeOmissionsScreen> {
     );
   }
 
+  int get _tab => _missing ? 2 : (_lates ? 1 : 0);
+
+  void _showTab(int tab) => setState(() {
+    _lates = tab == 1;
+    _missing = tab == 2;
+  });
+
   Widget _buildContent(BuildContext context) {
     final omissionItems = widget.data.client!.cache
         .getOmissions()
@@ -102,314 +109,331 @@ class _HomeOmissionsScreen extends FirkaState<HomeOmissionsScreen> {
               widget.data.l10n.om_tab_lates,
               widget.data.l10n.om_tab_missing,
             ],
-            selected: _missing ? 2 : (_lates ? 1 : 0),
-            onSelected: (tab) => setState(() {
-              _lates = tab == 1;
-              _missing = tab == 2;
-            }),
+            selected: _tab,
+            onSelected: _showTab,
           ),
           SizedBox(height: 20),
           Expanded(
-            child: TabPage(
-              index: _missing ? 2 : (_lates ? 1 : 0),
-              expand: true,
-              child: _missing
-                  ? _missingList()
-                  : Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          spacing: 10,
-                          children: [
-                            Expanded(
-                              child: FirkaCard.single(
-                                margin: EdgeInsets.zero,
-                                padding: EdgeInsets.symmetric(vertical: 16),
-                                child: Column(
-                                  children: [
-                                    Row(
-                                      mainAxisAlignment:
-                                          MainAxisAlignment.center,
-                                      spacing: 4,
-                                      children: [
-                                        FirkaIconWidget(
-                                          FirkaIconType.majesticonsLocal,
-                                          "checkSolid",
-                                          size: 12.0,
-                                          color: appStyle.colors.accent,
-                                        ),
-                                        Text(
-                                          overallExcused.toString(),
-                                          style: appStyle.fonts.H_18px.copyWith(
-                                            color: appStyle.colors.textPrimary,
+            // a swipe moves between the tabs like a tap on the chips
+            child: GestureDetector(
+              behavior: HitTestBehavior.translucent,
+              onHorizontalDragEnd: (details) {
+                final v = details.primaryVelocity ?? 0;
+                if (v.abs() < 300) return;
+                _showTab((_tab + (v < 0 ? 1 : -1)).clamp(0, 2));
+              },
+              child: TabPage(
+                index: _missing ? 2 : (_lates ? 1 : 0),
+                expand: true,
+                child: _missing
+                    ? _missingList()
+                    : Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            spacing: 10,
+                            children: [
+                              Expanded(
+                                child: FirkaCard.single(
+                                  margin: EdgeInsets.zero,
+                                  padding: EdgeInsets.symmetric(vertical: 16),
+                                  child: Column(
+                                    children: [
+                                      Row(
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.center,
+                                        spacing: 4,
+                                        children: [
+                                          FirkaIconWidget(
+                                            FirkaIconType.majesticonsLocal,
+                                            "checkSolid",
+                                            size: 12.0,
+                                            color: appStyle.colors.accent,
                                           ),
-                                        ),
-                                      ],
-                                    ),
-                                    Text(
-                                      initData.l10n.omission_state_excused,
-                                      style: appStyle.fonts.B_16R.copyWith(
-                                        color: appStyle.colors.textSecondary,
+                                          Text(
+                                            overallExcused.toString(),
+                                            style: appStyle.fonts.H_18px
+                                                .copyWith(
+                                                  color: appStyle
+                                                      .colors
+                                                      .textPrimary,
+                                                ),
+                                          ),
+                                        ],
                                       ),
-                                    ),
-                                  ],
+                                      Text(
+                                        initData.l10n.omission_state_excused,
+                                        style: appStyle.fonts.B_16R.copyWith(
+                                          color: appStyle.colors.textSecondary,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
                                 ),
                               ),
-                            ),
-                            Expanded(
-                              child: FirkaCard.single(
-                                margin: EdgeInsets.zero,
-                                padding: EdgeInsets.symmetric(vertical: 16),
-                                child: Column(
-                                  children: [
-                                    Row(
-                                      mainAxisAlignment:
-                                          MainAxisAlignment.center,
-                                      spacing: 4,
-                                      children: [
-                                        FirkaIconWidget(
-                                          FirkaIconType.majesticons,
-                                          Majesticon.timerSolid,
-                                          size: 12.0,
-                                          color: appStyle.colors.warningAccent,
-                                        ),
-                                        Text(
-                                          overallPending.toString(),
-                                          style: appStyle.fonts.H_18px.copyWith(
+                              Expanded(
+                                child: FirkaCard.single(
+                                  margin: EdgeInsets.zero,
+                                  padding: EdgeInsets.symmetric(vertical: 16),
+                                  child: Column(
+                                    children: [
+                                      Row(
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.center,
+                                        spacing: 4,
+                                        children: [
+                                          FirkaIconWidget(
+                                            FirkaIconType.majesticons,
+                                            Majesticon.timerSolid,
+                                            size: 12.0,
                                             color:
                                                 appStyle.colors.warningAccent,
                                           ),
-                                        ),
-                                      ],
-                                    ),
-                                    Text(
-                                      initData.l10n.omission_state_pending,
-                                      style: appStyle.fonts.B_16R.copyWith(
-                                        color: appStyle.colors.textSecondary,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ),
-                            Expanded(
-                              child: FirkaCard.single(
-                                margin: EdgeInsets.zero,
-                                padding: EdgeInsets.symmetric(vertical: 16),
-                                child: Column(
-                                  children: [
-                                    Row(
-                                      mainAxisAlignment:
-                                          MainAxisAlignment.center,
-                                      spacing: 4,
-                                      children: [
-                                        FirkaIconWidget(
-                                          FirkaIconType.majesticons,
-                                          Majesticon.restrictedSolid,
-                                          size: 12.0,
-                                          color: appStyle.colors.errorAccent,
-                                        ),
-                                        Text(
-                                          overallUnexcused.toString(),
-                                          style: appStyle.fonts.H_18px.copyWith(
-                                            color: appStyle.colors.errorAccent,
+                                          Text(
+                                            overallPending.toString(),
+                                            style: appStyle.fonts.H_18px
+                                                .copyWith(
+                                                  color: appStyle
+                                                      .colors
+                                                      .warningAccent,
+                                                ),
                                           ),
-                                        ),
-                                      ],
-                                    ),
-                                    Text(
-                                      initData.l10n.omission_state_unexcused,
-                                      style: appStyle.fonts.B_16R.copyWith(
-                                        color: appStyle.colors.textSecondary,
+                                        ],
                                       ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                        SizedBox(height: 10),
-                        OmissionBar(),
-                        SizedBox(height: 20),
-                        Expanded(
-                          child: DaveRefresh(
-                            onRefresh: () {
-                              unawaited(showNewNews());
-                              return widget.data.client!.pullRefresh(
-                                () => widget.data.client!.getOmissions(),
-                              );
-                            },
-                            child: ListView(
-                              physics: const AlwaysScrollableScrollPhysics(),
-                              children: [
-                                Text(
-                                  initData.l10n.subjects,
-                                  style: appStyle.fonts.H_14px.copyWith(
-                                    color: appStyle.colors.textPrimary,
+                                      Text(
+                                        initData.l10n.omission_state_pending,
+                                        style: appStyle.fonts.B_16R.copyWith(
+                                          color: appStyle.colors.textSecondary,
+                                        ),
+                                      ),
+                                    ],
                                   ),
                                 ),
-                                SizedBox(height: 10),
-                                ...omissionItems
-                                    .fold(
-                                      LinkedHashMap<
-                                        SubjectCacheModel,
-                                        List<OmissionCacheModel>
-                                      >(
-                                        equals: (a, b) =>
-                                            a.cacheKey == b.cacheKey,
-                                        hashCode: (a) => a.cacheKey,
+                              ),
+                              Expanded(
+                                child: FirkaCard.single(
+                                  margin: EdgeInsets.zero,
+                                  padding: EdgeInsets.symmetric(vertical: 16),
+                                  child: Column(
+                                    children: [
+                                      Row(
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.center,
+                                        spacing: 4,
+                                        children: [
+                                          FirkaIconWidget(
+                                            FirkaIconType.majesticons,
+                                            Majesticon.restrictedSolid,
+                                            size: 12.0,
+                                            color: appStyle.colors.errorAccent,
+                                          ),
+                                          Text(
+                                            overallUnexcused.toString(),
+                                            style: appStyle.fonts.H_18px
+                                                .copyWith(
+                                                  color: appStyle
+                                                      .colors
+                                                      .errorAccent,
+                                                ),
+                                          ),
+                                        ],
                                       ),
-                                      (map, o) => map
-                                        ..putIfAbsent(
-                                          o.lesson
-                                              .loadAndGet()!
-                                              .subject
-                                              .loadAndGet()!,
-                                          () => [],
-                                        ).add(o),
-                                    )
-                                    .entries
-                                    .map((entry) {
-                                      final excused = entry.value
-                                          .where(
-                                            (o) =>
-                                                o.state ==
-                                                OmissionState.excused,
-                                          )
-                                          .length;
-
-                                      final unexcused = entry.value
-                                          .where(
-                                            (o) =>
-                                                o.state ==
-                                                OmissionState.unexcused,
-                                          )
-                                          .length;
-
-                                      final pending = entry.value
-                                          .where(
-                                            (o) =>
-                                                o.state ==
-                                                OmissionState.pending,
-                                          )
-                                          .length;
-
-                                      return FirkaCard.single(
-                                        height: 64,
-                                        margin: EdgeInsets.only(bottom: 10),
-                                        padding: EdgeInsets.symmetric(
-                                          horizontal: 16,
+                                      Text(
+                                        initData.l10n.omission_state_unexcused,
+                                        style: appStyle.fonts.B_16R.copyWith(
+                                          color: appStyle.colors.textSecondary,
                                         ),
-                                        child: Row(
-                                          spacing: 12,
-                                          mainAxisAlignment:
-                                              MainAxisAlignment.spaceBetween,
-                                          children: [
-                                            InfoCard.buildSubject(
-                                              appStyle.colors.accent,
-                                              entry.key,
-                                            ),
-                                            Expanded(
-                                              child: Column(
-                                                crossAxisAlignment:
-                                                    CrossAxisAlignment.start,
-                                                mainAxisAlignment:
-                                                    MainAxisAlignment.center,
-                                                spacing: 2,
-                                                children: [
-                                                  Text(
-                                                    entry.key.displayName,
-                                                    style: appStyle.fonts.B_16SB
-                                                        .copyWith(
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                          SizedBox(height: 10),
+                          OmissionBar(),
+                          SizedBox(height: 20),
+                          Expanded(
+                            child: DaveRefresh(
+                              onRefresh: () {
+                                unawaited(showNewNews());
+                                return widget.data.client!.pullRefresh(
+                                  () => widget.data.client!.getOmissions(),
+                                );
+                              },
+                              child: ListView(
+                                physics: const AlwaysScrollableScrollPhysics(),
+                                children: [
+                                  Text(
+                                    initData.l10n.subjects,
+                                    style: appStyle.fonts.H_14px.copyWith(
+                                      color: appStyle.colors.textPrimary,
+                                    ),
+                                  ),
+                                  SizedBox(height: 10),
+                                  ...omissionItems
+                                      .fold(
+                                        LinkedHashMap<
+                                          SubjectCacheModel,
+                                          List<OmissionCacheModel>
+                                        >(
+                                          equals: (a, b) =>
+                                              a.cacheKey == b.cacheKey,
+                                          hashCode: (a) => a.cacheKey,
+                                        ),
+                                        (map, o) => map
+                                          ..putIfAbsent(
+                                            o.lesson
+                                                .loadAndGet()!
+                                                .subject
+                                                .loadAndGet()!,
+                                            () => [],
+                                          ).add(o),
+                                      )
+                                      .entries
+                                      .map((entry) {
+                                        final excused = entry.value
+                                            .where(
+                                              (o) =>
+                                                  o.state ==
+                                                  OmissionState.excused,
+                                            )
+                                            .length;
+
+                                        final unexcused = entry.value
+                                            .where(
+                                              (o) =>
+                                                  o.state ==
+                                                  OmissionState.unexcused,
+                                            )
+                                            .length;
+
+                                        final pending = entry.value
+                                            .where(
+                                              (o) =>
+                                                  o.state ==
+                                                  OmissionState.pending,
+                                            )
+                                            .length;
+
+                                        return FirkaCard.single(
+                                          height: 64,
+                                          margin: EdgeInsets.only(bottom: 10),
+                                          padding: EdgeInsets.symmetric(
+                                            horizontal: 16,
+                                          ),
+                                          child: Row(
+                                            spacing: 12,
+                                            mainAxisAlignment:
+                                                MainAxisAlignment.spaceBetween,
+                                            children: [
+                                              InfoCard.buildSubject(
+                                                appStyle.colors.accent,
+                                                entry.key,
+                                              ),
+                                              Expanded(
+                                                child: Column(
+                                                  crossAxisAlignment:
+                                                      CrossAxisAlignment.start,
+                                                  mainAxisAlignment:
+                                                      MainAxisAlignment.center,
+                                                  spacing: 2,
+                                                  children: [
+                                                    Text(
+                                                      entry.key.displayName,
+                                                      style: appStyle
+                                                          .fonts
+                                                          .B_16SB
+                                                          .copyWith(
+                                                            color: appStyle
+                                                                .colors
+                                                                .textPrimary,
+                                                          ),
+                                                      overflow:
+                                                          TextOverflow.ellipsis,
+                                                    ),
+                                                    Row(
+                                                      spacing: 4,
+                                                      children: [
+                                                        FirkaIconWidget(
+                                                          FirkaIconType
+                                                              .majesticonsLocal,
+                                                          "checkSolid",
+                                                          size: 12.0,
                                                           color: appStyle
                                                               .colors
-                                                              .textPrimary,
+                                                              .accent,
                                                         ),
-                                                    overflow:
-                                                        TextOverflow.ellipsis,
-                                                  ),
-                                                  Row(
-                                                    spacing: 4,
-                                                    children: [
-                                                      FirkaIconWidget(
-                                                        FirkaIconType
-                                                            .majesticonsLocal,
-                                                        "checkSolid",
-                                                        size: 12.0,
-                                                        color: appStyle
-                                                            .colors
-                                                            .accent,
-                                                      ),
-                                                      Text(
-                                                        excused.toString(),
-                                                        style: appStyle
-                                                            .fonts
-                                                            .B_14R
-                                                            .copyWith(
-                                                              color: appStyle
-                                                                  .colors
-                                                                  .textSecondary,
-                                                            ),
-                                                      ),
-                                                      SizedBox(width: 4),
-                                                      FirkaIconWidget(
-                                                        FirkaIconType
-                                                            .majesticons,
-                                                        Majesticon.timerSolid,
-                                                        size: 12.0,
-                                                        color: appStyle
-                                                            .colors
-                                                            .warningAccent,
-                                                      ),
-                                                      Text(
-                                                        pending.toString(),
-                                                        style: appStyle
-                                                            .fonts
-                                                            .B_14R
-                                                            .copyWith(
-                                                              color: appStyle
-                                                                  .colors
-                                                                  .textSecondary,
-                                                            ),
-                                                      ),
-                                                      SizedBox(width: 4),
-                                                      FirkaIconWidget(
-                                                        FirkaIconType
-                                                            .majesticons,
-                                                        Majesticon
-                                                            .restrictedLine,
-                                                        size: 12.0,
-                                                        color: appStyle
-                                                            .colors
-                                                            .errorAccent,
-                                                      ),
-                                                      Text(
-                                                        unexcused.toString(),
-                                                        style: appStyle
-                                                            .fonts
-                                                            .B_14R
-                                                            .copyWith(
-                                                              color: appStyle
-                                                                  .colors
-                                                                  .textSecondary,
-                                                            ),
-                                                      ),
-                                                    ],
-                                                  ),
-                                                ],
+                                                        Text(
+                                                          excused.toString(),
+                                                          style: appStyle
+                                                              .fonts
+                                                              .B_14R
+                                                              .copyWith(
+                                                                color: appStyle
+                                                                    .colors
+                                                                    .textSecondary,
+                                                              ),
+                                                        ),
+                                                        SizedBox(width: 4),
+                                                        FirkaIconWidget(
+                                                          FirkaIconType
+                                                              .majesticons,
+                                                          Majesticon.timerSolid,
+                                                          size: 12.0,
+                                                          color: appStyle
+                                                              .colors
+                                                              .warningAccent,
+                                                        ),
+                                                        Text(
+                                                          pending.toString(),
+                                                          style: appStyle
+                                                              .fonts
+                                                              .B_14R
+                                                              .copyWith(
+                                                                color: appStyle
+                                                                    .colors
+                                                                    .textSecondary,
+                                                              ),
+                                                        ),
+                                                        SizedBox(width: 4),
+                                                        FirkaIconWidget(
+                                                          FirkaIconType
+                                                              .majesticons,
+                                                          Majesticon
+                                                              .restrictedLine,
+                                                          size: 12.0,
+                                                          color: appStyle
+                                                              .colors
+                                                              .errorAccent,
+                                                        ),
+                                                        Text(
+                                                          unexcused.toString(),
+                                                          style: appStyle
+                                                              .fonts
+                                                              .B_14R
+                                                              .copyWith(
+                                                                color: appStyle
+                                                                    .colors
+                                                                    .textSecondary,
+                                                              ),
+                                                        ),
+                                                      ],
+                                                    ),
+                                                  ],
+                                                ),
                                               ),
-                                            ),
-                                          ],
-                                        ),
-                                      );
-                                    }),
-                              ],
+                                            ],
+                                          ),
+                                        );
+                                      }),
+                                ],
+                              ),
                             ),
                           ),
-                        ),
-                      ],
-                    ),
+                        ],
+                      ),
+              ),
             ),
           ),
         ],
