@@ -56,10 +56,14 @@ class _DaveRefreshState extends State<DaveRefresh> {
               child: AnimatedOpacity(
                 opacity: shown > 0 ? 1 : 0,
                 duration: const Duration(milliseconds: 200),
-                child: const Padding(
-                  padding: EdgeInsets.only(top: 12),
-                  child: Center(child: DaveLoading(size: 48)),
-                ),
+                // a hidden Dave would keep his animation timer running and
+                // ask for a new frame five times a second on every page
+                child: _status == null
+                    ? const SizedBox(height: 60)
+                    : const Padding(
+                        padding: EdgeInsets.only(top: 12),
+                        child: Center(child: DaveLoading(size: 48)),
+                      ),
               ),
             ),
           ),

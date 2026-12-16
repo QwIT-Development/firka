@@ -159,7 +159,9 @@ class _HomeMainScreen extends FirkaState<HomeMainScreen> {
         .getOmissions()
         .findAllSync()
         .groupList((o) => o.lesson.loadAndGet()!.start);
-    final noticeBoardWidgets = <(Widget, DateTime)>[];
+    // builders, not widgets: a card reads its subject from the database when
+    // it is made, and the list only makes the ones scrolled into view
+    final noticeBoardWidgets = <(Widget Function(), DateTime)>[];
     final todayLesson = widget.data.client!.cache
         .getClassLessons()
         .on(now)
@@ -167,23 +169,29 @@ class _HomeMainScreen extends FirkaState<HomeMainScreen> {
         .findAllSync();
 
     for (final item in infoItems) {
-      noticeBoardWidgets.add((InfoCard.messageItem(item), item.createdAt));
+      noticeBoardWidgets.add((
+        () => InfoCard.messageItem(item),
+        item.createdAt,
+      ));
     }
 
     for (final test in testItems) {
-      noticeBoardWidgets.add((InfoCard.test(test), test.createdAt));
+      noticeBoardWidgets.add((() => InfoCard.test(test), test.createdAt));
     }
 
     for (final grade in gradeItems) {
-      noticeBoardWidgets.add((InfoCard.gradeSubj(grade), grade.createdAt));
+      noticeBoardWidgets.add((
+        () => InfoCard.gradeSubj(grade),
+        grade.createdAt,
+      ));
     }
 
     for (final entry in homeworkItems) {
-      noticeBoardWidgets.add((InfoCard.homework(entry), entry.createdAt));
+      noticeBoardWidgets.add((() => InfoCard.homework(entry), entry.createdAt));
     }
 
     for (final entry in omissionItems.entries) {
-      noticeBoardWidgets.add((InfoCard.omission(entry.value), entry.key));
+      noticeBoardWidgets.add((() => InfoCard.omission(entry.value), entry.key));
     }
 
     noticeBoardWidgets.sort(
@@ -211,6 +219,34 @@ class _HomeMainScreen extends FirkaState<HomeMainScreen> {
     final showInnerSpinner =
         toastState.type == ActiveToastType.fetching && bodyEmpty;
 
+    final top = <Widget>[
+      SizedBox(height: 24),
+      if (widget.pushed) BackHeader(widget.data.l10n.home),
+      _FadeInWhenLoaded(
+        loaded: student != null,
+        child: student != null
+            ? WelcomeWidget(widget.data.l10n, now, student, todayLesson)
+            : const SizedBox.shrink(),
+      ),
+      SizedBox(height: 40),
+      if (showInnerSpinner)
+        SizedBox(
+          height: MediaQuery.sizeOf(context).height * 0.35,
+          child: const Center(child: DaveLoading()),
+        ),
+      _FadeInWhenLoaded(
+        loaded: todayLesson.isNotEmpty || newGrades.isNotEmpty,
+        child: LessonSlider(
+          todayLesson,
+          testsTomorrow,
+          newGrades: newGrades,
+          onNewGradesTap: () => _openNewGrades(newGrades),
+        ),
+      ),
+      SizedBox(height: 24),
+    ];
+    final days = noticeBoardWidgets.groupList((e) => e.$2).entries.toList();
+
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 20.0),
       child: DaveRefresh(
@@ -222,58 +258,32 @@ class _HomeMainScreen extends FirkaState<HomeMainScreen> {
           return notification.depth == 0;
         },
         triggerMode: RefreshIndicatorTriggerMode.onEdge,
-        child: ListView(
+        child: ListView.builder(
           physics: const AlwaysScrollableScrollPhysics(),
           clipBehavior: Clip.none,
-          children: [
-            SizedBox(height: 24),
-            if (widget.pushed) BackHeader(widget.data.l10n.home),
-            _FadeInWhenLoaded(
-              loaded: student != null,
-              child: student != null
-                  ? WelcomeWidget(widget.data.l10n, now, student, todayLesson)
-                  : const SizedBox.shrink(),
-            ),
-            SizedBox(height: 40),
-            if (showInnerSpinner)
-              SizedBox(
-                height: MediaQuery.sizeOf(context).height * 0.35,
-                child: const Center(child: DaveLoading()),
-              ),
-            _FadeInWhenLoaded(
-              loaded: todayLesson.isNotEmpty || newGrades.isNotEmpty,
-              child: LessonSlider(
-                todayLesson,
-                testsTomorrow,
-                newGrades: newGrades,
-                onNewGradesTap: () => _openNewGrades(newGrades),
-              ),
-            ),
-            SizedBox(height: 24),
-            ...noticeBoardWidgets
-                .groupList((e) => e.$2)
-                .entries
-                .map(
-                  (e) => _FadeInOnInsert(
-                    key: ValueKey(e.key),
-                    animate: _fadeNewInserts,
-                    child: Column(
-                      spacing: 10,
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          e.key.format(widget.data.l10n, FormatMode.main),
-                          style: appStyle.fonts.B_16R.apply(
-                            color: appStyle.colors.textSecondary,
-                          ),
-                        ),
-                        ...e.value.map((v) => v.$1),
-                        SizedBox(height: 10),
-                      ],
+          itemCount: top.length + days.length,
+          itemBuilder: (context, i) {
+            if (i < top.length) return top[i];
+            final day = days[i - top.length];
+            return _FadeInOnInsert(
+              key: ValueKey(day.key),
+              animate: _fadeNewInserts,
+              child: Column(
+                spacing: 10,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    day.key.format(widget.data.l10n, FormatMode.main),
+                    style: appStyle.fonts.B_16R.apply(
+                      color: appStyle.colors.textSecondary,
                     ),
                   ),
-                ),
-          ],
+                  ...day.value.map((v) => v.$1()),
+                  SizedBox(height: 10),
+                ],
+              ),
+            );
+          },
         ),
       ),
     );
