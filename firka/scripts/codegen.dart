@@ -11,7 +11,6 @@ const _cacheFileName = '.codegen-cache.yaml';
 void main() async {
   final root = _projectRoot();
   stdout.writeln(root);
-  _cleanIos(root);
   var ran = false;
 
   if (_iconsOutOfDate(root)) {
@@ -33,7 +32,6 @@ void main() async {
         runInShell: true,
       );
       if (iconResult.exitCode == 0) {
-        _cleanIos(root);
         _updateLockWithHashes(root, 'icons', _computeHashes(root, inputs));
         ran = true;
       }
@@ -83,12 +81,10 @@ void main() async {
       'Splash out of date, running flutter_native_splash:create...',
     );
     await _run('dart', ['run', 'flutter_native_splash:create'], root);
-    _cleanIos(root);
     _updateLockWithHashes(root, 'splash', _computeHashes(root, inputs));
     ran = true;
   }
 
-  _cleanIos(root);
 
   if (!ran) {
     stdout.writeln('All generated files are up to date.');
@@ -200,13 +196,6 @@ void _updateCacheWithHashes(
   final cache = _readCache(root) ?? <String, Map<String, String>>{};
   cache[stepName] = Map.from(hashes);
   _writeYamlFile(_cachePath(root), cache);
-}
-
-void _cleanIos(String root) {
-  final iosDir = Directory(p.join(root, 'ios'));
-  if (iosDir.existsSync()) {
-    iosDir.deleteSync(recursive: true);
-  }
 }
 
 List<File> _iconsInputs(String root) {
