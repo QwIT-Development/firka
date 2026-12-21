@@ -7,17 +7,30 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		136C6B87924C71EB898D30C3 /* Figtree-VariableFont_wght.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 71AFB29D8F4E70BE04712DF8 /* Figtree-VariableFont_wght.ttf */; };
 		1498D2341E8E89220040F4C2 /* GeneratedPluginRegistrant.m in Sources */ = {isa = PBXBuildFile; fileRef = 1498D2331E8E89220040F4C2 /* GeneratedPluginRegistrant.m */; };
 		331C808B294A63AB00263BE5 /* RunnerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 331C807B294A618700263BE5 /* RunnerTests.swift */; };
+		3415565FB9B8E8C5C821A894 /* FirkaWidget.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 6B4E516C3978CEAAEE70443A /* FirkaWidget.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		3B3967161E833CAA004F5970 /* AppFrameworkInfo.plist in Resources */ = {isa = PBXBuildFile; fileRef = 3B3967151E833CAA004F5970 /* AppFrameworkInfo.plist */; };
+		4471D59E577611D0D6BED148 /* TimetableWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = A142BE6F10E26C70D219770D /* TimetableWidget.swift */; };
+		4C906477036CAF146D1B1F30 /* FirkaWidgetBundle.swift in Sources */ = {isa = PBXBuildFile; fileRef = CD9F9A1256B39540AF3C80BB /* FirkaWidgetBundle.swift */; };
+		598C656431861E997EF0020D /* ShiftDayIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = A50D9DB00073A27067BDD446 /* ShiftDayIntent.swift */; };
+		7056CFA3D28784AFE2CEC24E /* Montserrat-VariableFont_wght.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 182B9A2D097FAAA39FD8C8C5 /* Montserrat-VariableFont_wght.ttf */; };
 		74858FAF1ED2DC5600515810 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 74858FAE1ED2DC5600515810 /* AppDelegate.swift */; };
 		7884E8682EC3CC0700C636F2 /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7884E8672EC3CC0400C636F2 /* SceneDelegate.swift */; };
 		78A318202AECB46A00862997 /* FlutterGeneratedPluginSwiftPackage in Frameworks */ = {isa = PBXBuildFile; productRef = 78A3181F2AECB46A00862997 /* FlutterGeneratedPluginSwiftPackage */; };
 		97C146FC1CF9000F007C117D /* Main.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 97C146FA1CF9000F007C117D /* Main.storyboard */; };
 		97C146FE1CF9000F007C117D /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 97C146FD1CF9000F007C117D /* Assets.xcassets */; };
 		97C147011CF9000F007C117D /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 97C146FF1CF9000F007C117D /* LaunchScreen.storyboard */; };
+		A5857091A0EBDBEB9652F4C9 /* SwiftUI.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = FA2905537532CEC12240FA25 /* SwiftUI.framework */; };
+		AC29DCD473D040E29F1EC400 /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 5A0F4BE708EE2E7D78263CC6 /* Foundation.framework */; };
 		B7A5B984EBDAEB59D52BDB8D /* Pods_RunnerTests.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = BFF0B748310D277E52E5DE2D /* Pods_RunnerTests.framework */; };
 		D0CDA289A06467D39721C2D3 /* Pods_Runner.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 0D9A01C312B249E7258A330E /* Pods_Runner.framework */; };
+		DAC7F077F5A53543EBE43343 /* WidgetKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 3DB6AEEC7A196D64AA042A06 /* WidgetKit.framework */; };
+		DBF37B045FB87BCEF2025B1A /* WidgetData.swift in Sources */ = {isa = PBXBuildFile; fileRef = 60C66B1BA017EBF529967515 /* WidgetData.swift */; };
+		E9294478A6E68CEF7EF44B52 /* Localizable.strings in Resources */ = {isa = PBXBuildFile; fileRef = 283CCDBBBD7B8BA662BB0161 /* Localizable.strings */; };
+		E98F3DDCD44D20C334714EC6 /* LessonCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0998A9FAEFB198504C07E22C /* LessonCard.swift */; };
+		F400FEEE96C3AC16937ED1A3 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 7BE4C0104CEAAE991B11B799 /* Assets.xcassets */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -27,6 +40,13 @@
 			proxyType = 1;
 			remoteGlobalIDString = 97C146ED1CF9000F007C117D;
 			remoteInfo = Runner;
+		};
+		80CA94F27943DE8A5ABFC4FE /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 97C146E61CF9000F007C117D /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 8D7AD345D7C38F77F6BEB2D3;
+			remoteInfo = FirkaWidget;
 		};
 /* End PBXContainerItemProxy section */
 
@@ -41,22 +61,44 @@
 			name = "Embed Frameworks";
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		A7B506BA43F5FC46543AFB65 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				3415565FB9B8E8C5C821A894 /* FirkaWidget.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		0998A9FAEFB198504C07E22C /* LessonCard.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = LessonCard.swift; sourceTree = "<group>"; };
 		0D9A01C312B249E7258A330E /* Pods_Runner.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_Runner.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		1498D2321E8E86230040F4C2 /* GeneratedPluginRegistrant.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = GeneratedPluginRegistrant.h; sourceTree = "<group>"; };
 		1498D2331E8E89220040F4C2 /* GeneratedPluginRegistrant.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = GeneratedPluginRegistrant.m; sourceTree = "<group>"; };
+		182B9A2D097FAAA39FD8C8C5 /* Montserrat-VariableFont_wght.ttf */ = {isa = PBXFileReference; includeInIndex = 1; path = "Montserrat-VariableFont_wght.ttf"; sourceTree = "<group>"; };
+		1D6C0CD1875918DA5FAA7FFA /* hu */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.strings; name = hu; path = hu.lproj/Localizable.strings; sourceTree = "<group>"; };
 		2E0B6500028631CB76E831E1 /* Pods-RunnerTests.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-RunnerTests.release.xcconfig"; path = "Target Support Files/Pods-RunnerTests/Pods-RunnerTests.release.xcconfig"; sourceTree = "<group>"; };
 		331C807B294A618700263BE5 /* RunnerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RunnerTests.swift; sourceTree = "<group>"; };
 		331C8081294A63A400263BE5 /* RunnerTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = RunnerTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		3B3967151E833CAA004F5970 /* AppFrameworkInfo.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; name = AppFrameworkInfo.plist; path = Flutter/AppFrameworkInfo.plist; sourceTree = "<group>"; };
+		3DB6AEEC7A196D64AA042A06 /* WidgetKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = WidgetKit.framework; path = Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.0.sdk/System/Library/Frameworks/WidgetKit.framework; sourceTree = DEVELOPER_DIR; };
+		3F55D02B0BC78DB37E7202C2 /* Info.plist */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		5A0F4BE708EE2E7D78263CC6 /* Foundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Foundation.framework; path = Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.0.sdk/System/Library/Frameworks/Foundation.framework; sourceTree = DEVELOPER_DIR; };
+		60C66B1BA017EBF529967515 /* WidgetData.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = WidgetData.swift; sourceTree = "<group>"; };
+		6B4E516C3978CEAAEE70443A /* FirkaWidget.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = FirkaWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		71AFB29D8F4E70BE04712DF8 /* Figtree-VariableFont_wght.ttf */ = {isa = PBXFileReference; includeInIndex = 1; path = "Figtree-VariableFont_wght.ttf"; sourceTree = "<group>"; };
 		74858FAD1ED2DC5600515810 /* Runner-Bridging-Header.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "Runner-Bridging-Header.h"; sourceTree = "<group>"; };
 		74858FAE1ED2DC5600515810 /* AppDelegate.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
 		7884E8672EC3CC0400C636F2 /* SceneDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SceneDelegate.swift; sourceTree = "<group>"; };
 		78E0A7A72DC9AD7400C4905E /* FlutterGeneratedPluginSwiftPackage */ = {isa = PBXFileReference; lastKnownFileType = wrapper; name = FlutterGeneratedPluginSwiftPackage; path = Flutter/ephemeral/Packages/FlutterGeneratedPluginSwiftPackage; sourceTree = "<group>"; };
 		7AA7C899D6C25A573E2CA933 /* Pods-Runner.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Runner.release.xcconfig"; path = "Target Support Files/Pods-Runner/Pods-Runner.release.xcconfig"; sourceTree = "<group>"; };
 		7AFA3C8E1D35360C0083082E /* Release.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; name = Release.xcconfig; path = Flutter/Release.xcconfig; sourceTree = "<group>"; };
+		7BE4C0104CEAAE991B11B799 /* Assets.xcassets */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		869FC1A1457EE67319655DC7 /* FirkaWidget.entitlements */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.entitlements; path = FirkaWidget.entitlements; sourceTree = "<group>"; };
 		9740EEB21CF90195004384FC /* Debug.xcconfig */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.xcconfig; name = Debug.xcconfig; path = Flutter/Debug.xcconfig; sourceTree = "<group>"; };
 		9740EEB31CF90195004384FC /* Generated.xcconfig */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.xcconfig; name = Generated.xcconfig; path = Flutter/Generated.xcconfig; sourceTree = "<group>"; };
 		97C146EE1CF9000F007C117D /* Runner.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Runner.app; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -64,11 +106,17 @@
 		97C146FD1CF9000F007C117D /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		97C147001CF9000F007C117D /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; name = Base; path = Base.lproj/LaunchScreen.storyboard; sourceTree = "<group>"; };
 		97C147021CF9000F007C117D /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		97CB1E15E72C565CE2945889 /* en */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/Localizable.strings; sourceTree = "<group>"; };
+		A142BE6F10E26C70D219770D /* TimetableWidget.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = TimetableWidget.swift; sourceTree = "<group>"; };
 		A34FDF5CA1BC480BEEED65F5 /* Pods-Runner.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Runner.debug.xcconfig"; path = "Target Support Files/Pods-Runner/Pods-Runner.debug.xcconfig"; sourceTree = "<group>"; };
+		A50D9DB00073A27067BDD446 /* ShiftDayIntent.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ShiftDayIntent.swift; sourceTree = "<group>"; };
 		A91E1028407328C89ED67FD2 /* Pods-Runner.profile.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Runner.profile.xcconfig"; path = "Target Support Files/Pods-Runner/Pods-Runner.profile.xcconfig"; sourceTree = "<group>"; };
 		AAD64BD3430FAFD8CC9453E9 /* Pods-RunnerTests.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-RunnerTests.debug.xcconfig"; path = "Target Support Files/Pods-RunnerTests/Pods-RunnerTests.debug.xcconfig"; sourceTree = "<group>"; };
 		B783E7E2A5DE709DF3F36567 /* Pods-RunnerTests.profile.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-RunnerTests.profile.xcconfig"; path = "Target Support Files/Pods-RunnerTests/Pods-RunnerTests.profile.xcconfig"; sourceTree = "<group>"; };
 		BFF0B748310D277E52E5DE2D /* Pods_RunnerTests.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_RunnerTests.framework; sourceTree = BUILT_PRODUCTS_DIR; };
+		CD9F9A1256B39540AF3C80BB /* FirkaWidgetBundle.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = FirkaWidgetBundle.swift; sourceTree = "<group>"; };
+		F48AE7F98FC90C9F9C245576 /* Runner.entitlements */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.entitlements; path = Runner.entitlements; sourceTree = "<group>"; };
+		FA2905537532CEC12240FA25 /* SwiftUI.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = SwiftUI.framework; path = Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.0.sdk/System/Library/Frameworks/SwiftUI.framework; sourceTree = DEVELOPER_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -89,15 +137,52 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		D6F5CDFB409010C1DDC16BE4 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				AC29DCD473D040E29F1EC400 /* Foundation.framework in Frameworks */,
+				DAC7F077F5A53543EBE43343 /* WidgetKit.framework in Frameworks */,
+				A5857091A0EBDBEB9652F4C9 /* SwiftUI.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
+		0CAF5F0A70EBDED5E84614C3 /* iOS */ = {
+			isa = PBXGroup;
+			children = (
+				5A0F4BE708EE2E7D78263CC6 /* Foundation.framework */,
+				3DB6AEEC7A196D64AA042A06 /* WidgetKit.framework */,
+				FA2905537532CEC12240FA25 /* SwiftUI.framework */,
+			);
+			name = iOS;
+			sourceTree = "<group>";
+		};
 		331C8082294A63A400263BE5 /* RunnerTests */ = {
 			isa = PBXGroup;
 			children = (
 				331C807B294A618700263BE5 /* RunnerTests.swift */,
 			);
 			path = RunnerTests;
+			sourceTree = "<group>";
+		};
+		76D0F1807BCCCFFA163FDCCD /* FirkaWidget */ = {
+			isa = PBXGroup;
+			children = (
+				CD9F9A1256B39540AF3C80BB /* FirkaWidgetBundle.swift */,
+				A142BE6F10E26C70D219770D /* TimetableWidget.swift */,
+				0998A9FAEFB198504C07E22C /* LessonCard.swift */,
+				60C66B1BA017EBF529967515 /* WidgetData.swift */,
+				A50D9DB00073A27067BDD446 /* ShiftDayIntent.swift */,
+				7BE4C0104CEAAE991B11B799 /* Assets.xcassets */,
+				283CCDBBBD7B8BA662BB0161 /* Localizable.strings */,
+				3F55D02B0BC78DB37E7202C2 /* Info.plist */,
+				869FC1A1457EE67319655DC7 /* FirkaWidget.entitlements */,
+			);
+			name = FirkaWidget;
+			path = FirkaWidget;
 			sourceTree = "<group>";
 		};
 		9740EEB11CF90186004384FC /* Flutter */ = {
@@ -121,6 +206,8 @@
 				331C8082294A63A400263BE5 /* RunnerTests */,
 				B36DDF4BB41F5139294139D1 /* Pods */,
 				E249B542EB2BED6FF4326A8F /* Frameworks */,
+				76D0F1807BCCCFFA163FDCCD /* FirkaWidget */,
+				CC901F5AA992653A673FC560 /* Fonts */,
 			);
 			sourceTree = "<group>";
 		};
@@ -129,6 +216,7 @@
 			children = (
 				97C146EE1CF9000F007C117D /* Runner.app */,
 				331C8081294A63A400263BE5 /* RunnerTests.xctest */,
+				6B4E516C3978CEAAEE70443A /* FirkaWidget.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -145,6 +233,7 @@
 				74858FAE1ED2DC5600515810 /* AppDelegate.swift */,
 				7884E8672EC3CC0400C636F2 /* SceneDelegate.swift */,
 				74858FAD1ED2DC5600515810 /* Runner-Bridging-Header.h */,
+				F48AE7F98FC90C9F9C245576 /* Runner.entitlements */,
 			);
 			path = Runner;
 			sourceTree = "<group>";
@@ -163,11 +252,22 @@
 			path = Pods;
 			sourceTree = "<group>";
 		};
+		CC901F5AA992653A673FC560 /* Fonts */ = {
+			isa = PBXGroup;
+			children = (
+				182B9A2D097FAAA39FD8C8C5 /* Montserrat-VariableFont_wght.ttf */,
+				71AFB29D8F4E70BE04712DF8 /* Figtree-VariableFont_wght.ttf */,
+			);
+			name = Fonts;
+			path = ../assets/fonts;
+			sourceTree = "<group>";
+		};
 		E249B542EB2BED6FF4326A8F /* Frameworks */ = {
 			isa = PBXGroup;
 			children = (
 				0D9A01C312B249E7258A330E /* Pods_Runner.framework */,
 				BFF0B748310D277E52E5DE2D /* Pods_RunnerTests.framework */,
+				0CAF5F0A70EBDED5E84614C3 /* iOS */,
 			);
 			name = Frameworks;
 			sourceTree = "<group>";
@@ -194,6 +294,23 @@
 			productReference = 331C8081294A63A400263BE5 /* RunnerTests.xctest */;
 			productType = "com.apple.product-type.bundle.unit-test";
 		};
+		8D7AD345D7C38F77F6BEB2D3 /* FirkaWidget */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A657536240F30DD728C97588 /* Build configuration list for PBXNativeTarget "FirkaWidget" */;
+			buildPhases = (
+				EA114FA06895EF5EA2E6B0CB /* Sources */,
+				D6F5CDFB409010C1DDC16BE4 /* Frameworks */,
+				F22B3C99E5F953DC980D9649 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = FirkaWidget;
+			productName = FirkaWidget;
+			productReference = 6B4E516C3978CEAAEE70443A /* FirkaWidget.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
 		97C146ED1CF9000F007C117D /* Runner */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = 97C147051CF9000F007C117D /* Build configuration list for PBXNativeTarget "Runner" */;
@@ -204,12 +321,14 @@
 				97C146EB1CF9000F007C117D /* Frameworks */,
 				97C146EC1CF9000F007C117D /* Resources */,
 				9705A1C41CF9048500538489 /* Embed Frameworks */,
+				A7B506BA43F5FC46543AFB65 /* Embed Foundation Extensions */,
 				3B06AD1E1E4923F5004D2608 /* Thin Binary */,
 				88E630F8226C71BA8EC51068 /* [CP] Embed Pods Frameworks */,
 			);
 			buildRules = (
 			);
 			dependencies = (
+				B20819A7BCDE30350E8C19B0 /* PBXTargetDependency */,
 			);
 			name = Runner;
 			packageProductDependencies = (
@@ -257,6 +376,7 @@
 			targets = (
 				97C146ED1CF9000F007C117D /* Runner */,
 				331C8080294A63A400263BE5 /* RunnerTests */,
+				8D7AD345D7C38F77F6BEB2D3 /* FirkaWidget */,
 			);
 		};
 /* End PBXProject section */
@@ -277,6 +397,17 @@
 				3B3967161E833CAA004F5970 /* AppFrameworkInfo.plist in Resources */,
 				97C146FE1CF9000F007C117D /* Assets.xcassets in Resources */,
 				97C146FC1CF9000F007C117D /* Main.storyboard in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		F22B3C99E5F953DC980D9649 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				F400FEEE96C3AC16937ED1A3 /* Assets.xcassets in Resources */,
+				E9294478A6E68CEF7EF44B52 /* Localizable.strings in Resources */,
+				7056CFA3D28784AFE2CEC24E /* Montserrat-VariableFont_wght.ttf in Resources */,
+				136C6B87924C71EB898D30C3 /* Figtree-VariableFont_wght.ttf in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -396,6 +527,18 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		EA114FA06895EF5EA2E6B0CB /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				4C906477036CAF146D1B1F30 /* FirkaWidgetBundle.swift in Sources */,
+				4471D59E577611D0D6BED148 /* TimetableWidget.swift in Sources */,
+				E98F3DDCD44D20C334714EC6 /* LessonCard.swift in Sources */,
+				DBF37B045FB87BCEF2025B1A /* WidgetData.swift in Sources */,
+				598C656431861E997EF0020D /* ShiftDayIntent.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
@@ -404,9 +547,24 @@
 			target = 97C146ED1CF9000F007C117D /* Runner */;
 			targetProxy = 331C8085294A63A400263BE5 /* PBXContainerItemProxy */;
 		};
+		B20819A7BCDE30350E8C19B0 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			name = FirkaWidget;
+			target = 8D7AD345D7C38F77F6BEB2D3 /* FirkaWidget */;
+			targetProxy = 80CA94F27943DE8A5ABFC4FE /* PBXContainerItemProxy */;
+		};
 /* End PBXTargetDependency section */
 
 /* Begin PBXVariantGroup section */
+		283CCDBBBD7B8BA662BB0161 /* Localizable.strings */ = {
+			isa = PBXVariantGroup;
+			children = (
+				97CB1E15E72C565CE2945889 /* en */,
+				1D6C0CD1875918DA5FAA7FFA /* hu */,
+			);
+			name = Localizable.strings;
+			sourceTree = "<group>";
+		};
 		97C146FA1CF9000F007C117D /* Main.storyboard */ = {
 			isa = PBXVariantGroup;
 			children = (
@@ -486,6 +644,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_MODULES = YES;
+				CODE_SIGN_ENTITLEMENTS = Runner/Runner.entitlements;
 				CURRENT_PROJECT_VERSION = "$(FLUTTER_BUILD_NUMBER)";
 				ENABLE_BITCODE = NO;
 				INFOPLIST_FILE = Runner/Info.plist;
@@ -548,6 +707,63 @@
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_VERSION = 5.0;
 				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Runner.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Runner";
+			};
+			name = Profile;
+		};
+		4FBD5674206807A6C1DD567F /* Debug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 9740EEB21CF90195004384FC /* Debug.xcconfig */;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = NO;
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				CODE_SIGN_ENTITLEMENTS = FirkaWidget/FirkaWidget.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = "$(FLUTTER_BUILD_NUMBER)";
+				DEVELOPMENT_TEAM = R9PZGUCNJ3;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = FirkaWidget/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = "$(FLUTTER_BUILD_NAME)";
+				PRODUCT_BUNDLE_IDENTIFIER = app.firka.firka.FirkaWidget;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		55F9C63BB00116D240E73A82 /* Profile */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 7AFA3C8E1D35360C0083082E /* Release.xcconfig */;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = NO;
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				CODE_SIGN_ENTITLEMENTS = FirkaWidget/FirkaWidget.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = "$(FLUTTER_BUILD_NUMBER)";
+				DEVELOPMENT_TEAM = R9PZGUCNJ3;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = FirkaWidget/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = "$(FLUTTER_BUILD_NAME)";
+				PRODUCT_BUNDLE_IDENTIFIER = app.firka.firka.FirkaWidget;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				VALIDATE_PRODUCT = YES;
 			};
 			name = Profile;
 		};
@@ -672,6 +888,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_MODULES = YES;
+				CODE_SIGN_ENTITLEMENTS = Runner/Runner.entitlements;
 				CURRENT_PROJECT_VERSION = "$(FLUTTER_BUILD_NUMBER)";
 				ENABLE_BITCODE = NO;
 				INFOPLIST_FILE = Runner/Info.plist;
@@ -694,6 +911,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_MODULES = YES;
+				CODE_SIGN_ENTITLEMENTS = Runner/Runner.entitlements;
 				CURRENT_PROJECT_VERSION = "$(FLUTTER_BUILD_NUMBER)";
 				ENABLE_BITCODE = NO;
 				INFOPLIST_FILE = Runner/Info.plist;
@@ -706,6 +924,35 @@
 				SWIFT_OBJC_BRIDGING_HEADER = "Runner/Runner-Bridging-Header.h";
 				SWIFT_VERSION = 5.0;
 				VERSIONING_SYSTEM = "apple-generic";
+			};
+			name = Release;
+		};
+		CE65B233AD9B8F871C24C0D0 /* Release */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 7AFA3C8E1D35360C0083082E /* Release.xcconfig */;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = NO;
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				CODE_SIGN_ENTITLEMENTS = FirkaWidget/FirkaWidget.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = "$(FLUTTER_BUILD_NUMBER)";
+				DEVELOPMENT_TEAM = R9PZGUCNJ3;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = FirkaWidget/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = "$(FLUTTER_BUILD_NAME)";
+				PRODUCT_BUNDLE_IDENTIFIER = app.firka.firka.FirkaWidget;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				VALIDATE_PRODUCT = YES;
 			};
 			name = Release;
 		};
@@ -738,6 +985,16 @@
 				97C147061CF9000F007C117D /* Debug */,
 				97C147071CF9000F007C117D /* Release */,
 				249021D4217E4FDB00AE95B9 /* Profile */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		A657536240F30DD728C97588 /* Build configuration list for PBXNativeTarget "FirkaWidget" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				CE65B233AD9B8F871C24C0D0 /* Release */,
+				4FBD5674206807A6C1DD567F /* Debug */,
+				55F9C63BB00116D240E73A82 /* Profile */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

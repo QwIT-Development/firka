@@ -218,6 +218,14 @@ class WidgetCacheHelper {
   /// Redraws the home screen widgets, if any are placed. Works from the
   /// background isolates too, which is where most syncs happen.
   static Future<void> refreshWidget() async {
+    if (Platform.isIOS) {
+      try {
+        await HomeWidget.updateWidget(iOSName: 'TimetableWidget');
+      } catch (e) {
+        debugPrint('Error refreshing widgets: $e');
+      }
+      return;
+    }
     if (!Platform.isAndroid) return;
     try {
       final placed = await HomeWidget.getInstalledWidgets();
@@ -259,7 +267,18 @@ class WidgetCacheHelper {
       data['displayDate'] = displayDate;
     }
 
-    await widgetFile.writeAsString(jsonEncode(data));
+    final json = jsonEncode(data);
+    await widgetFile.writeAsString(json);
+    // An iOS widget extension can't read the app's documents, only the app
+    // group, see ios/FirkaWidget/WidgetData.swift
+    if (Platform.isIOS) {
+      try {
+        await HomeWidget.setAppGroupId('group.app.firka.firka');
+        await HomeWidget.saveWidgetData('widget_state', json);
+      } catch (e) {
+        debugPrint('Error saving widget data: $e');
+      }
+    }
     await refreshWidget();
   }
 

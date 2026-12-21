@@ -21,6 +21,7 @@ import 'package:image_picker/image_picker.dart';
 
 import 'package:firka/core/debug_helper.dart';
 import 'package:firka/core/settings/settings_repository.dart';
+import 'package:firka/data/widget.dart';
 import 'package:firka/core/settings/settings_schema.dart';
 import 'package:firka/core/state/firka_state.dart';
 import 'package:firka/ui/phone/screens/surprise_grades/surprise_grades_screen.dart';
@@ -28,7 +29,6 @@ import 'package:firka/ui/shared/class_icon.dart';
 import 'package:firka/ui/theme/style.dart';
 import 'package:firka_common/ui/components/filled_circle.dart';
 import 'package:flutter/services.dart';
-import 'package:home_widget/home_widget.dart';
 import 'package:isar_community/isar.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
@@ -189,15 +189,11 @@ class _DebugScreen extends FirkaState<DebugScreen> {
                   );
                   if (!context.mounted || d == null) return;
                   try {
-                    if (Platform.isAndroid) {
-                      await HomeWidget.updateWidget(
-                        qualifiedAndroidName:
-                            'app.firka.naplo.glance.TimetableWidgetReceiver',
-                      );
-                      await const MethodChannel(
-                        'firka.app/main',
-                      ).invokeMethod<void>('refreshTimetableWidget');
-                    }
+                    await WidgetCacheHelper.generateWidgetStateForDate(
+                      d,
+                      appStyle,
+                      widget.data.client!,
+                    );
                     if (!context.mounted) return;
                     ScaffoldMessenger.of(context).showSnackBar(
                       SnackBar(
