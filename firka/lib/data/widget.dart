@@ -273,7 +273,7 @@ class WidgetCacheHelper {
     // group, see ios/FirkaWidget/WidgetData.swift
     if (Platform.isIOS) {
       try {
-        await HomeWidget.setAppGroupId('group.app.firka.firka');
+        await HomeWidget.setAppGroupId('group.app.firka.student');
         await HomeWidget.saveWidgetData('widget_state', json);
       } catch (e) {
         debugPrint('Error saving widget data: $e');

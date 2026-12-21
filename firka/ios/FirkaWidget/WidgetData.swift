@@ -1,7 +1,7 @@
 import SwiftUI
 
 // Shared with the app, see lib/data/widget.dart
-let appGroup = "group.app.firka.firka"
+let appGroup = "group.app.firka.student"
 
 // What the app stores under widget_state in the app group, the same JSON
 // Android reads from widget_state.json
