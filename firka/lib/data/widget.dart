@@ -218,22 +218,22 @@ class WidgetCacheHelper {
   /// Redraws the home screen widgets, if any are placed. Works from the
   /// background isolates too, which is where most syncs happen.
   static Future<void> refreshWidget() async {
-    if (Platform.isIOS) {
-      try {
-        await HomeWidget.updateWidget(iOSName: 'TimetableWidget');
-      } catch (e) {
-        debugPrint('Error refreshing widgets: $e');
-      }
-      return;
-    }
-    if (!Platform.isAndroid) return;
     try {
-      final placed = await HomeWidget.getInstalledWidgets();
-      for (final receiver in {
-        for (final widget in placed) widget.androidClassName,
-      }) {
-        if (receiver == null) continue;
-        await HomeWidget.updateWidget(qualifiedAndroidName: receiver);
+      switch (defaultTargetPlatform) {
+        case TargetPlatform.iOS:
+          await HomeWidget.updateWidget(iOSName: 'TimetableWidget');
+        case TargetPlatform.android:
+          final placed = await HomeWidget.getInstalledWidgets();
+          final receivers = {
+            for (final widget in placed) widget.androidClassName,
+          };
+          for (final receiver in receivers) {
+            if (receiver == null) continue;
+            await HomeWidget.updateWidget(qualifiedAndroidName: receiver);
+          }
+        default:
+          // no home screen widgets on other platforms
+          return;
       }
     } catch (e) {
       debugPrint('Error refreshing widgets: $e');
@@ -271,7 +271,7 @@ class WidgetCacheHelper {
     await widgetFile.writeAsString(json);
     // An iOS widget extension can't read the app's documents, only the app
     // group, see ios/FirkaWidget/WidgetData.swift
-    if (Platform.isIOS) {
+    if (defaultTargetPlatform == TargetPlatform.iOS) {
       try {
         await HomeWidget.setAppGroupId('group.app.firka.student');
         await HomeWidget.saveWidgetData('widget_state', json);
