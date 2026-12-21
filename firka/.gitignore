@@ -54,3 +54,5 @@ coverage
 # Generated files
 *.g.dart
 libisar.so
+# Local iOS signing overrides
+ios/Flutter/Local.xcconfig

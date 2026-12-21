@@ -1,0 +1,4 @@
+// copy to Local.xcconfig and set your own values
+// never use app.firka.student with a personal team, it registers the id to that team
+APP_BUNDLE_ID = meow.firka.colon.three
+DEVELOPMENT_TEAM = team id goes here
