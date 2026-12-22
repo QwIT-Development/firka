@@ -8,6 +8,7 @@ import "package:firka/core/settings/settings_ui.dart";
 import "package:firka/core/firka_bundle.dart";
 import "package:firka/ui/components/firka_button.dart";
 import "package:firka/ui/theme/style.dart";
+import "package:flutter/foundation.dart";
 import "package:flutter/material.dart";
 import "package:flutter_bloc/flutter_bloc.dart";
 
@@ -204,13 +205,15 @@ class SettingsAppIconPickerView extends StatelessWidget {
         ),
         const SizedBox(height: 12),
         // Sits outside the scrolling grid so it is always visible
-        Text(
-          data.l10n.s_ci_restart_notice,
-          style: appStyle.fonts.B_14R.apply(
-            color: appStyle.colors.textSecondary,
+        if (defaultTargetPlatform == TargetPlatform.android) ...[
+          Text(
+            data.l10n.s_ci_restart_notice,
+            style: appStyle.fonts.B_14R.apply(
+              color: appStyle.colors.textSecondary,
+            ),
           ),
-        ),
-        const SizedBox(height: 12),
+          const SizedBox(height: 12),
+        ],
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [

@@ -1,5 +1,3 @@
-import "dart:io";
-
 import "package:firka/ui/components/tab_chips.dart";
 import "package:firka/ui/phone/screens/subjects/subjects_screen.dart";
 import "package:firka/app/app_state.dart";
@@ -675,16 +673,15 @@ class _SettingsPersonalizationViewState
                             onTap: () => context.push("/themes"),
                           ),
                           _syncThemeRow(),
-                          if (Platform.isAndroid)
-                            _shortcutRow(
-                              title: _l10n.s_c_change_app_icon,
-                              onTap: () {
-                                context.push(
-                                  "/settings",
-                                  extra: [...widget.item.appIconPickerChildren],
-                                );
-                              },
-                            ),
+                          _shortcutRow(
+                            title: _l10n.s_c_change_app_icon,
+                            onTap: () {
+                              context.push(
+                                "/settings",
+                                extra: [...widget.item.appIconPickerChildren],
+                              );
+                            },
+                          ),
                         ],
                       ),
                       _section(_l10n.s_c_colors_header, [
