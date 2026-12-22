@@ -34,19 +34,23 @@ class AppIconPickerCubit extends Cubit<AppIconPickerState> {
     if (state.saving) return;
     emit(state.copyWith(saving: true));
 
-    await Settings.appIcon.set(state.activeIcon);
+    try {
+      await Settings.appIcon.set(state.activeIcon);
 
-    await Future.delayed(Duration(seconds: 1));
+      await Future.delayed(Duration(seconds: 1));
 
-    _logger.info(allIconKeys.join(","));
-    _logger.info(state.activeIcon);
+      _logger.info(allIconKeys.join(","));
+      _logger.info(state.activeIcon);
 
-    const channel = MethodChannel('firka.app/main');
-    _logger.info(
-      await channel.invokeMethod('set_icon', {
-        "icon": state.activeIcon == "original" ? null : state.activeIcon,
-        "icons": allIconKeys.join(","),
-      }),
-    );
+      const channel = MethodChannel('firka.app/main');
+      _logger.info(
+        await channel.invokeMethod('set_icon', {
+          "icon": state.activeIcon == "original" ? null : state.activeIcon,
+          "icons": allIconKeys.join(","),
+        }),
+      );
+    } finally {
+      if (!isClosed) emit(state.copyWith(saving: false));
+    }
   }
 }
