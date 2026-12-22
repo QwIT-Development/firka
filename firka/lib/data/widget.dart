@@ -16,6 +16,7 @@ import 'package:home_widget/home_widget.dart';
 import 'package:isar_community/isar.dart';
 import 'package:kreta_api/kreta_api.dart';
 import 'package:firka/core/debug_helper.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
@@ -273,7 +274,8 @@ class WidgetCacheHelper {
     // group, see ios/FirkaWidget/WidgetData.swift
     if (defaultTargetPlatform == TargetPlatform.iOS) {
       try {
-        await HomeWidget.setAppGroupId('group.app.firka.student');
+        final info = await PackageInfo.fromPlatform();
+        await HomeWidget.setAppGroupId('group.${info.packageName}');
         await HomeWidget.saveWidgetData('widget_state', json);
       } catch (e) {
         debugPrint('Error saving widget data: $e');
