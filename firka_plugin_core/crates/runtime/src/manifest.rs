@@ -75,6 +75,8 @@ pub struct Manifest {
     pub net: Option<NetSection>,
     pub backend: Option<BackendSection>,
     #[serde(default)]
+    pub platforms: Vec<PlatformDecl>,
+    #[serde(default)]
     pub settings: Vec<SettingDecl>,
     #[serde(default)]
     pub screens: Vec<ScreenDecl>,
@@ -141,6 +143,44 @@ pub struct BackendSection {
     pub login: Vec<LoginKind>,
     #[serde(default)]
     pub legacy_cache_salt: bool,
+}
+
+/// In platform plugins: a platform with its display name and optional sub-platforms. In
+/// other plugins: `<platform>` or `<platform>/<sub>` it works with, id only. See
+/// spec/manifest.md.
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct PlatformDecl {
+    pub id: String,
+    pub name: Option<String>,
+    pub icon: Option<String>,
+    #[serde(default)]
+    pub subs: Vec<SubPlatformDecl>,
+}
+
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct SubPlatformDecl {
+    pub id: String,
+    pub name: String,
+}
+
+impl PlatformDecl {
+    /// The ids an account can be on: `<id>/<sub>` for each sub-platform, or `<id>`
+    pub fn leaves(&self) -> impl Iterator<Item = String> + '_ {
+        let own = self.subs.is_empty().then(|| self.id.clone());
+        own.into_iter()
+            .chain(self.subs.iter().map(|s| format!("{}/{}", self.id, s.id)))
+    }
+    /// Whether an account on `platform` is covered: equal ids, or this entry names the
+    /// platform without a sub-platform
+    pub fn covers(&self, platform: &str) -> bool {
+        self.id == platform
+            || (!self.id.contains('/')
+                && platform
+                    .strip_prefix(self.id.as_str())
+                    .is_some_and(|rest| rest.starts_with('/')))
+    }
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize)]
@@ -274,6 +314,20 @@ impl Manifest {
         self.settings.iter().find(|s| s.key == key)
     }
 
+    /// Whether this platform plugin logs in to exactly `platform`, a leaf id
+    pub fn provides(&self, platform: &str) -> bool {
+        self.plugin.category == Category::Platform
+            && self
+                .platforms
+                .iter()
+                .any(|p| p.leaves().any(|leaf| leaf == platform))
+    }
+
+    /// Whether the plugin works for an account on `platform`; no list means every platform
+    pub fn supports(&self, platform: &str) -> bool {
+        self.platforms.is_empty() || self.platforms.iter().any(|p| p.covers(platform))
+    }
+
     pub fn collection(&self, name: &str) -> Option<&CollectionDecl> {
         self.collections.iter().find(|c| c.name == name)
     }
@@ -340,6 +394,39 @@ impl Manifest {
             && (b.id.is_empty() || b.login.is_empty() || b.lesson_chunk_days == 0)
         {
             return invalid("[backend] needs an id, a login kind and lesson-chunk-days > 0");
+        }
+
+        let platform_plugin = p.category == Category::Platform;
+        if platform_plugin && self.platforms.is_empty() {
+            return invalid("platform plugins must list their [[platforms]]");
+        }
+        let mut platform_ids = HashSet::new();
+        for pl in &self.platforms {
+            if !is_platform_id(&pl.id) || !platform_ids.insert(pl.id.as_str()) {
+                return invalid(format!("platform {:?} is malformed or repeated", pl.id));
+            }
+            let described = pl.name.is_some() || pl.icon.is_some() || !pl.subs.is_empty();
+            if platform_plugin && (pl.name.is_none() || pl.id.contains('/')) {
+                return invalid(format!(
+                    "platform {:?} needs a name and lists sub-platforms under subs",
+                    pl.id
+                ));
+            }
+            if !platform_plugin && described {
+                return invalid(format!(
+                    "platform {:?}: name, icon and subs are only for platform plugins",
+                    pl.id
+                ));
+            }
+            let mut subs = HashSet::new();
+            for sub in &pl.subs {
+                if !is_platform_id(&format!("{}/{}", pl.id, sub.id)) || !subs.insert(&sub.id) {
+                    return invalid(format!(
+                        "sub-platform {}/{} is malformed or repeated",
+                        pl.id, sub.id
+                    ));
+                }
+            }
         }
 
         let mut keys = HashSet::new();
@@ -427,6 +514,21 @@ pub fn is_plugin_id(id: &str) -> bool {
             p.starts_with(|c: char| c.is_ascii_lowercase())
                 && p.chars()
                     .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '_')
+        })
+}
+
+/// `<platform>[/<sub>]`, sub-platforms like university names keep their case
+fn is_platform_id(id: &str) -> bool {
+    let (platform, sub) = match id.split_once('/') {
+        Some((p, s)) => (p, Some(s)),
+        None => (id, None),
+    };
+    is_key(platform)
+        && sub.is_none_or(|s| {
+            (1..=64).contains(&s.len())
+                && s.starts_with(|c: char| c.is_ascii_alphanumeric())
+                && s.chars()
+                    .all(|c| c.is_ascii_alphanumeric() || "_.-".contains(c))
         })
 }
 
@@ -549,7 +651,7 @@ share = { read = true }
         assert!(Manifest::parse(&platform).is_err());
         let with_backend = platform
             .replace(r#"required = ["net.http", "ui.screen"]"#, r#"required = ["net.http", "ui.screen", "backend.provide"]"#)
-            .replace("[net]", "[backend]\nid = \"x\"\ndisplay-name = \"X\"\nlesson-chunk-days = 14\nlogin = [\"web\"]\n\n[net]");
+            .replace("[net]", "[backend]\nid = \"x\"\ndisplay-name = \"X\"\nlesson-chunk-days = 14\nlogin = [\"web\"]\n\n[[platforms]]\nid = \"x\"\nname = \"X\"\n\n[net]");
         assert_eq!(
             Manifest::parse(&with_backend).unwrap().plugin.category,
             Category::Platform
@@ -557,6 +659,78 @@ share = { read = true }
         let feature_backend =
             with_backend.replace("category = \"platform\"", "category = \"feature\"");
         assert!(Manifest::parse(&feature_backend).is_err());
+    }
+
+    #[test]
+    fn platforms() {
+        let with = |category: &str, platforms: &str| {
+            let text = FULL.replace(
+                "category = \"feature\"",
+                &format!("category = \"{category}\""),
+            );
+            let text = if category == "platform" {
+                text.replace(r#"required = ["net.http", "ui.screen"]"#, r#"required = ["net.http", "ui.screen", "backend.provide"]"#)
+                    .replace("[net]", "[backend]\nid = \"neptun\"\ndisplay-name = \"Neptun\"\nlesson-chunk-days = 7\nlogin = [\"web\"]\n\n[net]")
+            } else {
+                text
+            };
+            Manifest::parse(&format!("{text}\n{platforms}"))
+        };
+        let neptun = r#"[[platforms]]
+id = "neptun"
+name = "@platforms.neptun"
+subs = [{ id = "BME", name = "@platforms.bme" }, { id = "ELTE", name = "ELTE" }]
+
+[[platforms]]
+id = "kreta_teacher"
+name = "@platforms.kreta_teacher""#;
+        let m = with("platform", neptun).unwrap();
+        assert!(m.provides("neptun/ELTE") && m.provides("kreta_teacher"));
+        assert!(!m.provides("neptun"), "a platform with subs is not a leaf");
+        assert!(!m.provides("neptun/SZTE"));
+        assert!(
+            with("platform", "").is_err(),
+            "platform plugins list platforms"
+        );
+        assert!(
+            with("platform", "[[platforms]]\nid = \"neptun\"").is_err(),
+            "names are required"
+        );
+        assert!(
+            with(
+                "platform",
+                "[[platforms]]\nid = \"neptun/ELTE\"\nname = \"x\""
+            )
+            .is_err(),
+            "sub-platforms go under subs"
+        );
+        assert!(with("platform", "[[platforms]]\nid = \"Neptun\"\nname = \"x\"").is_err());
+        assert!(
+            with(
+                "platform",
+                "[[platforms]]\nid = \"neptun\"\nname = \"x\"\nsubs = [{ id = \"../x\", name = \"x\" }]"
+            )
+            .is_err()
+        );
+
+        let feature = with("feature", "[[platforms]]\nid = \"neptun\"").unwrap();
+        assert!(
+            feature.supports("neptun/ELTE")
+                && feature.supports("neptun")
+                && !feature.supports("neptunx/A")
+        );
+        assert!(!feature.supports("kreta_student"));
+        assert!(
+            with("feature", "").unwrap().supports("kreta_student"),
+            "no list means every platform"
+        );
+        assert!(
+            with(
+                "feature",
+                "[[platforms]]\nid = \"kreta_student\"\nname = \"x\""
+            )
+            .is_err()
+        );
     }
 
     #[test]

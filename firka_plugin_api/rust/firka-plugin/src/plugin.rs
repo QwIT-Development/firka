@@ -60,10 +60,11 @@ pub trait Plugin: Default + 'static {
 
     fn web_login_start_url(
         &mut self,
+        platform: String,
         username: Option<String>,
         institution: Option<String>,
     ) -> Result<String, exports::backend::BackendError> {
-        let _ = (username, institution);
+        let _ = (platform, username, institution);
         Err(unsupported())
     }
 
@@ -74,18 +75,20 @@ pub trait Plugin: Default + 'static {
 
     fn web_login_complete(
         &mut self,
+        platform: String,
         redirect_url: String,
     ) -> Result<plugin::types::Session, exports::backend::BackendError> {
-        let _ = redirect_url;
+        let _ = (platform, redirect_url);
         Err(unsupported())
     }
 
     fn password_login(
         &mut self,
+        platform: String,
         username: String,
         password: String,
     ) -> Result<plugin::types::Session, exports::backend::BackendError> {
-        let _ = (username, password);
+        let _ = (platform, username, password);
         Err(unsupported())
     }
 
@@ -309,10 +312,10 @@ mod guest_impls {
 
     impl<P: Plugin> exports::backend::Guest for __PluginExport<P> {
         forward! {
-            fn web_login_start_url(username: Option<String>, institution: Option<String>) -> Result<String, BackendError>;
+            fn web_login_start_url(platform: String, username: Option<String>, institution: Option<String>) -> Result<String, BackendError>;
             fn web_login_is_redirect(url: String) -> bool;
-            fn web_login_complete(redirect_url: String) -> Result<plugin::types::Session, BackendError>;
-            fn password_login(username: String, password: String) -> Result<plugin::types::Session, BackendError>;
+            fn web_login_complete(platform: String, redirect_url: String) -> Result<plugin::types::Session, BackendError>;
+            fn password_login(platform: String, username: String, password: String) -> Result<plugin::types::Session, BackendError>;
             fn refresh_session(s: plugin::types::Session) -> Result<plugin::types::Session, BackendError>;
             fn fetch_student(s: plugin::types::Session) -> Result<Vec<plugin::types::StudentRecord>, BackendError>;
             fn fetch_class_groups(s: plugin::types::Session) -> Result<Vec<plugin::types::ClassGroupRecord>, BackendError>;

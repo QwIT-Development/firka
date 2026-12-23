@@ -47,6 +47,8 @@ interface types {
 
   record session {
     backend-id: string,
+    /// The [[platforms]] id the account logged in to, like neptun/ELTE
+    platform: string,
     account-key: s64,
     student-id: s64,
     username: string,

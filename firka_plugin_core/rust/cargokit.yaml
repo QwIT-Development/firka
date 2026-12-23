@@ -1,0 +1,4 @@
+cargo:
+  debug:
+    # Only debug builds may trust the Firka Dev Root
+    extra_flags: ["--features", "dev-root"]

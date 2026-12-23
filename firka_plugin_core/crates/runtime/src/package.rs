@@ -485,7 +485,7 @@ default-locale = "hu"
         .expect("sign");
         Package::read(&zip)
             .expect("read")
-            .verify(&TrustAnchors::firka(), SystemTime::now())
+            .verify(&TrustAnchors::firka(true), SystemTime::now())
             .expect("dev root is trusted");
     }
 }

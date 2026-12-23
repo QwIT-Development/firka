@@ -9,6 +9,8 @@ use firka_plugin_runtime::index::{FORMAT, Index, PluginEntry, VersionEntry};
 use firka_plugin_runtime::package::{self, Package};
 use firka_plugin_runtime::signature::{self, SigningKey, TrustAnchors};
 
+mod dart_types;
+
 #[derive(Parser)]
 #[command(name = "firka-plugin-tool", version, about)]
 struct Cli {
@@ -28,6 +30,8 @@ enum Command {
     Verify(VerifyArgs),
     /// Build and sign the update index
     Index(IndexArgs),
+    /// Write the Dart classes for every type of the firka:plugin WIT package
+    DartTypes(DartTypesArgs),
 }
 
 #[derive(Args)]
@@ -85,6 +89,16 @@ struct VerifyArgs {
     dev: bool,
 }
 
+/// Write the Dart classes for every type of the firka:plugin WIT package
+#[derive(Args)]
+struct DartTypesArgs {
+    /// Directory holding the package's .wit files
+    #[arg(long)]
+    wit: PathBuf,
+    #[arg(long)]
+    out: PathBuf,
+}
+
 #[derive(Args)]
 struct IndexArgs {
     #[command(subcommand)]
@@ -130,6 +144,11 @@ fn main() -> anyhow::Result<()> {
             write_new(&args.out, &signed)
         }
         Command::Verify(args) => verify(&args),
+        Command::DartTypes(args) => {
+            let source = dart_types::generate(&args.wit)
+                .with_context(|| format!("read {}", args.wit.display()))?;
+            write_new(&args.out, source.as_bytes())
+        }
         Command::Index(args) => match args.command {
             IndexCommand::Add { index, fpk, url } => index_add(&index, &fpk, &url),
             IndexCommand::Sign { index, key, chain } => index_sign(&index, &key, &chain),
@@ -188,7 +207,7 @@ fn ca_init(args: CaArgs) -> anyhow::Result<()> {
 }
 
 fn verify(args: &VerifyArgs) -> anyhow::Result<()> {
-    let mut anchors = TrustAnchors::firka();
+    let mut anchors = TrustAnchors::firka(false);
     for root in &args.root {
         anchors.add_pem(&read_string(root)?)?;
     }

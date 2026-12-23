@@ -25,7 +25,7 @@ use crate::collections::Collections;
 use crate::engine;
 use crate::grants::{GrantSet, Hook, Permission, UiPermission};
 use crate::host::{AppHost, HostState, PluginShared, RuntimeShared, check_setting, default_value};
-use crate::manifest::{Abi, HOST_API, Manifest};
+use crate::manifest::{Abi, Category, HOST_API, Manifest};
 use crate::worker::{Live, MakeInit, MakeState, PluginError, Worker};
 
 const UI_BUDGET: Duration = Duration::from_secs(2);
@@ -64,7 +64,7 @@ pub struct Runtime {
     plugins: RwLock<HashMap<String, Arc<Loaded>>>,
 }
 
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, serde::Serialize, serde::Deserialize)]
 pub enum HookCall {
     AppStart,
     AppLifecycle(AppState),
@@ -89,15 +89,20 @@ impl HookCall {
     }
 }
 
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, serde::Serialize, serde::Deserialize)]
 pub enum BackendCall {
     WebLoginStartUrl {
+        platform: String,
         username: Option<String>,
         institution: Option<String>,
     },
     WebLoginIsRedirect(String),
-    WebLoginComplete(String),
+    WebLoginComplete {
+        platform: String,
+        url: String,
+    },
     PasswordLogin {
+        platform: String,
         username: String,
         password: String,
     },
@@ -116,7 +121,19 @@ pub enum BackendCall {
     ImportLegacy(RecordKind, String),
 }
 
-#[derive(Clone, Debug)]
+impl BackendCall {
+    /// The platform a login call targets
+    fn platform(&self) -> Option<&str> {
+        match self {
+            BackendCall::WebLoginStartUrl { platform, .. }
+            | BackendCall::WebLoginComplete { platform, .. }
+            | BackendCall::PasswordLogin { platform, .. } => Some(platform),
+            _ => None,
+        }
+    }
+}
+
+#[derive(Clone, Debug, serde::Serialize, serde::Deserialize)]
 pub enum BackendReply {
     Url(String),
     IsRedirect(bool),
@@ -205,6 +222,30 @@ impl Runtime {
         wasmtime_wasi::p2::add_to_linker_sync(&mut linker)?;
         Plugin::add_to_linker::<HostState, HasSelf<HostState>>(&mut linker, |s| s)?;
         let pre = PluginPre::new(linker.instantiate_pre(&component)?)?;
+
+        if p.category == Category::Platform
+            && let Ok(plugins) = self.plugins.read()
+        {
+            for other in plugins.values().filter(|o| o.shared.id() != p.id) {
+                let theirs = &other.shared.manifest;
+                let clash = (theirs.plugin.category == Category::Platform)
+                    .then(|| {
+                        manifest
+                            .platforms
+                            .iter()
+                            .find(|pl| theirs.platforms.iter().any(|t| t.id == pl.id))
+                    })
+                    .flatten();
+                if let Some(clash) = clash {
+                    anyhow::bail!(
+                        "{} and {} both provide platform {}",
+                        p.id,
+                        theirs.plugin.id,
+                        clash.id
+                    );
+                }
+            }
+        }
 
         self.shared
             .collections
@@ -321,6 +362,20 @@ impl Runtime {
             .read()
             .map(|p| p.values().map(|l| Arc::clone(&l.shared.manifest)).collect())
             .unwrap_or_default()
+    }
+
+    /// Resolves a manifest label: `@key` from the plugin's translations, anything else as is
+    pub fn label(&self, id: &str, label: &str) -> Result<String, PluginError> {
+        let Some(key) = label.strip_prefix('@') else {
+            return Ok(label.to_owned());
+        };
+        let loaded = self.get(id)?;
+        let locale = self.shared.locale.read().map_err(|_| PluginError::Gone)?;
+        Ok(loaded.shared.text(&locale, key).unwrap_or(key).to_owned())
+    }
+
+    pub fn manifest(&self, id: &str) -> Result<Arc<Manifest>, PluginError> {
+        Ok(Arc::clone(&self.get(id)?.shared.manifest))
     }
 
     pub fn set_locale(&self, locale: String) {
@@ -477,12 +532,33 @@ impl Runtime {
         if !loaded.shared.allows(&Permission::BackendProvide) {
             return Err(PluginError::PermissionDenied("backend.provide".into()).into());
         }
+        let manifest = Arc::clone(&loaded.shared.manifest);
+        if let Some(platform) = call.platform()
+            && !manifest.provides(platform)
+        {
+            return Err(PluginError::Invalid(format!(
+                "{} does not provide platform {platform}",
+                manifest.plugin.id
+            ))
+            .into());
+        }
         let worker = backend_worker(&loaded)?;
-        worker
+        let reply = worker
             .run(move |live| {
                 live.call(BACKEND_BUDGET, |store, p| Ok(call_backend(store, p, call)))
             })?
-            .map_err(BackendCallError::Backend)
+            .map_err(BackendCallError::Backend)?;
+        // Accounts are tied to the platform in their session, so a backend may not invent one
+        if let BackendReply::Session(s) = &reply
+            && !manifest.provides(&s.platform)
+        {
+            return Err(PluginError::Invalid(format!(
+                "{} returned a session for platform {:?} it does not provide",
+                manifest.plugin.id, s.platform
+            ))
+            .into());
+        }
+        Ok(reply)
     }
 
     fn get(&self, id: &str) -> Result<Arc<Loaded>, PluginError> {
@@ -544,22 +620,32 @@ fn call_backend(
     let trap = |e: wasmtime::Error| BackendError::Other(format!("{e:#}"));
     match call {
         BackendCall::WebLoginStartUrl {
+            platform,
             username,
             institution,
         } => b
-            .call_web_login_start_url(store, username.as_deref(), institution.as_deref())
+            .call_web_login_start_url(
+                store,
+                &platform,
+                username.as_deref(),
+                institution.as_deref(),
+            )
             .map_err(trap)?
             .map(BackendReply::Url),
         BackendCall::WebLoginIsRedirect(url) => b
             .call_web_login_is_redirect(store, &url)
             .map_err(trap)
             .map(BackendReply::IsRedirect),
-        BackendCall::WebLoginComplete(url) => b
-            .call_web_login_complete(store, &url)
+        BackendCall::WebLoginComplete { platform, url } => b
+            .call_web_login_complete(store, &platform, &url)
             .map_err(trap)?
             .map(BackendReply::Session),
-        BackendCall::PasswordLogin { username, password } => b
-            .call_password_login(store, &username, &password)
+        BackendCall::PasswordLogin {
+            platform,
+            username,
+            password,
+        } => b
+            .call_password_login(store, &platform, &username, &password)
             .map_err(trap)?
             .map(BackendReply::Session),
         BackendCall::RefreshSession(s) => b

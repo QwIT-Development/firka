@@ -387,17 +387,22 @@ impl TrustAnchors {
         Self::default()
     }
 
-    /// The Firka Root CA, plus the Firka Dev Root with the `dev-root` feature.
-    pub fn firka() -> Self {
+    /// The Firka Root CA, plus the Firka Dev Root when `dev` is set in a build with the
+    /// `dev-root` feature; release builds never contain the dev root.
+    pub fn firka(dev: bool) -> Self {
         let mut anchors = Self::new();
         // Shipped with the crate.
         anchors
             .add_pem(include_str!("../certs/root.pem"))
             .expect("Firka Root CA parses");
         #[cfg(feature = "dev-root")]
-        anchors
-            .add_pem(include_str!("../testdata/dev/root.pem"))
-            .expect("Firka Dev Root parses");
+        if dev {
+            anchors
+                .add_pem(include_str!("../testdata/dev/root.pem"))
+                .expect("Firka Dev Root parses");
+        }
+        #[cfg(not(feature = "dev-root"))]
+        let _ = dev;
         anchors
     }
 

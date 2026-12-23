@@ -1,0 +1,26 @@
+[package]
+name = "firka_plugin_core"
+version = "0.1.0"
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lib]
+crate-type = ["cdylib", "staticlib"]
+
+[features]
+# Trusts the Firka Dev Root; debug builds only
+dev-root = ["firka_plugin_runtime/dev-root"]
+
+[dependencies]
+anyhow.workspace = true
+firka_plugin_runtime = { path = "../crates/runtime" }
+flutter_rust_bridge.workspace = true
+futures.workspace = true
+semver.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+tracing.workspace = true
+
+[lints.rust]
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(frb_expand)'] }

@@ -30,7 +30,7 @@ const DEFAULT_HTTP_TIMEOUT: Duration = Duration::from_secs(30);
 const MAX_HTTP_TIMEOUT: Duration = Duration::from_secs(120);
 
 /// One kind of school records, for reads and upserts through the app
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, serde::Serialize, serde::Deserialize)]
 pub enum Records {
     Student(Vec<StudentRecord>),
     ClassGroups(Vec<ClassGroupRecord>),
@@ -61,7 +61,7 @@ impl Records {
     }
 }
 
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, serde::Serialize, serde::Deserialize)]
 pub enum SchoolDataCall {
     Read {
         account: Option<i64>,
@@ -79,7 +79,7 @@ pub enum SchoolDataCall {
     },
 }
 
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, serde::Serialize, serde::Deserialize)]
 pub enum UiCall {
     Invalidate(String),
     ShowSheet(String),
@@ -126,6 +126,19 @@ impl PluginShared {
 
     pub fn allows(&self, p: &Permission) -> bool {
         self.grants.read().is_ok_and(|g| g.allows(p))
+    }
+
+    /// The plugin's text for `key` in `locale`, falling back to its default locale
+    pub fn text(&self, locale: &str, key: &str) -> Option<&str> {
+        self.l10n
+            .get(locale)
+            .and_then(|m| m.get(key))
+            .or_else(|| {
+                self.l10n
+                    .get(&self.manifest.plugin.default_locale)?
+                    .get(key)
+            })
+            .map(String::as_str)
     }
 }
 
@@ -345,15 +358,10 @@ impl i18n::Host for HostState {
 
     fn text(&mut self, key: String, args: Vec<(String, String)>) -> String {
         let locale = self.locale();
-        let l10n = &self.plugin.l10n;
-        let template = l10n.get(&locale).and_then(|m| m.get(&key)).or_else(|| {
-            l10n.get(&self.plugin.manifest.plugin.default_locale)?
-                .get(&key)
-        });
-        let Some(template) = template else {
+        let Some(template) = self.plugin.text(&locale, &key) else {
             return key;
         };
-        args.iter().fold(template.clone(), |t, (name, value)| {
+        args.iter().fold(template.to_owned(), |t, (name, value)| {
             t.replace(&format!("{{{name}}}"), value)
         })
     }

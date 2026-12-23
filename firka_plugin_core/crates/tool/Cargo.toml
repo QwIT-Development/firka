@@ -8,7 +8,9 @@ publish.workspace = true
 [dependencies]
 anyhow.workspace = true
 clap.workspace = true
+heck.workspace = true
 serde_json.workspace = true
 sha2.workspace = true
 hex.workspace = true
+wit-parser.workspace = true
 firka_plugin_runtime = { path = "../runtime" }

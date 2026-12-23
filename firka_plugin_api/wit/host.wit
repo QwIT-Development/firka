@@ -79,6 +79,7 @@ interface accounts {
   record account {
     account-key: s64,
     backend-id: string,
+    platform: string,
     display-name: string,
     institution: string,
     active: bool,

@@ -35,6 +35,12 @@ lesson-chunk-days = 14
 login = ["web", "password"]
 legacy-cache-salt = true         # optional; keeps cache keys of accounts made before plugins
 
+[[platforms]]
+id = "kreta_student"
+name = "@platforms.kreta_student"
+icon = "assets/kreta.png"        # optional
+subs = []                        # optional, [{ id = "ELTE", name = "@x" }]
+
 [[settings]]
 key = "show_dkt"                 # ^[a-z][a-z0-9_]{0,63}$
 type = "bool"                    # bool | int | double | enum | string | color
@@ -79,6 +85,63 @@ share = { read = true, write = false }
 
 `backend.provide` is allowed only in `platform` plugins, and every `platform` plugin must
 request it.
+
+## Platforms
+
+A platform is a school system an account lives on; a sub-platform is one instance of it,
+such as one university's Neptun. Platform ids match `^[a-z][a-z0-9_]{0,63}$`, sub-platform
+ids `^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$`. An account is always on a leaf: `<platform>/<sub>`
+when the platform has sub-platforms, otherwise `<platform>`.
+
+**`platform` plugins** list what they provide, and must list at least one. Each platform
+needs a `name`, may have an `icon`, and lists its sub-platforms under `subs`, each with a
+`name`. Names are shown on the login screen and may be `@key`s, so they are translated
+like every other label. The login screen merges the platforms of every platform plugin:
+
+```
+KRÉTA Diákoknak
+KRÉTA Tanároknak
+Neptun
+    BME
+    DUE
+    ELTE
+```
+
+The backend gets the picked leaf in `web-login-start-url`, `web-login-complete` and
+`password-login`, and must return a session on one of its own leaves. Two installed
+plugins may not provide the same platform id.
+
+```toml
+# kreta_student
+[[platforms]]
+id = "kreta_student"
+name = "@platforms.kreta_student"     # "KRÉTA Diákoknak"
+icon = "assets/kreta.png"
+
+# a Neptun plugin
+[[platforms]]
+id = "neptun"
+name = "Neptun"
+subs = [
+  { id = "BME", name = "@platforms.bme" },
+  { id = "DUE", name = "@platforms.due" },
+  { id = "ELTE", name = "@platforms.elte" },
+]
+```
+
+**Other plugins** list the platforms they work with, by id only. A platform id covers all
+of its sub-platforms (`neptun` covers `neptun/ELTE`); a leaf covers only itself. A plugin
+with no `[[platforms]]` works with every platform. The app runs a plugin's hooks, cards and
+screens only for accounts on a platform it covers.
+
+```toml
+# a feature plugin for KRÉTA students and ELTE only
+[[platforms]]
+id = "kreta_student"
+
+[[platforms]]
+id = "neptun/ELTE"
+```
 
 ## Compatibility
 

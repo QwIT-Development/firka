@@ -1,0 +1,1696 @@
+{
+  "Account": {
+    "account_key": 987654321,
+    "active": true,
+    "backend_id": "kreta",
+    "display_name": "Kovács Anna",
+    "institution": "kreta",
+    "platform": "kreta_student"
+  },
+  "Align": "End",
+  "AppState": "Paused",
+  "BackendCall#fetch-lessons": {
+    "FetchLessons": [
+      {
+        "access_token": "eyJhbGciOiJSUzI1NiJ9.access",
+        "account_key": 987654321,
+        "backend_id": "kreta",
+        "expires_at": 1767225600000,
+        "id_token": "eyJhbGciOiJSUzI1NiJ9.id",
+        "institution": "kreta",
+        "platform": "kreta_student",
+        "refresh_token": "refresh-token",
+        "student_id": 12345,
+        "token_version": 3,
+        "username": "student"
+      },
+      {
+        "end": 1,
+        "start": 0
+      }
+    ]
+  },
+  "BackendCall#import-legacy": {
+    "ImportLegacy": [
+      "Grades",
+      "{}"
+    ]
+  },
+  "BackendCall#web-login-start-url": {
+    "WebLoginStartUrl": {
+      "institution": null,
+      "platform": "kreta_student",
+      "username": "student"
+    }
+  },
+  "BackendError#invalid-response": {
+    "InvalidResponse": "not JSON"
+  },
+  "BackendError#network": {
+    "Network": "connection reset"
+  },
+  "BackendError#other": {
+    "Other": "boom"
+  },
+  "BackendError#session-expired": "SessionExpired",
+  "BackendError#unauthorized": "Unauthorized",
+  "BackendError#unsupported": "Unsupported",
+  "BackendReply#is-redirect": {
+    "IsRedirect": true
+  },
+  "BackendReply#legacy": {
+    "Legacy": {
+      "Grades": []
+    }
+  },
+  "BackendReply#session": {
+    "Session": {
+      "access_token": "eyJhbGciOiJSUzI1NiJ9.access",
+      "account_key": 987654321,
+      "backend_id": "kreta",
+      "expires_at": 1767225600000,
+      "id_token": "eyJhbGciOiJSUzI1NiJ9.id",
+      "institution": "kreta",
+      "platform": "kreta_student",
+      "refresh_token": "refresh-token",
+      "student_id": 12345,
+      "token_version": 3,
+      "username": "student"
+    }
+  },
+  "Button": {
+    "icon": null,
+    "label": "Mégse",
+    "on_tap": "cancel",
+    "style": "Secondary"
+  },
+  "ButtonStyle": "Text",
+  "Canvas": {
+    "height": 0.0,
+    "ops": [],
+    "width": 0.0
+  },
+  "Card": {
+    "center": [
+      0
+    ],
+    "color": null,
+    "left": [],
+    "on_tap": null,
+    "right": []
+  },
+  "Chips": {
+    "labels": [
+      ""
+    ],
+    "on_select": "select",
+    "selected": 0
+  },
+  "CircleOp": {
+    "color": {
+      "Argb": 2
+    },
+    "radius": 3.0,
+    "x": 1.0,
+    "y": 2.0
+  },
+  "ClassAverageRecord": {
+    "class_average": 3.75,
+    "student_average": 4.5,
+    "subject": {
+      "id": -4242,
+      "name": "Matematika",
+      "uid": "subject-math"
+    },
+    "uid": "average-1"
+  },
+  "ClassGroupRecord": {
+    "educational_order_description": "",
+    "educational_order_name": "9. évfolyam",
+    "educational_order_uid": "order-1",
+    "is_active": true,
+    "is_class": true,
+    "name": "9.A",
+    "raw_type": "Osztaly",
+    "uid": "class-9a"
+  },
+  "Color#argb": {
+    "Argb": 4275878552
+  },
+  "Color#token": {
+    "Token": "Grade5"
+  },
+  "ColorToken": "A10p",
+  "Condition": {
+    "field": "title",
+    "op": "InList",
+    "value": {
+      "Json": "[\"a\",\"b\"]"
+    }
+  },
+  "Edge": {
+    "bottom": 1.0,
+    "left": 0.0,
+    "right": -1.25,
+    "top": 12.5
+  },
+  "EntityRef": {
+    "id": -4242,
+    "name": "Matematika",
+    "uid": "subject-math"
+  },
+  "EventData#changed": {
+    "Changed": ""
+  },
+  "EventData#refresh": "Refresh",
+  "EventData#selected": {
+    "Selected": 4294967295
+  },
+  "EventData#slid": {
+    "Slid": -0.5
+  },
+  "EventData#submitted": {
+    "Submitted": "\n"
+  },
+  "EventData#toggled": {
+    "Toggled": true
+  },
+  "Flex": {
+    "children": [],
+    "cross": "Stretch",
+    "gap": 0.0,
+    "main": "Start"
+  },
+  "Grade": {
+    "numeric": null,
+    "value": "–",
+    "value_kind": "Other"
+  },
+  "GradePeriod": "YearEnd",
+  "GradeRecord": {
+    "class_group": {
+      "id": null,
+      "name": "9.A",
+      "uid": "class-9a"
+    },
+    "created_at": 1767225500000,
+    "mode_label": null,
+    "numeric_value": 5,
+    "period": "HalfYear",
+    "recorded_at": 1767225600000,
+    "subject": {
+      "id": -4242,
+      "name": "Matematika",
+      "uid": "subject-math"
+    },
+    "teacher": "Nagy Tanár",
+    "text_value": "5",
+    "topic": "Derivált",
+    "type_label": "Írásbeli röpdolgozat",
+    "uid": "grade-1",
+    "value_kind": "Numeric",
+    "value_label": "5",
+    "weight_percentage": 100
+  },
+  "GradeValueKind": "Percentage",
+  "HomeCard": {
+    "at": 1767225600000,
+    "id": "card-1",
+    "tree": {
+      "nodes": [
+        {
+          "key": "Column",
+          "kind": {
+            "Column": {
+              "children": [
+                1,
+                8,
+                14,
+                19,
+                22,
+                23,
+                24,
+                25,
+                26
+              ],
+              "cross": "Center",
+              "gap": 8.0,
+              "main": "SpaceBetween"
+            }
+          }
+        },
+        {
+          "key": "Padding",
+          "kind": {
+            "Padding": {
+              "child": 2,
+              "insets": {
+                "bottom": 1.0,
+                "left": 0.0,
+                "right": -1.25,
+                "top": 12.5
+              }
+            }
+          }
+        },
+        {
+          "key": "Card",
+          "kind": {
+            "Card": {
+              "center": [
+                4
+              ],
+              "color": {
+                "Token": "CardTranslucent"
+              },
+              "left": [
+                3
+              ],
+              "on_tap": "open",
+              "right": [
+                5
+              ]
+            }
+          }
+        },
+        {
+          "key": "Text",
+          "kind": {
+            "Text": {
+              "color": {
+                "Argb": 4278233855
+              },
+              "max_lines": 0,
+              "style": "H16",
+              "value": "Hello <b>plugin</b> \"quotes\" \\ éáőű"
+            }
+          }
+        },
+        {
+          "key": "Heading",
+          "kind": {
+            "Heading": "Cím"
+          }
+        },
+        {
+          "key": "Toggle",
+          "kind": {
+            "Toggle": {
+              "on_change": "toggle",
+              "value": true
+            }
+          }
+        },
+        {
+          "key": "Row",
+          "kind": {
+            "Row": {
+              "children": [
+                9,
+                10,
+                11,
+                12,
+                13
+              ],
+              "cross": "Stretch",
+              "gap": 0.0,
+              "main": "Start"
+            }
+          }
+        },
+        {
+          "key": "Sized",
+          "kind": {
+            "Sized": {
+              "child": 15,
+              "height": null,
+              "width": 120.5
+            }
+          }
+        },
+        {
+          "key": "Image",
+          "kind": {
+            "Image": {
+              "asset": "assets/banner.png",
+              "height": 48.0,
+              "width": null
+            }
+          }
+        },
+        {
+          "key": "IconButton",
+          "kind": {
+            "IconButton": {
+              "icon": {
+                "color": null,
+                "name": "firka:refresh",
+                "size": null
+              },
+              "on_tap": "refresh"
+            }
+          }
+        },
+        {
+          "key": "Divider",
+          "kind": "Divider"
+        },
+        {
+          "key": "Spacer",
+          "kind": {
+            "Spacer": 6.5
+          }
+        },
+        {
+          "key": "Expanded",
+          "kind": {
+            "Expanded": 16
+          }
+        },
+        {
+          "key": "Canvas",
+          "kind": {
+            "Canvas": {
+              "height": 200.25,
+              "ops": [
+                {
+                  "Rect": {
+                    "color": {
+                      "Argb": 2148676694
+                    },
+                    "height": 4.5,
+                    "radius": 0.25,
+                    "width": 3.5,
+                    "x": 1.5,
+                    "y": 2.5
+                  }
+                },
+                {
+                  "Circle": {
+                    "color": {
+                      "Token": "Grade3"
+                    },
+                    "radius": 7.5,
+                    "x": 10.0,
+                    "y": 0.0
+                  }
+                },
+                {
+                  "Line": {
+                    "color": {
+                      "Token": "Error"
+                    },
+                    "stroke": 2.0,
+                    "x1": -1.0,
+                    "x2": 1.0,
+                    "y1": 0.5,
+                    "y2": 100.75
+                  }
+                },
+                {
+                  "Label": {
+                    "color": {
+                      "Token": "TextPrimary"
+                    },
+                    "style": "Mono",
+                    "value": "átlag",
+                    "x": 3.0,
+                    "y": 4.0
+                  }
+                }
+              ],
+              "width": 320.5
+            }
+          }
+        },
+        {
+          "key": "Slider",
+          "kind": {
+            "Slider": {
+              "max": 1.0,
+              "min": 0.0,
+              "on_change": "slide",
+              "step": 0.1,
+              "value": 0.5
+            }
+          }
+        },
+        {
+          "key": "TextField",
+          "kind": {
+            "TextField": {
+              "hint": "Írj valamit",
+              "obscure": true,
+              "on_change": null,
+              "on_submit": "submit",
+              "value": ""
+            }
+          }
+        },
+        {
+          "key": "ListView",
+          "kind": {
+            "ListView": {
+              "children": [
+                17,
+                18
+              ],
+              "on_refresh": "refresh"
+            }
+          }
+        },
+        {
+          "key": "TintedIcon",
+          "kind": {
+            "TintedIcon": {
+              "color": {
+                "Token": "Warning"
+              },
+              "icon": {
+                "color": {
+                  "Argb": 4278190080
+                },
+                "name": "firka:star",
+                "size": 16.0
+              }
+            }
+          }
+        },
+        {
+          "key": "Button",
+          "kind": {
+            "Button": {
+              "icon": {
+                "color": null,
+                "name": "firka:save",
+                "size": null
+              },
+              "label": "Mentés",
+              "on_tap": "save",
+              "style": "Primary"
+            }
+          }
+        },
+        {
+          "key": "Chips",
+          "kind": {
+            "Chips": {
+              "labels": [
+                "Heti",
+                "Havi"
+              ],
+              "on_select": "select",
+              "selected": 1
+            }
+          }
+        },
+        {
+          "key": "Table",
+          "kind": {
+            "Table": {
+              "rows": [
+                [
+                  "Név",
+                  "Érték"
+                ],
+                [
+                  "átlag",
+                  "4.50"
+                ]
+              ]
+            }
+          }
+        },
+        {
+          "key": "BackHeader",
+          "kind": {
+            "BackHeader": "Visszaszámolás"
+          }
+        },
+        {
+          "key": "Grade",
+          "kind": {
+            "Grade": {
+              "numeric": 45,
+              "value": "4,5",
+              "value_kind": "Numeric"
+            }
+          }
+        },
+        {
+          "key": "Scroll",
+          "kind": {
+            "Scroll": 27
+          }
+        },
+        {
+          "key": "Spinner",
+          "kind": "Spinner"
+        },
+        {
+          "key": "Heading",
+          "kind": {
+            "Heading": ""
+          }
+        }
+      ],
+      "root": 0
+    }
+  },
+  "HomeworkRecord": {
+    "class_group": null,
+    "created_at": 1767225600000,
+    "description": "<p>Feladatok <b>42</b></p>",
+    "due_date": 1767488400000,
+    "start_date": 1767225600000,
+    "subject": {
+      "id": -4242,
+      "name": "Matematika",
+      "uid": "subject-math"
+    },
+    "teacher_name": "Nagy Tanár",
+    "uid": "homework-9"
+  },
+  "HookCall#account-added": {
+    "AccountAdded": {
+      "account_key": 1,
+      "active": false,
+      "backend_id": "neptun",
+      "display_name": "Legacy",
+      "institution": "",
+      "platform": "neptun/ELTE"
+    }
+  },
+  "HookCall#app-start": "AppStart",
+  "HookCall#data-synced": {
+    "DataSynced": {
+      "account": 987654321,
+      "kinds": [
+        "Grades",
+        "Lessons"
+      ]
+    }
+  },
+  "HookCall#notification-check": {
+    "NotificationCheck": [
+      1,
+      2
+    ]
+  },
+  "HostError#invalid": {
+    "Invalid": "expected a bool"
+  },
+  "HostError#io": {
+    "Io": "disk full"
+  },
+  "HostError#not-found": {
+    "NotFound": "no such key"
+  },
+  "HostError#permission-denied": {
+    "PermissionDenied": "net.http"
+  },
+  "HostError#timeout": "Timeout",
+  "Icon": {
+    "color": null,
+    "name": "firka:x",
+    "size": null
+  },
+  "IconButton": {
+    "icon": {
+      "color": null,
+      "name": "firka:close",
+      "size": null
+    },
+    "on_tap": "close"
+  },
+  "Image": {
+    "asset": "a.png",
+    "height": null,
+    "width": null
+  },
+  "InitContext": {
+    "api": "1.0",
+    "app_version": "1.5.0",
+    "device_model": "Pixel 9",
+    "granted": [
+      "backend.provide",
+      "hook.app-start"
+    ],
+    "headless": true,
+    "locale": "hu",
+    "os_version": "16",
+    "sdk_version": "36"
+  },
+  "LabelOp": {
+    "color": {
+      "Argb": 4
+    },
+    "style": "H1",
+    "value": "l",
+    "x": 1.0,
+    "y": 2.0
+  },
+  "LegacyRecords#class-groups": {
+    "ClassGroups": [
+      {
+        "educational_order_description": "",
+        "educational_order_name": "9. évfolyam",
+        "educational_order_uid": "order-1",
+        "is_active": true,
+        "is_class": true,
+        "name": "9.A",
+        "raw_type": "Osztaly",
+        "uid": "class-9a"
+      }
+    ]
+  },
+  "LegacyRecords#grades": {
+    "Grades": [
+      {
+        "class_group": {
+          "id": null,
+          "name": "9.A",
+          "uid": "class-9a"
+        },
+        "created_at": 1767225500000,
+        "mode_label": null,
+        "numeric_value": 5,
+        "period": "HalfYear",
+        "recorded_at": 1767225600000,
+        "subject": {
+          "id": -4242,
+          "name": "Matematika",
+          "uid": "subject-math"
+        },
+        "teacher": "Nagy Tanár",
+        "text_value": "5",
+        "topic": "Derivált",
+        "type_label": "Írásbeli röpdolgozat",
+        "uid": "grade-1",
+        "value_kind": "Numeric",
+        "value_label": "5",
+        "weight_percentage": 100
+      }
+    ]
+  },
+  "LegacyRecords#homework": {
+    "Homework": [
+      {
+        "class_group": null,
+        "created_at": 1767225600000,
+        "description": "<p>Feladatok <b>42</b></p>",
+        "due_date": 1767488400000,
+        "start_date": 1767225600000,
+        "subject": {
+          "id": -4242,
+          "name": "Matematika",
+          "uid": "subject-math"
+        },
+        "teacher_name": "Nagy Tanár",
+        "uid": "homework-9"
+      }
+    ]
+  },
+  "LegacyRecords#lessons": {
+    "Lessons": [
+      {
+        "cancelled": false,
+        "class_group": {
+          "id": null,
+          "name": "9.A",
+          "uid": "class-9a"
+        },
+        "daily_nth": 3,
+        "end": 1767333000000,
+        "homework": {
+          "id": 9,
+          "name": "Feladatok",
+          "uid": "homework-9"
+        },
+        "kind": "Lesson",
+        "modified_at": 1767225600000,
+        "name": "Matematika",
+        "raw_state": "Fuvar",
+        "raw_type": "Tanora",
+        "room_name": "107",
+        "start": 1767331200000,
+        "subject": {
+          "id": -4242,
+          "name": "Matematika",
+          "uid": "subject-math"
+        },
+        "substitute_teacher": "Kis Tanár",
+        "teacher": "Nagy Tanár",
+        "test": null,
+        "topic": "Függvények",
+        "uid": "lesson-7",
+        "yearly_nth": null
+      }
+    ]
+  },
+  "LegacyRecords#messages": {
+    "Messages": [
+      {
+        "author": "Igazgató",
+        "content_html": "<p>Kérjük <i>elolvasni</i></p>",
+        "content_text": "Kérjük elolvasni",
+        "created_at": 1767225600000,
+        "item_created_at": null,
+        "kind": "NoticeBoard",
+        "raw_type": "Bejelentes",
+        "title": "Fontos",
+        "uid": "message-1",
+        "valid_from": null,
+        "valid_to": 1778620800000
+      }
+    ]
+  },
+  "LegacyRecords#omissions": {
+    "Omissions": [
+      {
+        "class_group": null,
+        "created_at": 1767225600000,
+        "late_mins": 0,
+        "lesson_end": 1767333000000,
+        "lesson_start": 1767331200000,
+        "proof_type_label": null,
+        "state": "Pending",
+        "teacher_name": "Nagy Tanár",
+        "uid": "omission-1"
+      }
+    ]
+  },
+  "LegacyRecords#student": {
+    "Student": [
+      {
+        "birthday": 0,
+        "name": "Legacy",
+        "uid": "s"
+      }
+    ]
+  },
+  "LegacyRecords#tests": {
+    "Tests": [
+      {
+        "class_group": {
+          "id": null,
+          "name": "9.A",
+          "uid": "class-9a"
+        },
+        "created_at": 1767225600000,
+        "method_label": "Írásbeli",
+        "teacher_name": "Kis Tanár",
+        "topic": "Műveletek törtekkel",
+        "uid": "test-3"
+      }
+    ]
+  },
+  "LessonKind": "Event",
+  "LessonRecord": {
+    "cancelled": false,
+    "class_group": {
+      "id": null,
+      "name": "9.A",
+      "uid": "class-9a"
+    },
+    "daily_nth": 3,
+    "end": 1767333000000,
+    "homework": {
+      "id": 9,
+      "name": "Feladatok",
+      "uid": "homework-9"
+    },
+    "kind": "Lesson",
+    "modified_at": 1767225600000,
+    "name": "Matematika",
+    "raw_state": "Fuvar",
+    "raw_type": "Tanora",
+    "room_name": "107",
+    "start": 1767331200000,
+    "subject": {
+      "id": -4242,
+      "name": "Matematika",
+      "uid": "subject-math"
+    },
+    "substitute_teacher": "Kis Tanár",
+    "teacher": "Nagy Tanár",
+    "test": null,
+    "topic": "Függvények",
+    "uid": "lesson-7",
+    "yearly_nth": null
+  },
+  "Level": "Warn",
+  "LineOp": {
+    "color": {
+      "Argb": 3
+    },
+    "stroke": 5.0,
+    "x1": 1.0,
+    "x2": 3.0,
+    "y1": 2.0,
+    "y2": 4.0
+  },
+  "ListView": {
+    "children": [],
+    "on_refresh": null
+  },
+  "MessageKind": "MissingItem",
+  "MessageRecord": {
+    "author": "Igazgató",
+    "content_html": "<p>Kérjük <i>elolvasni</i></p>",
+    "content_text": "Kérjük elolvasni",
+    "created_at": 1767225600000,
+    "item_created_at": null,
+    "kind": "NoticeBoard",
+    "raw_type": "Bejelentes",
+    "title": "Fontos",
+    "uid": "message-1",
+    "valid_from": null,
+    "valid_to": 1778620800000
+  },
+  "Node": {
+    "key": "k",
+    "kind": "Divider"
+  },
+  "NodeId": 4294967295,
+  "NodeKind#button": {
+    "Canvas": {
+      "height": 200.25,
+      "ops": [
+        {
+          "Rect": {
+            "color": {
+              "Argb": 2148676694
+            },
+            "height": 4.5,
+            "radius": 0.25,
+            "width": 3.5,
+            "x": 1.5,
+            "y": 2.5
+          }
+        },
+        {
+          "Circle": {
+            "color": {
+              "Token": "Grade3"
+            },
+            "radius": 7.5,
+            "x": 10.0,
+            "y": 0.0
+          }
+        },
+        {
+          "Line": {
+            "color": {
+              "Token": "Error"
+            },
+            "stroke": 2.0,
+            "x1": -1.0,
+            "x2": 1.0,
+            "y1": 0.5,
+            "y2": 100.75
+          }
+        },
+        {
+          "Label": {
+            "color": {
+              "Token": "TextPrimary"
+            },
+            "style": "Mono",
+            "value": "átlag",
+            "x": 3.0,
+            "y": 4.0
+          }
+        }
+      ],
+      "width": 320.5
+    }
+  },
+  "NodeKind#canvas": {
+    "Canvas": {
+      "height": 200.25,
+      "ops": [
+        {
+          "Rect": {
+            "color": {
+              "Argb": 2148676694
+            },
+            "height": 4.5,
+            "radius": 0.25,
+            "width": 3.5,
+            "x": 1.5,
+            "y": 2.5
+          }
+        },
+        {
+          "Circle": {
+            "color": {
+              "Token": "Grade3"
+            },
+            "radius": 7.5,
+            "x": 10.0,
+            "y": 0.0
+          }
+        },
+        {
+          "Line": {
+            "color": {
+              "Token": "Error"
+            },
+            "stroke": 2.0,
+            "x1": -1.0,
+            "x2": 1.0,
+            "y1": 0.5,
+            "y2": 100.75
+          }
+        },
+        {
+          "Label": {
+            "color": {
+              "Token": "TextPrimary"
+            },
+            "style": "Mono",
+            "value": "átlag",
+            "x": 3.0,
+            "y": 4.0
+          }
+        }
+      ],
+      "width": 320.5
+    }
+  },
+  "NodeKind#card": {
+    "Card": {
+      "center": [
+        4
+      ],
+      "color": {
+        "Token": "CardTranslucent"
+      },
+      "left": [
+        3
+      ],
+      "on_tap": "open",
+      "right": [
+        5
+      ]
+    }
+  },
+  "NodeKind#icon": {
+    "Icon": {
+      "color": {
+        "Token": "A15p"
+      },
+      "name": "majesticons:book-open",
+      "size": 24.5
+    }
+  },
+  "NodeKind#padding": {
+    "Padding": {
+      "child": 2,
+      "insets": {
+        "bottom": 1.0,
+        "left": 0.0,
+        "right": -1.25,
+        "top": 12.5
+      }
+    }
+  },
+  "NodeKind#text": {
+    "Text": {
+      "color": {
+        "Argb": 4278233855
+      },
+      "max_lines": 0,
+      "style": "H16",
+      "value": "Hello <b>plugin</b> \"quotes\" \\ éáőű"
+    }
+  },
+  "Notification": {
+    "body": "Matematika: 5",
+    "channel": "grades",
+    "deep_link": "firka://grades",
+    "id": "grade-1",
+    "title": "Új jegy"
+  },
+  "OmissionRecord": {
+    "class_group": null,
+    "created_at": 1767225600000,
+    "late_mins": 0,
+    "lesson_end": 1767333000000,
+    "lesson_start": 1767331200000,
+    "proof_type_label": null,
+    "state": "Pending",
+    "teacher_name": "Nagy Tanár",
+    "uid": "omission-1"
+  },
+  "OmissionState": "Unknown",
+  "Op": "Lt",
+  "Query": {
+    "account_key": 987654321,
+    "collection": "notes",
+    "conditions": [
+      {
+        "field": "due",
+        "op": "Ge",
+        "value": {
+          "Time": 1767225600000
+        }
+      },
+      {
+        "field": "title",
+        "op": "Prefix",
+        "value": {
+          "Str": "matek"
+        }
+      }
+    ],
+    "descending": true,
+    "limit": 0,
+    "offset": 40,
+    "order_by": "due",
+    "owner": "app.firka.other"
+  },
+  "RecordKind": "ClassAverages",
+  "Records#messages": {
+    "Messages": []
+  },
+  "RectOp": {
+    "color": {
+      "Argb": 1
+    },
+    "height": 1.0,
+    "radius": 0.5,
+    "width": 1.0,
+    "x": 0.0,
+    "y": 0.0
+  },
+  "Request": {
+    "body": [
+      0,
+      1,
+      2,
+      250,
+      255
+    ],
+    "headers": [
+      [
+        "content-type",
+        "application/x-www-form-urlencoded"
+      ]
+    ],
+    "method": "POST",
+    "timeout_ms": 0,
+    "url": "https://idp.e-kreta.hu/connect/token"
+  },
+  "Response": {
+    "body": [],
+    "headers": [
+      [
+        "content-length",
+        "0"
+      ]
+    ],
+    "status": 503
+  },
+  "Row": [
+    [
+      "title",
+      {
+        "Str": "notes"
+      }
+    ],
+    [
+      "count",
+      {
+        "Int": 2
+      }
+    ]
+  ],
+  "SchoolDataCall#delete": {
+    "Delete": {
+      "account": null,
+      "kind": "Messages",
+      "uids": [
+        "a"
+      ]
+    }
+  },
+  "SchoolDataCall#read": {
+    "Read": {
+      "account": null,
+      "kind": "Homework",
+      "range": null
+    }
+  },
+  "SchoolDataCall#upsert": {
+    "Upsert": {
+      "account": 5,
+      "records": {
+        "Lessons": [
+          {
+            "cancelled": false,
+            "class_group": {
+              "id": null,
+              "name": "9.A",
+              "uid": "class-9a"
+            },
+            "daily_nth": 3,
+            "end": 1767333000000,
+            "homework": {
+              "id": 9,
+              "name": "Feladatok",
+              "uid": "homework-9"
+            },
+            "kind": "Lesson",
+            "modified_at": 1767225600000,
+            "name": "Matematika",
+            "raw_state": "Fuvar",
+            "raw_type": "Tanora",
+            "room_name": "107",
+            "start": 1767331200000,
+            "subject": {
+              "id": -4242,
+              "name": "Matematika",
+              "uid": "subject-math"
+            },
+            "substitute_teacher": "Kis Tanár",
+            "teacher": "Nagy Tanár",
+            "test": null,
+            "topic": "Függvények",
+            "uid": "lesson-7",
+            "yearly_nth": null
+          }
+        ]
+      }
+    }
+  },
+  "Session": {
+    "access_token": "eyJhbGciOiJSUzI1NiJ9.access",
+    "account_key": 987654321,
+    "backend_id": "kreta",
+    "expires_at": 1767225600000,
+    "id_token": "eyJhbGciOiJSUzI1NiJ9.id",
+    "institution": "kreta",
+    "platform": "kreta_student",
+    "refresh_token": "refresh-token",
+    "student_id": 12345,
+    "token_version": 3,
+    "username": "student"
+  },
+  "Slider": {
+    "max": 10.0,
+    "min": 0.0,
+    "on_change": "change",
+    "step": null,
+    "value": 0.0
+  },
+  "StudentRecord": {
+    "birthday": 1104537600000,
+    "name": "Kovács Anna",
+    "uid": "student-1"
+  },
+  "SubjectRecord": {
+    "name": "Matematika",
+    "uid": "subject-math"
+  },
+  "Table": {
+    "rows": []
+  },
+  "TestRecord": {
+    "class_group": {
+      "id": null,
+      "name": "9.A",
+      "uid": "class-9a"
+    },
+    "created_at": 1767225600000,
+    "method_label": "Írásbeli",
+    "teacher_name": "Kis Tanár",
+    "topic": "Műveletek törtekkel",
+    "uid": "test-3"
+  },
+  "Text": {
+    "color": null,
+    "max_lines": null,
+    "style": "P14",
+    "value": ""
+  },
+  "TextField": {
+    "hint": null,
+    "obscure": false,
+    "on_change": "change",
+    "on_submit": null,
+    "value": "x"
+  },
+  "TextStyle": "B14sb",
+  "TimeRange": {
+    "end": 1767488400000,
+    "start": 1767225600000
+  },
+  "Timestamp": 1767225600000,
+  "TintedIcon": {
+    "color": {
+      "Token": "Accent"
+    },
+    "icon": {
+      "color": null,
+      "name": "firka:x",
+      "size": null
+    }
+  },
+  "Toggle": {
+    "on_change": "change",
+    "value": false
+  },
+  "UiCall#show-popup": {
+    "ShowPopup": {
+      "actions": [
+        [
+          "cancel",
+          "Mégse"
+        ],
+        [
+          "ok",
+          "OK"
+        ]
+      ],
+      "body": "Biztos?",
+      "title": "Törlés"
+    }
+  },
+  "UiCall#toast": {
+    "Toast": "Kész"
+  },
+  "UiEvent#changed": {
+    "data": {
+      "Changed": "new text"
+    },
+    "handler": "toggle",
+    "surface": "screen:notes"
+  },
+  "UiEvent#refresh": {
+    "data": "Refresh",
+    "handler": "toggle",
+    "surface": "screen:notes"
+  },
+  "UiEvent#selected": {
+    "data": {
+      "Selected": 0
+    },
+    "handler": "toggle",
+    "surface": "screen:notes"
+  },
+  "UiEvent#slid": {
+    "data": {
+      "Slid": 0.75
+    },
+    "handler": "toggle",
+    "surface": "screen:notes"
+  },
+  "UiEvent#submitted": {
+    "data": {
+      "Submitted": "query"
+    },
+    "handler": "toggle",
+    "surface": "screen:notes"
+  },
+  "UiEvent#tap": {
+    "data": "Tap",
+    "handler": "open",
+    "surface": "sheet:picker"
+  },
+  "UiEvent#toggled": {
+    "data": {
+      "Toggled": true
+    },
+    "handler": "toggle",
+    "surface": "screen:notes"
+  },
+  "UiTree": {
+    "nodes": [
+      {
+        "key": "Column",
+        "kind": {
+          "Column": {
+            "children": [
+              1,
+              8,
+              14,
+              19,
+              22,
+              23,
+              24,
+              25,
+              26
+            ],
+            "cross": "Center",
+            "gap": 8.0,
+            "main": "SpaceBetween"
+          }
+        }
+      },
+      {
+        "key": "Padding",
+        "kind": {
+          "Padding": {
+            "child": 2,
+            "insets": {
+              "bottom": 1.0,
+              "left": 0.0,
+              "right": -1.25,
+              "top": 12.5
+            }
+          }
+        }
+      },
+      {
+        "key": "Card",
+        "kind": {
+          "Card": {
+            "center": [
+              4
+            ],
+            "color": {
+              "Token": "CardTranslucent"
+            },
+            "left": [
+              3
+            ],
+            "on_tap": "open",
+            "right": [
+              5
+            ]
+          }
+        }
+      },
+      {
+        "key": "Text",
+        "kind": {
+          "Text": {
+            "color": {
+              "Argb": 4278233855
+            },
+            "max_lines": 0,
+            "style": "H16",
+            "value": "Hello <b>plugin</b> \"quotes\" \\ éáőű"
+          }
+        }
+      },
+      {
+        "key": "Heading",
+        "kind": {
+          "Heading": "Cím"
+        }
+      },
+      {
+        "key": "Toggle",
+        "kind": {
+          "Toggle": {
+            "on_change": "toggle",
+            "value": true
+          }
+        }
+      },
+      {
+        "key": "Row",
+        "kind": {
+          "Row": {
+            "children": [
+              9,
+              10,
+              11,
+              12,
+              13
+            ],
+            "cross": "Stretch",
+            "gap": 0.0,
+            "main": "Start"
+          }
+        }
+      },
+      {
+        "key": "Sized",
+        "kind": {
+          "Sized": {
+            "child": 15,
+            "height": null,
+            "width": 120.5
+          }
+        }
+      },
+      {
+        "key": "Image",
+        "kind": {
+          "Image": {
+            "asset": "assets/banner.png",
+            "height": 48.0,
+            "width": null
+          }
+        }
+      },
+      {
+        "key": "IconButton",
+        "kind": {
+          "IconButton": {
+            "icon": {
+              "color": null,
+              "name": "firka:refresh",
+              "size": null
+            },
+            "on_tap": "refresh"
+          }
+        }
+      },
+      {
+        "key": "Divider",
+        "kind": "Divider"
+      },
+      {
+        "key": "Spacer",
+        "kind": {
+          "Spacer": 6.5
+        }
+      },
+      {
+        "key": "Expanded",
+        "kind": {
+          "Expanded": 16
+        }
+      },
+      {
+        "key": "Canvas",
+        "kind": {
+          "Canvas": {
+            "height": 200.25,
+            "ops": [
+              {
+                "Rect": {
+                  "color": {
+                    "Argb": 2148676694
+                  },
+                  "height": 4.5,
+                  "radius": 0.25,
+                  "width": 3.5,
+                  "x": 1.5,
+                  "y": 2.5
+                }
+              },
+              {
+                "Circle": {
+                  "color": {
+                    "Token": "Grade3"
+                  },
+                  "radius": 7.5,
+                  "x": 10.0,
+                  "y": 0.0
+                }
+              },
+              {
+                "Line": {
+                  "color": {
+                    "Token": "Error"
+                  },
+                  "stroke": 2.0,
+                  "x1": -1.0,
+                  "x2": 1.0,
+                  "y1": 0.5,
+                  "y2": 100.75
+                }
+              },
+              {
+                "Label": {
+                  "color": {
+                    "Token": "TextPrimary"
+                  },
+                  "style": "Mono",
+                  "value": "átlag",
+                  "x": 3.0,
+                  "y": 4.0
+                }
+              }
+            ],
+            "width": 320.5
+          }
+        }
+      },
+      {
+        "key": "Slider",
+        "kind": {
+          "Slider": {
+            "max": 1.0,
+            "min": 0.0,
+            "on_change": "slide",
+            "step": 0.1,
+            "value": 0.5
+          }
+        }
+      },
+      {
+        "key": "TextField",
+        "kind": {
+          "TextField": {
+            "hint": "Írj valamit",
+            "obscure": true,
+            "on_change": null,
+            "on_submit": "submit",
+            "value": ""
+          }
+        }
+      },
+      {
+        "key": "ListView",
+        "kind": {
+          "ListView": {
+            "children": [
+              17,
+              18
+            ],
+            "on_refresh": "refresh"
+          }
+        }
+      },
+      {
+        "key": "TintedIcon",
+        "kind": {
+          "TintedIcon": {
+            "color": {
+              "Token": "Warning"
+            },
+            "icon": {
+              "color": {
+                "Argb": 4278190080
+              },
+              "name": "firka:star",
+              "size": 16.0
+            }
+          }
+        }
+      },
+      {
+        "key": "Button",
+        "kind": {
+          "Button": {
+            "icon": {
+              "color": null,
+              "name": "firka:save",
+              "size": null
+            },
+            "label": "Mentés",
+            "on_tap": "save",
+            "style": "Primary"
+          }
+        }
+      },
+      {
+        "key": "Chips",
+        "kind": {
+          "Chips": {
+            "labels": [
+              "Heti",
+              "Havi"
+            ],
+            "on_select": "select",
+            "selected": 1
+          }
+        }
+      },
+      {
+        "key": "Table",
+        "kind": {
+          "Table": {
+            "rows": [
+              [
+                "Név",
+                "Érték"
+              ],
+              [
+                "átlag",
+                "4.50"
+              ]
+            ]
+          }
+        }
+      },
+      {
+        "key": "BackHeader",
+        "kind": {
+          "BackHeader": "Visszaszámolás"
+        }
+      },
+      {
+        "key": "Grade",
+        "kind": {
+          "Grade": {
+            "numeric": 45,
+            "value": "4,5",
+            "value_kind": "Numeric"
+          }
+        }
+      },
+      {
+        "key": "Scroll",
+        "kind": {
+          "Scroll": 27
+        }
+      },
+      {
+        "key": "Spinner",
+        "kind": "Spinner"
+      },
+      {
+        "key": "Heading",
+        "kind": {
+          "Heading": ""
+        }
+      }
+    ],
+    "root": 0
+  },
+  "Value#boolean": {
+    "Boolean": true
+  },
+  "Value#bytes": {
+    "Bytes": [
+      0,
+      127,
+      128,
+      255
+    ]
+  },
+  "Value#float": {
+    "Float": 1.5
+  },
+  "Value#int": {
+    "Int": -9007199254740993
+  },
+  "Value#json": {
+    "Json": "{\"a\":[1,null,\"x\"]}"
+  },
+  "Value#null": "Null",
+  "Value#str": {
+    "Str": "text"
+  },
+  "Value#time": {
+    "Time": 1767225600000
+  }
+}

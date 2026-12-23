@@ -18,10 +18,11 @@ interface backend {
     other(string),
   }
 
-  web-login-start-url: func(username: option<string>, institution: option<string>) -> result<string, backend-error>;
+  /// platform is one of the plugin's own [[platforms]] ids, the one the user picked
+  web-login-start-url: func(platform: string, username: option<string>, institution: option<string>) -> result<string, backend-error>;
   web-login-is-redirect: func(url: string) -> bool;
-  web-login-complete: func(redirect-url: string) -> result<session, backend-error>;
-  password-login: func(username: string, password: string) -> result<session, backend-error>;
+  web-login-complete: func(platform: string, redirect-url: string) -> result<session, backend-error>;
+  password-login: func(platform: string, username: string, password: string) -> result<session, backend-error>;
   refresh-session: func(s: session) -> result<session, backend-error>;
 
   fetch-student: func(s: session) -> result<list<student-record>, backend-error>;
