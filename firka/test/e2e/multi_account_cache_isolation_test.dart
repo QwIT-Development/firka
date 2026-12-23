@@ -2,7 +2,7 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:firka/api/client/kreta_client.dart';
+import 'package:firka/api/client/school_client.dart';
 import 'package:firka/app/app_state.dart';
 import 'package:firka/app/initialization.dart';
 import 'package:firka/core/settings/settings_repository.dart';
@@ -232,9 +232,12 @@ void main() {
 
           // mock server is single-tenant. a cloned token with a different iss gets its own cache.
           final tokenResp = await _authenticateMockServer(httpClient);
-          final tokenA = TokenModel.fromResp(tokenResp);
+          final tokenA = TokenModel.fromSession(
+            KretaBackend.sessionFromTokenGrant(tokenResp),
+          );
           // studentId must match the server's real id. isCurrentStudent matches on it.
           final tokenB = TokenModel()
+            ..backendId = tokenA.backendId
             ..key = tokenA.key + 1
             ..studentId = tokenA.studentId
             ..username = '${tokenA.username}-b'
@@ -255,15 +258,15 @@ void main() {
           await initializeApp();
           expect(initDone, isTrue);
 
-          final clientA = KretaClient(tokenA);
-          final clientB = KretaClient(tokenB);
+          final clientA = SchoolClient(tokenA);
+          final clientB = SchoolClient(tokenB);
 
           await clientA.init();
           await clientA.renewCache(reInit: false);
           await clientB.init();
           await clientB.renewCache(reInit: false);
 
-          List<LessonCacheModel> lessonsFor(KretaClient client) {
+          List<LessonCacheModel> lessonsFor(SchoolClient client) {
             final today = DateTime.now();
             bool isToday(DateTime d) =>
                 d.year == today.year &&

@@ -1,9 +1,11 @@
 import 'dart:typed_data';
 import 'package:dio/dio.dart';
-import 'package:firka_common/core/consts.dart';
+import 'package:firka/core/dev/mock_backend.dart';
+import 'package:firka_api/firka_api.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:firka/api/client/kreta_client.dart';
+import 'package:firka/api/client/school_client.dart';
+import 'package:kreta_api/kreta_api.dart';
 import 'package:firka/core/bloc/home_refresh_cubit.dart';
 import 'package:firka/core/bloc/profile_picture_cubit.dart';
 import 'package:firka/core/bloc/toast_cubit.dart';
@@ -48,7 +50,7 @@ class AppInitialization {
   final Directory appDir;
   final PackageInfo packageInfo;
   final DeviceInfo devInfo;
-  KretaClient? client;
+  SchoolClient? client;
   bool hasWatchListener = false;
 
   /// Set by the wear pairing modal; called when watch sends init_done or sync_done to dismiss the sheet.
@@ -61,8 +63,20 @@ class AppInitialization {
   final ToastCubit toastCubit = ToastCubit();
   final HomeRefreshCubit homeRefreshCubit = HomeRefreshCubit();
   AppLocalizations l10n;
-  String userAgent;
   final GlobalKey<NavigatorState> navigatorKey;
+
+  /// The first is the one new accounts log in with
+  late final BackendRegistry backends = BackendRegistry([
+    KretaBackend(
+      BackendHost(
+        dio: dio,
+        rewriteUrl: MockBackend.rewrite,
+        deviceModel: devInfo.model,
+        osVersion: devInfo.versionRelease,
+        sdkVersion: devInfo.versionSdkInt,
+      ),
+    ),
+  ]);
 
   AppInitialization({
     required this.isar,
@@ -72,10 +86,5 @@ class AppInitialization {
     required this.settings,
     required this.l10n,
     required this.navigatorKey,
-  }) : userAgent = Platform.isAndroid
-           ? "${Constants.applicationId}/${Constants.applicationVersion}"
-                 "/${devInfo.model}"
-                 "/${devInfo.versionRelease}"
-                 "/${devInfo.versionSdkInt}"
-           : "eKretaStudent/264745 CFNetwork/1494.0.7 Darwin/23.4.0";
+  });
 }

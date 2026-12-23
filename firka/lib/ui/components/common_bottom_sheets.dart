@@ -1,5 +1,6 @@
+import 'package:firka_common/ui/components/tinted_icon_circle.dart';
+import 'package:firka_common/ui/components/heading.dart';
 import 'package:firka_common/data/isar_writes.dart';
-import 'package:firka_common/core/consts.dart';
 import 'package:firka/core/demo_mode.dart';
 import 'package:firka/core/bloc/home_refresh_cubit.dart';
 import 'package:firka_common/core/grade_helper.dart';
@@ -21,6 +22,7 @@ import 'package:firka/core/extensions.dart';
 import 'package:firka/core/settings/settings_repository.dart';
 import 'package:firka/core/settings/settings_schema.dart';
 import 'package:firka/ui/shared/firka_icon.dart';
+import 'package:firka_api/firka_api.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_html/flutter_html.dart';
 import 'package:flutter_svg/svg.dart';
@@ -29,99 +31,17 @@ import 'package:intl/intl.dart';
 
 import 'package:firka/app/app_state.dart';
 import 'package:firka/ui/theme/style.dart';
+import 'package:firka_common/ui/components/firka_bottom_sheet.dart';
 import 'package:firka/ui/phone/widgets/lesson.dart';
 import 'package:go_router/go_router.dart';
 import 'package:firka/ui/shared/class_icon.dart';
 import 'package:firka_common/ui/components/firka_card.dart';
-import 'package:firka/ui/components/stats_table.dart';
+import 'package:firka_common/ui/components/stats_table.dart';
 import 'package:firka_common/ui/components/grade.dart';
 import 'package:firka/core/day_notes.dart';
-import 'package:firka/ui/components/firka_popup.dart';
+import 'package:firka_common/ui/components/firka_popup.dart';
 import 'package:firka_common/data/database.dart';
 import 'package:isar_community/isar.dart';
-
-/// The sheets open right now. They sit on the page's own navigator, under
-/// the bottom bar, so the bar can still open the "Több" panel over them.
-final _openSheets = <Route<dynamic>>{};
-
-/// Closes every open sheet, so the "Több" panel never opens on top of one.
-void closeOpenSheets() {
-  for (final route in _openSheets.toList()) {
-    if (route.isActive) route.navigator?.removeRoute(route);
-  }
-  _openSheets.clear();
-}
-
-Future<void> showFirkaBottomSheet(
-  BuildContext context,
-  List<Widget> children,
-) async {
-  Route<dynamic>? sheet;
-  showModalBottomSheet(
-    context: context,
-    elevation: 100,
-    isScrollControlled: true,
-    enableDrag: true,
-    backgroundColor: Colors.transparent,
-    barrierColor: appStyle.colors.a15p,
-    builder: (BuildContext context) {
-      sheet ??= ModalRoute.of(context);
-      if (sheet != null) _openSheets.add(sheet!);
-      return _sheetBody(context, children);
-    },
-  ).whenComplete(() => _openSheets.remove(sheet));
-}
-
-Widget _sheetBody(BuildContext context, List<Widget> children) => Stack(
-  children: [
-    Positioned.fill(child: GestureDetector(onTap: () => context.pop())),
-    Padding(
-      // A text field in the sheet stays above the keyboard
-      padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
-      child: Align(
-        alignment: AlignmentGeometry.bottomCenter,
-        child: Container(
-          width: double.infinity,
-          constraints: BoxConstraints(
-            maxHeight: MediaQuery.sizeOf(context).height * 0.85,
-          ),
-          padding: const EdgeInsets.all(20) - EdgeInsets.only(top: 20),
-          decoration: BoxDecoration(
-            color: appStyle.colors.background,
-            borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-          ),
-          child: SelectionArea(
-            child: SingleChildScrollView(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Align(
-                    heightFactor: 0,
-                    alignment: Alignment.topCenter,
-                    child: Container(
-                      margin: EdgeInsets.only(top: 20),
-                      width: 40,
-                      height: 4,
-                      foregroundDecoration: ShapeDecoration(
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadiusGeometry.circular(2),
-                        ),
-                        color: appStyle.colors.shadowColor,
-                      ),
-                    ),
-                  ),
-                  SizedBox(height: 44),
-                  ...children,
-                ],
-              ),
-            ),
-          ),
-        ),
-      ),
-    ),
-  ],
-);
 
 Future<void> showLessonBottomSheet(
   BuildContext context,
@@ -132,7 +52,7 @@ Future<void> showLessonBottomSheet(
   Color bgColor,
 ) async {
   // we dont like events
-  assert(lesson.type != TimetableConsts.event);
+  assert(!lesson.isEvent());
   final statsForNerdsEnabled = Settings.statsForNerds.value;
 
   Widget? statsForNerds;
@@ -152,7 +72,7 @@ Future<void> showLessonBottomSheet(
 
     final rows = <(String, String)>[
       ('id (cache key)', lesson.cacheKey.toString()),
-      ('uid (kréta)', lesson.uid ?? 'N/A'),
+      ('uid', lesson.uid ?? 'N/A'),
       ('name', lesson.name),
       ('state', lesson.state),
       ('type', lesson.type),
@@ -183,7 +103,7 @@ Future<void> showLessonBottomSheet(
   }
   final subject = lesson.subject.loadAndGet()!;
   final excused = lesson.isExcused;
-  final dismissed = excused || lesson.type == "UresOra";
+  final dismissed = excused || lesson.kind == LessonKind.free;
   showFirkaBottomSheet(context, [
     Row(
       children: [
@@ -397,10 +317,9 @@ Future<void> showLessonBottomSheet(
           children: [
             for (final hw in homework)
               InfoCard(
-                icon: FilledCircle(
-                  diameter: 36,
-                  color: appStyle.colors.accent.withAlpha(38),
-                  child: FirkaIconWidget(
+                icon: TintedIconCircle(
+                  color: appStyle.colors.accent,
+                  icon: FirkaIconWidget(
                     FirkaIconType.majesticons,
                     Majesticon.homeSolid,
                     color: appStyle.colors.accent,
@@ -998,7 +917,7 @@ Future<void> showMessageBottomSheet(
     statsForNerds = StatsForNerdsTable(
       rows: [
         ('id (cache key)', message.cacheKey.toString()),
-        ('uid (kréta)', message.uid ?? '-'),
+        ('uid', message.uid ?? '-'),
         ('type', message.type ?? '-'),
         ('title', message.title),
         ('author', message.author),
@@ -1138,14 +1057,7 @@ class _GradeCalculatorSheetContentState
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Expanded(
-              child: Text(
-                headingText(widget.data.l10n.grade_calculator),
-                style: appStyle.fonts.H_H2.apply(
-                  color: appStyle.colors.textPrimary,
-                ),
-              ),
-            ),
+            Expanded(child: Heading(widget.data.l10n.grade_calculator)),
             GestureDetector(
               onTap: () => Navigator.pop(context),
               child: Container(
@@ -1299,10 +1211,7 @@ Future<void> showSubjectBottomSheetSettings(
   void Function(int grade, int weight)? onAddFromCalculator,
 }) async {
   showFirkaBottomSheet(context, [
-    Text(
-      headingText(data.l10n.subject),
-      style: appStyle.fonts.H_H2.apply(color: appStyle.colors.textPrimary),
-    ),
+    Heading(data.l10n.subject),
     SizedBox(height: 20),
     GestureDetector(
       onTap: () {

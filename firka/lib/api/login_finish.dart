@@ -5,13 +5,13 @@ import "package:firka/core/privacy.dart";
 import "package:firka/core/theme_sync.dart";
 import "package:firka/services/notification_delivery_service.dart";
 import "package:firka_common/data/models/token_model.dart";
-import "package:kreta_api/kreta_api.dart";
+import "package:firka_api/firka_api.dart";
 
 Future<void> completeLogin(
   AppInitialization data,
-  TokenGrantResponse resp,
+  BackendSession session,
 ) async {
-  var tokenModel = TokenModel.fromResp(resp);
+  var tokenModel = TokenModel.fromSession(session);
 
   await isarWrite(
     () => data.isar.writeTxn(() => data.isar.tokenModels.put(tokenModel)),

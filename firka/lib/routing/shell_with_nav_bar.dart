@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:firka/app/app_state.dart';
-import 'package:firka/ui/components/common_bottom_sheets.dart';
+import 'package:firka_common/ui/components/firka_bottom_sheet.dart';
 import 'package:firka/core/settings.dart';
 import 'package:firka/routing/nav_layout.dart';
 import 'package:firka/ui/phone/pages/extras/extras.dart';

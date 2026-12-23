@@ -1,3 +1,4 @@
+import 'package:firka_common/ui/components/tinted_icon_circle.dart';
 import 'package:firka/core/demo_mode.dart';
 import 'package:firka/app/app_state.dart';
 import 'package:firka/core/extensions.dart';
@@ -19,7 +20,7 @@ import 'package:firka_common/ui/components/filled_circle.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
-import 'package:kreta_api/kreta_api.dart';
+import 'package:firka_api/firka_api.dart';
 import 'package:majesticons_flutter/majesticons_flutter.dart';
 import 'package:firka_common/core/subject_overrides.dart';
 
@@ -52,10 +53,10 @@ class InfoCard extends StatelessWidget {
   });
 
   static Widget buildSubject(Color color, SubjectCacheModel subject) {
-    return FilledCircle(
+    return TintedIconCircle(
+      color: color,
       diameter: 32,
-      color: color.withAlpha(38),
-      child: ClassIconWidget(subject: subject, color: color, size: 20),
+      icon: ClassIconWidget(subject: subject, color: color, size: 20),
     );
   }
 
@@ -67,10 +68,9 @@ class InfoCard extends StatelessWidget {
 
     return InfoCard(
       style: style,
-      icon: FilledCircle(
-        diameter: 36,
-        color: color.withAlpha(38),
-        child: FirkaIconWidget(
+      icon: TintedIconCircle(
+        color: color,
+        icon: FirkaIconWidget(
           FirkaIconType.majesticons,
           Majesticon.editPen4Solid,
           color: color,
@@ -98,10 +98,9 @@ class InfoCard extends StatelessWidget {
 
     return InfoCard(
       style: style,
-      icon: FilledCircle(
-        diameter: 36,
-        color: color.withAlpha(38),
-        child: FirkaIconWidget(
+      icon: TintedIconCircle(
+        color: color,
+        icon: FirkaIconWidget(
           FirkaIconType.majesticons,
           Majesticon.editPen4Solid,
           color: color,
@@ -174,10 +173,9 @@ class InfoCard extends StatelessWidget {
     }
     return InfoCard(
       style: style,
-      icon: FilledCircle(
-        diameter: 36,
-        color: color.withAlpha(38),
-        child: FirkaIconWidget(iconType, iconData, color: color, size: 24),
+      icon: TintedIconCircle(
+        color: color,
+        icon: FirkaIconWidget(iconType, iconData, color: color, size: 24),
       ),
       texts: [
         title,
@@ -195,10 +193,9 @@ class InfoCard extends StatelessWidget {
     final subject = homework.subject.loadAndGet()!;
     return InfoCard(
       style: style,
-      icon: FilledCircle(
-        diameter: 36,
-        color: s.colors.accent.withAlpha(38),
-        child: homework.isDone
+      icon: TintedIconCircle(
+        color: s.colors.accent,
+        icon: homework.isDone
             ? FirkaIconWidget(
                 FirkaIconType.majesticonsLocal,
                 "homeWithMark",

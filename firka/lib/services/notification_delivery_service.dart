@@ -5,7 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:logging/logging.dart';
 
-import 'package:firka/api/client/kreta_client.dart';
+import 'package:firka/api/client/school_client.dart';
 import 'package:firka_common/data/database.dart';
 import 'package:firka_common/data/models/token_model.dart';
 import 'package:firka/core/settings/settings_repository.dart';
@@ -130,7 +130,7 @@ class NotificationDeliveryService {
     }
   }
 
-  static Future<void> onUserLogin({required KretaClient client}) async {
+  static Future<void> onUserLogin({required SchoolClient client}) async {
     if (!_isAndroid) return;
 
     try {

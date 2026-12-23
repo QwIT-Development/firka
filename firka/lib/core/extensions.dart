@@ -7,63 +7,8 @@ import 'package:intl/intl.dart';
 import 'package:firka/l10n/app_localizations.dart';
 import 'package:firka_common/core/debug_helper.dart';
 import 'package:firka_common/core/extensions.dart';
-import 'package:kreta_api/kreta_api.dart';
 
 export 'package:firka_common/core/extensions.dart';
-
-extension TimetableExtension on Iterable<Lesson> {
-  List<Lesson> getAllSeqs(Lesson reference) {
-    List<Lesson> lessons = List.empty(growable: true);
-
-    for (var lesson in this) {
-      if (lesson.lessonNumber == null) continue;
-
-      if (!lessons.any(
-        (lesson2) => lesson.lessonNumber == lesson2.lessonNumber,
-      )) {
-        final ref = reference.start;
-        final newStart = DateTime(
-          ref.year,
-          ref.month,
-          ref.day,
-          lesson.start.hour,
-          lesson.start.minute,
-          lesson.start.second,
-        );
-        final newEnd = DateTime(
-          ref.year,
-          ref.month,
-          ref.day,
-          lesson.end.hour,
-          lesson.end.minute,
-          lesson.end.second,
-        );
-        final lessonCopy = Lesson(
-          uid: lesson.uid,
-          date: lesson.date,
-          start: newStart,
-          end: newEnd,
-          name: lesson.name,
-          type: lesson.type,
-          state: lesson.state,
-          canStudentEditHomework: lesson.canStudentEditHomework,
-          isHomeworkComplete: lesson.isHomeworkComplete,
-          attachments: lesson.attachments,
-          lessonNumber: lesson.lessonNumber,
-          isDigitalLesson: lesson.isDigitalLesson,
-          digitalSupportDeviceTypeList: lesson.digitalSupportDeviceTypeList,
-          createdAt: lesson.createdAt,
-          lastModifiedAt: lesson.lastModifiedAt,
-        );
-        lessons.add(lessonCopy);
-      }
-    }
-
-    lessons.sort((l1, l2) => l1.lessonNumber! - l2.lessonNumber!);
-
-    return lessons;
-  }
-}
 
 extension DurationExtension on Duration {
   String formatDuration() {
@@ -253,30 +198,6 @@ extension DateGrouper<T> on Iterable<T> {
     }
 
     return newList;
-  }
-}
-
-extension LessonExtension on List<Lesson> {
-  int getLessonNo(Lesson lesson) {
-    return lesson.lessonNumber ?? indexOf(lesson);
-  }
-
-  Lesson? getCurrentLesson(DateTime now) {
-    return firstWhereOrNull(
-      (lesson) => now.isAfter(lesson.start) && now.isBefore(lesson.end),
-    );
-  }
-
-  Lesson? getPrevLesson(DateTime now) {
-    return reversed.firstWhereOrNull(
-      (lesson) => lesson.end.isBefore(now.add(Duration(milliseconds: 1))),
-    );
-  }
-
-  Lesson? getNextLesson(DateTime now) {
-    return firstWhereOrNull(
-      (lesson) => lesson.start.isAfter(now.add(Duration(milliseconds: 1))),
-    );
   }
 }
 

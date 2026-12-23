@@ -1,10 +1,11 @@
+import 'package:firka_common/ui/components/heading.dart';
 import 'dart:math';
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:firka/app/app_state.dart';
 import 'package:firka/core/profile_picture.dart';
-import 'package:firka/ui/components/firka_popup.dart';
+import 'package:firka_common/ui/components/firka_popup.dart';
 import 'package:firka/ui/theme/style.dart';
 import 'package:flutter/material.dart';
 
@@ -102,12 +103,7 @@ class _ProfileCropScreenState extends State<ProfileCropScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                headingText(l10n.s_profile_crop),
-                style: appStyle.fonts.H_H2.apply(
-                  color: appStyle.colors.textPrimary,
-                ),
-              ),
+              Heading(l10n.s_profile_crop),
               Expanded(
                 child: Center(
                   child: image == null

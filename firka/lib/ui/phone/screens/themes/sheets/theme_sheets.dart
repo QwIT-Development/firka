@@ -1,4 +1,6 @@
+import 'package:firka_common/ui/components/heading.dart';
 import "dart:io";
+import 'package:firka_common/ui/components/firka_bottom_sheet.dart';
 import "dart:ui" as ui;
 import "package:flutter/material.dart";
 import "package:flutter/rendering.dart";
@@ -17,7 +19,7 @@ import "package:firka/ui/phone/screens/themes/user_theme.dart";
 import "package:firka/ui/phone/screens/themes/widgets/theme_qr_card.dart";
 import "package:firka/ui/phone/widgets/qr_scanner_view.dart";
 import "package:firka/ui/theme/style.dart";
-import "package:firka/ui/components/firka_popup.dart";
+import "package:firka_common/ui/components/firka_popup.dart";
 import "package:firka_common/ui/theme/theme_binary_format.dart";
 
 Future<String?> showThemeNameSheet(
@@ -39,13 +41,8 @@ Future<bool> showThemeDeleteSheet(
   BuildContext context,
   AppLocalizations l10n,
 ) async {
-  final result = await showModalBottomSheet<bool>(
-    context: context,
-    elevation: 100,
-    isScrollControlled: true,
-    enableDrag: true,
-    backgroundColor: Colors.transparent,
-    barrierColor: appStyle.colors.a15p,
+  final result = await showFirkaModalSheet<bool>(
+    context,
     builder: (context) {
       return _ThemeConfirmSheet(
         icon: Majesticon.deleteBinLine,
@@ -77,13 +74,8 @@ Future<void> showThemeShareSheet(
     if (!context.mounted) return;
   }
 
-  return showModalBottomSheet<void>(
-    context: context,
-    elevation: 100,
-    isScrollControlled: true,
-    enableDrag: true,
-    backgroundColor: Colors.transparent,
-    barrierColor: appStyle.colors.a15p,
+  return showFirkaModalSheet<void>(
+    context,
     builder: (context) {
       return _ThemeShareSheet(
         theme: theme,
@@ -100,13 +92,8 @@ Future<void> showThemeImportSheet(
   required Future<void> Function(UserTheme theme) onImport,
   String link = '',
 }) {
-  return showModalBottomSheet<void>(
-    context: context,
-    elevation: 100,
-    isScrollControlled: true,
-    enableDrag: true,
-    backgroundColor: Colors.transparent,
-    barrierColor: appStyle.colors.a15p,
+  return showFirkaModalSheet<void>(
+    context,
     builder: (context) {
       return Padding(
         padding: EdgeInsets.only(
@@ -448,13 +435,7 @@ class _ThemeImportSheetState extends State<_ThemeImportSheet> {
         children: [
           popupIcon(Majesticon.arrowDownCircleSolid),
           const SizedBox(height: 16),
-          Text(
-            headingText(widget.l10n.s_c_themes_import),
-            textAlign: TextAlign.center,
-            style: appStyle.fonts.H_H2.apply(
-              color: appStyle.colors.textPrimary,
-            ),
-          ),
+          Heading(widget.l10n.s_c_themes_import, textAlign: TextAlign.center),
           const SizedBox(height: 16),
 
           if (_previewData != null) ...[
@@ -759,13 +740,8 @@ Future<String?> _showCenteredInputSheet({
   required String placeholder,
   required String confirmLabel,
 }) {
-  return showModalBottomSheet<String>(
-    context: context,
-    elevation: 100,
-    isScrollControlled: true,
-    enableDrag: true,
-    backgroundColor: Colors.transparent,
-    barrierColor: appStyle.colors.a15p,
+  return showFirkaModalSheet<String>(
+    context,
     builder: (context) {
       return Padding(
         padding: EdgeInsets.only(
@@ -834,13 +810,7 @@ class _ThemeNameInputSheetState extends State<_ThemeNameInputSheet> {
         children: [
           popupIcon(widget.icon),
           const SizedBox(height: 16),
-          Text(
-            headingText(widget.title),
-            textAlign: TextAlign.center,
-            style: appStyle.fonts.H_H2.apply(
-              color: appStyle.colors.textPrimary,
-            ),
-          ),
+          Heading(widget.title, textAlign: TextAlign.center),
           const SizedBox(height: 8),
           Text(
             widget.subtitle,
@@ -926,13 +896,7 @@ class _ThemeConfirmSheet extends StatelessWidget {
         children: [
           popupIcon(icon),
           const SizedBox(height: 16),
-          Text(
-            headingText(title),
-            textAlign: TextAlign.center,
-            style: appStyle.fonts.H_H2.apply(
-              color: appStyle.colors.textPrimary,
-            ),
-          ),
+          Heading(title, textAlign: TextAlign.center),
           const SizedBox(height: 8),
           Text(
             subtitle,

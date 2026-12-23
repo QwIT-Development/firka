@@ -5,7 +5,7 @@ import 'package:firka_common/data/last_seen.dart';
 import 'package:firka_common/data/models/grade_cache_model.dart';
 import 'package:firka_common/data/models/lesson_cache_model.dart';
 import 'package:firka/core/news.dart';
-import 'package:firka/ui/shared/back_header.dart';
+import 'package:firka_common/ui/shared/back_header.dart';
 import 'package:firka/core/last_seen_helper.dart';
 import 'package:firka/core/settings/settings_repository.dart';
 import 'package:firka/core/settings.dart';

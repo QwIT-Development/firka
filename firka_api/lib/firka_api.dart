@@ -1,0 +1,20 @@
+library firka_api;
+
+export 'src/backend.dart';
+export 'src/enums.dart';
+export 'src/exceptions.dart';
+export 'src/host.dart';
+export 'src/identity.dart';
+export 'src/login.dart';
+export 'src/records/class_average_record.dart';
+export 'src/records/class_group_record.dart';
+export 'src/records/grade_record.dart';
+export 'src/records/homework_record.dart';
+export 'src/records/lesson_record.dart';
+export 'src/records/message_record.dart';
+export 'src/records/omission_record.dart';
+export 'src/records/student_record.dart';
+export 'src/records/subject_record.dart';
+export 'src/records/test_record.dart';
+export 'src/registry.dart';
+export 'src/session.dart';

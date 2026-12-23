@@ -1,7 +1,8 @@
+import 'package:firka_common/ui/components/heading.dart';
 import 'dart:async';
 
 import 'package:firka/core/news.dart';
-import 'package:firka/ui/shared/back_header.dart';
+import 'package:firka_common/ui/shared/back_header.dart';
 import 'package:firka/ui/phone/widgets/tt_header.dart';
 import 'package:firka/ui/phone/widgets/tt_add_sheet.dart';
 import 'package:firka/core/day_notes.dart';
@@ -16,7 +17,7 @@ import 'package:firka/core/settings.dart';
 import 'package:firka/core/settings/settings_repository.dart';
 import 'package:firka/core/settings/settings_schema.dart';
 import 'package:firka/ui/theme/style.dart';
-import 'package:firka/ui/components/firka_icon_button.dart';
+import 'package:firka_common/ui/components/firka_icon_button.dart';
 import 'package:firka/ui/phone/screens/settings/settings_screen.dart';
 import 'package:firka/ui/phone/widgets/bubble_test.dart';
 import 'package:flutter/material.dart';
@@ -25,7 +26,6 @@ import 'package:go_router/go_router.dart';
 import 'package:flutter/services.dart';
 import 'package:majesticons_flutter/majesticons_flutter.dart';
 
-import 'package:firka_common/core/consts.dart';
 import 'package:firka/core/state/firka_state.dart';
 import 'package:firka/app/app_state.dart';
 import 'package:firka/core/bloc/home_refresh_cubit.dart';
@@ -118,7 +118,7 @@ class _HomeTimetableScreen extends FirkaState<HomeTimetableScreen>
 
   bool _isDayVisible(DateTime day) {
     if (day.weekday <= 5) return true;
-    return _lessonsFor(day).any((l) => l.type != TimetableConsts.event);
+    return _lessonsFor(day).any((l) => !l.isEvent());
   }
 
   List<DateTime> _visibleDaysOfWeek(DateTime monday) {
@@ -171,7 +171,7 @@ class _HomeTimetableScreen extends FirkaState<HomeTimetableScreen>
 
   Widget _dayPageFor(DateTime day) {
     bool isEvent(LessonCacheModel model) {
-      return model.type == TimetableConsts.event;
+      return model.isEvent();
     }
 
     final lessons = List<LessonCacheModel>.from(_lessonsFor(day))
@@ -439,12 +439,7 @@ class _HomeTimetableScreen extends FirkaState<HomeTimetableScreen>
                         if (widget.pushed)
                           BackHeader(widget.data.l10n.timetable)
                         else
-                          Text(
-                            headingText(widget.data.l10n.timetable),
-                            style: appStyle.fonts.H_H2.apply(
-                              color: appStyle.colors.textPrimary,
-                            ),
-                          ),
+                          Heading(widget.data.l10n.timetable),
                         Row(
                           spacing: 8,
                           children: [
@@ -466,11 +461,9 @@ class _HomeTimetableScreen extends FirkaState<HomeTimetableScreen>
                                   context,
                                   widget.data,
                                   day,
-                                  _lessonsFor(day)
-                                      .where(
-                                        (l) => l.type != TimetableConsts.event,
-                                      )
-                                      .toList(),
+                                  _lessonsFor(
+                                    day,
+                                  ).where((l) => !l.isEvent()).toList(),
                                 );
                               },
                               child: FirkaIconWidget(

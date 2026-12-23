@@ -1,4 +1,3 @@
-import 'package:firka_common/core/consts.dart';
 import 'package:firka_common/core/extensions.dart';
 import 'package:firka_common/data/database.dart';
 import 'package:firka_common/data/models/class_group_cache_model.dart';
@@ -9,14 +8,14 @@ import 'package:firka_common/data/models/subject_cache_model.dart';
 import 'package:firka_common/data/models/test_cache_model.dart';
 import 'package:firka_common/data/util.dart';
 import 'package:isar_community/isar.dart';
-import 'package:kreta_api/kreta_api.dart';
+import 'package:firka_api/firka_api.dart';
 import 'package:firka_common/core/icon_helper.dart';
 import 'package:firka_common/core/subject_overrides.dart';
 
 part 'lesson_cache_model.g.dart';
 
 @collection
-class LessonCacheModel extends GenericCacheModel<Lesson> {
+class LessonCacheModel extends GenericCacheModel<LessonRecord> {
   LessonCacheModel();
 
   String? uid;
@@ -28,6 +27,11 @@ class LessonCacheModel extends GenericCacheModel<Lesson> {
   late String name;
   String? topic;
   String? roomName; // null = event
+  @Enumerated(EnumType.name)
+  LessonKind kind = LessonKind.lesson;
+  bool cancelled = false;
+
+  /// The backend's own labels, for display only
   late String state;
   late String type;
   String? teacher;
@@ -42,21 +46,23 @@ class LessonCacheModel extends GenericCacheModel<Lesson> {
   final omission = IsarLink<OmissionCacheModel>();
 
   @override
-  void apply(CacheContext<Lesson> ctx) {
+  void apply(CacheContext<LessonRecord> ctx) {
     this
       ..uid = ctx.data.uid
       ..start = ctx.data.start
       ..end = ctx.data.end
-      ..dailyNth = ctx.data.lessonNumber
-      ..yearlyNth = ctx.data.lessonSeqNumber
-      ..state = ctx.data.state.name
+      ..dailyNth = ctx.data.dailyNth
+      ..yearlyNth = ctx.data.yearlyNth
+      ..kind = ctx.data.kind
+      ..cancelled = ctx.data.cancelled
+      ..state = ctx.data.rawState
       ..teacher = ctx.data.teacher
       ..substituteTeacher = ctx.data.substituteTeacher
       ..name = ctx.data.name
-      ..topic = ctx.data.theme
+      ..topic = ctx.data.topic
       ..roomName = ctx.data.roomName
-      ..type = ctx.data.type.name
-      ..createdAt = ctx.data.lastModifiedAt
+      ..type = ctx.data.rawType
+      ..createdAt = ctx.data.modifiedAt
       ..classGroup.init(ctx.cacheManager, ctx.data.classGroup)
       ..subject.init(ctx.cacheManager, ctx.data.subject);
 
@@ -70,13 +76,8 @@ class LessonCacheModel extends GenericCacheModel<Lesson> {
       });
     }
 
-    if (ctx.data.assessmentUid != null) {
-      test.init(ctx.cacheManager, UidObj(uid: ctx.data.assessmentUid!));
-    }
-
-    if (ctx.data.homeworkUid != null) {
-      homework.init(ctx.cacheManager, UidObj(uid: ctx.data.homeworkUid!));
-    }
+    test.init(ctx.cacheManager, ctx.data.test);
+    homework.init(ctx.cacheManager, ctx.data.homework);
 
     if (classGroup.value == null) {
       classGroup.value =
@@ -84,7 +85,7 @@ class LessonCacheModel extends GenericCacheModel<Lesson> {
               .filter()
               .group(ctx.cacheManager.isCurrentClassGroup)
               .and()
-              .typeEqualTo("Osztaly")
+              .isClassEqualTo(true)
               .findFirstSync() ??
           isarInit.classGroupCacheModels
               .filter()
@@ -94,7 +95,7 @@ class LessonCacheModel extends GenericCacheModel<Lesson> {
   }
 
   bool isEvent() {
-    return type == TimetableConsts.event;
+    return kind == LessonKind.event;
   }
 
   /// Set on the watch from [toJson], which has no subject overrides to
@@ -124,6 +125,8 @@ class LessonCacheModel extends GenericCacheModel<Lesson> {
       'roomName': roomName,
       'state': state,
       'type': type,
+      'kind': kind.name,
+      'cancelled': cancelled,
       'teacher': teacher == null
           ? null
           : shown?.displayTeacher(teacher!) ?? teacher,
@@ -148,6 +151,8 @@ class LessonCacheModel extends GenericCacheModel<Lesson> {
       ..roomName = json['roomName'] as String?
       ..state = json['state'] as String
       ..type = json['type'] as String
+      ..kind = LessonKind.values.asNameMap()[json['kind']] ?? LessonKind.lesson
+      ..cancelled = json['cancelled'] as bool? ?? false
       ..teacher = json['teacher'] as String?
       ..substituteTeacher = json['substituteTeacher'] as String?
       ..excused = json['excused'] as bool? ?? false
@@ -163,10 +168,7 @@ class LessonCacheModel extends GenericCacheModel<Lesson> {
 }
 
 extension LessonCancelledExtension on LessonCacheModel {
-  /// Kréta has no cancelled flag: "UresOra" lessons and states containing
-  /// "elmarad" both mean the lesson does not happen.
-  bool get isCancelled =>
-      type == 'UresOra' || state.toLowerCase().contains('elmarad');
+  bool get isCancelled => kind == LessonKind.free || cancelled;
 }
 
 extension LessonExcusalExtension on LessonCacheModel {
@@ -180,7 +182,7 @@ typedef QBFilter<OBJ> = QueryBuilder<OBJ, OBJ, QFilterCondition>;
 
 extension LessonFilterExtension on QBFilter<LessonCacheModel> {
   AfterQBFilter<LessonCacheModel> events() {
-    return typeEqualTo(TimetableConsts.event);
+    return kindEqualTo(LessonKind.event);
   }
 
   AfterQBFilter<LessonCacheModel> between(DateTime fromDate, DateTime toDate) {

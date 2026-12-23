@@ -1,3 +1,4 @@
+import 'package:firka_common/ui/components/heading.dart';
 import "dart:async";
 import "dart:math" as math;
 
@@ -9,12 +10,12 @@ import "package:firka/core/extensions.dart";
 import "package:firka/core/settings/setting.dart";
 import "package:firka/core/settings/settings_repository.dart";
 import "package:firka/core/settings/settings_schema.dart";
-import "package:firka/ui/components/color_slider.dart";
-import "package:firka/ui/components/firka_icon_button.dart";
+import "package:firka_common/ui/components/color_slider.dart";
+import "package:firka_common/ui/components/firka_icon_button.dart";
 import "package:firka/core/theme_palette.dart";
 import "package:firka/ui/phone/screens/themes/preview/theme_preview_data.dart";
 import "package:firka/ui/phone/screens/themes/preview/theme_preview_pages.dart";
-import "package:firka/ui/shared/back_header.dart";
+import "package:firka_common/ui/shared/back_header.dart";
 import "package:firka/ui/shared/firka_icon.dart";
 import "package:firka/ui/theme/style.dart";
 import "package:firka_common/ui/components/firka_card.dart";
@@ -795,10 +796,7 @@ class _ThemeEditorScreenState extends State<ThemeEditorScreen> {
       spacing: 8,
       children: [
         BackHeader.link(l10n.s_customization, onTap: _popAndRestore),
-        Text(
-          headingText(l10n.s_c_colors_theme_header),
-          style: appStyle.fonts.H_H2.apply(color: appStyle.colors.textPrimary),
-        ),
+        Heading(l10n.s_c_colors_theme_header),
       ],
     );
   }

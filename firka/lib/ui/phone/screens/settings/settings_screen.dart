@@ -1,3 +1,4 @@
+import 'package:firka_common/ui/components/heading.dart';
 import 'dart:math';
 import 'dart:async';
 
@@ -12,10 +13,11 @@ import 'package:firka/core/settings/settings_ui.dart';
 import 'package:firka_common/ui/components/firka_card.dart';
 import 'package:firka/app/app_state.dart';
 import 'package:firka/ui/theme/style.dart';
-import 'package:firka/ui/shared/back_header.dart';
+import 'package:firka_common/ui/shared/back_header.dart';
 import 'package:firka/ui/shared/firka_icon.dart';
 import 'package:firka/ui/phone/pages/extras/firka_toast.dart';
 import 'package:firka/ui/phone/widgets/domain_browser_webview.dart';
+import 'package:firka_common/ui/components/firka_bottom_sheet.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -174,14 +176,7 @@ class _SettingsScreenState extends FirkaState<SettingsScreen> {
         continue;
       }
       if (item is SettingsUiMediumHeader) {
-        widgets.add(
-          Text(
-            headingText(item.title),
-            style: appStyle.fonts.H_H2.apply(
-              color: appStyle.colors.textPrimary,
-            ),
-          ),
-        );
+        widgets.add(Heading(item.title));
 
         continue;
       }
@@ -575,13 +570,8 @@ void showSetDoubleSheet(
   final setting = item.setting;
   double currentValue = initialValue;
 
-  showModalBottomSheet(
-    context: context,
-    elevation: 100,
-    isScrollControlled: true,
-    enableDrag: true,
-    backgroundColor: Colors.transparent,
-    barrierColor: appStyle.colors.a15p,
+  showFirkaModalSheet(
+    context,
     constraints: BoxConstraints(
       maxHeight: MediaQuery.of(context).size.height * 0.13,
     ),
@@ -707,11 +697,8 @@ void showSettingsSheet(
   AppInitialization data,
   List<SettingsUiNode> items,
 ) {
-  showModalBottomSheet(
-    context: context,
-    isScrollControlled: true,
-    backgroundColor: Colors.transparent,
-    barrierColor: appStyle.colors.a15p,
+  showFirkaModalSheet(
+    context,
     constraints: BoxConstraints(
       maxHeight: MediaQuery.sizeOf(context).height * 0.9,
     ),

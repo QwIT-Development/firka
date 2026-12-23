@@ -5,7 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:watch_connectivity/watch_connectivity.dart';
 
-import 'package:firka/api/client/kreta_client.dart';
+import 'package:firka/api/client/school_client.dart';
 import 'package:firka/core/settings/settings_repository.dart';
 import 'package:firka/core/settings/settings_schema.dart';
 import 'package:firka/services/fcm_headless_bootstrap.dart';
@@ -26,7 +26,7 @@ void wearSyncBackgroundEntrypoint() {
     final appDirPath = args?['appDirPath'] as String?;
     if (cachePath == null || appDirPath == null) return null;
     try {
-      // buildWearSyncPayload reads Settings, and KretaClient reads initData.
+      // buildWearSyncPayload reads Settings, and SchoolClient reads initData.
       await bootstrapHeadless();
       // This isolate outlives many syncs, while the phone UI keeps changing
       // lastSeen and the surprise grades setting.
@@ -35,7 +35,7 @@ void wearSyncBackgroundEntrypoint() {
       loadSubjectOverrides(Settings.subjectOverrides.value);
       final token = Settings.getSelectedToken();
       if (token == null) return null;
-      final client = KretaClient(token);
+      final client = SchoolClient(token);
       final payload = await buildWearSyncPayload(client);
       if (payload == null) return null;
       await writeWearSyncCache(cachePath, payload);

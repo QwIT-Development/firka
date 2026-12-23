@@ -2,7 +2,6 @@ import 'dart:async';
 import 'dart:collection';
 
 import 'package:carousel_slider/carousel_slider.dart';
-import 'package:firka_common/core/consts.dart';
 import 'package:firka/app/app_state.dart';
 import 'package:firka/core/extensions.dart';
 import 'package:firka/routing/chart_interaction_scope.dart';
@@ -314,9 +313,7 @@ class LessonSlider extends StatefulWidget {
     this.onNewGradesTap,
     this.style,
     super.key,
-  }) : lessons = lessons
-           .where(((l) => l.type != TimetableConsts.event))
-           .toList();
+  }) : lessons = lessons.where(((l) => !l.isEvent())).toList();
 
   @override
   State<StatefulWidget> createState() => _LessonSliderState();

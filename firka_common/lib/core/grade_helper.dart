@@ -2,7 +2,7 @@ import 'package:firka_common/data/models/grade_cache_model.dart';
 import 'package:firka_common/core/subject_overrides.dart';
 import 'package:firka_common/data/models/subject_cache_model.dart';
 import 'package:firka_common/data/util.dart';
-import 'package:kreta_api/kreta_api.dart';
+import 'package:firka_api/firka_api.dart';
 
 import 'dart:ui';
 
@@ -161,28 +161,13 @@ extension GradeCacheModelListExtension on Iterable<GradeCacheModel> {
   }
 }
 
-extension GradeExtension on Grade {
-  bool isInPercentage() {
-    return valueType.name == 'Szazalekos';
-  }
-
-  bool hasClassicValue() {
-    return valueType.name == "Osztalyzat";
-  }
-
-  // https://tudasbazis.ekreta.hu/pages/viewpage.action?pageId=2426172
-  bool shouldIncludeInAverage() {
-    return weightPercentage != null && hasClassicValue();
-  }
-}
-
 extension GradeCacheModelExtension on GradeCacheModel {
   bool isInPercentage() {
-    return valueType == 'Szazalekos';
+    return valueKind == GradeValueKind.percentage;
   }
 
   bool hasClassicValue() {
-    return valueType == "Osztalyzat";
+    return valueKind == GradeValueKind.numeric;
   }
 
   // https://tudasbazis.ekreta.hu/pages/viewpage.action?pageId=2426172

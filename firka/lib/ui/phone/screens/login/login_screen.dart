@@ -8,6 +8,8 @@ import 'package:firka/app/app_state.dart';
 import 'package:flutter/foundation.dart';
 import 'package:firka/ui/phone/widgets/domain_browser_webview.dart';
 import 'package:firka/ui/phone/widgets/login_webview.dart';
+import 'package:firka/ui/phone/widgets/password_login_form.dart';
+import 'package:firka_api/firka_api.dart';
 import 'package:firka/ui/shared/dave_mascot.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
@@ -17,8 +19,6 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:sensors_plus/sensors_plus.dart';
 import 'package:vibration/vibration.dart';
 
-import 'package:firka/api/login_finish.dart';
-import 'package:firka/api/mock_login.dart';
 import 'package:firka/core/bloc/theme_cubit.dart';
 import 'package:firka/core/settings/settings_repository.dart';
 import 'package:firka/core/settings/settings_schema.dart';
@@ -34,27 +34,19 @@ class LoginScreen extends StatefulWidget {
 }
 
 class _LoginScreenState extends FirkaState<LoginScreen> {
-  late LoginWebviewWidget _loginWebView;
+  late final SchoolBackend _backend = widget.data.backends.defaultBackend;
+  LoginWebviewWidget? _loginWebView;
   bool _preloadDone = false;
-
-  final _mockUsernameController = TextEditingController(text: "student");
-  final _mockPasswordController = TextEditingController(text: "student");
-  bool _mockLoginInProgress = false;
-  String? _mockLoginError;
 
   @override
   void initState() {
     super.initState();
-    _loginWebView = LoginWebviewWidget(widget.data);
+    final webLogin = _backend.webLogin;
+    if (webLogin != null) {
+      _loginWebView = LoginWebviewWidget(widget.data, login: webLogin);
+    }
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
     _preloadImages();
-  }
-
-  @override
-  void dispose() {
-    _mockUsernameController.dispose();
-    _mockPasswordController.dispose();
-    super.dispose();
   }
 
   Future<void> _showMockModeDialog() async {
@@ -138,37 +130,7 @@ class _LoginScreenState extends FirkaState<LoginScreen> {
     }
     await Settings.mockBackendEnabled.set(!wasEnabled);
     if (!mounted) return;
-    setState(() {
-      _mockLoginError = null;
-    });
-  }
-
-  Future<void> _submitMockLogin() async {
-    setState(() {
-      _mockLoginInProgress = true;
-      _mockLoginError = null;
-    });
-
-    try {
-      final resp = await mockLogin(
-        _mockUsernameController.text,
-        _mockPasswordController.text,
-      );
-      await completeLogin(widget.data, resp);
-      if (!mounted) return;
-      appRouter?.go('/home');
-    } catch (ex) {
-      if (!mounted) return;
-      setState(() {
-        _mockLoginError = ex.toString();
-      });
-    } finally {
-      if (mounted) {
-        setState(() {
-          _mockLoginInProgress = false;
-        });
-      }
-    }
+    setState(() {});
   }
 
   Future<void> _preloadImages() async {
@@ -206,7 +168,7 @@ class _LoginScreenState extends FirkaState<LoginScreen> {
           builder: (BuildContext context) {
             return SizedBox(
               height: MediaQuery.sizeOf(context).height,
-              child: _loginWebView,
+              child: _loginWebView!,
             );
           },
         );
@@ -244,91 +206,21 @@ class _LoginScreenState extends FirkaState<LoginScreen> {
     );
   }
 
-  Widget _buildMockLoginField(
-    TextEditingController controller,
-    String hint, {
-    bool obscure = false,
-  }) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-      decoration: BoxDecoration(
-        color: appStyle.colors.card,
-        borderRadius: BorderRadius.circular(24),
-      ),
-      child: TextField(
-        controller: controller,
-        obscureText: obscure,
-        textInputAction: TextInputAction.next,
-        cursorColor: appStyle.colors.accent,
-        style: appStyle.fonts.B_16R.apply(color: appStyle.colors.textPrimary),
-        decoration: InputDecoration(
-          hintText: hint,
-          hintStyle: appStyle.fonts.B_16R.apply(
-            color: appStyle.colors.textTertiary,
-          ),
-          border: InputBorder.none,
-          enabledBorder: InputBorder.none,
-          focusedBorder: InputBorder.none,
-        ),
-      ),
-    );
-  }
-
-  Widget _buildMockLoginForm() {
+  Widget _buildPasswordLogin() {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Text(
-          'Mock mode, will connect to: ${Settings.mockBackendUrl.value.isEmpty ? "(not set, long-press the logo to disable then enable again and fill in the URL)" : Settings.mockBackendUrl.value}',
-          textAlign: TextAlign.center,
-          style: appStyle.fonts.B_12R.copyWith(
-            color: appStyle.colors.textTertiary,
-          ),
-        ),
-        const SizedBox(height: 8),
-        _buildMockLoginField(_mockUsernameController, 'Username'),
-        const SizedBox(height: 8),
-        _buildMockLoginField(
-          _mockPasswordController,
-          'Password',
-          obscure: true,
-        ),
-        if (_mockLoginError != null) ...[
-          const SizedBox(height: 8),
+        if (Settings.mockBackendEnabled.value) ...[
           Text(
-            _mockLoginError!,
+            'Mock mode, will connect to: ${Settings.mockBackendUrl.value.isEmpty ? "(not set, long-press the logo to disable then enable again and fill in the URL)" : Settings.mockBackendUrl.value}',
             textAlign: TextAlign.center,
-            style: appStyle.fonts.B_12R.copyWith(color: Colors.red),
+            style: appStyle.fonts.B_12R.copyWith(
+              color: appStyle.colors.textTertiary,
+            ),
           ),
+          const SizedBox(height: 8),
         ],
-        const SizedBox(height: 8),
-        InkWell(
-          onTap: _mockLoginInProgress ? null : _submitMockLogin,
-          borderRadius: BorderRadius.circular(12),
-          child: Container(
-            width: double.infinity,
-            height: 48,
-            padding: const EdgeInsets.symmetric(vertical: 8),
-            decoration: ShapeDecoration(
-              color: appStyle.colors.accent,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
-              ),
-            ),
-            child: Center(
-              child: _mockLoginInProgress
-                  ? const DaveLoading()
-                  : Text(
-                      widget.data.l10n.loginBtn,
-                      textAlign: TextAlign.center,
-                      style: appStyle.fonts.H_16px.copyWith(
-                        color: appStyle.colors.textPrimaryLight,
-                        fontVariations: const [FontVariation("wght", 800)],
-                      ),
-                    ),
-            ),
-          ),
-        ),
+        PasswordLoginForm(widget.data, login: _backend.passwordLogin!),
       ],
     );
   }
@@ -718,8 +610,11 @@ class _LoginScreenState extends FirkaState<LoginScreen> {
                   children: [
                     Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 16),
-                      child: Settings.mockBackendEnabled.value
-                          ? _buildMockLoginForm()
+                      child:
+                          _backend.passwordLogin != null &&
+                              (Settings.mockBackendEnabled.value ||
+                                  _backend.webLogin == null)
+                          ? _buildPasswordLogin()
                           : _buildRealLoginButton(),
                     ),
                     const SizedBox(height: 8),

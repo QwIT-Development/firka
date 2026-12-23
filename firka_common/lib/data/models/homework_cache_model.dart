@@ -5,12 +5,12 @@ import 'package:firka_common/data/models/subject_cache_model.dart';
 import 'package:firka_common/data/util.dart';
 import 'package:isar_community/isar.dart';
 
-import 'package:kreta_api/kreta_api.dart';
+import 'package:firka_api/firka_api.dart';
 
 part 'homework_cache_model.g.dart';
 
 @collection
-class HomeworkCacheModel extends GenericCacheModel<Homework> {
+class HomeworkCacheModel extends GenericCacheModel<HomeworkRecord> {
   late String teacherName;
   late DateTime dueDate;
   late DateTime startDate;
@@ -21,13 +21,13 @@ class HomeworkCacheModel extends GenericCacheModel<Homework> {
   final subject = IsarLink<SubjectCacheModel>();
 
   @override
-  void apply(CacheContext<Homework> ctx) {
+  void apply(CacheContext<HomeworkRecord> ctx) {
     this
       ..teacherName = ctx.data.teacherName
       ..dueDate = ctx.data.dueDate
       ..startDate = ctx.data.startDate
       ..description = ctx.data.description
-      ..createdAt = ctx.data.creationDate
+      ..createdAt = ctx.data.createdAt
       ..subject.init(ctx.cacheManager, ctx.data.subject)
       ..classGroup.unsafeInit(ctx.cacheManager, ctx.data.classGroup);
 

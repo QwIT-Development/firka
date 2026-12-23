@@ -3,6 +3,7 @@ import 'package:package_info_plus/package_info_plus.dart';
 import 'package:path_provider/path_provider.dart';
 
 import 'package:firka/app/app_state.dart';
+import 'package:firka/app/backend_neutral_migration.dart';
 import 'package:firka/app/initialization.dart';
 import 'package:firka/core/settings/settings_repository.dart';
 import 'package:firka/l10n/app_localizations_hu.dart';
@@ -11,8 +12,8 @@ import 'package:firka_common/data/database.dart';
 /// Minimal, isolate-local stand-in for `initializeApp()` (see
 /// `lib/app/initialization.dart`), used only by the FCM background message
 /// isolate. That isolate has none of the running app's in-memory state (it's
-/// a fresh Dart isolate, possibly a fresh process) — but `KretaClient` reads
-/// the global `initData` (for `userAgent`/`toastCubit`) unconditionally, so
+/// a fresh Dart isolate, possibly a fresh process) — but `SchoolClient` reads
+/// the global `initData` (for `backends`/`toastCubit`) unconditionally, so
 /// something has to populate it before a background wakeup can fetch data.
 ///
 /// Deliberately skips everything UI/theming/watch-sync related: those
@@ -46,6 +47,7 @@ Future<void> bootstrapHeadless() async {
     navigatorKey: GlobalKey<NavigatorState>(),
   );
   Settings = settings;
+  await migrateBackendNeutralCacheOnce(isar);
   await initLang(initData);
   _headless = true;
   initDone = true;

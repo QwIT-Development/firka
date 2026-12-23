@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:firka/ui/theme/style.dart';
+import 'package:firka_common/ui/theme/style.dart';
 
 class StatsForNerdsTable extends StatelessWidget {
   final List<(String, String)> rows;

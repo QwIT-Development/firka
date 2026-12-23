@@ -37,8 +37,6 @@ dependencies:
     sdk: flutter
   firka_common:
     path: ../firka_common
-  kreta_api:
-    path: ../kreta_api
 
   cupertino_icons: ^1.0.8
   flutter_launcher_icons: ^0.14.3

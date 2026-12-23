@@ -10,7 +10,8 @@ import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart' show WidgetsBinding;
 import 'package:firka/app/app_state.dart';
-import 'package:firka/api/client/kreta_client.dart';
+import 'package:firka/app/backend_neutral_migration.dart';
+import 'package:firka/api/client/school_client.dart';
 import 'package:firka_common/data/models/token_model.dart';
 import 'package:firka/services/calendar_sync_service.dart';
 import 'package:firka/services/notification_delivery_service.dart';
@@ -350,6 +351,8 @@ Future<void> _initData(AppInitialization init) async {
     );
   }
 
+  await migrateBackendNeutralCacheOnce(isarInit);
+
   final selectedThemeId = Settings.selectedThemeId.value;
   final normalized = normalizeSelectedThemeId(selectedThemeId);
   if (normalized != selectedThemeId) {
@@ -404,7 +407,7 @@ Future<void> _initData(AppInitialization init) async {
 
   // _initData reruns on ordinary resumes too (Android can recreate the
   // Activity/engine without a real config change), and used to always
-  // build a fresh KretaClient — discarding its in-flight guards and
+  // build a fresh SchoolClient — discarding its in-flight guards and
   // letting two resumes race. Reuse the client within a short cooldown.
   const initCooldown = Duration(minutes: 2);
   final lastInit = _lastInitDataAt;
@@ -413,7 +416,7 @@ Future<void> _initData(AppInitialization init) async {
       lastInit != null &&
       DateTime.now().difference(lastInit) < initCooldown) {
     logger.info(
-      "[Init] Reusing existing kréta client for ${token.username} "
+      "[Init] Reusing existing school client for ${token.username} "
       "(resynced within the last ${initCooldown.inMinutes}m)",
     );
     return;
@@ -421,8 +424,8 @@ Future<void> _initData(AppInitialization init) async {
   _lastInitDataAt = DateTime.now();
   _lastInitDataUsername = token.username;
 
-  logger.fine("Initializing kréta client as: ${token.username}");
-  init.client = KretaClient(token);
+  logger.fine("Initializing school client as: ${token.username}");
+  init.client = SchoolClient(token);
   final client = init.client!;
 
   unawaited(() async {
@@ -450,8 +453,8 @@ Future<void> _initData(AppInitialization init) async {
     try {
       await init.client!.init();
     } catch (e) {
-      logger.warning("[Init] Failed to initialize KretaClient: $e");
-      if (!isTokenExpired(e)) {
+      logger.warning("[Init] Failed to initialize SchoolClient: $e");
+      if (!isSessionExpired(e)) {
         init.toastCubit.setActiveToast(.error, e);
       }
     }

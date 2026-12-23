@@ -6,7 +6,7 @@ import 'package:firka/app/app_state.dart';
 import 'package:firka/core/extensions.dart';
 import 'package:firka/core/state/firka_state.dart';
 import 'package:firka/ui/phone/widgets/info_card.dart';
-import 'package:firka/ui/shared/back_header.dart';
+import 'package:firka_common/ui/shared/back_header.dart';
 import 'package:firka/ui/theme/style.dart';
 import 'package:flutter/material.dart';
 import 'package:isar_community/isar.dart';

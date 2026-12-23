@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:firka/core/settings/settings_schema.dart';
 import 'package:firka/services/grade_backup_service.dart';
+import 'package:firka_api/firka_api.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -56,7 +57,7 @@ void main() {
       'SortIndex': 0,
     };
 
-    test('keeps the grades that parse', () {
+    test('reads version 1 files, which hold KRÉTA JSON', () {
       final text = jsonEncode({
         'format': 'firka-grades',
         'version': 1,
@@ -65,12 +66,52 @@ void main() {
           {'Uid': '2'},
         ],
       });
-      expect(GradeBackupService.parseExport(text).map((g) => g['Uid']), ['1']);
+      final grades = GradeBackupService.parseExport(text);
+      expect(grades.map((g) => g.uid), ['1']);
+      expect(grades.single.id, 1);
+      expect(grades.single.valueKind, GradeValueKind.numeric);
+      expect(grades.single.subject.name, 'Informatika');
+    });
+
+    test('keeps the version 2 grades that parse', () {
+      final record = GradeRecord(
+        uid: '3',
+        id: 3,
+        recordedAt: DateTime(2026, 1, 2, 10),
+        createdAt: DateTime(2026, 1, 2, 10),
+        subject: EntityRef('10,INF', id: 10, name: 'Informatika'),
+        classGroup: EntityRef('10', id: 10),
+        typeLabel: 'Évközi jegy',
+        valueKind: GradeValueKind.numeric,
+        valueLabel: 'Osztalyzat',
+        numericValue: 5,
+        textValue: 'Jeles',
+        weightPercentage: 100,
+        teacher: 'Turing Alan',
+        period: GradePeriod.yearEnd,
+      );
+      final text = jsonEncode({
+        'format': 'firka-grades',
+        'version': 2,
+        'grades': [
+          record.toJson(),
+          {'uid': '4'},
+        ],
+      });
+      final grades = GradeBackupService.parseExport(text);
+      expect(grades.map((g) => g.uid), ['3']);
+      expect(grades.single.period, GradePeriod.yearEnd);
     });
 
     test('rejects other JSON', () {
       expect(
         () => GradeBackupService.parseExport(jsonEncode({'grades': []})),
+        throwsFormatException,
+      );
+      expect(
+        () => GradeBackupService.parseExport(
+          jsonEncode({'format': 'firka-grades', 'version': 3, 'grades': []}),
+        ),
         throwsFormatException,
       );
     });

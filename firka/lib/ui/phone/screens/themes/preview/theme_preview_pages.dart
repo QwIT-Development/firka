@@ -1,3 +1,4 @@
+import 'package:firka_common/ui/components/heading.dart';
 import "dart:collection";
 
 import "package:firka/app/app_state.dart";
@@ -12,7 +13,7 @@ import "package:firka/ui/phone/widgets/info_card.dart";
 import "package:firka/ui/phone/widgets/lesson_slider.dart";
 import "package:firka/ui/phone/widgets/omission_bar.dart";
 import "package:firka/ui/phone/widgets/tt_day.dart";
-import "package:firka/ui/shared/back_header.dart";
+import "package:firka_common/ui/shared/back_header.dart";
 import "package:firka/ui/shared/class_icon.dart";
 import "package:firka/ui/shared/firka_icon.dart";
 import "package:firka/ui/shared/grade_small_card.dart";
@@ -23,7 +24,7 @@ import "package:firka_common/data/models/subject_cache_model.dart";
 import "package:firka_common/ui/components/filled_circle.dart";
 import "package:firka_common/ui/components/firka_card.dart";
 import "package:flutter/material.dart";
-import "package:kreta_api/kreta_api.dart";
+import "package:firka_api/firka_api.dart";
 import "package:majesticons_flutter/majesticons_flutter.dart";
 
 /// [style] is what the pages render with, so a theme can be shown without
@@ -210,10 +211,7 @@ class ThemePreviewHomeGrades extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            headingText(data.l10n.subjects),
-            style: style.fonts.H_H2.apply(color: style.colors.textPrimary),
-          ),
+          Heading(data.l10n.subjects, style: style),
           const SizedBox(height: 20),
           GradeChart(
             grades: preview.chartGrades,
@@ -366,12 +364,7 @@ class ThemePreviewHomeTimetable extends StatelessWidget {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text(
-                      headingText(data.l10n.timetable),
-                      style: style.fonts.H_H2.apply(
-                        color: style.colors.textPrimary,
-                      ),
-                    ),
+                    Heading(data.l10n.timetable, style: style),
                     Row(
                       spacing: 8,
                       children: [
@@ -551,12 +544,7 @@ class ThemePreviewHomeTimetableMonthly extends StatelessWidget {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text(
-                      headingText(data.l10n.timetable),
-                      style: style.fonts.H_H2.apply(
-                        color: style.colors.textPrimary,
-                      ),
-                    ),
+                    Heading(data.l10n.timetable, style: style),
                     Row(
                       spacing: 8,
                       children: [
@@ -734,10 +722,7 @@ class ThemePreviewHomeOmissions extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            headingText(data.l10n.omissions),
-            style: style.fonts.H_H2.apply(color: style.colors.textPrimary),
-          ),
+          Heading(data.l10n.omissions, style: style),
           const SizedBox(height: 20),
           Row(
             spacing: 10,
@@ -1037,12 +1022,7 @@ class ThemePreviewHomeGradesSubject extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 16),
-                    Text(
-                      headingText(subject.name),
-                      style: style.fonts.H_H2.apply(
-                        color: style.colors.textPrimary,
-                      ),
-                    ),
+                    Heading(subject.name, style: style),
                     const SizedBox(height: 4),
                     Text(
                       preview.subjectDetailTeacher,

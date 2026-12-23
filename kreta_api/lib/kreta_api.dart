@@ -17,3 +17,6 @@ export 'src/model/test.dart';
 export 'src/model/timetable.dart';
 export 'src/resp/token_grant.dart';
 export 'src/model/dkt_subject.dart';
+export 'src/kreta_backend.dart';
+export 'src/kreta_constants.dart';
+export 'src/kreta_mapper.dart';

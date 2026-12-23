@@ -327,6 +327,11 @@ abstract class SettingsSchema {
   @BoolSetting(id: 1048, defaultValue: false)
   bool get lessonCacheKeyMigrationDone;
 
+  // Gates a one-time pass filling the backend-neutral cache fields (lesson
+  // kind, grade value kind, ...) of rows cached before backends existed.
+  @BoolSetting(id: 1119, defaultValue: false)
+  bool get backendNeutralMigrationDone;
+
   @BoolSetting(id: 1049, defaultValue: false)
   bool get progressNotificationEnabled;
 

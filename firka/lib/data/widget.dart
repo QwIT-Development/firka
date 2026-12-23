@@ -7,14 +7,13 @@ import 'package:firka/core/settings/settings_repository.dart';
 import 'package:firka/l10n/app_localizations.dart';
 import 'package:firka_common/data/util.dart';
 import 'package:firka/core/settings/settings_schema.dart';
-import 'package:firka/api/client/kreta_client.dart';
+import 'package:firka/api/client/school_client.dart';
 import 'package:firka_common/data/database.dart';
 import 'package:firka_common/data/models/lesson_cache_model.dart';
 import 'package:firka_common/data/models/test_cache_model.dart';
 import 'package:flutter/foundation.dart';
 import 'package:home_widget/home_widget.dart';
 import 'package:isar_community/isar.dart';
-import 'package:kreta_api/kreta_api.dart';
 import 'package:firka/core/debug_helper.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:path/path.dart' as p;
@@ -126,30 +125,6 @@ class WidgetCacheHelper {
       'timetable_today': l10n.widget_timetable_today,
       'no_lessons': l10n.widget_no_lessons,
     };
-  }
-
-  static Map<String, dynamic> toAndroidWidgetJson(
-    FirkaStyle style,
-    List<Lesson> timetable,
-  ) {
-    final timetableJson = <Map<String, dynamic>>[];
-    for (var lesson in timetable) {
-      timetableJson.add({
-        'name': lesson.name,
-        'start': lesson.start.toUtc().toIso8601String(),
-        'end': lesson.end.toUtc().toIso8601String(),
-        'dailyNth': lesson.lessonNumber,
-        'roomName': lesson.roomName,
-        'substituteTeacher': lesson.substituteTeacher,
-        'Nev': lesson.name,
-        'KezdetIdopont': lesson.start.toUtc().toIso8601String(),
-        'VegIdopont': lesson.end.toUtc().toIso8601String(),
-        'Oraszam': lesson.lessonNumber,
-        'TeremNeve': lesson.roomName,
-        'HelyettesTanarNeve': lesson.substituteTeacher,
-      });
-    }
-    return {'colors': _colorsMap(style), 'timetable': timetableJson};
   }
 
   static Map<String, dynamic> _defaultColors() {
@@ -315,7 +290,7 @@ class WidgetCacheHelper {
 
   static Future<void> updateWidgetCache(
     FirkaStyle style,
-    KretaClient client,
+    SchoolClient client,
   ) async {
     final now = timeNow();
     final start = now.subtract(const Duration(days: 7));
@@ -327,7 +302,7 @@ class WidgetCacheHelper {
   static Future<void> generateWidgetStateForDate(
     DateTime date,
     FirkaStyle style,
-    KretaClient client,
+    SchoolClient client,
   ) async {
     final dayStart = DateTime(date.year, date.month, date.day);
     final dayEnd = dayStart.add(const Duration(hours: 23, minutes: 59));

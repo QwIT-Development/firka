@@ -11,13 +11,12 @@ dependencies:
     sdk: flutter
   flutter_brotli:
     sdk: flutter
-  kreta_api:
-    path: ../kreta_api
+  firka_api:
+    path: ../firka_api
   majesticons_flutter: ^0.0.1
   flutter_svg: ^1.1.6
   intl: any
   path_provider: ^2.1.0
-  dart_jsonwebtoken: ^3.2.0
   isar_community: 3.3.0
   isar_community_flutter_libs: 3.3.0
   build_runner: any

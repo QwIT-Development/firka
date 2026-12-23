@@ -1,9 +1,10 @@
 import 'dart:math';
 
+import 'package:firka_common/ui/components/firka_bottom_sheet.dart';
 import 'package:firka/app/app_state.dart';
 import 'package:firka/core/day_notes.dart';
 import 'package:firka/core/extensions.dart';
-import 'package:firka/ui/components/firka_popup.dart';
+import 'package:firka_common/ui/components/firka_popup.dart';
 import 'package:firka/ui/phone/pages/extras/firka_toast.dart';
 import 'package:firka/ui/shared/class_icon.dart';
 import 'package:firka/ui/shared/firka_icon.dart';
@@ -21,11 +22,8 @@ Future<void> showAddToTimetableSheet(
   DateTime day,
   List<LessonCacheModel> lessons,
 ) {
-  return showModalBottomSheet<void>(
-    context: context,
-    isScrollControlled: true,
-    backgroundColor: Colors.transparent,
-    barrierColor: appStyle.colors.a15p,
+  return showFirkaModalSheet<void>(
+    context,
     builder: (context) => Padding(
       // The text field stays above the keyboard
       padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),

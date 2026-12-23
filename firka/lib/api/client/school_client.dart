@@ -17,17 +17,15 @@ import 'package:firka_common/data/models/student_cache_model.dart';
 import 'package:firka_common/data/models/subject_cache_model.dart';
 import 'package:firka_common/data/models/test_cache_model.dart';
 import 'package:isar_community/isar.dart';
-import 'package:kreta_api/kreta_api.dart';
+import 'package:firka_api/firka_api.dart';
 
 import 'package:firka/app/app_state.dart';
 import 'package:firka/core/bloc/toast_cubit.dart';
-import 'package:firka/core/dev/mock_backend.dart';
 import 'package:firka_common/data/models/token_model.dart';
 import 'package:firka/core/debug_helper.dart';
 import 'package:firka_common/data/isar_writes.dart';
 import 'package:firka_common/data/util.dart';
 import 'package:firka/services/grade_backup_service.dart';
-import '../token_grant.dart';
 
 import 'package:flutter/foundation.dart';
 
@@ -35,9 +33,10 @@ const backoffCount = 4;
 const backoffMin = 100;
 const backoffStep = 500;
 
-class KretaClient {
+class SchoolClient {
   Future<TokenModel>? _tokenMutexCompleter;
   final CacheManager cache;
+  final SchoolBackend backend;
   final ToastCubit _toastCubit = initData.toastCubit;
 
   // Serializes writes from independent call sites (renewCache,
@@ -56,7 +55,9 @@ class KretaClient {
     return completer.future;
   }
 
-  KretaClient(TokenModel model) : cache = CacheManager(model);
+  SchoolClient(TokenModel model)
+    : cache = CacheManager(model),
+      backend = initData.backends.byId(model.backendId);
 
   bool get needsReauth => _toastCubit.state.type == ActiveToastType.reauth;
 
@@ -167,7 +168,7 @@ class KretaClient {
     int i = 0;
     int waitAfter = 5;
     while (date.isBefore(to)) {
-      DateTime tmpTo = date.add(Duration(days: 14));
+      DateTime tmpTo = date.add(backend.lessonChunk);
       // Chunk boundaries rarely align with skipFrom/skipTo. Trim the
       // overlap instead of skipping only fully-contained chunks.
       for (final (reqFrom, reqTo) in _excludingRange(
@@ -198,7 +199,7 @@ class KretaClient {
                 .findFirst())
             ?.createdAt ??
         timeNow().getFirstSchoolDay();
-    await getInfoBoard(from: from);
+    await getNotes(from: from);
     await getNoticeBoard(from: from);
   }
 
@@ -268,7 +269,7 @@ class KretaClient {
       await isarWrite(() => cache.resolveTeachers());
       _toastCubit.setActiveToast(.none);
     } catch (e) {
-      if (!isTokenExpired(e)) {
+      if (!isSessionExpired(e)) {
         _toastCubit.setActiveToast(.error, e);
       }
     }
@@ -279,7 +280,7 @@ class KretaClient {
     try {
       await action();
     } catch (e) {
-      if (!isTokenExpired(e)) {
+      if (!isSessionExpired(e)) {
         _toastCubit.setActiveToast(.error, e);
       }
     }
@@ -304,12 +305,13 @@ class KretaClient {
     });
   }
 
-  /// Fetches lessons in 14-day chunks so [from]..[to] stays under the API range limit.
+  /// Fetches lessons in [SchoolBackend.lessonChunk] sized chunks so
+  /// [from]..[to] stays under the backend's range limit.
   Future<void> getLessonsCovering(DateTime from, DateTime to) async {
     DateTime date = from;
     final requests = <Future>[];
     while (date.isBefore(to)) {
-      final tmpTo = date.add(const Duration(days: 14));
+      final tmpTo = date.add(backend.lessonChunk);
       final end = tmpTo.isAfter(to) ? to : tmpTo;
       requests.add(getLessons(date, end));
       date = tmpTo;
@@ -319,14 +321,15 @@ class KretaClient {
 
   Future<void> _setReauthFlag() async {
     _toastCubit.setActiveToast(ActiveToastType.reauth);
-    debugPrint('[KretaClient] Reauth flag set');
+    debugPrint('[SchoolClient] Reauth flag set');
   }
 
   Future<TokenModel> _refreshModelWithCrossDeviceLease(
     TokenModel sourceToken,
   ) async {
-    final extended = await extendToken(sourceToken);
-    return TokenModel.fromResp(extended);
+    return TokenModel.fromSession(
+      await backend.refreshSession(sourceToken.toSession()),
+    );
   }
 
   Future<bool> recoverToken() async {
@@ -389,149 +392,60 @@ class KretaClient {
         logger.warning(
           "Token recovery failed for user: ${cache.token.username}",
         );
-        throw TokenExpiredException();
+        throw SessionExpiredException();
       }
       return cache.token;
     }).whenComplete(() => _tokenMutexCompleter = null);
   }
 
-  Future<Response> _authReq(
-    String method,
-    String url, [
-    Object? data,
+  Future<T> _withSession<T>(
+    Future<T> Function(BackendSession s) action, {
     bool isRetry = false,
-  ]) async {
-    var localToken = (await _lockAndRecoverToken()).accessToken;
-
-    final headers = <String, String>{
-      "accept": "*/*",
-      "user-agent": initData.userAgent,
-      "authorization": "Bearer $localToken",
-      "apiKey": "21ff6c25-d1da-4a68-a811-c881a6057463",
-    };
-
-    final resp = await dio.get(
-      MockBackend.rewrite(url),
-      options: Options(
-        method: method,
-        headers: headers,
-        receiveTimeout: Duration(seconds: 20),
-      ),
-      data: data,
-    );
-
-    if (resp.statusCode == 401 && !isRetry) {
-      logger.info("[AuthRetry] 401 on $url, forcing token refresh...");
-      if (cache.token.accessToken == localToken) {
+  }) async {
+    final token = await _lockAndRecoverToken();
+    final usedAccessToken = token.accessToken;
+    try {
+      return await action(token.toSession());
+    } on UnauthorizedException {
+      if (isRetry) rethrow;
+      logger.info("[AuthRetry] 401, forcing token refresh...");
+      if (cache.token.accessToken == usedAccessToken) {
         cache.token.expiryDate = DateTime.now();
       }
-      return _authReq(method, url, data, true);
+      return _withSession(action, isRetry: true);
     }
-
-    return resp;
   }
 
-  Future<(dynamic, int)> _authJson(
-    String method,
-    String url, [
-    Object? data,
-  ]) async {
-    Response<dynamic> resp;
-
-    try {
-      logger.finest("Sending authenticated request to: $url");
-      resp = await _authReq(method, url, data);
-
-      bool isEmpty(dynamic responseData) {
-        return responseData == null ||
-            (responseData is String && responseData.isEmpty) ||
-            (responseData is List && responseData.isEmpty) ||
-            (responseData is Map && responseData.isEmpty);
-      }
-
-      if (resp.statusCode == 200 || resp.statusCode == 201) {
-        if (isEmpty(resp.data)) {
-          logger.warning(
-            "API returned ${resp.statusCode} with empty data for: $url - possible stale session",
-          );
-        }
-      } else {
-        logger.warning("Invalid response: ${resp.statusCode} ${resp.data}");
-        logger.warning("Headers: ${resp.headers}");
-      }
-    } catch (ex) {
-      if (ex is Error) {
-        logger.shout(
-          "Request to url: $url failed",
-          ex.toString(),
-          ex.stackTrace,
-        );
-      } else {
-        logger.shout("Request to url: $url failed", ex.toString());
-      }
-
-      rethrow;
-    }
-
-    return (resp.data, resp.statusCode!);
-  }
-
-  /// [extend] gets the raw items before they become caches and may add to
-  /// them
   Future<List<C>>
-  _renewCache<C extends GenericCacheModel<I>, I extends Identifiable>(
-    String url,
-    C Function() makeCache,
-    I Function(Map<String, dynamic>) makeDto, {
+  _renewCache<C extends GenericCacheModel<R>, R extends Identifiable>(
+    String what,
+    Future<List<R>> Function(BackendSession s) fetch,
+    C Function() makeCache, {
     int counter = 0,
-    Future<List<Object?>> Function(List<Object?> data)? extend,
   }) async {
     try {
-      var (resp, statusCode) = await _authJson("GET", url);
+      final records = await _withSession(fetch);
 
-      var data = resp;
-      if (data is Map<String, dynamic>) {
-        data = [data];
-      }
-      if (extend != null && data is List) {
-        data = await extend(data);
-      }
       // apply() creates missing subject rows in a sync transaction, so the
       // whole loop queues as one unit — it has no await points of its own.
       final caches = await isarWrite(() {
         final caches = <C>[];
-        if (data is List) {
-          for (final e in data) {
-            if (e is Map<String, dynamic>) {
-              late I dto;
-              try {
-                dto = makeDto(e);
-              } catch (ex) {
-                logger.shout(
-                  "failed to make dto for $C",
-                  ex,
-                  ex is Error ? ex.stackTrace : null,
-                );
-                continue;
-              }
-
-              try {
-                caches.add(
-                  makeCache()
-                    ..createdAt = DateTime.now()
-                    ..cacheKey = cache.genCacheKey(dto)
-                    ..apply(CacheContext(cache, dto)),
-                );
-              } catch (ex) {
-                logger.shout(
-                  "failed to make cache $C: ${ex.toString()}",
-                  ex,
-                  ex is Error ? ex.stackTrace : null,
-                );
-                logger.shout("object: $e");
-                continue;
-              }
-            }
+        for (final record in records) {
+          try {
+            caches.add(
+              makeCache()
+                ..createdAt = DateTime.now()
+                ..cacheKey = cache.genCacheKey(record)
+                ..apply(CacheContext(cache, record)),
+            );
+          } catch (ex) {
+            logger.shout(
+              "failed to make cache $C: ${ex.toString()}",
+              ex,
+              ex is Error ? ex.stackTrace : null,
+            );
+            logger.shout("object: ${record.uid}");
+            continue;
           }
         }
         return caches;
@@ -539,7 +453,7 @@ class KretaClient {
 
       return caches;
     } catch (ex) {
-      if (isTokenExpired(ex)) {
+      if (isSessionExpired(ex)) {
         rethrow;
       }
 
@@ -552,23 +466,17 @@ class KretaClient {
         logger.finest("Waiting: $backoffDelay");
         await Future.delayed(Duration(milliseconds: backoffDelay));
 
-        return await _renewCache(
-          url,
-          makeCache,
-          makeDto,
-          counter: counter + 1,
-          extend: extend,
-        );
+        return await _renewCache(what, fetch, makeCache, counter: counter + 1);
       }
 
-      logger.finest("request failed: $ex, no cache for: $url");
+      logger.finest("request failed: $ex, no cache for: $what");
       rethrow;
     }
   }
 
   /// Upserts [caches]. Deletes stale rows in [staleScope]. Queued behind
   /// [_writeQueue] — see its doc comment.
-  Future<List<C>> _save<C extends GenericCacheModel<I>, I extends Identifiable>(
+  Future<List<C>> _save<C extends GenericCacheModel<R>, R extends Identifiable>(
     List<C> caches, [
     QueryBuilder<C, C, QAfterFilterCondition>? staleScope,
   ]) {
@@ -576,7 +484,7 @@ class KretaClient {
   }
 
   Future<List<C>>
-  _saveImpl<C extends GenericCacheModel<I>, I extends Identifiable>(
+  _saveImpl<C extends GenericCacheModel<R>, R extends Identifiable>(
     List<C> caches,
     QueryBuilder<C, C, QAfterFilterCondition>? staleScope,
   ) async {
@@ -600,22 +508,21 @@ class KretaClient {
     return caches;
   }
 
-  Future<List<ClassAverageCacheModel>> getClassGroupAverages(
-    ClassGroup classGroup,
+  Future<List<ClassAverageCacheModel>> getClassAverages(
+    ClassGroupCacheModel group,
   ) async {
-    var studyTaskUid = classGroup.studyTask!.uid.toString().split(",").first;
     return await _renewCache(
-      KretaEndpoints.getClassGroupAvg(cache.token.iss, studyTaskUid),
+      'class averages',
+      (s) => backend.fetchClassAverages(s, group.educationalOrderUid),
       ClassAverageCacheModel.new,
-      (json) => ClassGroupSubjectAverage.fromJson(json),
     ).then(_save);
   }
 
   Future<StudentCacheModel> getStudent() async {
-    final list = await _renewCache<StudentCacheModel, Student>(
-      KretaEndpoints.getStudent(cache.token.iss),
+    final list = await _renewCache(
+      'student',
+      backend.fetchStudent,
       StudentCacheModel.new,
-      (cache) => Student.fromJson(cache),
     ).then(_save);
     if (list.isNotEmpty) {
       return list.first;
@@ -628,15 +535,15 @@ class KretaClient {
       return existing;
     }
     throw StateError(
-      "No student data returned from Kreta and no cached student found",
+      "No student data returned from ${backend.displayName} and no cached student found",
     );
   }
 
   Future<List<ClassGroupCacheModel>> getClassGroups() async {
     final list = await _renewCache(
-      KretaEndpoints.getClassGroups(cache.token.iss),
+      'class groups',
+      backend.fetchClassGroups,
       ClassGroupCacheModel.new,
-      (item) => ClassGroup.fromJson(item),
     ).then(_save);
     if (list.isNotEmpty) {
       return list;
@@ -659,29 +566,29 @@ class KretaClient {
     DateTime? to,
   }) async {
     return await _renewCache(
-      KretaEndpoints.getNoticeBoard(cache.token.iss, from, to),
+      'notice board',
+      (s) => backend.fetchNoticeBoard(s, from: from, to: to),
       MessageCacheModel.new,
-      (item) => NoticeBoardItem.fromJson(item) as MessageItem,
     ).then(_save);
   }
 
-  Future<List<MessageCacheModel>> getInfoBoard({
+  Future<List<MessageCacheModel>> getNotes({
     DateTime? from,
     DateTime? to,
   }) async {
     return await _renewCache(
-      KretaEndpoints.getInfoBoard(cache.token.iss, from, to),
+      'notes',
+      (s) => backend.fetchNotes(s, from: from, to: to),
       MessageCacheModel.new,
-      (json) => InfoBoardItem.fromJson(json) as MessageItem,
     ).then(_save);
   }
 
   Future<List<GradeCacheModel>> getGrades() async {
     return await _renewCache(
-      KretaEndpoints.getGrades(cache.token.iss),
+      'grades',
+      (s) async =>
+          GradeBackupService.withSaved(cache, await backend.fetchGrades(s)),
       GradeCacheModel.new,
-      (json) => Grade.fromJson(json),
-      extend: (data) => GradeBackupService.withSaved(cache, data),
     ).then((caches) => _save(caches, cache.getGrades()));
   }
 
@@ -693,9 +600,9 @@ class KretaClient {
       from = timeNow().getFirstSchoolDay();
     }
     return await _renewCache(
-      KretaEndpoints.getHomework(cache.token.iss, from, to),
+      'homework',
+      (s) => backend.fetchHomework(s, from: from, to: to),
       HomeworkCacheModel.new,
-      (item) => Homework.fromJson(item),
     ).then((caches) => _save(caches, cache.getHomeworks()));
   }
 
@@ -745,12 +652,12 @@ class KretaClient {
     List<LessonCacheModel> caches;
     try {
       caches = await _renewCache(
-        KretaEndpoints.getTimeTable(cache.token.iss, from, to),
+        'timetable $from..$to',
+        (s) => backend.fetchLessons(s, from, to),
         LessonCacheModel.new,
-        (json) => Lesson.fromJson(json),
       ).then(resolveDailyNth);
     } catch (ex) {
-      if (isTokenExpired(ex)) {
+      if (isSessionExpired(ex)) {
         rethrow;
       }
       // fall back to cache instead of losing the range
@@ -767,9 +674,9 @@ class KretaClient {
 
   Future<List<TestCacheModel>> getTests({DateTime? from, DateTime? to}) async {
     return await _renewCache(
-      KretaEndpoints.getTests(cache.token.iss, from, to),
+      'tests',
+      (s) => backend.fetchTests(s, from: from, to: to),
       TestCacheModel.new,
-      (item) => Test.fromJson(item),
     ).then(
       (caches) => _save(
         caches,
@@ -780,9 +687,9 @@ class KretaClient {
 
   Future<List<OmissionCacheModel>> getOmissions() async {
     return (await _renewCache(
-        KretaEndpoints.getOmissions(cache.token.iss),
+        'omissions',
+        backend.fetchOmissions,
         OmissionCacheModel.new,
-        (item) => Omission.fromJson(item),
       ).then(
         (caches) => _save(
           caches,
@@ -796,12 +703,11 @@ class KretaClient {
 
   Future<List<SubjectCacheModel>> getSubjects() async {
     return await _renewCache(
-      KretaEndpoints.getDktSubjects(cache.token.iss),
+      'subjects',
+      backend.fetchSubjects,
       SubjectCacheModel.new,
-      (item) => DktSubject.fromJson(item),
     ).then(_save);
   }
 }
 
-bool isTokenExpired(Object ex) =>
-    ex is TokenExpiredException || ex is InvalidGrantException;
+bool isSessionExpired(Object ex) => ex is SessionExpiredException;

@@ -3,7 +3,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:firka/api/client/kreta_client.dart';
+import 'package:firka/api/client/school_client.dart';
 import 'package:firka/app/app_state.dart';
 import 'package:firka/app/initialization.dart';
 import 'package:firka/core/settings/settings_repository.dart';
@@ -239,7 +239,9 @@ void main() {
           await Settings.mockBackendUrl.set(_mockServerUrl);
 
           final tokenResp = await _authenticateMockServer(httpClient);
-          final tokenModel = TokenModel.fromResp(tokenResp);
+          final tokenModel = TokenModel.fromSession(
+            KretaBackend.sessionFromTokenGrant(tokenResp),
+          );
 
           await isar.writeTxn(() async {
             await isar.tokenModels.clear();
@@ -306,7 +308,7 @@ void main() {
       },
     );
 
-    Future<KretaClient> _initAndSync(
+    Future<SchoolClient> _initAndSync(
       HttpClient httpClient,
       List<Map<String, dynamic>> seedLessons,
     ) async {
@@ -324,7 +326,9 @@ void main() {
       await Settings.mockBackendUrl.set(_mockServerUrl);
 
       final tokenResp = await _authenticateMockServer(httpClient);
-      final tokenModel = TokenModel.fromResp(tokenResp);
+      final tokenModel = TokenModel.fromSession(
+        KretaBackend.sessionFromTokenGrant(tokenResp),
+      );
 
       await isar.writeTxn(() async {
         await isar.tokenModels.clear();
@@ -711,7 +715,9 @@ void main() {
           await Settings.mockBackendUrl.set(_mockServerUrl);
 
           final tokenResp = await _authenticateMockServer(httpClient);
-          final tokenModel = TokenModel.fromResp(tokenResp);
+          final tokenModel = TokenModel.fromSession(
+            KretaBackend.sessionFromTokenGrant(tokenResp),
+          );
 
           await isar.writeTxn(() async {
             await isar.tokenModels.clear();
@@ -839,7 +845,9 @@ void main() {
           await Settings.mockBackendUrl.set(_mockServerUrl);
 
           final tokenResp = await _authenticateMockServer(httpClient);
-          final tokenModel = TokenModel.fromResp(tokenResp);
+          final tokenModel = TokenModel.fromSession(
+            KretaBackend.sessionFromTokenGrant(tokenResp),
+          );
           await isar.writeTxn(() async {
             await isar.tokenModels.clear();
             await isar.tokenModels.put(tokenModel);
@@ -866,10 +874,7 @@ void main() {
               )
               .length;
 
-          await client.getLessons(
-            today,
-            today.add(const Duration(days: 7)),
-          );
+          await client.getLessons(today, today.add(const Duration(days: 7)));
           expect(lessonsOnBoundaryDay(), 1);
 
           // `to` lands exactly on the boundary day (exclusive) — must not
@@ -926,7 +931,9 @@ void main() {
           await Settings.mockBackendUrl.set(_mockServerUrl);
 
           final tokenResp = await _authenticateMockServer(httpClient);
-          final tokenModel = TokenModel.fromResp(tokenResp);
+          final tokenModel = TokenModel.fromSession(
+            KretaBackend.sessionFromTokenGrant(tokenResp),
+          );
           await isar.writeTxn(() async {
             await isar.tokenModels.clear();
             await isar.tokenModels.put(tokenModel);

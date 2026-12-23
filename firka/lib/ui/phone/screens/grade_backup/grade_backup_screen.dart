@@ -14,7 +14,7 @@ import 'package:firka/ui/phone/screens/settings/settings_bool_row.dart';
 import 'package:firka/ui/phone/screens/settings/settings_metrics.dart';
 import 'package:firka/ui/phone/screens/settings/settings_segmented.dart';
 import 'package:firka/ui/phone/screens/settings/settings_toggle.dart';
-import 'package:firka/ui/shared/back_header.dart';
+import 'package:firka_common/ui/shared/back_header.dart';
 import 'package:firka/ui/shared/firka_icon.dart';
 import 'package:firka/ui/theme/style.dart';
 import 'package:firka_common/ui/components/firka_card.dart';

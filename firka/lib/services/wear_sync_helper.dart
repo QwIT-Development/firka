@@ -7,7 +7,7 @@ import 'package:watch_connectivity/watch_connectivity.dart';
 
 import 'package:firka/app/app_state.dart';
 import 'package:firka/services/wear_sync_cache.dart';
-import 'package:firka/api/client/kreta_client.dart';
+import 'package:firka/api/client/school_client.dart';
 
 /// Helper class for Wear OS sync (Android).
 class WatchSyncHelper {
@@ -47,7 +47,7 @@ class WatchSyncHelper {
   /// Builds fresh sync payload, writes cache, and starts the Wear sync service (Android only).
   /// Use when enabling Wear OS support or on app launch when support is already enabled.
   static Future<void> startWearSyncServiceWithFreshCache(
-    KretaClient client,
+    SchoolClient client,
     String appDirPath,
   ) async {
     if (!Platform.isAndroid) return;
@@ -101,7 +101,7 @@ class WatchSyncHelper {
   /// Used when app is in foreground and watch sends request_sync (Android) or equivalent.
   /// [fromCache] sends what the phone has without asking KRÉTA.
   static Future<void> runWearSyncInForeground(
-    KretaClient client, {
+    SchoolClient client, {
     bool fromCache = false,
   }) {
     if (fromCache) return _sync(client, fromCache: true);
@@ -109,7 +109,7 @@ class WatchSyncHelper {
   }
 
   static Future<void> _sync(
-    KretaClient client, {
+    SchoolClient client, {
     bool fromCache = false,
   }) async {
     // Built outside the queue, so a payload from the cache never waits for

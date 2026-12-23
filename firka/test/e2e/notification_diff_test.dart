@@ -149,7 +149,7 @@ void main() {
         await Settings.notifyMutedSubjects.set('[]');
 
         final tokenResp = await _authenticateMockServer(httpClient);
-        final tokenModel = TokenModel.fromResp(tokenResp);
+        final tokenModel = TokenModel.fromSession(KretaBackend.sessionFromTokenGrant(tokenResp));
 
         await isar.writeTxn(() async {
           await isar.tokenModels.clear();

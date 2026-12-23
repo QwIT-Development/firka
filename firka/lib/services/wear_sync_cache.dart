@@ -5,7 +5,7 @@ import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:path_provider/path_provider.dart'
     show getApplicationDocumentsDirectory;
 
-import 'package:firka/api/client/kreta_client.dart';
+import 'package:firka/api/client/school_client.dart';
 import 'package:firka/core/debug_helper.dart';
 import 'package:firka/core/last_seen_helper.dart';
 import 'package:firka/core/settings/settings_repository.dart';
@@ -36,7 +36,7 @@ const String wearSyncCacheFileName = 'wear_sync_cache.json';
 /// [fromCache] skips KRÉTA, for changes made on the phone only, like a
 /// subject's rename or excusal, which must reach the watch even offline.
 Future<Map<String, dynamic>?> buildWearSyncPayload(
-  KretaClient client, {
+  SchoolClient client, {
   bool fromCache = false,
 }) async {
   final (start, end) = getWearSyncTimetableRange();
@@ -57,7 +57,7 @@ Future<Map<String, dynamic>?> buildWearSyncPayload(
     try {
       await client.getTests();
     } catch (e) {
-      if (isTokenExpired(e)) rethrow;
+      if (isSessionExpired(e)) rethrow;
       debugPrint('[WearSync] Tests refresh failed: $e');
     }
     lessons = await client.getLessons(start, end);

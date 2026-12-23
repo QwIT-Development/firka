@@ -1,6 +1,7 @@
-import 'generic.dart';
+import 'package:firka_api/firka_api.dart';
 
-class DktSubject extends Identifiable {
+class DktSubject implements Identifiable {
+  @override
   final int id;
   final String name;
   final String teacherName;
@@ -18,6 +19,9 @@ class DktSubject extends Identifiable {
     this.classGroupId,
     required this.groupName,
   });
+
+  @override
+  String get uid => '$id';
 
   factory DktSubject.fromJson(Map<String, dynamic> json) {
     return DktSubject(

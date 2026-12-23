@@ -5,7 +5,9 @@ import 'dart:typed_data';
 
 import 'package:crypto/crypto.dart';
 
-class Constants {
+/// What the KRÉTA servers expect from their own student app, which Firka
+/// presents itself as.
+class KretaConstants {
   static String get clientId {
     if (Platform.isAndroid) {
       return "kreta-ellenorzo-student-mobile-android";
@@ -16,17 +18,6 @@ class Constants {
 
   static const applicationId = "hu.ekreta.student";
   static const applicationVersion = "5.15.0";
-}
-
-class OmissionConsts {
-  static const present = "Jelenlet";
-  static const absence = "Hianyzas";
-  static const na = "Na";
-}
-
-class TimetableConsts {
-  static const event = "TanevRendjeEsemeny";
-  static const lastDay = "Utolsó tanítási nap";
 }
 
 class KretaLoginEndpoints {
@@ -54,7 +45,7 @@ class KretaLoginEndpoints {
   static final String codeVerifier = _generateCodeVerifier();
   static final String _codeChallenge = _generateCodeChallenge(codeVerifier);
   static final String stateOrNonce = generateStateOrNonce();
-  static final String clientId = Constants.clientId;
+  static final String clientId = KretaConstants.clientId;
 
   static String kretaIdp = "https://idp.e-kreta.hu";
   static String kretaLoginUrl =

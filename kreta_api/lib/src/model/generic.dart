@@ -1,3 +1,5 @@
+import 'package:firka_api/firka_api.dart';
+
 class NameUidDesc extends NameUid {
   static final EMPTY = NameUidDesc(name: "", uid: "", description: "");
   final String description;
@@ -44,7 +46,8 @@ class NameUid extends UidObj {
   }
 }
 
-class UidObj extends Identifiable {
+class UidObj implements Identifiable {
+  @override
   final String uid;
 
   UidObj({required this.uid});
@@ -65,10 +68,6 @@ class UidObj extends Identifiable {
         'uid: "$uid"'
         ')';
   }
-}
-
-abstract class Identifiable {
-  int get id;
 }
 
 extension ToUidObj on Map<String, dynamic> {

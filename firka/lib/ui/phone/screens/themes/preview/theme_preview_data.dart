@@ -6,7 +6,7 @@ import "package:firka_common/data/models/omission_cache_model.dart";
 import "package:firka_common/data/models/student_cache_model.dart";
 import "package:firka_common/data/models/subject_cache_model.dart";
 import "package:firka_common/data/models/test_cache_model.dart";
-import "package:kreta_api/kreta_api.dart";
+import "package:firka_api/firka_api.dart";
 
 /// In-memory placeholder models for theme page previews (Figma sample content).
 class ThemePreviewData {
@@ -145,7 +145,7 @@ class ThemePreviewData {
         start: ttBase.add(const Duration(minutes: 55)),
         end: ttBase.add(const Duration(minutes: 100)),
         roomName: "123",
-        type: "UresOra",
+        kind: LessonKind.free,
         test: testLektion,
       ),
       _lesson(
@@ -422,7 +422,7 @@ class ThemePreviewData {
     required DateTime end,
     required String roomName,
     String? substituteTeacher,
-    String type = "OrarendiOra",
+    LessonKind kind = LessonKind.lesson,
     TestCacheModel? test,
   }) {
     final lesson = LessonCacheModel()
@@ -434,8 +434,9 @@ class ThemePreviewData {
       ..yearlyNth = dailyNth
       ..name = subject.name
       ..roomName = roomName
-      ..state = "Naplozott"
-      ..type = type
+      ..kind = kind
+      ..state = ''
+      ..type = ''
       ..teacher = "Tanár"
       ..substituteTeacher = substituteTeacher;
     lesson.subject.value = subject;
@@ -464,7 +465,8 @@ class ThemePreviewData {
       ..mode = "Írásbeli"
       ..topic = subject.name
       ..type = "Értékelés"
-      ..valueType = "Osztalyzat"
+      ..valueType = ''
+      ..valueKind = GradeValueKind.numeric
       ..writtenAt = at
       ..numericValue = value
       ..weightPercentage = weightPercentage

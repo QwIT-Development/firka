@@ -1,15 +1,17 @@
+import 'package:firka_common/ui/components/heading.dart';
 import 'package:firka/core/demo_mode.dart';
 import 'package:firka/ui/phone/widgets/grade_summary_bar.dart';
 import 'package:firka/ui/phone/widgets/info_card.dart';
+import 'package:firka_api/firka_api.dart';
 import 'package:firka_common/data/models/grade_cache_model.dart';
 import 'package:firka_common/data/models/subject_cache_model.dart';
 import 'package:firka_common/data/util.dart';
 import 'package:firka_common/ui/components/filled_circle.dart';
 import 'package:firka/core/extensions.dart';
 import 'package:firka/ui/components/common_bottom_sheets.dart';
-import 'package:firka/ui/components/firka_icon_button.dart';
+import 'package:firka_common/ui/components/firka_icon_button.dart';
 import 'package:firka/ui/phone/widgets/grade_chart.dart';
-import 'package:firka/ui/shared/back_header.dart';
+import 'package:firka_common/ui/shared/back_header.dart';
 import 'package:firka/ui/shared/class_icon.dart';
 import 'package:firka/ui/shared/firka_icon.dart';
 import 'package:firka/ui/shared/dave_mascot.dart';
@@ -71,7 +73,8 @@ class _HomeGradesSubjectScreen extends FirkaState<HomeGradesSubjectScreen> {
       real.add(
         GradeCacheModel()
           ..type = "Ertekeles"
-          ..valueType = "Osztalyzat"
+          ..valueType = ''
+          ..valueKind = GradeValueKind.numeric
           ..writtenAt = baseDate.add(Duration(seconds: i))
           ..numericValue = e.$1
           ..weightPercentage = e.$2
@@ -125,12 +128,7 @@ class _HomeGradesSubjectScreen extends FirkaState<HomeGradesSubjectScreen> {
                     ),
                   ),
                   SizedBox(height: 16),
-                  Text(
-                    headingText(widget.subject.displayName),
-                    style: appStyle.fonts.H_H2.apply(
-                      color: appStyle.colors.textPrimary,
-                    ),
-                  ),
+                  Heading(widget.subject.displayName),
                   SizedBox(height: 4),
                   Text(
                     initData.l10n.unknown_teacher,
@@ -230,12 +228,7 @@ class _HomeGradesSubjectScreen extends FirkaState<HomeGradesSubjectScreen> {
                       ),
                     ),
                     SizedBox(height: 16),
-                    Text(
-                      headingText(widget.subject.displayName),
-                      style: appStyle.fonts.H_H2.apply(
-                        color: appStyle.colors.textPrimary,
-                      ),
-                    ),
+                    Heading(widget.subject.displayName),
                     SizedBox(height: 4),
                     Text(
                       // the teachers are already hidden, a rename of them

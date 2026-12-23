@@ -5,7 +5,7 @@ import 'package:firka_common/data/database.dart';
 import 'package:firka_common/data/models/generic_cache_model.dart';
 import 'package:isar_community/isar.dart';
 
-import 'package:kreta_api/kreta_api.dart';
+import 'package:firka_api/firka_api.dart';
 
 int genCacheKey(DateTime date, int studentId) {
   var md = date.month * pow(10, 2) + date.day;

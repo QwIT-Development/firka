@@ -1,8 +1,9 @@
 import 'package:firka/app/app_state.dart';
 import 'package:firka/core/swear_generator.dart';
-import 'package:firka/ui/components/firka_popup.dart';
+import 'package:firka_common/ui/components/firka_popup.dart';
 import 'package:firka/ui/shared/dave_mascot.dart';
 import 'package:firka/ui/theme/style.dart';
+import 'package:firka_common/ui/components/firka_bottom_sheet.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
@@ -12,11 +13,8 @@ void showErrorBottomSheet(BuildContext context, String err) {
   final l10n = initData.l10n;
   // picked once, so it doesn't change if the sheet rebuilds
   final insult = generateSwearSentence();
-  showModalBottomSheet<void>(
-    context: context,
-    isScrollControlled: true,
-    backgroundColor: Colors.transparent,
-    barrierColor: appStyle.colors.a15p,
+  showFirkaModalSheet<void>(
+    context,
     builder: (sheetContext) => Container(
       width: double.infinity,
       padding: EdgeInsets.fromLTRB(

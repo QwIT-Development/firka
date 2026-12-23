@@ -1,6 +1,8 @@
 import 'package:firka/app/app_state.dart';
 import 'package:firka/ui/theme/style.dart';
 import 'package:firka/ui/phone/widgets/login_webview.dart';
+import 'package:firka/ui/phone/widgets/password_login_form.dart';
+import 'package:firka_common/ui/components/firka_bottom_sheet.dart';
 import 'package:flutter/material.dart';
 
 void showReauthBottomSheet(
@@ -9,13 +11,11 @@ void showReauthBottomSheet(
   String message,
 ) {
   data.toastCubit.clear();
-  showModalBottomSheet(
-    context: context,
-    elevation: 100,
-    isScrollControlled: true,
-    isDismissible: true,
+  final client = data.client!;
+  final webLogin = client.backend.webLogin;
+  showFirkaModalSheet(
+    context,
     enableDrag: false,
-    backgroundColor: Colors.transparent,
     builder: (BuildContext context) {
       final height = MediaQuery.of(context).size.height * 0.92;
       return SizedBox(
@@ -43,11 +43,20 @@ void showReauthBottomSheet(
                 ),
               ),
               Expanded(
-                child: LoginWebviewWidget(
-                  data,
-                  username: data.client!.cache.token.username,
-                  schoolId: data.client!.cache.token.iss,
-                ),
+                child: webLogin != null
+                    ? LoginWebviewWidget(
+                        data,
+                        login: webLogin,
+                        username: client.cache.token.username,
+                        institution: client.cache.token.iss,
+                      )
+                    : Padding(
+                        padding: const EdgeInsets.all(16),
+                        child: PasswordLoginForm(
+                          data,
+                          login: client.backend.passwordLogin!,
+                        ),
+                      ),
               ),
             ],
           ),

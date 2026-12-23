@@ -1,12 +1,12 @@
 import 'package:firka/core/demo_mode.dart';
 import 'package:firka/core/extensions.dart';
-import 'package:firka_common/core/consts.dart';
 import 'package:firka_common/ui/components/firka_card.dart';
 import 'package:firka/app/app_state.dart';
 import 'package:firka/ui/theme/style.dart';
 import 'package:firka_common/data/models/lesson_cache_model.dart';
 import 'package:firka_common/data/util.dart';
 import 'package:firka_common/ui/components/filled_circle.dart';
+import 'package:firka_api/firka_api.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 
@@ -45,9 +45,9 @@ class LessonBigWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     final style = this.style ?? appStyle;
     // we dont like events
-    assert(lesson.type != TimetableConsts.event);
+    assert(!lesson.isEvent());
     final isSubstituted = lesson.substituteTeacher != null;
-    final isDismissed = lesson.type == "UresOra" || lesson.isExcused;
+    final isDismissed = lesson.kind == LessonKind.free || lesson.isExcused;
     final test = lesson.test.loadAndGet();
 
     var accent = style.colors.accent;

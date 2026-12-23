@@ -12,7 +12,7 @@ import 'package:firka_common/data/models/lesson_cache_model.dart';
 import 'package:firka_common/data/models/token_model.dart';
 import 'package:logging/logging.dart';
 
-import 'package:firka/api/client/kreta_client.dart';
+import 'package:firka/api/client/school_client.dart';
 import 'package:firka/core/last_seen_helper.dart';
 import 'package:firka/core/settings/settings_repository.dart';
 import 'package:firka/core/settings/settings_schema.dart';
@@ -46,7 +46,7 @@ class NotificationDiffService {
     final tokens = await isarInit.tokenModels.where().findAll();
     for (final token in tokens) {
       try {
-        final client = KretaClient(token);
+        final client = SchoolClient(token);
         await _checkAccount(client, token.key, token.username);
       } catch (e, st) {
         _logger.warning(
@@ -61,7 +61,7 @@ class NotificationDiffService {
   }
 
   static Future<void> _checkAccount(
-    KretaClient client,
+    SchoolClient client,
     int accountKey,
     String username,
   ) async {
@@ -256,7 +256,7 @@ class NotificationDiffService {
     if (Settings.notifyMessages.value) {
       final combined = [
         ...await client.getNoticeBoard(),
-        ...await client.getInfoBoard(),
+        ...await client.getNotes(),
       ];
       await _diffAndNotify(
         accountKey: accountKey,

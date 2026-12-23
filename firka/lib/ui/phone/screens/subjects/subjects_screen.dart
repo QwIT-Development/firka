@@ -1,6 +1,6 @@
 import 'package:firka/app/app_state.dart';
 import 'package:firka/core/state/firka_state.dart';
-import 'package:firka/ui/shared/back_header.dart';
+import 'package:firka_common/ui/shared/back_header.dart';
 import 'package:firka/ui/shared/class_icon.dart';
 import 'package:firka/ui/shared/firka_icon.dart';
 import 'package:firka/ui/theme/style.dart';

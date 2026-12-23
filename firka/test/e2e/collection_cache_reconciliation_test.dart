@@ -222,7 +222,9 @@ void main() {
       await Settings.mockBackendUrl.set(_mockServerUrl);
 
       final tokenResp = await _authenticateMockServer(httpClient);
-      final tokenModel = TokenModel.fromResp(tokenResp);
+      final tokenModel = TokenModel.fromSession(
+        KretaBackend.sessionFromTokenGrant(tokenResp),
+      );
 
       await isar.writeTxn(() async {
         await isar.tokenModels.clear();

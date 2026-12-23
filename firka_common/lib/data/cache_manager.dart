@@ -15,7 +15,7 @@ import 'package:firka_common/data/models/teacher_model.dart';
 import 'package:firka_common/data/models/test_cache_model.dart';
 import 'package:firka_common/data/util.dart';
 import 'package:isar_community/isar.dart';
-import 'package:kreta_api/kreta_api.dart';
+import 'package:firka_api/firka_api.dart';
 
 import 'models/token_model.dart';
 
@@ -45,7 +45,7 @@ class CacheManager {
   }
 
   int _genCacheKey(int id) {
-    return id ^ token.iss.hashCode;
+    return id ^ token.cacheSalt;
   }
 
   AfterQBFilter<StudentCacheModel> isCurrentStudent(

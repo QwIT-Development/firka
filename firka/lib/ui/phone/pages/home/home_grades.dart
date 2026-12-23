@@ -1,3 +1,4 @@
+import 'package:firka_common/ui/components/heading.dart';
 import 'dart:async';
 
 import 'package:firka/ui/components/dave_refresh.dart';
@@ -8,7 +9,7 @@ import 'package:firka_common/ui/components/firka_card.dart';
 import 'package:firka_common/core/grade_helper.dart';
 import 'package:firka_common/core/subject_overrides.dart';
 import 'package:firka/core/news.dart';
-import 'package:firka/ui/shared/back_header.dart';
+import 'package:firka_common/ui/shared/back_header.dart';
 import 'package:firka/ui/phone/widgets/grade_chart.dart';
 import 'package:firka/ui/phone/widgets/grade_summary_bar.dart';
 import 'package:firka/ui/shared/grade_small_card.dart';
@@ -22,7 +23,7 @@ import 'package:firka/core/last_seen_helper.dart';
 import 'package:firka/core/bloc/home_refresh_cubit.dart';
 import 'package:firka/ui/theme/style.dart';
 import 'package:firka/core/settings.dart';
-import 'package:firka/ui/components/firka_icon_button.dart';
+import 'package:firka_common/ui/components/firka_icon_button.dart';
 import 'package:firka/ui/phone/screens/settings/settings_screen.dart';
 import 'package:firka/ui/shared/firka_icon.dart';
 import 'package:majesticons_flutter/majesticons_flutter.dart';
@@ -147,12 +148,7 @@ class _HomeGradesScreen extends FirkaState<HomeGradesScreen> {
                 Expanded(
                   child: widget.pushed
                       ? BackHeader(widget.data.l10n.subjects)
-                      : Text(
-                          headingText(widget.data.l10n.subjects),
-                          style: appStyle.fonts.H_H2.apply(
-                            color: appStyle.colors.textPrimary,
-                          ),
-                        ),
+                      : Heading(widget.data.l10n.subjects),
                 ),
                 FirkaIconButton(
                   onTap: () => showSettingsSheet(

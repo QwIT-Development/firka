@@ -32,7 +32,7 @@ class ErrorPage extends StatelessWidget {
                   child: Column(
                     children: [
                       Text(
-                        'e-Kréta, te',
+                        '${(initData.client?.backend ?? initData.backends.defaultBackend).displayName}, te',
                         style: appStyle.fonts.H_16px.copyWith(
                           color: appStyle.colors.textSecondary,
                         ),

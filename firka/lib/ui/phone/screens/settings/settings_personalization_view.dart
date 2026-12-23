@@ -1,4 +1,4 @@
-import "package:firka/ui/components/tab_chips.dart";
+import "package:firka_common/ui/components/tab_chips.dart";
 import "package:firka/ui/phone/screens/subjects/subjects_screen.dart";
 import "package:firka/app/app_state.dart";
 import "package:firka/core/bloc/theme_cubit.dart";
@@ -12,7 +12,7 @@ import "package:firka/ui/phone/screens/settings/settings_metrics.dart";
 import "package:firka/ui/phone/screens/settings/settings_toggle.dart";
 import "package:firka/ui/phone/screens/themes/builtin_theme_id.dart";
 import "package:firka/ui/phone/screens/themes/user_theme.dart";
-import "package:firka/ui/shared/back_header.dart";
+import "package:firka_common/ui/shared/back_header.dart";
 import "package:firka/ui/shared/firka_icon.dart";
 import "package:firka/ui/theme/style.dart";
 import "package:firka_common/ui/components/firka_card.dart";

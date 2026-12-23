@@ -11,7 +11,9 @@ class Omission extends UidObj {
   final NameUidDesc? mode;
   final int? lateForMin;
   final DateTime createdAt;
-  final OmissionState state;
+
+  /// Raw `IgazolasAllapota`, see [KretaMapper.omissionState]
+  final String state;
   final NameUidDesc? proofType;
   final UidObj? classGroup;
 
@@ -41,7 +43,7 @@ class Omission extends UidObj {
       mode: json.nameUidDesc('Mod'),
       lateForMin: json['KesesPercben'],
       createdAt: json.localDate('KeszitesDatuma')!,
-      state: OmissionState.fromString(json['IgazolasAllapota']),
+      state: json['IgazolasAllapota'],
       proofType: json.nameUidDesc('IgazolasTipusa'),
       classGroup: json.uid('OsztalyCsoport'),
     );
@@ -63,26 +65,6 @@ class Omission extends UidObj {
         'proofType: $proofType, '
         'classGroup: $classGroup'
         ')';
-  }
-}
-
-enum OmissionState {
-  excused("Igazolt"),
-  unexcused("Igazolatlan"),
-  pending("Igazolando"),
-  unknown("");
-
-  final String key;
-  const OmissionState(this.key);
-
-  static fromString(String string) {
-    for (final state in OmissionState.values) {
-      if (state.key == string) {
-        return state;
-      }
-    }
-    print("Unknown omission state: ${string}");
-    return OmissionState.unknown;
   }
 }
 

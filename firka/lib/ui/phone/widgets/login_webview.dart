@@ -1,7 +1,7 @@
 import 'dart:async';
 
-import 'package:firka_common/core/consts.dart';
 import 'package:firka/app/app_state.dart';
+import 'package:firka_api/firka_api.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
@@ -10,21 +10,21 @@ import 'package:webview_flutter/webview_flutter.dart';
 import 'package:firka/ui/shared/dave_mascot.dart';
 
 import 'package:firka/api/login_finish.dart';
-import 'package:firka/api/token_grant.dart';
-import 'package:firka/core/dev/mock_backend.dart';
 import 'package:firka/core/state/firka_state.dart';
 import 'package:firka/ui/theme/style.dart';
 
 class LoginWebviewWidget extends StatefulWidget {
   final AppInitialization data;
+  final WebLogin login;
   final String? username;
-  final String? schoolId;
+  final String? institution;
 
   const LoginWebviewWidget(
     this.data, {
-    super.key,
+    required this.login,
     this.username,
-    this.schoolId,
+    this.institution,
+    super.key,
   });
 
   @override
@@ -55,16 +55,9 @@ class _LoginWebviewWidgetState extends FirkaState<LoginWebviewWidget>
       end: 0.0,
     ).animate(_fadeAnimationController!);
 
-    var loginUrl = KretaLoginEndpoints.kretaLoginUrl;
-
-    if (widget.username != null && widget.schoolId != null) {
-      loginUrl = KretaLoginEndpoints.kretaLoginUrlRefresh(
-        widget.username!,
-        widget.schoolId!,
-      );
-    }
-
-    loginUrl = MockBackend.rewrite(loginUrl);
+    final loginUrl = widget.login
+        .startUrl(username: widget.username, institution: widget.institution)
+        .toString();
 
     final trimmed = loginUrl.replaceFirst(RegExp(r'^https?://'), '');
     final parts = trimmed.split('/');
@@ -99,16 +92,12 @@ class _LoginWebviewWidgetState extends FirkaState<LoginWebviewWidget>
           onNavigationRequest: (NavigationRequest request) async {
             var uri = Uri.parse(request.url);
 
-            if (uri.path == "/ellenorzo-student/prod/oauthredirect") {
-              var code = uri.queryParameters["code"]!;
+            if (widget.login.isRedirect(uri)) {
               setState(() => _completingLogin = true);
 
               try {
-                var resp = await getAccessToken(code);
-
-                logger.info("getAccessToken(): $resp");
-
-                await completeLogin(widget.data, resp);
+                final session = await widget.login.complete(uri);
+                await completeLogin(widget.data, session);
 
                 if (!mounted) return NavigationDecision.prevent;
 

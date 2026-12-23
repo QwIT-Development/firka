@@ -241,10 +241,10 @@ class _DebugScreen extends FirkaState<DebugScreen> {
               ElevatedButton(
                 onPressed: () async {
                   logger.finest(
-                    "getInfoBoard(): ${await widget.data.client!.getInfoBoard(from: timeNow())}",
+                    "getNotes(): ${await widget.data.client!.getNotes(from: timeNow())}",
                   );
                 },
-                child: const Text('getInfoBoard()'),
+                child: const Text('getNotes()'),
               ),
               ElevatedButton(
                 onPressed: () async {

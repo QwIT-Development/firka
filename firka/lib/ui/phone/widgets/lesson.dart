@@ -1,5 +1,4 @@
 import 'package:firka/core/demo_mode.dart';
-import 'package:firka_common/core/consts.dart';
 import 'package:firka/core/extensions.dart';
 import 'package:firka/core/settings/settings_repository.dart';
 import 'package:firka/core/settings/settings_schema.dart';
@@ -9,6 +8,7 @@ import 'package:firka/ui/theme/style.dart';
 import 'package:firka_common/data/models/lesson_cache_model.dart';
 import 'package:firka_common/data/util.dart';
 import 'package:firka_common/ui/components/filled_circle.dart';
+import 'package:firka_api/firka_api.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:majesticons_flutter/majesticons_flutter.dart';
@@ -44,7 +44,7 @@ class LessonWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     final style = this.style ?? appStyle;
     // we dont like events
-    assert(lesson.type != TimetableConsts.event);
+    assert(!lesson.isEvent());
     final showTests = Settings.ttToastTestsAndHw.value;
 
     final test = lesson.test.loadAndGet();
@@ -53,7 +53,7 @@ class LessonWidget extends StatelessWidget {
     final showSubstitutions =
         isSubstituted && Settings.ttToastSubstitution.value;
     final showLessonNos = Settings.ttToastLessonNo.value;
-    final isDismissed = lesson.type == "UresOra" || lesson.isExcused;
+    final isDismissed = lesson.kind == LessonKind.free || lesson.isExcused;
 
     var accent = style.colors.accent;
     var secondary = style.colors.secondary;

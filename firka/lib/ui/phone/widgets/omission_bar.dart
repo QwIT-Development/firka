@@ -7,7 +7,7 @@ import 'package:firka_common/data/models/omission_cache_model.dart';
 import 'package:firka_common/data/util.dart';
 import 'package:intl/intl.dart';
 import 'package:isar_community/isar.dart';
-import 'package:kreta_api/kreta_api.dart';
+import 'package:firka_api/firka_api.dart';
 import 'package:flutter/material.dart';
 
 import 'package:firka/ui/theme/style.dart';

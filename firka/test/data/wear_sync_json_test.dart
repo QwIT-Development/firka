@@ -1,3 +1,4 @@
+import 'package:firka_api/firka_api.dart';
 import 'package:firka_common/core/icon_helper.dart';
 import 'package:firka_common/data/models/grade_cache_model.dart';
 import 'package:firka_common/data/models/lesson_cache_model.dart';
@@ -68,6 +69,51 @@ void main() {
     expect(saved.isExcused, isTrue);
     expect(saved.icon, ClassIcon.physics);
     expect(saved.name, 'Matek');
+  });
+
+  test('a free or cancelled lesson stays cancelled on the watch', () {
+    LessonCacheModel lesson(LessonKind kind, bool cancelled) =>
+        LessonCacheModel()
+          ..name = 'Matematika'
+          ..start = DateTime(2026, 9, 8, 8)
+          ..end = DateTime(2026, 9, 8, 8, 45)
+          ..state = ''
+          ..type = ''
+          ..kind = kind
+          ..cancelled = cancelled;
+
+    final free = LessonCacheModel.fromJson(
+      lesson(LessonKind.free, false).toJson(),
+    );
+    expect(free.kind, LessonKind.free);
+    expect(free.isCancelled, isTrue);
+
+    final cancelled = LessonCacheModel.fromJson(
+      lesson(LessonKind.lesson, true).toJson(),
+    );
+    expect(cancelled.cancelled, isTrue);
+    expect(cancelled.isCancelled, isTrue);
+
+    final held = LessonCacheModel.fromJson(
+      lesson(LessonKind.lesson, false).toJson(),
+    );
+    expect(held.isCancelled, isFalse);
+  });
+
+  test('a percentage grade stays one on the watch', () {
+    final grade = GradeCacheModel()
+      ..type = ''
+      ..valueType = ''
+      ..valueKind = GradeValueKind.percentage
+      ..writtenAt = DateTime(2026, 9, 8)
+      ..numericValue = 87
+      ..textValue = '87%'
+      ..teacherName = 'Kovács Anna';
+
+    expect(
+      GradeCacheModel.fromJson(grade.toJson()).valueKind,
+      GradeValueKind.percentage,
+    );
   });
 
   test('lessons from an older phone are not excused', () {

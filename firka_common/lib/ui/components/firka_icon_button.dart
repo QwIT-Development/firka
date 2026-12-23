@@ -1,6 +1,6 @@
 import "package:flutter/material.dart";
 
-import "package:firka/ui/theme/style.dart";
+import "package:firka_common/ui/theme/style.dart";
 
 class FirkaIconButton extends StatelessWidget {
   final Widget child;

@@ -1,3 +1,4 @@
+import 'package:firka_common/ui/components/heading.dart';
 import 'dart:math';
 import 'dart:typed_data';
 
@@ -392,16 +393,7 @@ class _MorePanelState extends State<MorePanel> {
               Row(
                 spacing: 16,
                 children: [
-                  Expanded(
-                    child: _pullArea(
-                      Text(
-                        headingText(l10n.other),
-                        style: appStyle.fonts.H_H2.apply(
-                          color: appStyle.colors.textPrimary,
-                        ),
-                      ),
-                    ),
-                  ),
+                  Expanded(child: _pullArea(Heading(l10n.other))),
                   GestureDetector(
                     onTap: widget.onToggleEdit,
                     child: AnimatedSwitcher(

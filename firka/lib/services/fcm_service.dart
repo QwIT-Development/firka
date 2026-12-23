@@ -9,7 +9,7 @@ import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:logging/logging.dart';
 import 'package:permission_handler/permission_handler.dart';
 
-import 'package:firka/api/client/kreta_client.dart';
+import 'package:firka/api/client/school_client.dart';
 import 'package:firka/api/client/notification_backend_client.dart';
 import 'package:firka/app/app_state.dart';
 import 'package:firka/core/settings/settings_repository.dart';
@@ -188,7 +188,7 @@ class FcmService {
     return await future;
   }
 
-  static String? _currentStudentId(KretaClient? client) {
+  static String? _currentStudentId(SchoolClient? client) {
     try {
       final effectiveClient = client ?? (initDone ? initData.client : null);
       return effectiveClient?.cache.token.username;
@@ -284,7 +284,7 @@ class FcmService {
   /// Called after a successful login (push is on by default, per
   /// SettingsRegistry.notifyAll's default value of true).
   static Future<void> onUserLogin({
-    required KretaClient client,
+    required SchoolClient client,
     SettingsRepository? settingsStore,
   }) async {
     if (!_isInitialized) return;

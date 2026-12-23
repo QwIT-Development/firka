@@ -3,12 +3,12 @@ import 'package:firka_common/data/models/generic_cache_model.dart';
 import 'package:firka_common/data/models/lesson_cache_model.dart';
 import 'package:firka_common/data/util.dart';
 import 'package:isar_community/isar.dart';
-import 'package:kreta_api/kreta_api.dart';
+import 'package:firka_api/firka_api.dart';
 
 part 'omission_cache_model.g.dart';
 
 @collection
-class OmissionCacheModel extends GenericCacheModel<Omission> {
+class OmissionCacheModel extends GenericCacheModel<OmissionRecord> {
   int? lateMins;
   @Enumerated(EnumType.name)
   late OmissionState state;
@@ -19,19 +19,19 @@ class OmissionCacheModel extends GenericCacheModel<Omission> {
   final classGroup = IsarLink<ClassGroupCacheModel>();
 
   @override
-  void apply(CacheContext<Omission> ctx) {
+  void apply(CacheContext<OmissionRecord> ctx) {
     this
-      ..lateMins = ctx.data.lateForMin
+      ..lateMins = ctx.data.lateMins
       ..state = ctx.data.state
-      ..teacherName = ctx.data.teacher
-      ..proofType = ctx.data.proofType?.description
+      ..teacherName = ctx.data.teacherName
+      ..proofType = ctx.data.proofTypeLabel
       ..createdAt = ctx.data.createdAt
       ..classGroup.unsafeInit(ctx.cacheManager, ctx.data.classGroup);
     lesson.value = ctx.cacheManager
         .getTimeTable()
-        .startEqualTo(ctx.data.lesson!.start)
+        .startEqualTo(ctx.data.lessonStart)
         .and()
-        .endEqualTo(ctx.data.lesson!.end)
+        .endEqualTo(ctx.data.lessonEnd)
         .findFirstSync();
   }
 }

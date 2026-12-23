@@ -1,3 +1,4 @@
+import 'package:firka_common/ui/components/heading.dart';
 import 'dart:math';
 import 'dart:typed_data';
 
@@ -8,16 +9,17 @@ import 'package:firka/core/profile_picture.dart';
 import 'package:firka/core/settings/settings_repository.dart';
 import 'package:firka/core/settings/settings_schema.dart';
 import 'package:firka/core/state/firka_state.dart';
-import 'package:firka/ui/components/firka_icon_button.dart';
-import 'package:firka/ui/components/firka_popup.dart';
+import 'package:firka_common/ui/components/firka_icon_button.dart';
+import 'package:firka_common/ui/components/firka_popup.dart';
 import 'package:firka/ui/phone/screens/account/profile_crop_screen.dart';
 import 'package:firka/ui/phone/screens/settings/settings_account_picker.dart';
 import 'package:firka/ui/phone/screens/settings/settings_metrics.dart';
-import 'package:firka/ui/shared/back_header.dart';
+import 'package:firka_common/ui/shared/back_header.dart';
 import 'package:firka/ui/shared/firka_icon.dart';
 import 'package:firka/ui/theme/style.dart';
 import 'package:firka_common/data/models/token_model.dart';
 import 'package:firka_common/ui/components/firka_card.dart';
+import 'package:firka_common/ui/components/firka_bottom_sheet.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
@@ -296,11 +298,8 @@ Future<void> showProfileEditSheet(
   AppInitialization data,
   String kretaName,
 ) {
-  return showModalBottomSheet<void>(
-    context: context,
-    isScrollControlled: true,
-    backgroundColor: Colors.transparent,
-    barrierColor: appStyle.colors.a15p,
+  return showFirkaModalSheet<void>(
+    context,
     builder: (context) => Padding(
       // The name field stays above the keyboard
       padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
@@ -387,12 +386,7 @@ class _ProfileEditSheetState extends State<_ProfileEditSheet> {
             ),
           ),
           const SizedBox(height: 18),
-          Text(
-            headingText(l10n.s_profile_edit),
-            style: appStyle.fonts.H_H2.apply(
-              color: appStyle.colors.textPrimary,
-            ),
-          ),
+          Heading(l10n.s_profile_edit),
           const SizedBox(height: 20),
           Row(
             spacing: 12,

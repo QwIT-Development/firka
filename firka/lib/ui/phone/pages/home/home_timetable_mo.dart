@@ -1,14 +1,15 @@
+import 'package:firka_common/ui/components/heading.dart';
 import 'dart:async';
 
 import 'package:firka/ui/components/dave_refresh.dart';
 import 'package:firka/core/news.dart';
 import 'package:firka/ui/phone/widgets/tt_header.dart';
-import 'package:firka/ui/components/firka_icon_button.dart';
+import 'package:firka_common/ui/components/firka_icon_button.dart';
 import 'package:firka/ui/phone/screens/settings/settings_screen.dart';
 import 'package:firka_common/data/models/lesson_cache_model.dart';
 import 'package:firka_common/data/util.dart';
 import 'package:isar_community/isar.dart';
-import 'package:kreta_api/kreta_api.dart';
+import 'package:firka_api/firka_api.dart';
 import 'package:firka/core/debug_helper.dart';
 import 'package:firka/core/extensions.dart';
 import 'package:firka/core/settings.dart';
@@ -277,12 +278,7 @@ class _HomeTimetableMonthlyScreen
                 children: [
                   TtHeaderRow(
                     children: [
-                      Text(
-                        headingText(widget.data.l10n.timetable),
-                        style: appStyle.fonts.H_H2.apply(
-                          color: appStyle.colors.textPrimary,
-                        ),
-                      ),
+                      Heading(widget.data.l10n.timetable),
                       Row(
                         spacing: 8,
                         children: [

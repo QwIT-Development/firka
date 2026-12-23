@@ -9,7 +9,7 @@ import 'package:flutter/services.dart';
 import 'package:isar_community/isar.dart';
 import 'package:logging/logging.dart';
 
-import 'package:firka/api/client/kreta_client.dart';
+import 'package:firka/api/client/school_client.dart';
 import 'package:firka/app/app_state.dart';
 import 'package:firka/core/extensions.dart';
 import 'package:firka/core/settings/settings_repository.dart';
@@ -260,11 +260,12 @@ class CalendarSyncService {
 
   static Future<void> _queue = Future.value();
 
-  static Future<void> sync(KretaClient client) => _enqueue(() => _sync(client));
+  static Future<void> sync(SchoolClient client) =>
+      _enqueue(() => _sync(client));
 
   /// Moves the sync to [calendarId], or turns it off when it is empty. The
   /// calendar left behind loses every event Firka wrote into it.
-  static Future<void> selectCalendar(KretaClient client, String calendarId) =>
+  static Future<void> selectCalendar(SchoolClient client, String calendarId) =>
       _enqueue(() async {
         final old = Settings.calendarSyncCalendarId.value;
         if (old == calendarId) return;
@@ -284,7 +285,7 @@ class CalendarSyncService {
     return next;
   }
 
-  static Future<void> _sync(KretaClient client) async {
+  static Future<void> _sync(SchoolClient client) async {
     final calendarId = Settings.calendarSyncCalendarId.value;
     if (!Platform.isAndroid || calendarId.isEmpty) return;
     try {
@@ -324,7 +325,7 @@ class CalendarSyncService {
   }
 
   static Future<Map<String, CalendarSlot>> _desiredSlots(
-    KretaClient client,
+    SchoolClient client,
     DateTime windowStart,
   ) async {
     final lessons = await client.cache

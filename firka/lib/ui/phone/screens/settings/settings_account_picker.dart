@@ -52,7 +52,10 @@ class SettingsAccountPickerView extends StatelessWidget {
               isScrollControlled: true,
               enableDrag: false,
               builder: (BuildContext context) {
-                return LoginWebviewWidget(data);
+                return LoginWebviewWidget(
+                  data,
+                  login: data.backends.defaultBackend.webLogin!,
+                );
               },
             );
           },

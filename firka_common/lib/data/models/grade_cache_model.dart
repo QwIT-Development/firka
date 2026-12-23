@@ -4,18 +4,22 @@ import 'package:firka_common/data/models/generic_cache_model.dart';
 import 'package:firka_common/data/models/subject_cache_model.dart';
 import 'package:firka_common/data/util.dart';
 import 'package:isar_community/isar.dart';
-import 'package:kreta_api/kreta_api.dart';
+import 'package:firka_api/firka_api.dart';
 
 part 'grade_cache_model.g.dart';
 
 @collection
-class GradeCacheModel extends GenericCacheModel<Grade> {
+class GradeCacheModel extends GenericCacheModel<GradeRecord> {
   GradeCacheModel();
 
   String? mode;
   String? topic;
   late String type;
+
+  /// The backend's own name of [valueKind], for display only
   late String valueType;
+  @Enumerated(EnumType.name)
+  GradeValueKind valueKind = GradeValueKind.other;
   late DateTime writtenAt;
   int? numericValue;
   int? weightPercentage;
@@ -35,18 +39,19 @@ class GradeCacheModel extends GenericCacheModel<Grade> {
   final subject = IsarLink<SubjectCacheModel>();
 
   @override
-  void apply(CacheContext<Grade> ctx) {
+  void apply(CacheContext<GradeRecord> ctx) {
     this
-      ..mode = ctx.data.mode?.description
+      ..mode = ctx.data.modeLabel
       ..topic = ctx.data.topic
-      ..type = ctx.data.type.description
-      ..valueType = ctx.data.valueType.name
-      ..writtenAt = ctx.data.recordDate
+      ..type = ctx.data.typeLabel
+      ..valueType = ctx.data.valueLabel
+      ..valueKind = ctx.data.valueKind
+      ..writtenAt = ctx.data.recordedAt
       ..numericValue = ctx.data.numericValue
       ..weightPercentage = ctx.data.weightPercentage
-      ..textValue = ctx.data.strValue
+      ..textValue = ctx.data.textValue
       ..teacherName = ctx.data.teacher
-      ..createdAt = ctx.data.creationDate
+      ..createdAt = ctx.data.createdAt
       ..classGroup.unsafeInit(ctx.cacheManager, ctx.data.classGroup)
       ..subject.init(ctx.cacheManager, ctx.data.subject);
 
@@ -69,6 +74,7 @@ class GradeCacheModel extends GenericCacheModel<Grade> {
       'topic': topic,
       'type': type,
       'valueType': valueType,
+      'valueKind': valueKind.name,
       'writtenAt': writtenAt.toIso8601String(),
       'numericValue': numericValue,
       'weightPercentage': weightPercentage,
@@ -84,6 +90,9 @@ class GradeCacheModel extends GenericCacheModel<Grade> {
       ..topic = json['topic'] as String?
       ..type = json['type'] as String
       ..valueType = json['valueType'] as String
+      ..valueKind =
+          GradeValueKind.values.asNameMap()[json['valueKind']] ??
+          GradeValueKind.other
       ..writtenAt = DateTime.parse(json['writtenAt'] as String)
       ..numericValue = json['numericValue'] as int?
       ..weightPercentage = json['weightPercentage'] as int?

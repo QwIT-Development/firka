@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:file_picker/file_picker.dart';
+import 'package:firka_api/firka_api.dart';
 import 'package:firka_common/data/cache_manager.dart';
 import 'package:firka_common/data/database.dart';
 import 'package:firka_common/data/models/class_group_cache_model.dart';
@@ -16,12 +17,14 @@ import 'package:path_provider/path_provider.dart';
 import 'package:firka/core/settings/settings_repository.dart';
 import 'package:firka/core/settings/settings_schema.dart';
 
-/// Keeps grades on the phone after Kréta drops them, and moves them between
-/// phones as a file. Grades are stored in Kréta's own JSON, so they go
-/// through the same parsing as a fresh download.
+/// Keeps grades on the phone after the backend drops them, and moves them
+/// between phones as a file. Grades are stored as [GradeRecord] JSON.
+/// Version 1 files and stores hold KRÉTA's own JSON, from before backends
+/// were pluggable, and are converted when read.
 class GradeBackupService {
   static final _logger = Logger('GradeBackupService');
   static const _format = 'firka-grades';
+  static const _version = 2;
 
   /// Serializes the read-modify-write of the store within this isolate.
   /// Other isolates are covered by [_Store.write] merging what is on disk.
@@ -36,15 +39,14 @@ class GradeBackupService {
   /// Adds the saved grades that are missing from [fresh], and saves [fresh]
   /// when an automatic save is due. Never throws: a broken backup must not
   /// break the grade sync.
-  static Future<List<Object?>> withSaved(
+  static Future<List<GradeRecord>> withSaved(
     CacheManager cache,
-    List<Object?> fresh,
+    List<GradeRecord> fresh,
   ) async {
     try {
-      final grades = fresh.whereType<Map<String, dynamic>>().toList();
       final store = await _locked(() async {
         final store = await _Store.load(cache.token);
-        store.latest = grades;
+        store.latest = fresh;
 
         final now = DateTime.now();
         if (Settings.gradeBackupAuto.value &&
@@ -53,19 +55,19 @@ class GradeBackupService {
               Settings.gradeBackupInterval.value,
               now,
             )) {
-          _addKept(store.saved, grades);
+          _addKept(store.saved, fresh);
           store.lastAutoSave = now;
         }
         await store.write(cache.token);
         return store;
       });
 
-      final freshUids = grades.map((g) => g['Uid']).toSet();
-      final freshContent = grades.map(_contentKey).toSet();
+      final freshUids = fresh.map((g) => g.uid).toSet();
+      final freshContent = fresh.map(_contentKey).toSet();
       final missing = store.saved.values
           .where(
             (g) =>
-                !freshUids.contains(g['Uid']) &&
+                !freshUids.contains(g.uid) &&
                 !freshContent.contains(_contentKey(g)),
           )
           .toList();
@@ -98,9 +100,9 @@ class GradeBackupService {
     final now = DateTime.now();
     final json = jsonEncode({
       'format': _format,
-      'version': 1,
+      'version': _version,
       'exportedAt': now.toIso8601String(),
-      'grades': grades.values.toList(),
+      'grades': grades.values.map((g) => g.toJson()).toList(),
     });
     final day =
         '${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')}';
@@ -123,7 +125,7 @@ class GradeBackupService {
     await _locked(() async {
       final store = await _Store.load(token);
       for (final grade in grades) {
-        store.saved[grade['Uid'] as String] = grade;
+        store.saved[grade.uid] = grade;
       }
       await store.write(token);
     });
@@ -131,15 +133,40 @@ class GradeBackupService {
   }
 
   @visibleForTesting
-  static List<Map<String, dynamic>> parseExport(String text) {
+  static List<GradeRecord> parseExport(String text) {
     final json = jsonDecode(text);
-    if (json is! Map || json['format'] != _format || json['grades'] is! List) {
+    if (json is! Map ||
+        json['format'] != _format ||
+        json['grades'] is! List ||
+        (json['version'] != 1 && json['version'] != _version)) {
       throw const FormatException('Not a Firka grade file');
     }
-    return (json['grades'] as List)
-        .whereType<Map<String, dynamic>>()
-        .where((g) => g['Uid'] is String && _parses(g))
-        .toList();
+    return _parseAll(
+      (json['grades'] as List).whereType<Map<String, dynamic>>(),
+      kreta: json['version'] == 1,
+    );
+  }
+
+  /// Drops the grades that don't parse. [kreta] is for version 1, which held
+  /// KRÉTA's own JSON.
+  static List<GradeRecord> _parseAll(
+    Iterable<Map<String, dynamic>> grades, {
+    required bool kreta,
+  }) {
+    final records = <GradeRecord>[];
+    for (final g in grades) {
+      try {
+        if (kreta) {
+          if (g['Uid'] is! String) continue;
+          records.add(KretaMapper.grade(Grade.fromJson(g)));
+        } else {
+          records.add(GradeRecord.fromJson(g));
+        }
+      } catch (_) {
+        continue;
+      }
+    }
+    return records;
   }
 
   /// Whether the last automatic save is older than the last checkpoint of
@@ -170,70 +197,53 @@ class GradeBackupService {
     }
   }
 
-  /// Identifies a grade by what it says, for when Kréta gives the same grade
-  /// a new Uid
-  static String _contentKey(Map<String, dynamic> grade) => [
-    (grade['Tantargy'] as Map?)?['Uid'],
-    grade['KeszitesDatuma'],
-    (grade['Tipus'] as Map?)?['Uid'],
-    grade['SzamErtek'],
-    grade['SzovegesErtek'],
+  /// Identifies a grade by what it says, for when the backend gives the same
+  /// grade a new uid
+  static String _contentKey(GradeRecord grade) => [
+    grade.subject.uid,
+    grade.createdAt.toUtc().toIso8601String(),
+    grade.typeLabel,
+    grade.numericValue,
+    grade.textValue,
   ].join('|');
-
-  static bool _parses(Map<String, dynamic> grade) {
-    try {
-      Grade.fromJson(grade);
-      return true;
-    } catch (_) {
-      return false;
-    }
-  }
 
   /// Adds the grades the save settings keep. Year-end grades are always kept.
   static void _addKept(
-    Map<String, Map<String, dynamic>> into,
-    List<Map<String, dynamic>> grades,
+    Map<String, GradeRecord> into,
+    List<GradeRecord> grades,
   ) {
     for (final grade in grades) {
-      final type = (grade['Tipus'] as Map?)?['Nev'] as String? ?? '';
-      final kept =
-          type.contains('evvegi') ||
-          (type.contains('felevi')
-              ? Settings.gradeBackupHalfYear.value
-              : Settings.gradeBackupAll.value);
-      final uid = grade['Uid'];
-      if (kept && uid is String) into[uid] = grade;
+      final kept = switch (grade.period) {
+        GradePeriod.yearEnd => true,
+        GradePeriod.halfYear => Settings.gradeBackupHalfYear.value,
+        GradePeriod.regular => Settings.gradeBackupAll.value,
+      };
+      if (kept) into[grade.uid] = grade;
     }
   }
 
   /// Grades only show in a class group of the current student, and an older
   /// or imported grade's class group may not be on this phone
-  static Map<String, dynamic> _inKnownClassGroup(
+  static GradeRecord _inKnownClassGroup(
     CacheManager cache,
     List<int> known,
-    Map<String, dynamic> grade,
+    GradeRecord grade,
   ) {
-    final group = grade['OsztalyCsoport'];
-    if (known.isEmpty ||
-        (group is Map<String, dynamic> &&
-            known.contains(cache.genCacheKey(UidObj.fromJson(group))))) {
+    if (known.isEmpty || known.contains(cache.genCacheKey(grade.classGroup))) {
       return grade;
     }
 
-    final id = known.first ^ cache.token.iss.hashCode;
-    return {
-      ...grade,
-      'OsztalyCsoport': {'Uid': '$id'},
-    };
+    final id = known.first ^ cache.token.cacheSalt;
+    return grade.withClassGroup(EntityRef('$id', id: id));
   }
 }
 
 class _Store {
   DateTime? lastAutoSave;
-  final Map<String, Map<String, dynamic>> saved;
+  final Map<String, GradeRecord> saved;
 
-  /// What Kréta returned last, for exporting while offline
-  List<Map<String, dynamic>> latest;
+  /// What the backend returned last, for exporting while offline
+  List<GradeRecord> latest;
 
   _Store(this.lastAutoSave, this.saved, this.latest);
 
@@ -250,10 +260,20 @@ class _Store {
       final json =
           jsonDecode(await file.readAsString()) as Map<String, dynamic>;
       final last = json['lastAutoSave'] as String?;
-      return _Store(last == null ? null : DateTime.parse(last), {
-        for (final g in (json['saved'] as List).cast<Map<String, dynamic>>())
-          g['Uid'] as String: g,
-      }, (json['latest'] as List).cast<Map<String, dynamic>>());
+      // stores written before backends were pluggable have no version
+      final kreta = json['version'] == null;
+      final saved = GradeBackupService._parseAll(
+        (json['saved'] as List).cast<Map<String, dynamic>>(),
+        kreta: kreta,
+      );
+      return _Store(
+        last == null ? null : DateTime.parse(last),
+        {for (final g in saved) g.uid: g},
+        GradeBackupService._parseAll(
+          (json['latest'] as List).cast<Map<String, dynamic>>(),
+          kreta: kreta,
+        ),
+      );
     } catch (e, st) {
       // Kept aside rather than overwritten, so the grades in it can be
       // recovered by hand
@@ -282,9 +302,10 @@ class _Store {
     final tmp = File('${file.path}.${DateTime.now().microsecondsSinceEpoch}');
     await tmp.writeAsString(
       jsonEncode({
+        'version': GradeBackupService._version,
         'lastAutoSave': lastAutoSave?.toIso8601String(),
-        'saved': saved.values.toList(),
-        'latest': latest,
+        'saved': saved.values.map((g) => g.toJson()).toList(),
+        'latest': latest.map((g) => g.toJson()).toList(),
       }),
     );
     await tmp.rename(file.path);

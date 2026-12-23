@@ -3,13 +3,12 @@ import 'package:firka_common/data/models/student_cache_model.dart';
 import 'package:firka_common/data/models/subject_cache_model.dart';
 import 'package:firka_common/data/util.dart';
 import 'package:isar_community/isar.dart';
-import 'package:kreta_api/kreta_api.dart';
+import 'package:firka_api/firka_api.dart';
 
 part 'class_average_cache_model.g.dart';
 
 @collection
-class ClassAverageCacheModel
-    extends GenericCacheModel<ClassGroupSubjectAverage> {
+class ClassAverageCacheModel extends GenericCacheModel<ClassAverageRecord> {
   late float classAverage;
   late float studentAverage;
 
@@ -17,10 +16,10 @@ class ClassAverageCacheModel
   final student = IsarLink<StudentCacheModel>();
 
   @override
-  void apply(CacheContext<ClassGroupSubjectAverage> ctx) {
+  void apply(CacheContext<ClassAverageRecord> ctx) {
     this
-      ..classAverage = ctx.data.classGroupAverage as float
-      ..studentAverage = ctx.data.studentAverage as float
+      ..classAverage = ctx.data.classAverage
+      ..studentAverage = ctx.data.studentAverage
       ..subject.init(ctx.cacheManager, ctx.data.subject)
       ..student.value = ctx.cacheManager.findStudent();
   }

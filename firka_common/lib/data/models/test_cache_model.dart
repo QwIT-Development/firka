@@ -3,12 +3,12 @@ import 'package:firka_common/data/models/generic_cache_model.dart';
 import 'package:firka_common/data/models/lesson_cache_model.dart';
 import 'package:firka_common/data/util.dart';
 import 'package:isar_community/isar.dart';
-import 'package:kreta_api/kreta_api.dart';
+import 'package:firka_api/firka_api.dart';
 
 part 'test_cache_model.g.dart';
 
 @collection
-class TestCacheModel extends GenericCacheModel<Test> {
+class TestCacheModel extends GenericCacheModel<TestRecord> {
   late String? topic;
   late String method;
   late String teacherName;
@@ -18,12 +18,12 @@ class TestCacheModel extends GenericCacheModel<Test> {
   final classGroup = IsarLink<ClassGroupCacheModel>();
 
   @override
-  void apply(CacheContext<Test> ctx) {
+  void apply(CacheContext<TestRecord> ctx) {
     this
-      ..topic = ctx.data.theme
-      ..method = ctx.data.method.description
+      ..topic = ctx.data.topic
+      ..method = ctx.data.methodLabel
       ..teacherName = ctx.data.teacherName
-      ..createdAt = ctx.data.reportDate
+      ..createdAt = ctx.data.createdAt
       ..classGroup.unsafeInit(ctx.cacheManager, ctx.data.classGroup);
   }
 }

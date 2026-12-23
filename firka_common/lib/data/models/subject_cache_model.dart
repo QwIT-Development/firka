@@ -3,12 +3,12 @@ import 'package:firka_common/data/models/generic_cache_model.dart';
 import 'package:firka_common/data/models/teacher_model.dart';
 import 'package:firka_common/data/util.dart';
 import 'package:isar_community/isar.dart';
-import 'package:kreta_api/kreta_api.dart';
+import 'package:firka_api/firka_api.dart';
 
 part 'subject_cache_model.g.dart';
 
 @collection
-class SubjectCacheModel extends GenericCacheModel<DktSubject> {
+class SubjectCacheModel extends GenericCacheModel<SubjectRecord> {
   late String name;
 
   @Backlink(to: "subject")
@@ -18,7 +18,7 @@ class SubjectCacheModel extends GenericCacheModel<DktSubject> {
   final teachers = IsarLinks<TeacherModel>();
 
   @override
-  void apply(CacheContext<DktSubject> ctx) {
+  void apply(CacheContext<SubjectRecord> ctx) {
     this..name = ctx.data.name;
   }
 }

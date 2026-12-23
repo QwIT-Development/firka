@@ -14,7 +14,7 @@ import "package:flutter/material.dart";
 import "package:flutter_svg/flutter_svg.dart";
 import "package:majesticons_flutter/majesticons_flutter.dart";
 import "package:vibration/vibration.dart";
-import "package:firka/ui/shared/back_header.dart";
+import "package:firka_common/ui/shared/back_header.dart";
 import "package:firka_common/core/subject_overrides.dart";
 
 const _starLarge = "assets/images/surprise_grades/star_large.svg";

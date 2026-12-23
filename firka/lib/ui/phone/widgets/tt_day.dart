@@ -11,7 +11,7 @@ import 'package:firka/ui/theme/style.dart';
 import 'package:flutter/material.dart';
 import 'package:firka/ui/shared/dave_mascot.dart';
 import 'package:firka/core/day_notes.dart';
-import 'package:firka/ui/components/firka_popup.dart';
+import 'package:firka_common/ui/components/firka_popup.dart';
 import 'package:firka/ui/shared/firka_icon.dart';
 import 'package:majesticons_flutter/majesticons_flutter.dart';
 
@@ -40,16 +40,9 @@ class TimeTableDayWidget extends StatelessWidget {
     super.key,
   });
 
-  static String simplifyEventName(String e) {
+  /// Event names come in Hungarian, the app's source language
+  static String localizeEventName(String e) {
     return e
-        .replaceAll(" (Nem órarendi nap)", "")
-        .replaceAll(" (Hétfő)", "")
-        .replaceAll(" (Kedd)", "")
-        .replaceAll(" (Szerda)", "")
-        .replaceAll(" (Csütörtök)", "")
-        .replaceAll(" (Péntek)", "")
-        .replaceAll(" (Szombat)", "")
-        .replaceAll(" (Vasárnap)", "")
         .replaceAll(
           "Tanítás nélküli munkanap",
           initData.l10n.tt_non_instructional_day,
@@ -117,7 +110,7 @@ class TimeTableDayWidget extends StatelessWidget {
                     ...events.map(
                       (event) => Center(
                         child: Text(
-                          simplifyEventName(event.name),
+                          localizeEventName(event.name),
                           style: style.fonts.B_16R.apply(
                             color: style.colors.textSecondary,
                           ),
@@ -239,7 +232,7 @@ class TimeTableDayWidget extends StatelessWidget {
       style: style,
       children: [
         for (final event in events)
-          card(Text(simplifyEventName(event.name), style: text)),
+          card(Text(localizeEventName(event.name), style: text)),
         for (final note in notes)
           card(
             Row(

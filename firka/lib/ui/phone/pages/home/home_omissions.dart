@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:firka/ui/components/dave_refresh.dart';
 import 'package:firka/core/news.dart';
-import 'package:firka/ui/components/tab_chips.dart';
+import 'package:firka_common/ui/components/tab_chips.dart';
 import 'package:firka/core/extensions.dart';
 import 'package:firka/ui/shared/dave_mascot.dart';
 import 'package:firka/routing/nav_layout.dart';
@@ -15,7 +15,7 @@ import 'package:firka_common/data/models/subject_cache_model.dart';
 import 'package:firka_common/data/util.dart';
 import 'package:firka_common/ui/shared/firka_icon.dart';
 import 'package:isar_community/isar.dart';
-import 'package:kreta_api/kreta_api.dart';
+import 'package:firka_api/firka_api.dart';
 import 'package:firka_common/ui/components/firka_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -23,7 +23,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:firka/core/state/firka_state.dart';
 import 'package:firka/app/app_state.dart';
 import 'package:firka/core/bloc/home_refresh_cubit.dart';
-import 'package:firka/ui/shared/back_header.dart';
+import 'package:firka_common/ui/shared/back_header.dart';
 import 'package:firka/ui/theme/style.dart';
 import 'package:go_router/go_router.dart';
 import 'package:majesticons_flutter/majesticons_flutter.dart';
@@ -441,15 +441,16 @@ class _HomeOmissionsScreen extends FirkaState<HomeOmissionsScreen> {
     );
   }
 
-  /// KRÉTA's notes about missing homework or equipment, newest first.
+  /// Notes about missing homework or equipment, newest first.
   Widget _missingList() {
     final l10n = widget.data.l10n;
-    final notes = widget.data.client!.cache.getMessages().findAllSync().where((
-      m,
-    ) {
-      final type = (m.type ?? '').toLowerCase();
-      return type.contains('hiany') || type.contains('hiány');
-    }).toList()..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+    final notes =
+        widget.data.client!.cache
+            .getMessages()
+            .findAllSync()
+            .where((m) => m.kind == MessageKind.missingItem)
+            .toList()
+          ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
     if (notes.isEmpty) {
       return Center(
         child: Column(
