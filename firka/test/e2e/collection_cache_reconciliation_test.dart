@@ -220,6 +220,11 @@ void main() {
 
       await Settings.mockBackendEnabled.set(true);
       await Settings.mockBackendUrl.set(_mockServerUrl);
+      // Grade backup puts back grades the server dropped, these tests
+      // check that they go
+      await Settings.gradeBackupAuto.set(false);
+      final backups = Directory('${Directory.systemTemp.path}/grade_backup');
+      if (backups.existsSync()) backups.deleteSync(recursive: true);
 
       final tokenResp = await _authenticateMockServer(httpClient);
       final tokenModel = TokenModel.fromSession(
