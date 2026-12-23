@@ -3,6 +3,20 @@
 Die Dokumentation zur Installation von Flutter findest du [hier](https://docs.flutter.dev/get-started/install).
 Das Projekt verwendet derzeit das Flutter SDK 3.41.2.
 
+# Rust und die eingebauten Plugins
+
+Die Plugin-Laufzeit ist in Rust geschrieben, und die eingebauten Plugins (KRÉTA) werden aus zwei Repos gebaut, die neben diesem liegen. Installiere Rust über [rustup](https://rustup.rs) und [cargo-ndk](https://github.com/bbqsrc/cargo-ndk), dann:
+
+```shell
+$ rustup target add aarch64-linux-android armv7-linux-androideabi x86_64-linux-android i686-linux-android wasm32-wasip2
+$ cargo install cargo-ndk
+$ cd ..
+$ git clone https://git.firka.app/firka/plugins.git
+$ git clone https://git.firka.app/firka/kreta_api.git
+```
+
+Der Android-Build packt die Plugins selbst. Ein Release-Build signiert sie auch und braucht `FIRKA_PLUGIN_SIGNING_KEY` und `FIRKA_PLUGIN_SIGNING_CHAIN`; ein Debug-Build signiert sie mit dem Entwicklerschlüssel.
+
 # Keystore
 
 [Dokumentation zu Secrets](secrets/README.md)

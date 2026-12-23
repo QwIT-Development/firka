@@ -7,6 +7,20 @@ $ git submodule update --init --recursive
 $ export PATH="$PWD/.flutter/bin:$PATH"
 ```
 
+# Rust and the built-in plugins
+
+The plugin runtime is Rust, and the built-in plugins (KRÉTA) are built from two repos that sit next to this one. Install Rust through [rustup](https://rustup.rs) and [cargo-ndk](https://github.com/bbqsrc/cargo-ndk), then:
+
+```shell
+$ rustup target add aarch64-linux-android armv7-linux-androideabi x86_64-linux-android i686-linux-android wasm32-wasip2
+$ cargo install cargo-ndk
+$ cd ..
+$ git clone https://git.firka.app/firka/plugins.git
+$ git clone https://git.firka.app/firka/kreta_api.git
+```
+
+The Android build packs the plugins on its own. A release build signs them too and needs `FIRKA_PLUGIN_SIGNING_KEY` and `FIRKA_PLUGIN_SIGNING_CHAIN`; a debug build signs them with the dev key.
+
 # Keystore
 
 [Secrets documentation](secrets/README.md)

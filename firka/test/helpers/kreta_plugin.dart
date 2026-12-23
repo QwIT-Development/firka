@@ -11,7 +11,7 @@ const kretaPlatform = 'kreta_student';
 
 Future<List<int>>? _package;
 
-/// The dev-signed KRÉTA plugin, built by the plugins repo's pack.sh the
+/// The dev-signed KRÉTA plugin, built by the plugins repo's package.sh the
 /// first time a test process asks for it
 Future<List<int>> kretaPluginPackage() async {
   return await (_package ??= _build());
@@ -22,12 +22,12 @@ Future<List<int>> _build() async {
   final root = Directory.current.parent;
   final out = Directory.systemTemp.createTempSync('firka_kreta_plugin_');
   final pack = await Process.run('bash', [
-    p.join('..', 'plugins', 'pack.sh'),
+    p.join('..', 'plugins', 'package.sh'),
     out.path,
   ], workingDirectory: root.path);
   final output = '${pack.stdout}\n${pack.stderr}';
   if (pack.exitCode != 0) {
-    throw StateError('pack.sh failed (${pack.exitCode}):\n$output');
+    throw StateError('package.sh failed (${pack.exitCode}):\n$output');
   }
   Logger('KretaPluginTestHelper').info(output);
   return File(p.join(out.path, '$kretaPluginId.fpk')).readAsBytesSync();

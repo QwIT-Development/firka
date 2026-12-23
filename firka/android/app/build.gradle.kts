@@ -69,6 +69,8 @@ android {
 // this one, and shipped as assets. Release builds trust only the real root, so
 // they must be signed with the real key.
 val pluginsRepo = File(projectDir, "../../../../plugins").canonicalFile
+// the KRÉTA client the KRÉTA plugin is built on, cloned next to it
+val kretaApiRepo = File(projectDir, "../../../../kreta_api").canonicalFile
 val bundledPlugins = File(projectDir, "../../assets/plugins").canonicalFile
 
 fun bundlePlugins(release: Boolean) =
@@ -78,15 +80,17 @@ fun bundlePlugins(release: Boolean) =
         val chain = System.getenv("FIRKA_PLUGIN_SIGNING_CHAIN")
         inputs.files(
             fileTree(pluginsRepo) { exclude("target/**", ".git/**") },
+            fileTree(kretaApiRepo) { exclude("target/**", ".git/**") },
             fileTree(File(projectDir, "../../../firka_plugin_api")),
         )
         inputs.property("release", release)
         outputs.dir(bundledPlugins)
         doFirst {
-            if (!File(pluginsRepo, "pack.sh").exists()) {
+            if (!File(pluginsRepo, "package.sh").exists()) {
                 throw GradleException(
-                    "Clone https://git.firka.app/firka/plugins to $pluginsRepo, " +
-                        "it holds the built-in plugins",
+                    "Clone https://git.firka.app/firka/plugins to $pluginsRepo and " +
+                        "https://git.firka.app/firka/kreta_api to $kretaApiRepo, " +
+                        "they hold the built-in plugins",
                 )
             }
             if (release && (key == null || chain == null)) {
@@ -102,7 +106,7 @@ fun bundlePlugins(release: Boolean) =
             } else {
                 emptyList()
             }
-        commandLine(listOf(File(pluginsRepo, "pack.sh").path, bundledPlugins.path) + signing)
+        commandLine(listOf(File(pluginsRepo, "package.sh").path, bundledPlugins.path) + signing)
     }
 
 val bundlePluginsDebug = bundlePlugins(release = false)

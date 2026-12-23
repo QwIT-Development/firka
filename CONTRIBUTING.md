@@ -7,6 +7,20 @@ $ git submodule update --init --recursive
 $ export PATH="$PWD/.flutter/bin:$PATH"
 ```
 
+# Rust és a beépített pluginok
+
+A plugin futtatókörnyezet Rustban készül, a beépített pluginok (KRÉTA) pedig két, ez mellé klónozott repóból épülnek. Telepítsd a Rustot a [rustup](https://rustup.rs)-pal és a [cargo-ndk](https://github.com/bbqsrc/cargo-ndk)-t, majd:
+
+```shell
+$ rustup target add aarch64-linux-android armv7-linux-androideabi x86_64-linux-android i686-linux-android wasm32-wasip2
+$ cargo install cargo-ndk
+$ cd ..
+$ git clone https://git.firka.app/firka/plugins.git
+$ git clone https://git.firka.app/firka/kreta_api.git
+```
+
+Az Android build magától becsomagolja a pluginokat. A release build alá is írja őket, ehhez kell a `FIRKA_PLUGIN_SIGNING_KEY` és a `FIRKA_PLUGIN_SIGNING_CHAIN`; a debug build a fejlesztői kulccsal írja alá.
+
 # Keystore
 
 [Secrets dokumentáció](secrets/README.md)
