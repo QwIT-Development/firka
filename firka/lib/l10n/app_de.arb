@@ -688,7 +688,6 @@
   "pl_required": "Erforderlich",
   "pl_required_desc": "Erforderliche Berechtigungen gehören zum Plugin. Nur durch Ausschalten des Plugins nimmst du sie zurück.",
   "pl_optional": "Optional",
-  "pl_optional_desc": "Diese kannst du später ausschalten.",
   "pl_settings": "Plugin-Einstellungen",
   "pl_uninstall": "Deinstallieren",
   "pl_uninstall_confirm": "{name} mit allen seinen Daten entfernen?",

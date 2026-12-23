@@ -681,7 +681,6 @@
   "pl_required": "Wymagane",
   "pl_required_desc": "Wymagane uprawnienia są częścią wtyczki. Możesz je cofnąć tylko wyłączając wtyczkę.",
   "pl_optional": "Opcjonalne",
-  "pl_optional_desc": "Możesz je później wyłączyć.",
   "pl_settings": "Ustawienia wtyczki",
   "pl_uninstall": "Odinstaluj",
   "pl_uninstall_confirm": "Usunąć wtyczkę {name} wraz z wszystkimi jej danymi?",

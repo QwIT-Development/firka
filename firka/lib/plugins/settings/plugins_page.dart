@@ -244,7 +244,6 @@ class _Detail extends StatelessWidget {
       color: appStyle.colors.textSecondary,
     );
     final manager = initData.plugins;
-    final optional = info.optional.toSet();
 
     return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(20, 25, 20, 40),
@@ -304,17 +303,6 @@ class _Detail extends StatelessWidget {
               ),
           ],
           _header(l10n.pl_permissions),
-          for (final permission in info.required_)
-            PermissionRow(
-              permission: permission,
-              trailing: Icon(
-                Icons.lock_outline,
-                size: 18,
-                color: appStyle.colors.textTertiary,
-              ),
-            ),
-          if (optional.isNotEmpty)
-            Text(l10n.pl_optional_desc, style: secondary),
           for (final permission in info.optional)
             PermissionRow(
               permission: permission,
@@ -323,6 +311,8 @@ class _Detail extends StatelessWidget {
                 onChanged: (v) => manager.setGranted(plugin.id, permission, v),
               ),
             ),
+          for (final permission in info.required_)
+            PermissionRow(permission: permission),
           if (info.settings.isNotEmpty) ...[
             _header(l10n.pl_settings),
             PluginSettingsRows(pluginId: plugin.id, settings: info.settings),

@@ -4,7 +4,8 @@ import 'package:flutter/material.dart';
 
 import 'permission_text.dart';
 
-/// A permission with its explanation, and a lock or a switch on the right
+/// A permission with its explanation, and a switch on the right when the
+/// user can change it
 class PermissionRow extends StatelessWidget {
   final String permission;
   final Widget? trailing;

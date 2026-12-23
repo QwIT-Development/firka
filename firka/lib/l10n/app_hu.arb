@@ -774,7 +774,6 @@
   "pl_required": "Kötelező",
   "pl_required_desc": "A kötelező engedélyek a bővítményhez tartoznak. Csak a bővítmény kikapcsolásával vonhatók vissza.",
   "pl_optional": "Opcionális",
-  "pl_optional_desc": "Ezeket később is kikapcsolhatod.",
   "pl_settings": "A bővítmény beállításai",
   "pl_uninstall": "Eltávolítás",
   "pl_uninstall_confirm": "Eltávolítod a(z) {name} bővítményt minden adatával együtt?",

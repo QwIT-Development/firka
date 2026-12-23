@@ -774,7 +774,6 @@
   "pl_required": "Required",
   "pl_required_desc": "Required permissions come with the plugin. Turning the plugin off is the only way to stop them.",
   "pl_optional": "Optional",
-  "pl_optional_desc": "You can turn these off later.",
   "pl_settings": "Plugin settings",
   "pl_uninstall": "Uninstall",
   "pl_uninstall_confirm": "Remove {name} and all of its data?",

@@ -53,22 +53,8 @@ Future<Set<String>?> showInstallSheet(
         style: appStyle.fonts.B_14R.apply(color: appStyle.colors.textSecondary),
       ),
       if (info.description case final description?) Text(description),
-      if (info.required_.isNotEmpty) ...[
-        _header(l10n.pl_required),
-        _note(l10n.pl_required_desc),
-        for (final permission in info.required_)
-          PermissionRow(
-            permission: permission,
-            trailing: Icon(
-              Icons.lock_outline,
-              size: 18,
-              color: appStyle.colors.textTertiary,
-            ),
-          ),
-      ],
       if (optional.isNotEmpty) ...[
         _header(l10n.pl_optional),
-        if (sensitive.isNotEmpty) _note(l10n.pl_optional_desc),
         StatefulBuilder(
           builder: (context, setState) => Column(
             children: [
@@ -86,6 +72,12 @@ Future<Set<String>?> showInstallSheet(
           ),
         ),
         for (final permission in plain) PermissionRow(permission: permission),
+      ],
+      if (info.required_.isNotEmpty) ...[
+        _header(l10n.pl_required),
+        _note(l10n.pl_required_desc),
+        for (final permission in info.required_)
+          PermissionRow(permission: permission),
       ],
     ],
     footer: SheetButtons(
