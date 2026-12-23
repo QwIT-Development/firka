@@ -1,0 +1,189 @@
+package firka:plugin@1.0.0;
+
+/// Shared types. Records mirror firka_api/lib/src/records field for field.
+/// The host recomputes Identifiable.id from uid, so it is not carried.
+interface types {
+  /// Milliseconds since the Unix epoch, UTC
+  type timestamp = s64;
+
+  variant host-error {
+    /// Names the missing permission
+    permission-denied(string),
+    not-found(string),
+    invalid(string),
+    io(string),
+    timeout,
+  }
+
+  record entity-ref {
+    uid: string,
+    id: option<s64>,
+    name: string,
+  }
+
+  enum lesson-kind { lesson, event, free }
+  enum grade-value-kind { other, numeric, percentage }
+  enum grade-period { regular, half-year, year-end }
+  enum message-kind { note, notice-board, missing-item }
+  enum omission-state { excused, unexcused, pending, unknown }
+
+  enum record-kind {
+    student,
+    class-groups,
+    grades,
+    lessons,
+    homework,
+    tests,
+    omissions,
+    messages,
+    subjects,
+    class-averages,
+  }
+
+  record time-range {
+    start: timestamp,
+    end: timestamp,
+  }
+
+  record session {
+    backend-id: string,
+    account-key: s64,
+    student-id: s64,
+    username: string,
+    institution: string,
+    id-token: string,
+    access-token: string,
+    refresh-token: string,
+    expires-at: timestamp,
+    token-version: option<s64>,
+  }
+
+  record student-record {
+    uid: string,
+    name: string,
+    birthday: timestamp,
+  }
+
+  record class-group-record {
+    uid: string,
+    name: string,
+    is-active: bool,
+    is-class: bool,
+    raw-type: string,
+    educational-order-uid: string,
+    educational-order-name: string,
+    educational-order-description: string,
+  }
+
+  record lesson-record {
+    uid: string,
+    start: timestamp,
+    end: timestamp,
+    daily-nth: option<s64>,
+    yearly-nth: option<s64>,
+    name: string,
+    topic: option<string>,
+    room-name: option<string>,
+    kind: lesson-kind,
+    cancelled: bool,
+    raw-state: string,
+    raw-type: string,
+    teacher: option<string>,
+    substitute-teacher: option<string>,
+    modified-at: timestamp,
+    class-group: option<entity-ref>,
+    subject: option<entity-ref>,
+    test: option<entity-ref>,
+    homework: option<entity-ref>,
+  }
+
+  record grade-record {
+    uid: string,
+    recorded-at: timestamp,
+    created-at: timestamp,
+    subject: entity-ref,
+    class-group: entity-ref,
+    topic: option<string>,
+    type-label: string,
+    mode-label: option<string>,
+    value-kind: grade-value-kind,
+    value-label: string,
+    numeric-value: option<s64>,
+    text-value: string,
+    weight-percentage: option<s64>,
+    teacher: string,
+    period: grade-period,
+  }
+
+  record homework-record {
+    uid: string,
+    teacher-name: string,
+    due-date: timestamp,
+    start-date: timestamp,
+    description: string,
+    created-at: timestamp,
+    subject: entity-ref,
+    class-group: option<entity-ref>,
+  }
+
+  record test-record {
+    uid: string,
+    topic: option<string>,
+    method-label: string,
+    teacher-name: string,
+    created-at: timestamp,
+    class-group: option<entity-ref>,
+  }
+
+  record omission-record {
+    uid: string,
+    late-mins: option<s64>,
+    state: omission-state,
+    teacher-name: string,
+    proof-type-label: option<string>,
+    created-at: timestamp,
+    class-group: option<entity-ref>,
+    lesson-start: timestamp,
+    lesson-end: timestamp,
+  }
+
+  record message-record {
+    uid: string,
+    author: string,
+    title: string,
+    content-html: string,
+    content-text: option<string>,
+    created-at: timestamp,
+    valid-from: option<timestamp>,
+    valid-to: option<timestamp>,
+    item-created-at: option<timestamp>,
+    kind: message-kind,
+    raw-type: string,
+  }
+
+  record subject-record {
+    uid: string,
+    name: string,
+  }
+
+  record class-average-record {
+    uid: string,
+    subject: entity-ref,
+    class-average: f64,
+    student-average: f64,
+  }
+
+  variant value {
+    null,
+    str(string),
+    int(s64),
+    float(f64),
+    boolean(bool),
+    time(timestamp),
+    bytes(list<u8>),
+    /// JSON text
+    json(string),
+  }
+
+  type row = list<tuple<string, value>>;
+}

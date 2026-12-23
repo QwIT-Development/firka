@@ -1,0 +1,44 @@
+package firka:plugin@1.0.0;
+
+interface lifecycle {
+  record init-context {
+    app-version: string,
+    api: string,
+    locale: string,
+    granted: list<string>,
+    /// True in alarm and push isolates, where there is no UI
+    headless: bool,
+    device-model: string,
+    os-version: string,
+    sdk-version: string,
+  }
+
+  init: func(ctx: init-context) -> result<_, string>;
+}
+
+/// Each hook is called only with its hook.* permission, except on-setting-changed
+interface hooks {
+  use types.{record-kind};
+  use accounts.{account};
+
+  enum app-state { resumed, paused }
+
+  on-app-start: func();
+  on-app-lifecycle: func(state: app-state);
+  on-notification-check: func(account-keys: list<s64>) -> result<_, string>;
+  on-data-synced: func(account-key: s64, kinds: list<record-kind>);
+  on-account-added: func(a: account);
+  on-account-removed: func(account-key: s64);
+  on-setting-changed: func(key: string);
+}
+
+interface ui {
+  use ui-types.{ui-tree, ui-event, home-card};
+
+  /// surface is "screen:<id>" or "sheet:<id>"
+  render: func(surface: string) -> ui-tree;
+  /// some re-renders the surface with the returned tree
+  handle-event: func(e: ui-event) -> option<ui-tree>;
+  /// ui.home-card
+  home-cards: func(account-key: s64) -> list<home-card>;
+}

@@ -1,0 +1,53 @@
+package firka:plugin@1.0.0;
+
+/// Called only with backend.provide. Mirrors firka_api SchoolBackend.
+interface backend {
+  use types.{
+    session, time-range, record-kind,
+    student-record, class-group-record, lesson-record, grade-record, homework-record,
+    test-record, omission-record, message-record, subject-record, class-average-record,
+  };
+
+  variant backend-error {
+    /// The user has to log in again
+    session-expired,
+    unauthorized,
+    network(string),
+    invalid-response(string),
+    unsupported,
+    other(string),
+  }
+
+  web-login-start-url: func(username: option<string>, institution: option<string>) -> result<string, backend-error>;
+  web-login-is-redirect: func(url: string) -> bool;
+  web-login-complete: func(redirect-url: string) -> result<session, backend-error>;
+  password-login: func(username: string, password: string) -> result<session, backend-error>;
+  refresh-session: func(s: session) -> result<session, backend-error>;
+
+  fetch-student: func(s: session) -> result<list<student-record>, backend-error>;
+  fetch-class-groups: func(s: session) -> result<list<class-group-record>, backend-error>;
+  fetch-grades: func(s: session) -> result<list<grade-record>, backend-error>;
+  fetch-lessons: func(s: session, range: time-range) -> result<list<lesson-record>, backend-error>;
+  fetch-homework: func(s: session, range: option<time-range>) -> result<list<homework-record>, backend-error>;
+  fetch-tests: func(s: session, range: option<time-range>) -> result<list<test-record>, backend-error>;
+  fetch-omissions: func(s: session) -> result<list<omission-record>, backend-error>;
+  fetch-notice-board: func(s: session, range: option<time-range>) -> result<list<message-record>, backend-error>;
+  fetch-notes: func(s: session, range: option<time-range>) -> result<list<message-record>, backend-error>;
+  fetch-subjects: func(s: session) -> result<list<subject-record>, backend-error>;
+  fetch-class-averages: func(s: session, educational-order-uid: string) -> result<list<class-average-record>, backend-error>;
+
+  variant legacy-records {
+    student(list<student-record>),
+    class-groups(list<class-group-record>),
+    grades(list<grade-record>),
+    lessons(list<lesson-record>),
+    homework(list<homework-record>),
+    tests(list<test-record>),
+    omissions(list<omission-record>),
+    messages(list<message-record>),
+  }
+
+  /// Turns JSON the app cached before backends were plugins (old caches, v1 grade backups)
+  /// into records
+  import-legacy: func(kind: record-kind, json: string) -> result<legacy-records, backend-error>;
+}

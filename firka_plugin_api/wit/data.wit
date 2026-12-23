@@ -1,0 +1,35 @@
+package firka:plugin@1.0.0;
+
+/// The app's cached school data. Reads need data.read.<kind>, writes data.write.<kind>.
+/// A none account key means the active account.
+interface school-data {
+  use types.{
+    host-error, time-range, record-kind,
+    student-record, class-group-record, lesson-record, grade-record, homework-record,
+    test-record, omission-record, message-record, subject-record, class-average-record,
+  };
+
+  student: func(account-key: option<s64>) -> result<list<student-record>, host-error>;
+  class-groups: func(account-key: option<s64>) -> result<list<class-group-record>, host-error>;
+  grades: func(account-key: option<s64>) -> result<list<grade-record>, host-error>;
+  lessons: func(account-key: option<s64>, range: time-range) -> result<list<lesson-record>, host-error>;
+  homework: func(account-key: option<s64>, range: option<time-range>) -> result<list<homework-record>, host-error>;
+  tests: func(account-key: option<s64>, range: option<time-range>) -> result<list<test-record>, host-error>;
+  omissions: func(account-key: option<s64>) -> result<list<omission-record>, host-error>;
+  messages: func(account-key: option<s64>, range: option<time-range>) -> result<list<message-record>, host-error>;
+  subjects: func(account-key: option<s64>) -> result<list<subject-record>, host-error>;
+  class-averages: func(account-key: option<s64>) -> result<list<class-average-record>, host-error>;
+
+  upsert-student: func(account-key: option<s64>, rows: list<student-record>) -> result<_, host-error>;
+  upsert-class-groups: func(account-key: option<s64>, rows: list<class-group-record>) -> result<_, host-error>;
+  upsert-grades: func(account-key: option<s64>, rows: list<grade-record>) -> result<_, host-error>;
+  upsert-lessons: func(account-key: option<s64>, rows: list<lesson-record>) -> result<_, host-error>;
+  upsert-homework: func(account-key: option<s64>, rows: list<homework-record>) -> result<_, host-error>;
+  upsert-tests: func(account-key: option<s64>, rows: list<test-record>) -> result<_, host-error>;
+  upsert-omissions: func(account-key: option<s64>, rows: list<omission-record>) -> result<_, host-error>;
+  upsert-messages: func(account-key: option<s64>, rows: list<message-record>) -> result<_, host-error>;
+  upsert-subjects: func(account-key: option<s64>, rows: list<subject-record>) -> result<_, host-error>;
+  upsert-class-averages: func(account-key: option<s64>, rows: list<class-average-record>) -> result<_, host-error>;
+
+  delete: func(account-key: option<s64>, kind: record-kind, uids: list<string>) -> result<_, host-error>;
+}

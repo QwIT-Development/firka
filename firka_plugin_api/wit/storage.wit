@@ -1,0 +1,34 @@
+package firka:plugin@1.0.0;
+
+/// Collections declared in [[collections]]. A none owner is the calling plugin and needs no
+/// permission; some(id) needs share.read:/share.write:<id>/<collection>, granted only if the
+/// owner shares it.
+interface storage {
+  use types.{value, row, host-error};
+
+  enum op { eq, ne, lt, le, gt, ge, prefix, in-list }
+
+  /// For in-list the value is a JSON array
+  record condition {
+    field: string,
+    op: op,
+    value: value,
+  }
+
+  record query {
+    owner: option<string>,
+    collection: string,
+    account-key: option<s64>,
+    conditions: list<condition>,
+    order-by: option<string>,
+    descending: bool,
+    limit: option<u32>,
+    offset: u32,
+  }
+
+  get: func(owner: option<string>, collection: string, key: string) -> result<option<row>, host-error>;
+  /// Returns (key, row) pairs
+  find: func(q: query) -> result<list<tuple<string, row>>, host-error>;
+  put: func(owner: option<string>, collection: string, account-key: option<s64>, key: string, r: row) -> result<_, host-error>;
+  remove: func(owner: option<string>, collection: string, key: string) -> result<_, host-error>;
+}

@@ -1,0 +1,76 @@
+package firka:plugin@1.0.0;
+
+/// Always linked
+interface log {
+  enum level { debug, info, warn, error }
+
+  write: func(level: level, msg: string);
+}
+
+/// Always linked; only the calling plugin's own [[settings]] keys
+interface settings {
+  use types.{value, host-error};
+
+  get: func(key: string) -> result<value, host-error>;
+  /// The value must match the manifest type, otherwise invalid
+  set: func(key: string, v: value) -> result<_, host-error>;
+}
+
+/// Always linked; strings come from the plugin's own l10n/<lang>.json
+interface i18n {
+  locale: func() -> string;
+  /// {name} placeholders are filled from args
+  text: func(key: string, args: list<tuple<string, string>>) -> string;
+}
+
+/// net.http; https only, to [net].hosts
+interface http {
+  use types.{host-error};
+
+  record request {
+    method: string,
+    url: string,
+    headers: list<tuple<string, string>>,
+    body: option<list<u8>>,
+    timeout-ms: option<u32>,
+  }
+
+  record response {
+    status: u16,
+    headers: list<tuple<string, string>>,
+    body: list<u8>,
+  }
+
+  send: func(req: request) -> result<response, host-error>;
+}
+
+/// notifications.post
+interface notifications {
+  use types.{host-error};
+
+  record notification {
+    id: string,
+    title: string,
+    body: string,
+    channel: string,
+    deep-link: option<string>,
+  }
+
+  post: func(n: notification) -> result<_, host-error>;
+  cancel: func(id: string) -> result<_, host-error>;
+}
+
+/// accounts.read
+interface accounts {
+  use types.{host-error};
+
+  record account {
+    account-key: s64,
+    backend-id: string,
+    display-name: string,
+    institution: string,
+    active: bool,
+  }
+
+  all: func() -> result<list<account>, host-error>;
+}

@@ -1,0 +1,18 @@
+package firka:plugin@1.0.0;
+
+world plugin {
+  import log;
+  import settings;
+  import i18n;
+  import storage;
+  import http;
+  import notifications;
+  import accounts;
+  import school-data;
+  import ui-host;
+
+  export lifecycle;
+  export hooks;
+  export ui;
+  export backend;
+}
