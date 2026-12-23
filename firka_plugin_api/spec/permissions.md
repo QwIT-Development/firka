@@ -33,8 +33,16 @@ installing.
 `<kind>` is one of `student`, `class-groups`, `grades`, `lessons`, `homework`, `tests`,
 `omissions`, `messages`, `subjects`, `class-averages`.
 
-Always there, without a permission: `log`, `settings`, `i18n`, `storage` on the plugin's own
-collections, `on-setting-changed`, and the WASI clocks, random, stdout and stderr.
+Always there, without a permission: `log`, `settings`, `permissions`, `i18n`, `storage` on the plugin's own
+collections, `on-setting-changed`, `on-permissions-changed`, and the WASI clocks, random, stdout and stderr.
+
+## Checking and asking at run time
+
+`permissions.granted()` and `permissions.has(p)` return what the plugin holds now. Grants
+change while it runs, and `on-permissions-changed` reports each change.
+`permissions.request(p)` shows the consent sheet for an optional permission the manifest
+declares and returns whether it ends up granted. It never asks in headless runs, and
+never asks for a permission missing from the manifest.
 
 ## Enforcement
 

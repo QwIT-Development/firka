@@ -16,7 +16,8 @@ interface lifecycle {
   init: func(ctx: init-context) -> result<_, string>;
 }
 
-/// Each hook is called only with its hook.* permission, except on-setting-changed
+/// Each hook is called only with its hook.* permission, except on-setting-changed and
+/// on-permissions-changed
 interface hooks {
   use types.{record-kind};
   use accounts.{account};
@@ -30,6 +31,8 @@ interface hooks {
   on-account-added: func(a: account);
   on-account-removed: func(account-key: s64);
   on-setting-changed: func(key: string);
+  /// No permission needed; called after the user grants or revokes one of this plugin's
+  on-permissions-changed: func(granted: list<string>);
 }
 
 interface ui {

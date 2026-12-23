@@ -16,6 +16,18 @@ interface settings {
   set: func(key: string, v: value) -> result<_, host-error>;
 }
 
+/// Always linked. Permissions are the strings from spec/permissions.md; they can change
+/// while the plugin runs, so check before use instead of caching init-context.granted.
+interface permissions {
+  use types.{host-error};
+
+  granted: func() -> list<string>;
+  has: func(permission: string) -> bool;
+  /// Asks the user for an optional permission the manifest declares. Returns whether it is
+  /// granted afterwards; false without asking in headless runs or for undeclared ones.
+  request: func(permission: string) -> result<bool, host-error>;
+}
+
 /// Always linked; strings come from the plugin's own l10n/<lang>.json
 interface i18n {
   locale: func() -> string;

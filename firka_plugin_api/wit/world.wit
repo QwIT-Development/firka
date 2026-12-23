@@ -3,6 +3,7 @@ package firka:plugin@1.0.0;
 world plugin {
   import log;
   import settings;
+  import permissions;
   import i18n;
   import storage;
   import http;
