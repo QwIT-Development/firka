@@ -1,0 +1,60 @@
+[plugin]
+id = "app.firka.echo"
+name = "Echo"
+version = "0.1.0"
+api = "1.0"
+min-app = "1.0.0"
+category = "feature"
+abi = "component"
+entry = "plugin.wasm"
+default-locale = "en"
+
+[permissions]
+required = ["ui.screen", "hook.app-start", "hook.app-lifecycle"]
+optional = ["net.http", "ui.home-card"]
+
+[net]
+hosts = ["example.com"]
+
+[[settings]]
+key = "count"
+type = "int"
+default = 0
+label = "Count"
+
+[[settings]]
+key = "last_http"
+type = "string"
+default = ""
+label = "Last HTTP"
+
+[[settings]]
+key = "storage_ok"
+type = "string"
+default = ""
+label = "Storage"
+
+[[settings]]
+key = "bad_set"
+type = "string"
+default = ""
+label = "Bad set"
+
+[[screens]]
+id = "main"
+title = "Echo"
+icon = "majesticons:home"
+
+[[screens]]
+id = "loop"
+title = "Loop"
+icon = "majesticons:clock"
+
+[[collections]]
+name = "items"
+version = 1
+share = { read = true }
+fields = [
+  { name = "title", type = "string" },
+  { name = "n", type = "int", indexed = true },
+]

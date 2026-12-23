@@ -1,0 +1,36 @@
+[package]
+name = "firka_plugin_runtime"
+version = "0.1.0"
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[features]
+# Trusts the Firka Dev Root next to the real root; debug builds only
+dev-root = []
+
+[dependencies]
+anyhow.workspace = true
+der.workspace = true
+ed25519-dalek.workspace = true
+getrandom.workspace = true
+hex.workspace = true
+ml-dsa.workspace = true
+pem.workspace = true
+rusqlite.workspace = true
+semver.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+spki.workspace = true
+thiserror.workspace = true
+toml.workspace = true
+tracing.workspace = true
+ureq.workspace = true
+wasmtime.workspace = true
+wasmtime-wasi.workspace = true
+x509-cert.workspace = true
+zip.workspace = true
+
+[dev-dependencies]
+tempfile = "3"

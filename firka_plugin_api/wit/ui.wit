@@ -33,7 +33,7 @@ interface ui-types {
   }
 
   record padding { insets: edge, child: node-id }
-  record sized { width: option<f32>, height: option<f32>, child: node-id }
+  record sized-box { width: option<f32>, height: option<f32>, child: node-id }
 
   record text {
     value: string,
@@ -117,7 +117,7 @@ interface ui-types {
     column(flex),
     row(flex),
     padding(padding),
-    sized(sized),
+    sized(sized-box),
     expanded(node-id),
     scroll(node-id),
     divider,

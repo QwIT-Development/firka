@@ -1,0 +1,41 @@
+[workspace]
+resolver = "3"
+members = [
+  "firka_plugin_api/rust/firka-plugin",
+  "firka_plugin_core/crates/runtime",
+  "firka_plugin_core/crates/tool",
+]
+# Guests build for wasm32-wasip2 on their own
+exclude = [
+  "firka_plugin_core/crates/runtime/testdata/echo_plugin",
+]
+
+[workspace.package]
+edition = "2024"
+license = "CC-BY-NC-SA-4.0"
+publish = false
+
+[workspace.dependencies]
+anyhow = "1.0.105"
+clap = { version = "4.6.10", features = ["derive"] }
+der = { version = "0.8.3", features = ["pem", "alloc"] }
+ed25519-dalek = "3.0.0"
+getrandom = "0.3"
+hex = "0.4.3"
+ml-dsa = "0.1.3"
+pem = "4.0.1"
+rusqlite = { version = "0.44.0", features = ["bundled"] }
+semver = { version = "1.0.28", features = ["serde"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1.0.157"
+sha2 = "0.11.3"
+spki = "0.8.1"
+thiserror = "2.0.23"
+toml = "1.2.3"
+tracing = "0.1.45"
+ureq = "3.6.0"
+wasmtime = { version = "52.0.1", default-features = false, features = ["anyhow", "component-model", "cranelift", "pulley", "runtime", "std", "parallel-compilation", "cache", "addr2line", "demangle", "gc", "gc-drc"] }
+wasmtime-wasi = "52.0.1"
+wit-bindgen = "0.64.1"
+x509-cert = "0.3.2"
+zip = { version = "9.10.1", default-features = false, features = ["deflate"] }

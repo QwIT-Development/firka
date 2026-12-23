@@ -117,3 +117,7 @@ firka/lib/l10n/app_localizations*.dart
 
 # per-user agent notes
 claude_user.md
+
+# rust
+/target/
+**/testdata/echo_plugin/target/

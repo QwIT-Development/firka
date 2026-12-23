@@ -1,0 +1,18 @@
+[package]
+name = "echo_plugin"
+version = "0.1.0"
+edition = "2024"
+license = "CC-BY-NC-SA-4.0"
+publish = false
+description = "Test plugin for the Firka runtime"
+
+[workspace]
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+firka-plugin = { path = "../../../../../firka_plugin_api/rust/firka-plugin" }
+
+[profile.release]
+opt-level = "s"
