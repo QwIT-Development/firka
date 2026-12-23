@@ -115,7 +115,7 @@ void main() {
     });
 
     test('does not misclassify non-language subjects', () {
-      checkSubject('Munkavállalói ismeretek', isNull);
+      checkSubject('Munkavállalói ismeretek', equals(ClassIcon.career));
       checkSubject('Magyar nyelv', equals(ClassIcon.grammar));
     });
   });
