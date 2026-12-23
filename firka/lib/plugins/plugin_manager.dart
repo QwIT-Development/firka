@@ -66,11 +66,14 @@ class PluginScreen {
 
 /// Owns this isolate's plugin runtime and the plugins' saved state
 class PluginManager extends ChangeNotifier {
-  PluginManager._(this.isar, this.runtime, this.headless);
+  PluginManager._(this.isar, this.runtime, this.headless, this.appVersion);
 
   final Isar isar;
   final Plugins runtime;
   final bool headless;
+
+  /// Semver without any build or pre-release suffix
+  final String appVersion;
 
   final Map<String, LoadedPlugin> _plugins = {};
   final Map<String, PluginSchoolBackend> _backends = {};
@@ -104,8 +107,22 @@ class PluginManager extends ChangeNotifier {
       ),
       host,
     );
-    final manager = PluginManager._(isar, runtime, headless);
+    final manager = PluginManager._(isar, runtime, headless, appVersion);
     if (!headless) await manager._installBundled();
+    await manager._loadAll();
+    return manager;
+  }
+
+  /// Loads every plugin the way the next cold start would: staged versions
+  /// promoted, then reloaded
+  @visibleForTesting
+  static Future<PluginManager> reopen(PluginManager previous) async {
+    final manager = PluginManager._(
+      previous.isar,
+      previous.runtime,
+      previous.headless,
+      previous.appVersion,
+    );
     await manager._loadAll();
     return manager;
   }
@@ -226,13 +243,16 @@ class PluginManager extends ChangeNotifier {
       } else {
         _backends.remove(info.id);
       }
-      if (state.previousVersion != null) {
+      final replaced = state.previousVersion;
+      if (replaced != null) {
         await _write(() async {
           state
             ..previousVersion = null
             ..previousDir = null;
           await isar.pluginStateModels.put(state);
         });
+        // the update runs, so the version it replaced is never loaded again
+        await runtime.removeInstalled(state.pluginId, replaced);
       }
     } catch (e, st) {
       logger.severe('[Plugins] ${state.pluginId} failed to load: $e', e, st);
@@ -321,11 +341,42 @@ class PluginManager extends ChangeNotifier {
     await _load(state);
   }
 
+  /// An update that becomes active on the next cold start, see [_promoteStaged].
+  /// Does nothing unless [info] is newer than what is installed and staged; a
+  /// version that failed to start is never staged again
+  Future<void> stageUpdate(PluginInfo info) async {
+    // the loaded plugin shows this very object, not a fresh copy from Isar
+    final state = _plugins[info.id]?.state;
+    if (state == null) return;
+    final version = Version.parse(info.version);
+    if (state.badVersions.contains(info.version) ||
+        version <= Version.parse(state.version)) {
+      return;
+    }
+    final staged = state.stagedVersion;
+    if (staged != null && version <= Version.parse(staged)) return;
+    await _write(() async {
+      state
+        ..stagedVersion = info.version
+        ..stagedDir = info.dir
+        ..stagedNeedsApproval = info.required_.any(
+          (p) => !state.grants.contains(p),
+        );
+      await isar.pluginStateModels.put(state);
+    });
+    if (staged case final older?) {
+      await runtime.removeInstalled(info.id, older);
+    }
+    notifyListeners();
+  }
+
   Future<void> uninstall(String id) async {
     final state = await _state(id);
     if (state == null || state.builtin) return;
     await runtime.forget(id);
-    await runtime.removeInstalled(id, state.version);
+    for (final version in {state.version, ?state.stagedVersion}) {
+      await runtime.removeInstalled(id, version);
+    }
     await _write(() => isar.pluginStateModels.delete(state.id));
     _plugins.remove(id);
     _backends.remove(id);

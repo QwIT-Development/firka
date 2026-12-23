@@ -739,6 +739,11 @@
   "pl_kind_class_averages": "średnie klasowe",
   "@pl_version": {"placeholders": {"version": {"type": "String"}}},
   "@pl_staged": {"placeholders": {"version": {"type": "String"}}},
+
+  "pl_check_updates": "Sprawdź aktualizacje",
+  "pl_up_to_date": "Wszystko jest aktualne.",
+  "pl_updates_staged": "{count, plural, one{1 aktualizacja wystartuje przy następnym uruchomieniu aplikacji.} few{{count} aktualizacje wystartują przy następnym uruchomieniu aplikacji.} other{{count} aktualizacji wystartuje przy następnym uruchomieniu aplikacji.}}",
+  "@pl_updates_staged": {"placeholders": {"count": {"type": "int"}}},
   "@pl_uninstall_confirm": {"placeholders": {"name": {"type": "String"}}},
   "@pl_install_failed": {"placeholders": {"error": {"type": "String"}}},
   "@pl_request_title": {"placeholders": {"plugin": {"type": "String"}}},

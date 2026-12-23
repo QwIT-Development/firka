@@ -33,7 +33,7 @@ pub struct PluginEntry {
 
 /// One published `.fpk`
 #[derive(Clone, Debug, Serialize, Deserialize)]
-#[serde(deny_unknown_fields)]
+#[serde(deny_unknown_fields, rename_all = "kebab-case")]
 pub struct VersionEntry {
     pub version: Version,
     pub api: String,

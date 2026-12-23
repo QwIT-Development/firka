@@ -746,6 +746,11 @@
   "pl_kind_class_averages": "Klassendurchschnitte",
   "@pl_version": {"placeholders": {"version": {"type": "String"}}},
   "@pl_staged": {"placeholders": {"version": {"type": "String"}}},
+
+  "pl_check_updates": "Nach Updates suchen",
+  "pl_up_to_date": "Alles ist auf dem neuesten Stand.",
+  "pl_updates_staged": "{count, plural, one{1 Update startet beim nächsten App-Start.} other{{count} Updates starten beim nächsten App-Start.}}",
+  "@pl_updates_staged": {"placeholders": {"count": {"type": "int"}}},
   "@pl_uninstall_confirm": {"placeholders": {"name": {"type": "String"}}},
   "@pl_install_failed": {"placeholders": {"error": {"type": "String"}}},
   "@pl_request_title": {"placeholders": {"plugin": {"type": "String"}}},

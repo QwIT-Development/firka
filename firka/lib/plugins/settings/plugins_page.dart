@@ -10,6 +10,7 @@ import 'package:firka/ui/phone/screens/settings/settings_metrics.dart';
 import 'package:firka/ui/phone/screens/settings/settings_toggle.dart';
 import 'package:firka/ui/shared/firka_icon.dart';
 import 'package:firka/plugins/plugin_manager.dart';
+import 'package:firka/plugins/plugin_updater.dart';
 import 'package:firka/ui/theme/style.dart';
 import 'package:firka_common/ui/components/firka_card.dart';
 import 'package:firka_common/ui/shared/back_header.dart';
@@ -39,6 +40,7 @@ class PluginsPage extends StatelessWidget {
               spacing: settingsItemGap,
               children: [
                 BackHeader(l10n.pl_title),
+                _CheckUpdatesCard(),
                 if (kDebugMode)
                   GestureDetector(
                     onTap: () => _installFromFile(context, l10n),
@@ -110,6 +112,64 @@ class PluginsPage extends StatelessWidget {
     } catch (e) {
       if (context.mounted) showInfoToast(context, l10n.pl_install_failed('$e'));
     }
+  }
+}
+
+/// Asks the update index now, whatever the 12 h interval says
+class _CheckUpdatesCard extends StatefulWidget {
+  @override
+  State<_CheckUpdatesCard> createState() => _CheckUpdatesCardState();
+}
+
+class _CheckUpdatesCardState extends State<_CheckUpdatesCard> {
+  bool _busy = false;
+
+  Future<void> _check() async {
+    setState(() => _busy = true);
+    final count = await PluginUpdater(initData.plugins).check(force: true);
+    if (!mounted) return;
+    setState(() => _busy = false);
+    final l10n = AppLocalizations.of(context)!;
+    showInfoToast(
+      context,
+      count == 0 ? l10n.pl_up_to_date : l10n.pl_updates_staged(count),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return GestureDetector(
+      onTap: _busy ? null : _check,
+      child: FirkaCard(
+        height: settingsItemHeight * settingsScale(context),
+        rounding: settingsItemRounding * settingsScale(context),
+        padding: settingsItemPadding,
+        margin: settingsItemMargin,
+        left: [
+          FirkaIconWidget(
+            FirkaIconType.majesticons,
+            Majesticon.reloadCircleSolid,
+            color: appStyle.colors.accent,
+          ),
+          SizedBox(width: 12),
+          Text(
+            l10n.pl_check_updates,
+            style: appStyle.fonts.B_16SB.apply(
+              color: appStyle.colors.textPrimary,
+            ),
+          ),
+          if (_busy) ...[
+            SizedBox(width: 12),
+            SizedBox(
+              width: 20,
+              height: 20,
+              child: CircularProgressIndicator(strokeWidth: 2),
+            ),
+          ],
+        ],
+      ),
+    );
   }
 }
 

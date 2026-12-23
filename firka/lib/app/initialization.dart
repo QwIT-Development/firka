@@ -10,6 +10,7 @@ import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart' show WidgetsBinding;
 import 'package:firka/plugins/plugin_bootstrap.dart';
+import 'package:firka/plugins/plugin_updater.dart';
 import 'package:firka_plugin_core/firka_plugin_core.dart';
 import 'package:firka/app/app_state.dart';
 import 'package:firka/app/backend_neutral_migration.dart';
@@ -565,9 +566,12 @@ Future<void> initializeApp() async {
 
   initDone = true;
   unawaited(
-    WidgetsBinding.instance.waitUntilFirstFrameRasterized.then(
-      (_) => initData.plugins.dispatch(const AppStartHook()),
-    ),
+    WidgetsBinding.instance.waitUntilFirstFrameRasterized.then((_) async {
+      await initData.plugins.dispatch(const AppStartHook());
+      // headless runs are too short to wait for downloads, and only the UI
+      // isolate shows a staged update
+      unawaited(PluginUpdater(initData.plugins).check());
+    }),
   );
 }
 

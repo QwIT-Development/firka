@@ -832,6 +832,11 @@
   "pl_kind_class_averages": "class averages",
   "@pl_version": {"placeholders": {"version": {"type": "String"}}},
   "@pl_staged": {"placeholders": {"version": {"type": "String"}}},
+
+  "pl_check_updates": "Check for updates",
+  "pl_up_to_date": "Everything is up to date.",
+  "pl_updates_staged": "{count, plural, =1{1 update starts after the next app start.} other{{count} updates start after the next app start.}}",
+  "@pl_updates_staged": {"placeholders": {"count": {"type": "int"}}},
   "@pl_uninstall_confirm": {"placeholders": {"name": {"type": "String"}}},
   "@pl_install_failed": {"placeholders": {"error": {"type": "String"}}},
   "@pl_request_title": {"placeholders": {"plugin": {"type": "String"}}},

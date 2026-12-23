@@ -10,6 +10,10 @@ clone:
     settings:
       recursive: false
 
+# The Rust steps move cargo's home into the workspace for the same reason as
+# PUB_CACHE: crate downloads then survive into later steps. The toolchain
+# (rustup) stays in the image.
+
 steps:
   # firka-builder installs the fork at its FLUTTER_REF; when .flutter moves,
   # bump FLUTTER_REF in firka-builder's Dockerfile to the same commit.
@@ -81,10 +85,20 @@ steps:
       - cd mock_kreta_server
       - go build -o ../mock_kreta_server_bin .
 
+  # The built-in plugins live in their own repo. android/app/build.gradle.kts
+  # resolves ../../../../plugins from the app module, which is the workspace
+  # root here, and the host tests build them through its pack.sh.
+  - name: clone-plugins
+    image: git.firka.app/firka/firka-builder:latest
+    commands:
+      - git clone --depth 1 https://git.firka.app/firka/plugins.git "$CI_WORKSPACE/plugins"
+
+  # The host tests build the native runtime and the KRÉTA plugin themselves.
   - name: firka-e2e-tests
     image: git.firka.app/firka/firka-builder:latest
     commands:
       - export PUB_CACHE="$CI_WORKSPACE/.pub-cache"
+      - export CARGO_HOME="$CI_WORKSPACE/.cargo-home"
       - ./mock_kreta_server_bin -addr :8090 -data mock_kreta_server/data.json &
       - sleep 1
       - cd firka
@@ -99,6 +113,7 @@ steps:
       - /dev/kvm:/dev/kvm
     commands:
       - export PUB_CACHE="$CI_WORKSPACE/.pub-cache"
+      - export CARGO_HOME="$CI_WORKSPACE/.cargo-home"
       - 'grep -q "::1" /etc/hosts || echo "::1 localhost ip6-localhost ip6-loopback" >> /etc/hosts 2>/dev/null || true'
       - sysctl -w net.ipv6.conf.all.disable_ipv6=0 2>/dev/null || true
       - sed -i 's/TIMEOUT=60/TIMEOUT=300/' /opt/bin/start-emulator.sh
@@ -118,8 +133,18 @@ steps:
     when:
       - branch: [main, beta, dev]
         event: [push, manual]
+    environment:
+      PLUGIN_SIGNING_KEY_B64:
+        from_secret: plugin_signing_key
+      PLUGIN_SIGNING_CHAIN_B64:
+        from_secret: plugin_signing_chain
     commands:
       - export PUB_CACHE="$CI_WORKSPACE/.pub-cache"
+      - export CARGO_HOME="$CI_WORKSPACE/.cargo-home"
+      - echo "$PLUGIN_SIGNING_KEY_B64" | base64 -d > plugin-signing.key.pem
+      - echo "$PLUGIN_SIGNING_CHAIN_B64" | base64 -d > plugin-signing.chain.pem
+      - export FIRKA_PLUGIN_SIGNING_KEY="$CI_WORKSPACE/plugin-signing.key.pem"
+      - export FIRKA_PLUGIN_SIGNING_CHAIN="$CI_WORKSPACE/plugin-signing.chain.pem"
       - cd firka
       - '[ -f "$(git rev-parse --git-dir)/shallow" ] && git fetch --unshallow 2>/dev/null || true'
       - SHA=$(git rev-parse --short HEAD)
@@ -139,7 +164,8 @@ steps:
           flutter build appbundle --release --obfuscate --split-debug-info=debug-info --build-name="$BUILD_NAME" --build-number="$((VERSION_CODE + 1))"
         fi
 
-  # Feature branches and pull requests only check that the app builds.
+  # Feature branches and pull requests only check that the app builds. The
+  # bundled plugins get the dev signature, which debug builds trust.
   - name: build-debug
     image: git.firka.app/firka/firka-builder:latest
     when:
@@ -148,6 +174,7 @@ steps:
       - event: pull_request
     commands:
       - export PUB_CACHE="$CI_WORKSPACE/.pub-cache"
+      - export CARGO_HOME="$CI_WORKSPACE/.cargo-home"
       - cd firka
       - flutter build apk --debug --split-per-abi
 
@@ -215,3 +242,55 @@ steps:
           curl -fsS -u "$GITEA_USERNAME:$GITEA_TOKEN" --upload-file "firka/build/app/outputs/flutter-apk/app-$ABI-release.apk" "$URL"
         done
 
+  # Publishes every built-in plugin version the registry doesn't have yet (a
+  # version's files can't be replaced there, so each is uploaded once), then
+  # rebuilds and re-signs the update index from it. A re-run with nothing new
+  # leaves the index alone.
+  - name: publish-plugins
+    image: git.firka.app/firka/firka-builder:latest
+    when:
+      - branch: [main, beta, dev]
+        event: [push, manual]
+    environment:
+      GITEA_USERNAME:
+        from_secret: gitea_username
+      GITEA_TOKEN:
+        from_secret: gitea_token
+      PLUGIN_SIGNING_KEY_B64:
+        from_secret: plugin_signing_key
+      PLUGIN_SIGNING_CHAIN_B64:
+        from_secret: plugin_signing_chain
+    commands:
+      - export CARGO_HOME="$CI_WORKSPACE/.cargo-home"
+      - echo "$PLUGIN_SIGNING_KEY_B64" | base64 -d > plugin-signing.key.pem
+      - echo "$PLUGIN_SIGNING_CHAIN_B64" | base64 -d > plugin-signing.chain.pem
+      - KEY="$CI_WORKSPACE/plugin-signing.key.pem"
+      - CHAIN="$CI_WORKSPACE/plugin-signing.chain.pem"
+      - REGISTRY=https://git.firka.app/api/packages/firka/generic
+      # the current index is public; the tool starts a fresh one when it is missing
+      - mkdir -p index
+      - curl -fsS -o index/index.json "$REGISTRY/firka-plugins/index/index.json" || rm -f index/index.json
+      - |
+        published() { curl -fsI "$1" > /dev/null 2>&1; }
+        # a re-run replaces the index files, a plugin version only once
+        publish() { curl -sS -o /dev/null -X DELETE -u "$GITEA_USERNAME:$GITEA_TOKEN" "$2" || true
+          curl -fsS -u "$GITEA_USERNAME:$GITEA_TOKEN" --upload-file "$1" "$2"; }
+        TOOL=(cargo run --release --quiet --manifest-path firka/Cargo.toml -p firka-plugin-tool --)
+        CHANGED=0
+        for MANIFEST in plugins/*/firka-plugin.toml; do
+          # [plugin] comes first, [backend] has an id too
+          ID=$(sed -n 's/^id *= *"\(.*\)"$/\1/p' "$MANIFEST" | head -n 1)
+          VERSION=$(sed -n 's/^version *= *"\(.*\)"$/\1/p' "$MANIFEST" | head -n 1)
+          FPK="firka/assets/plugins/$ID.fpk"
+          [ -f "$FPK" ] || { echo "missing release-signed $FPK"; exit 1; }
+          URL="$REGISTRY/plugin-$ID/$VERSION/$ID-$VERSION.fpk"
+          if published "$URL"; then echo "$ID $VERSION is already published"; continue; fi
+          publish "$FPK" "$URL"
+          "${TOOL[@]}" index add --index index/index.json --fpk "$FPK" --url "$URL"
+          CHANGED=1
+        done
+        [ "$CHANGED" = 1 ] || { echo "no new plugin versions, index left alone"; exit 0; }
+        "${TOOL[@]}" index sign --index index/index.json --key "$KEY" --chain "$CHAIN"
+        for FILE in index.json index.json.sig index.pem; do
+          publish "index/$FILE" "$REGISTRY/firka-plugins/index/$FILE"
+        done

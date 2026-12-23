@@ -332,6 +332,15 @@ abstract class SettingsSchema {
   @BoolSetting(id: 1119, defaultValue: false)
   bool get backendNeutralMigrationDone;
 
+  /// Epoch ms of the last successful plugin update check, as text; there is
+  /// no integer setting
+  @StringSetting(id: 1120, defaultValue: "")
+  String get pluginUpdateCheckedAt;
+
+  /// The highest update index sequence seen; a lower one is a rollback
+  @StringSetting(id: 1121, defaultValue: "0")
+  String get pluginIndexSequence;
+
   @BoolSetting(id: 1049, defaultValue: false)
   bool get progressNotificationEnabled;
 

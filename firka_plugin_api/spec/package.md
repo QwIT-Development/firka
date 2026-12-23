@@ -41,3 +41,18 @@ CA=true`, the signer needs the `codeSigning` extended key usage, and every certi
 be valid at the time of the check.
 
 Debug builds also trust the Firka Dev Root, whose key is in the repository for tests.
+
+## Publishing
+
+CI (`.woodpecker.yml`, `publish-plugins`) uploads each built-in plugin version once, to the
+generic package `plugin-<id>`, version `<semver>`, file `<id>-<version>.fpk`, signed with the
+release signer. It then rebuilds the update index and replaces the three files of the package
+`firka-plugins`, version `index`. A version's files cannot be replaced on the registry, so a
+fixed build needs a new version.
+
+CI needs two secrets, both the file's content in base64:
+
+| secret | content |
+|---|---|
+| `plugin_signing_key` | the signer's private key, PEM |
+| `plugin_signing_chain` | `signer.pem` followed by the intermediates, PEM, without the root |
