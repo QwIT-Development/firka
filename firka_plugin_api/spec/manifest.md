@@ -14,6 +14,7 @@ description = "@plugin.description"   # optional
 version = "1.0.0"                # semver
 api = "1.0"                      # firka:plugin major.minor it was built against
 min-app = "1.4.0"                # lowest Firka version, without the +build part
+category = "platform"            # platform | feature | integration | appearance | tool
 abi = "component"                # component | dart-bridge
 entry = "plugin.wasm"
 icon = "assets/icon.png"         # optional
@@ -63,6 +64,21 @@ fields = [
 ]
 share = { read = true, write = false }
 ```
+
+## Categories
+
+`category` groups plugins in Settings → Plugins and in the update index.
+
+| category | for |
+|---|---|
+| platform | school systems Firka logs in to; must request `backend.provide` |
+| feature | new screens, cards and tools on top of the school data |
+| integration | links to outside services: calendars, other apps, web services |
+| appearance | looks only: home cards, widgets, styling |
+| tool | helpers that work in the background, like exports and reminders |
+
+`backend.provide` is allowed only in `platform` plugins, and every `platform` plugin must
+request it.
 
 ## Compatibility
 

@@ -3,11 +3,14 @@
 A plugin lists permissions in `[permissions]`. Required ones are granted together at install,
 or the install is cancelled. Optional sensitive ones get a switch each, off by default;
 optional non-sensitive ones are granted at install. Anything granted can be taken back in
-Settings → Plugins; taking back a required one turns the plugin off. Built-in plugins get
-everything they ask for without a prompt.
+Settings → Plugins; taking back a required one turns the plugin off.
 
-An update that asks for a permission the user has not granted waits for approval instead of
-installing.
+Built-in plugins (shipped inside the app) get every permission their manifest lists,
+required and optional, without a prompt. This holds at first start and on every update,
+including updates that add permissions. The user can still take back optional ones.
+
+An update of a downloaded plugin that asks for a permission the user has not granted waits
+for approval instead of installing.
 
 | permission | unlocks | sensitive |
 |---|---|---|

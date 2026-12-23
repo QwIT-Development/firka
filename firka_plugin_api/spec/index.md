@@ -19,6 +19,7 @@ https://git.firka.app/api/packages/firka/generic/firka-plugins/index/index.pem
   "plugins": [
     {
       "id": "app.firka.kreta_student",
+      "category": "platform",
       "versions": [
         {
           "version": "1.0.1",
