@@ -19,9 +19,23 @@ META-INF/signer.pem
 - `signer.pem` holds the signing certificate first, then any intermediates, but not the
   root.
 
+## Algorithms
+
+Every signature must be a post-quantum hybrid. The runtime keeps a fixed list of supported
+algorithms and holds only PQ/classical composites; it rejects classical-only (Ed25519,
+ECDSA, RSA) and PQ-only (plain ML-DSA, SLH-DSA) signatures and keys. The list:
+
+| algorithm | OID |
+|---|---|
+| id-MLDSA65-Ed25519-SHA512 | 1.3.6.1.5.5.7.6.48 |
+
+Each certificate's signature algorithm and public key algorithm must be on it, and so must
+the signer key that makes `signature.bin` and the index signature. Adding an algorithm means
+a new app release.
+
 ## Trust
 
-Every certificate is X.509 v3 signed with OID 1.3.6.1.5.5.7.6.48. The chain ends at the
+Every certificate is X.509 v3. The chain ends at the
 Firka Root CA, whose SHA-256 is built into the runtime. Issuers need `basicConstraints
 CA=true`, the signer needs the `codeSigning` extended key usage, and every certificate must
 be valid at the time of the check.
