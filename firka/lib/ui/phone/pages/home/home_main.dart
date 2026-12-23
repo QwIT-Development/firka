@@ -26,6 +26,10 @@ import 'package:firka/core/state/firka_state.dart';
 import 'package:firka/app/app_state.dart';
 import 'package:firka/core/bloc/home_refresh_cubit.dart';
 import 'package:firka/core/bloc/toast_cubit.dart';
+import 'package:firka/plugins/plugin_manager.dart';
+import 'package:firka/plugins/ui/plugin_ui_bus.dart';
+import 'package:firka/plugins/ui/plugin_view.dart';
+import 'package:firka_plugin_core/wit.dart' as wit;
 import 'package:firka/ui/theme/style.dart';
 import '../../widgets/home_main_welcome.dart';
 
@@ -48,6 +52,9 @@ class _HomeMainScreen extends FirkaState<HomeMainScreen> {
   // Groups present on the initial paint (warm cache) stay instant.
   bool _fadeNewInserts = false;
 
+  List<(LoadedPlugin, wit.HomeCard)> _pluginCards = const [];
+  StreamSubscription<({String plugin, String surface})>? _invalidations;
+
   @override
   void initState() {
     super.initState();
@@ -55,6 +62,53 @@ class _HomeMainScreen extends FirkaState<HomeMainScreen> {
       await _seedLastSeen();
       if (mounted) setState(() => _fadeNewInserts = true);
     });
+    widget.data.plugins.addListener(_loadPluginCards);
+    _invalidations = PluginUiBus.instance.invalidations
+        .where((i) => i.surface.startsWith('card:'))
+        .listen((_) => _loadPluginCards());
+    _loadPluginCards();
+  }
+
+  @override
+  void dispose() {
+    widget.data.plugins.removeListener(_loadPluginCards);
+    _invalidations?.cancel();
+    super.dispose();
+  }
+
+  Future<void> _loadPluginCards() async {
+    final token = widget.data.client?.cache.token;
+    if (token == null) return;
+    final cards = await widget.data.plugins.homeCards(
+      token.key,
+      token.toSession().platform,
+    );
+    if (mounted) setState(() => _pluginCards = cards);
+  }
+
+  Future<void> _onCardEvent(
+    LoadedPlugin plugin,
+    wit.HomeCard card,
+    String handler,
+    wit.EventData data,
+  ) async {
+    try {
+      final tree = await widget.data.plugins.runtime.handleEvent(
+        plugin.id,
+        wit.UiEvent(surface: 'card:${card.id}', handler: handler, data: data),
+      );
+      if (tree == null || !mounted) return;
+      setState(() {
+        _pluginCards = [
+          for (final c in _pluginCards)
+            c.$1 == plugin && c.$2.id == card.id
+                ? (plugin, wit.HomeCard(id: card.id, at: card.at, tree: tree))
+                : c,
+        ];
+      });
+    } catch (e, st) {
+      logger.warning('[Plugins] ${plugin.id} card event failed', e, st);
+    }
   }
 
   List<GradeCacheModel> _newGrades() {
@@ -121,6 +175,7 @@ class _HomeMainScreen extends FirkaState<HomeMainScreen> {
   void _onRefreshRequested(BuildContext context) async {
     final cubit = context.read<HomeRefreshCubit>();
     await _seedLastSeen();
+    await _loadPluginCards();
     if (mounted) {
       setState(() {});
       cubit.onRefreshComplete();
@@ -192,6 +247,18 @@ class _HomeMainScreen extends FirkaState<HomeMainScreen> {
 
     for (final entry in omissionItems.entries) {
       noticeBoardWidgets.add((() => InfoCard.omission(entry.value), entry.key));
+    }
+
+    for (final (plugin, card) in _pluginCards) {
+      noticeBoardWidgets.add((
+        () => PluginTreeView(
+          key: ValueKey('plugin-card:${plugin.id}/${card.id}'),
+          tree: card.tree,
+          pluginDir: plugin.info.dir,
+          onEvent: (handler, data) => _onCardEvent(plugin, card, handler, data),
+        ),
+        DateTime.fromMillisecondsSinceEpoch(card.at),
+      ));
     }
 
     noticeBoardWidgets.sort(

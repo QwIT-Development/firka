@@ -5,6 +5,7 @@ import "package:permission_handler/permission_handler.dart";
 
 import "package:firka/app/app_state.dart";
 import "package:firka/app/initialization.dart";
+import "package:firka/core/dev/mock_backend.dart";
 import "package:firka/services/fcm_service.dart";
 import "package:firka/services/calendar_sync_service.dart";
 import "package:firka/services/notification_delivery_service.dart";
@@ -42,6 +43,11 @@ void registerSettingsEffects(
     await ProgressNotificationService.syncStrings(initData.l10n);
     syncCalendar();
   });
+
+  Future<void> rewritePlugins(Object? _) async =>
+      initData.plugins.setRewriteBase(MockBackend.base);
+  repo.onChange(SettingsRegistry.mockBackendEnabled, rewritePlugins);
+  repo.onChange(SettingsRegistry.mockBackendUrl, rewritePlugins);
 
   repo.onChange(SettingsRegistry.demoMode, (on) async {
     GradeCacheModel.demo = on;

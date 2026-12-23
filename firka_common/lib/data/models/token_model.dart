@@ -19,6 +19,10 @@ class TokenModel {
   /// [SchoolBackend.id] of the backend the account belongs to
   late String backendId;
 
+  /// The [LoginPlatform] leaf the account was created on. Null on rows saved
+  /// before platforms existed.
+  String? platform;
+
   /// Mixed into every cache key of the account. KRÉTA accounts keep the salt
   /// they had before other backends existed.
   @ignore
@@ -30,6 +34,7 @@ class TokenModel {
   factory TokenModel.fromSession(BackendSession s) {
     return TokenModel()
       ..backendId = s.backendId
+      ..platform = s.platform
       ..key = s.accountKey
       ..studentId = s.studentId
       ..username = s.username
@@ -42,8 +47,11 @@ class TokenModel {
       ..updatedAtMs = DateTime.now().millisecondsSinceEpoch;
   }
 
+  /// Every row without a [platform] predates platforms, when KRÉTA was the
+  /// only backend, until the one-time fill reaches it.
   BackendSession toSession() => BackendSession(
     backendId: backendId,
+    platform: platform ?? (backendId == 'kreta' ? 'kreta_student' : platform!),
     accountKey: key,
     studentId: studentId,
     username: username,

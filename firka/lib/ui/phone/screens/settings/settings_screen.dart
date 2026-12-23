@@ -6,6 +6,8 @@ import 'package:firka_common/data/database.dart';
 import 'package:firka_common/data/models/token_model.dart';
 import 'package:firka/core/bloc/app_icon_picker_cubit.dart';
 import 'package:firka/core/bloc/theme_cubit.dart';
+import 'package:firka/l10n/app_localizations.dart';
+import 'package:firka/plugins/settings/plugins_page.dart';
 import 'package:firka/core/settings/setting.dart';
 import 'package:firka/core/settings/settings_repository.dart';
 import 'package:firka/core/settings/settings_schema.dart';
@@ -491,6 +493,39 @@ class _SettingsScreenState extends FirkaState<SettingsScreen> {
             onTap: () async {
               await item.onTap();
             },
+          ),
+        );
+
+        continue;
+      }
+      if (item is SettingsUiPlugins) {
+        widgets.add(
+          GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: () => Navigator.push(
+              context,
+              MaterialPageRoute<void>(builder: (_) => const PluginsPage()),
+            ),
+            child: FirkaCard(
+              height: settingsItemHeight * scale,
+              rounding: settingsItemRounding * scale,
+              padding: settingsItemPadding,
+              margin: settingsItemMargin,
+              left: [
+                FirkaIconWidget(
+                  FirkaIconType.majesticons,
+                  Majesticon.puzzleLine,
+                  color: appStyle.colors.accent,
+                ),
+                SizedBox(width: 12 * scale),
+                Text(
+                  AppLocalizations.of(context)!.pl_title,
+                  style: appStyle.fonts.B_16SB.apply(
+                    color: appStyle.colors.textPrimary,
+                  ),
+                ),
+              ],
+            ),
           ),
         );
 

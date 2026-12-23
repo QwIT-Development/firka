@@ -25,6 +25,8 @@ class GradeCacheModel extends GenericCacheModel<GradeRecord> {
   int? weightPercentage;
   late String textValue;
   late String teacherName;
+  @Enumerated(EnumType.name)
+  GradePeriod period = GradePeriod.regular;
 
   /// Set by the app while its demo mode is on: every grade reads as a 1.
   static bool demo = false;
@@ -50,7 +52,8 @@ class GradeCacheModel extends GenericCacheModel<GradeRecord> {
       ..numericValue = ctx.data.numericValue
       ..weightPercentage = ctx.data.weightPercentage
       ..textValue = ctx.data.textValue
-      ..teacherName = ctx.data.teacher
+..teacherName = ctx.data.teacher
+      ..period = ctx.data.period
       ..createdAt = ctx.data.createdAt
       ..classGroup.unsafeInit(ctx.cacheManager, ctx.data.classGroup)
       ..subject.init(ctx.cacheManager, ctx.data.subject);
@@ -59,6 +62,7 @@ class GradeCacheModel extends GenericCacheModel<GradeRecord> {
       isarInit.writeTxnSync(() {
         subject.value = SubjectCacheModel()
           ..cacheKey = ctx.cacheManager.genCacheKey(ctx.data.subject)
+          ..uid = ctx.data.subject.uid
           ..name = ctx.data.subject.name
           ..createdAt = DateTime.now();
         isarInit.subjectCacheModels.putSync(subject.value!);

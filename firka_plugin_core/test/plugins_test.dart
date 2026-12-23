@@ -3,6 +3,7 @@
 import 'dart:io';
 
 import 'package:firka_plugin_core/firka_plugin_core.dart';
+import 'package:firka_plugin_core/wit.dart';
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -121,6 +122,9 @@ void main() {
       'dev-root',
     ]);
     final package = await _echoPackage(tmp);
+    await Plugins.loadLibrary(
+      ExternalLibrary.open('$_target/debug/libfirka_plugin_core.so'),
+    );
     plugins = await Plugins.open(
       RuntimeOptions(
         dataDir: '${tmp.path}/data',
@@ -135,7 +139,6 @@ void main() {
         allowDevRoot: true,
       ),
       host,
-      library: ExternalLibrary.open('$_target/debug/libfirka_plugin_core.so'),
     );
     final installed = await plugins.install(package);
     info = await plugins.load(installed.dir, [

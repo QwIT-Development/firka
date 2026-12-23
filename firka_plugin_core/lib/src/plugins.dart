@@ -61,15 +61,16 @@ class Plugins {
 
   final PluginRuntime _rt;
 
-  /// Tests pass [library] to load the host build of the native library
-  static Future<Plugins> open(
-    RuntimeOptions options,
-    PluginHost host, {
-    ExternalLibrary? library,
-  }) async {
+  /// Loads the native library once per isolate. Apps get it from the
+  /// bundle; tests on a desktop pass the host build.
+  static Future<void> loadLibrary([ExternalLibrary? library]) async {
     if (!RustLib.instance.initialized) {
       await RustLib.init(externalLibrary: library);
     }
+  }
+
+  static Future<Plugins> open(RuntimeOptions options, PluginHost host) async {
+    await loadLibrary();
     final rt = await PluginRuntime.open(
       options: options,
       hostCall: (plugin, method, args) => _dispatch(host, plugin, method, args),
@@ -127,6 +128,9 @@ class Plugins {
 
   /// Verifies and extracts a package; call [load] once the user agreed to its permissions
   Future<PluginInfo> install(List<int> bytes) => _rt.install(bytes: bytes);
+
+  /// The manifest of an extracted plugin, without running it
+  Future<PluginInfo> inspect(String dir) => _rt.inspect(dir: dir);
 
   Future<void> removeInstalled(String id, String version) =>
       _rt.removeInstalled(id: id, version: version);

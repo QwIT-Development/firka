@@ -48,8 +48,7 @@ class LessonCacheModel extends GenericCacheModel<LessonRecord> {
   @override
   void apply(CacheContext<LessonRecord> ctx) {
     this
-      ..uid = ctx.data.uid
-      ..start = ctx.data.start
+            ..start = ctx.data.start
       ..end = ctx.data.end
       ..dailyNth = ctx.data.dailyNth
       ..yearlyNth = ctx.data.yearlyNth
@@ -70,6 +69,7 @@ class LessonCacheModel extends GenericCacheModel<LessonRecord> {
       isarInit.writeTxnSync(() {
         subject.value = SubjectCacheModel()
           ..cacheKey = ctx.cacheManager.genCacheKey(ctx.data.subject!)
+          ..uid = ctx.data.subject!.uid
           ..name = ctx.data.subject!.name
           ..createdAt = DateTime.now();
         isarInit.subjectCacheModels.putSync(subject.value!);

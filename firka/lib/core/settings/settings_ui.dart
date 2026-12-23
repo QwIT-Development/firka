@@ -186,3 +186,8 @@ class SettingsUiLicensePage extends SettingsUiNode {
 class SettingsUiSubjectNotifications extends SettingsUiNode {
   const SettingsUiSubjectNotifications(super.visible);
 }
+
+/// The list of installed plugins; the renderer opens [PluginsPage]
+class SettingsUiPlugins extends SettingsUiNode {
+  const SettingsUiPlugins(super.visible);
+}

@@ -468,6 +468,7 @@ SettingsUiGroup buildSettingsTree(AppLocalizations l10n) {
       null,
       l10n.s_extras_desc,
     ),
+    SettingsUiPlugins(always),
     SettingsUiHeaderSmall(l10n.s_other, always),
     SettingsUiSubGroup(
       FirkaIconType.majesticons,

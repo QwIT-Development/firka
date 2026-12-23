@@ -29,6 +29,9 @@ abstract class PluginRuntime implements RustOpaqueInterface {
     required PlatformInt64 account,
   });
 
+  /// The manifest of an extracted plugin, without running it
+  Future<PluginInfo> inspect({required String dir});
+
   /// Verifies and extracts a package; load it once the user has agreed to its permissions
   Future<PluginInfo> install({required List<int> bytes});
 

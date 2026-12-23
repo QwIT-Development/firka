@@ -8,7 +8,6 @@ part 'message_cache_model.g.dart';
 
 @collection
 class MessageCacheModel extends GenericCacheModel<MessageRecord> {
-  String? uid;
   late String author;
   late String title;
   late String contentHtml;
@@ -27,8 +26,7 @@ class MessageCacheModel extends GenericCacheModel<MessageRecord> {
   @override
   void apply(CacheContext<MessageRecord> ctx) {
     this
-      ..uid = ctx.data.uid
-      ..author = ctx.data.author
+            ..author = ctx.data.author
       ..title = ctx.data.title
       ..createdAt = ctx.data.createdAt
       ..contentHtml = ctx.data.contentHtml

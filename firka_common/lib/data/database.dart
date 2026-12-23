@@ -6,6 +6,7 @@ import 'package:firka_common/data/models/homework_cache_model.dart';
 import 'package:firka_common/data/models/lesson_cache_model.dart';
 import 'package:firka_common/data/models/message_cache_model.dart';
 import 'package:firka_common/data/models/omission_cache_model.dart';
+import 'package:firka_common/data/models/plugin_state_model.dart';
 import 'package:firka_common/data/models/student_cache_model.dart';
 import 'package:firka_common/data/models/subject_cache_model.dart';
 import 'package:firka_common/data/models/teacher_model.dart';
@@ -41,6 +42,7 @@ Future<Isar> initDB() async {
       SubjectCacheModelSchema,
       StudentCacheModelSchema,
       UserThemeModelSchema,
+      PluginStateModelSchema,
     ],
     inspector: true,
     directory: dir.path,

@@ -266,7 +266,13 @@ impl PluginRuntime {
     /// Verifies and extracts a package; load it once the user has agreed to its permissions
     pub fn install(&self, bytes: Vec<u8>) -> Result<PluginInfo, PluginCallError> {
         let installed = install(&bytes, &self.installed_dir, &self.anchors, &self.app_version)?;
-        Ok(info(&installed.manifest, &installed.dir.to_string_lossy(), |l| l.to_owned()))
+        self.inspect(installed.dir.to_string_lossy().into_owned())
+    }
+
+    /// The manifest of an extracted plugin, without running it
+    pub fn inspect(&self, dir: String) -> Result<PluginInfo, PluginCallError> {
+        let (manifest, label) = self.rt.inspect(dir.as_ref())?;
+        Ok(info(&manifest, &dir, label))
     }
 
     /// Deletes an extracted version that was declined or replaced

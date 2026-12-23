@@ -1,6 +1,7 @@
 import 'dart:typed_data';
 import 'package:dio/dio.dart';
 import 'package:firka/core/dev/mock_backend.dart';
+import 'package:firka/plugins/plugin_manager.dart';
 import 'package:firka_api/firka_api.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
@@ -65,18 +66,23 @@ class AppInitialization {
   AppLocalizations l10n;
   final GlobalKey<NavigatorState> navigatorKey;
 
-  /// The first is the one new accounts log in with
-  late final BackendRegistry backends = BackendRegistry([
-    KretaBackend(
-      BackendHost(
-        dio: dio,
-        rewriteUrl: MockBackend.rewrite,
-        deviceModel: devInfo.model,
-        osVersion: devInfo.versionRelease,
-        sdkVersion: devInfo.versionSdkInt,
-      ),
+  /// Opened by [initializeApp] or [bootstrapHeadless] right after the database
+  late final PluginManager plugins;
+
+  /// Built in until KRÉTA moves into its plugin
+  late final SchoolBackend _kreta = KretaBackend(
+    BackendHost(
+      dio: dio,
+      rewriteUrl: MockBackend.rewrite,
+      deviceModel: devInfo.model,
+      osVersion: devInfo.versionRelease,
+      sdkVersion: devInfo.versionSdkInt,
     ),
-  ]);
+  );
+
+  /// Plugins can be turned on and off while the app runs
+  BackendRegistry get backends =>
+      BackendRegistry([_kreta, ...plugins.backends]);
 
   AppInitialization({
     required this.isar,

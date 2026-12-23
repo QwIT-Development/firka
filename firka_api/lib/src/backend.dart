@@ -18,6 +18,9 @@ abstract class SchoolBackend {
 
   String get displayName;
 
+  /// What the user can log in to; never empty
+  List<LoginPlatform> get platforms;
+
   /// The longest range [fetchLessons] accepts
   Duration get lessonChunk;
 

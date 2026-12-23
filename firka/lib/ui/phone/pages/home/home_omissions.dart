@@ -98,7 +98,7 @@ class _HomeOmissionsScreen extends FirkaState<HomeOmissionsScreen> {
                 ? BackHeader(widget.data.l10n.omissions)
                 : BackHeader(
                     widget.data.l10n.omissions,
-                    back: !layout.bar.contains(NavItem.absences),
+                    back: !layout.bar.contains(const CoreNav(NavItem.absences)),
                     onTap: () => context.go('/home'),
                   ),
           ),

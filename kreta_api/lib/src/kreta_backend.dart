@@ -21,6 +21,9 @@ import 'resp/token_grant.dart';
 
 const _tokenRefreshRetryDelays = [1000, 3000, 5000];
 
+/// The one [LoginPlatform] leaf KRÉTA accounts are on
+const kretaPlatform = 'kreta_student';
+
 class KretaBackend implements SchoolBackend {
   final BackendHost host;
   final _log = Logger('KretaBackend');
@@ -35,6 +38,11 @@ class KretaBackend implements SchoolBackend {
 
   @override
   Duration get lessonChunk => const Duration(days: 14);
+
+  @override
+  List<LoginPlatform> get platforms => const [
+    LoginPlatform(id: 'kreta_student', name: 'KRÉTA Diákoknak'),
+  ];
 
   @override
   late final WebLogin webLogin = _KretaWebLogin(this);
@@ -67,6 +75,7 @@ class KretaBackend implements SchoolBackend {
     }
     return BackendSession(
       backendId: 'kreta',
+      platform: kretaPlatform,
       accountKey: int.tryParse(
         '${payload['kreta:institute_code'].hashCode}${payload['kreta:institute_user_id']}',
       )!,
@@ -352,7 +361,11 @@ class _KretaWebLogin implements WebLogin {
   _KretaWebLogin(this.backend);
 
   @override
-  Uri startUrl({String? username, String? institution}) => Uri.parse(
+  Future<Uri> startUrl(
+    String platform, {
+    String? username,
+    String? institution,
+  }) async => Uri.parse(
     backend.host.rewriteUrl(
       username != null && institution != null
           ? KretaLoginEndpoints.kretaLoginUrlRefresh(username, institution)
@@ -361,11 +374,11 @@ class _KretaWebLogin implements WebLogin {
   );
 
   @override
-  bool isRedirect(Uri uri) =>
+  Future<bool> isRedirect(Uri uri) async =>
       uri.path == '/ellenorzo-student/prod/oauthredirect';
 
   @override
-  Future<BackendSession> complete(Uri redirect) async {
+  Future<BackendSession> complete(String platform, Uri redirect) async {
     final response = await backend._postToken({
       'code': redirect.queryParameters['code']!,
       'code_verifier': KretaLoginEndpoints.codeVerifier,
@@ -397,7 +410,11 @@ class _KretaPasswordLogin implements PasswordLogin {
   _KretaPasswordLogin(this.backend);
 
   @override
-  Future<BackendSession> login(String username, String password) async {
+  Future<BackendSession> login(
+    String platform,
+    String username,
+    String password,
+  ) async {
     final response = await backend._postToken({
       'grant_type': 'password',
       'username': username,

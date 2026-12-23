@@ -1,3 +1,4 @@
+import 'package:firka/app/app_state.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 
 /// Thin wrapper around flutter_local_notifications for showing the
@@ -24,6 +25,7 @@ class LocalNotificationService {
     const androidInit = AndroidInitializationSettings('ic_notification');
     await _plugin.initialize(
       const InitializationSettings(android: androidInit),
+      onDidReceiveNotificationResponse: (r) => _open(r.payload),
     );
 
     const channel = AndroidNotificationChannel(
@@ -39,6 +41,64 @@ class LocalNotificationService {
         ?.createNotificationChannel(channel);
 
     _initialized = true;
+  }
+
+  /// Only in-app routes; a plugin must not open arbitrary urls
+  static void _open(String? link) {
+    if (link == null || !link.startsWith('/')) return;
+    appRouter?.go(link);
+  }
+
+  /// Opens the deep link of the notification that launched the app
+  static Future<void> openLaunchLink() async {
+    await init();
+    final launch = await _plugin.getNotificationAppLaunchDetails();
+    if (launch?.didNotificationLaunchApp ?? false) {
+      _open(launch!.notificationResponse?.payload);
+    }
+  }
+
+  /// Plugin notification ids are strings; Android needs an int that stays the
+  /// same across runs, which String.hashCode does not promise
+  static int _pluginNotificationId(String plugin, String id) {
+    var hash = 0x811c9dc5;
+    for (final unit in '$plugin/$id'.codeUnits) {
+      hash = ((hash ^ unit) * 0x01000193) & 0x7fffffff;
+    }
+    return hash;
+  }
+
+  /// Each plugin channel is its own Android channel, so the user can mute it
+  /// in the system settings
+  static Future<void> showForPlugin({
+    required String plugin,
+    required String pluginName,
+    required String channel,
+    required String id,
+    required String title,
+    required String body,
+    String? deepLink,
+  }) async {
+    await init();
+    await _plugin.show(
+      _pluginNotificationId(plugin, id),
+      title,
+      body,
+      NotificationDetails(
+        android: AndroidNotificationDetails(
+          'plugin:$plugin:$channel',
+          '$pluginName: $channel',
+          importance: Importance.defaultImportance,
+          priority: Priority.defaultPriority,
+        ),
+      ),
+      payload: deepLink,
+    );
+  }
+
+  static Future<void> cancelForPlugin(String plugin, String id) async {
+    await init();
+    await _plugin.cancel(_pluginNotificationId(plugin, id));
   }
 
   /// Returns active notifications currently shown in the system status bar (Android 6.0+).

@@ -9,6 +9,7 @@ import 'package:flutter/foundation.dart';
 import 'package:firka/ui/phone/widgets/domain_browser_webview.dart';
 import 'package:firka/ui/phone/widgets/login_webview.dart';
 import 'package:firka/ui/phone/widgets/password_login_form.dart';
+import 'package:firka/ui/phone/widgets/platform_picker.dart';
 import 'package:firka_api/firka_api.dart';
 import 'package:firka/ui/shared/dave_mascot.dart';
 import 'package:flutter/material.dart';
@@ -34,19 +35,64 @@ class LoginScreen extends StatefulWidget {
 }
 
 class _LoginScreenState extends FirkaState<LoginScreen> {
-  late final SchoolBackend _backend = widget.data.backends.defaultBackend;
+  late final List<LoginPlatform> _leaves = widget.data.backends.all
+      .expand((b) => b.platforms)
+      .expand((p) => p.subs.isEmpty ? [p] : p.subs)
+      .toList();
+
+  /// The leaf the user picked; set at once when there is only one
+  LoginPlatform? _platform;
+  SchoolBackend? _backend;
   LoginWebviewWidget? _loginWebView;
   bool _preloadDone = false;
 
   @override
   void initState() {
     super.initState();
-    final webLogin = _backend.webLogin;
-    if (webLogin != null) {
-      _loginWebView = LoginWebviewWidget(widget.data, login: webLogin);
-    }
+    if (_leaves.length == 1) _select(_leaves.single);
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
     _preloadImages();
+  }
+
+  void _select(LoginPlatform leaf) {
+    final backend = widget.data.backends.forPlatform(leaf.id);
+    _platform = leaf;
+    _backend = backend;
+    final webLogin = backend.webLogin;
+    _loginWebView = webLogin == null
+        ? null
+        : LoginWebviewWidget(widget.data, login: webLogin, platform: leaf.id);
+  }
+
+  /// One leaf logs in straight away, more ask first. Mock mode always shows
+  /// the password form, which only exists for the leaf picked last.
+  Future<void> _startLogin() async {
+    if (_leaves.length > 1) {
+      final leaf = await showPlatformPicker(
+        context,
+        widget.data.backends,
+        title: widget.data.l10n.login_platform_title,
+      );
+      if (leaf == null || !mounted) return;
+      setState(() => _select(leaf));
+    }
+    final backend = _backend!;
+    final usePassword =
+        backend.passwordLogin != null &&
+        (Settings.mockBackendEnabled.value || backend.webLogin == null);
+    if (usePassword) return;
+    if (_loginWebView == null) return;
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: false,
+      builder: (BuildContext context) {
+        return SizedBox(
+          height: MediaQuery.sizeOf(context).height,
+          child: _loginWebView!,
+        );
+      },
+    );
   }
 
   Future<void> _showMockModeDialog() async {
@@ -160,19 +206,7 @@ class _LoginScreenState extends FirkaState<LoginScreen> {
 
   Widget _buildRealLoginButton() {
     return InkWell(
-      onTap: () {
-        showModalBottomSheet<void>(
-          context: context,
-          isScrollControlled: true,
-          showDragHandle: false,
-          builder: (BuildContext context) {
-            return SizedBox(
-              height: MediaQuery.sizeOf(context).height,
-              child: _loginWebView!,
-            );
-          },
-        );
-      },
+      onTap: _startLogin,
       borderRadius: BorderRadius.circular(12),
       child: Container(
         width: double.infinity,
@@ -220,7 +254,11 @@ class _LoginScreenState extends FirkaState<LoginScreen> {
           ),
           const SizedBox(height: 8),
         ],
-        PasswordLoginForm(widget.data, login: _backend.passwordLogin!),
+        PasswordLoginForm(
+          widget.data,
+          login: _backend!.passwordLogin!,
+          platform: _platform!.id,
+        ),
       ],
     );
   }
@@ -611,9 +649,9 @@ class _LoginScreenState extends FirkaState<LoginScreen> {
                     Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 16),
                       child:
-                          _backend.passwordLogin != null &&
+                          _backend!.passwordLogin != null &&
                               (Settings.mockBackendEnabled.value ||
-                                  _backend.webLogin == null)
+                                  _backend!.webLogin == null)
                           ? _buildPasswordLogin()
                           : _buildRealLoginButton(),
                     ),

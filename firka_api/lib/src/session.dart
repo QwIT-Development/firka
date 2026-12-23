@@ -2,6 +2,9 @@
 class BackendSession {
   final String backendId;
 
+  /// The [LoginPlatform] leaf the account is on, like `neptun/ELTE`
+  final String platform;
+
   /// Unique across every backend, the account is stored under it
   final int accountKey;
   final int studentId;
@@ -17,6 +20,7 @@ class BackendSession {
 
   BackendSession({
     required this.backendId,
+    required this.platform,
     required this.accountKey,
     required this.studentId,
     required this.username,

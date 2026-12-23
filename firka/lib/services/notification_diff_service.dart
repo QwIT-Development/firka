@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:firka_plugin_core/firka_plugin_core.dart';
 import 'package:isar_community/isar.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
@@ -13,6 +14,7 @@ import 'package:firka_common/data/models/token_model.dart';
 import 'package:logging/logging.dart';
 
 import 'package:firka/api/client/school_client.dart';
+import 'package:firka/app/app_state.dart';
 import 'package:firka/core/last_seen_helper.dart';
 import 'package:firka/core/settings/settings_repository.dart';
 import 'package:firka/core/settings/settings_schema.dart';
@@ -56,6 +58,11 @@ class NotificationDiffService {
         );
       }
     }
+
+    // plugins sync their own data, so they only learn which accounts exist
+    await initData.plugins.dispatch(
+      NotificationCheckHook([for (final t in tokens) t.key]),
+    );
 
     await ProgressNotificationService.checkAndStartIfActive();
   }

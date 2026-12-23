@@ -14,12 +14,34 @@ import 'package:logging/logging.dart';
 /// Background isolates can start after an update before the app is opened,
 /// so they run it too. Running it twice is harmless.
 Future<void> migrateBackendNeutralCacheOnce(Isar isar) async {
+  await fillTokenPlatforms(isar);
   if (Settings.backendNeutralMigrationDone.value) return;
   await migrateBackendNeutralCache(isar);
   await Settings.backendNeutralMigrationDone.set(true);
   Logger(
     'Init',
   ).info('One-time migration: filled backend-neutral cache fields');
+}
+
+/// Tokens saved before platforms existed are all on KRÉTA's platform. Runs
+/// on every start because it has no own setting, but reads a few rows and
+/// writes only while such rows are left.
+Future<void> fillTokenPlatforms(Isar isar) {
+  return isarWrite(
+    () => isar.writeTxn(() async {
+      final tokens = await isar.tokenModels
+          .where()
+          .filter()
+          .platformIsNull()
+          .findAll();
+      if (tokens.isEmpty) return;
+      for (final token in tokens) {
+        // the only platform a row this old can be on
+        token.platform = 'kreta_student';
+      }
+      await isar.tokenModels.putAll(tokens);
+    }),
+  );
 }
 
 /// Fills the backend-neutral fields of rows cached before backends were

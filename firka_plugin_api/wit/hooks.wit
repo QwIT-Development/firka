@@ -40,8 +40,10 @@ interface ui {
 
   /// surface is "screen:<id>" or "sheet:<id>"
   render: func(surface: string) -> ui-tree;
-  /// some re-renders the surface with the returned tree
+  /// some re-renders the surface with the returned tree. Events of a home card
+  /// come from surface "card:<card id>", and a returned tree replaces that card.
   handle-event: func(e: ui-event) -> option<ui-tree>;
-  /// ui.home-card
+  /// ui.home-card. Never rendered on their own: invalidating "card:<card id>"
+  /// makes the host call this again.
   home-cards: func(account-key: s64) -> list<home-card>;
 }

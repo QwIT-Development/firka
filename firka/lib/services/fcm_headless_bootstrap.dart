@@ -6,6 +6,7 @@ import 'package:firka/app/app_state.dart';
 import 'package:firka/app/backend_neutral_migration.dart';
 import 'package:firka/app/initialization.dart';
 import 'package:firka/core/settings/settings_repository.dart';
+import 'package:firka/plugins/plugin_bootstrap.dart';
 import 'package:firka/l10n/app_localizations_hu.dart';
 import 'package:firka_common/data/database.dart';
 
@@ -48,6 +49,7 @@ Future<void> bootstrapHeadless() async {
   );
   Settings = settings;
   await migrateBackendNeutralCacheOnce(isar);
+  await openPlugins(initData, headless: true);
   await initLang(initData);
   _headless = true;
   initDone = true;

@@ -9,6 +9,8 @@ import 'package:flutter/painting.dart' show HSLColor;
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart' show WidgetsBinding;
+import 'package:firka/plugins/plugin_bootstrap.dart';
+import 'package:firka_plugin_core/firka_plugin_core.dart';
 import 'package:firka/app/app_state.dart';
 import 'package:firka/app/backend_neutral_migration.dart';
 import 'package:firka/api/client/school_client.dart';
@@ -65,6 +67,7 @@ Future<void> initLang(AppInitialization data) async {
       }
       break;
   }
+  data.plugins.setLocale(data.l10n.localeName);
 }
 
 /// Builds a full style for an explicit brightness, applying all custom color
@@ -532,6 +535,7 @@ Future<void> initializeApp() async {
   if (Settings.demoMode.value) {
     await initData.settings.setSilently(SettingsRegistry.demoMode, false);
   }
+  await openPlugins(initData, headless: false);
 
   // nothing on the first frame needs notifications, and starting them here
   // held the splash: the alarm service boots a second flutter engine, and
@@ -560,6 +564,11 @@ Future<void> initializeApp() async {
   await _initData(initData);
 
   initDone = true;
+  unawaited(
+    WidgetsBinding.instance.waitUntilFirstFrameRasterized.then(
+      (_) => initData.plugins.dispatch(const AppStartHook()),
+    ),
+  );
 }
 
 Future<void> setupLogging() async {

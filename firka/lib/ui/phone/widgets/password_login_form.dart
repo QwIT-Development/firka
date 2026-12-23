@@ -10,7 +10,15 @@ class PasswordLoginForm extends StatefulWidget {
   final AppInitialization data;
   final PasswordLogin login;
 
-  const PasswordLoginForm(this.data, {required this.login, super.key});
+  /// The [LoginPlatform] leaf to log in on
+  final String platform;
+
+  const PasswordLoginForm(
+    this.data, {
+    required this.login,
+    required this.platform,
+    super.key,
+  });
 
   @override
   State<PasswordLoginForm> createState() => _PasswordLoginFormState();
@@ -37,6 +45,7 @@ class _PasswordLoginFormState extends FirkaState<PasswordLoginForm> {
 
     try {
       final session = await widget.login.login(
+        widget.platform,
         _usernameController.text,
         _passwordController.text,
       );

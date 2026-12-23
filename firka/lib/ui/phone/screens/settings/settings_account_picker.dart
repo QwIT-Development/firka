@@ -8,6 +8,7 @@ import "package:firka/ui/phone/screens/settings/settings_metrics.dart";
 import "package:firka/ui/shared/firka_icon.dart";
 import "package:firka/ui/theme/style.dart";
 import "package:firka/ui/phone/widgets/login_webview.dart";
+import "package:firka/ui/phone/widgets/platform_picker.dart";
 import "package:firka_common/data/models/token_model.dart";
 import "package:firka_common/ui/components/firka_card.dart";
 import "package:flutter/material.dart";
@@ -46,15 +47,25 @@ class SettingsAccountPickerView extends StatelessWidget {
               ),
             ],
           ),
-          onTap: () {
-            showModalBottomSheet<void>(
+          onTap: () async {
+            final leaf = await showPlatformPicker(
+              context,
+              data.backends,
+              title: data.l10n.login_platform_title,
+            );
+            if (leaf == null || !context.mounted) return;
+            final login = data.backends.forPlatform(leaf.id).webLogin;
+            if (login == null) return;
+            if (!context.mounted) return;
+            await showModalBottomSheet<void>(
               context: context,
               isScrollControlled: true,
               enableDrag: false,
               builder: (BuildContext context) {
                 return LoginWebviewWidget(
                   data,
-                  login: data.backends.defaultBackend.webLogin!,
+                  login: login,
+                  platform: leaf.id,
                 );
               },
             );

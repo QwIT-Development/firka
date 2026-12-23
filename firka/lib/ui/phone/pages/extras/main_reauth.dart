@@ -13,6 +13,7 @@ void showReauthBottomSheet(
   data.toastCubit.clear();
   final client = data.client!;
   final webLogin = client.backend.webLogin;
+  final platform = client.cache.token.toSession().platform;
   showFirkaModalSheet(
     context,
     enableDrag: false,
@@ -47,6 +48,7 @@ void showReauthBottomSheet(
                     ? LoginWebviewWidget(
                         data,
                         login: webLogin,
+                        platform: platform,
                         username: client.cache.token.username,
                         institution: client.cache.token.iss,
                       )
@@ -55,6 +57,7 @@ void showReauthBottomSheet(
                         child: PasswordLoginForm(
                           data,
                           login: client.backend.passwordLogin!,
+                          platform: platform,
                         ),
                       ),
               ),

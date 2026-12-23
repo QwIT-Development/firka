@@ -16,12 +16,13 @@ import 'package:firka/ui/phone/screens/account/account_screen.dart';
 import 'package:firka/ui/phone/widgets/bottom_nav_icon.dart';
 import 'package:firka_common/ui/components/firka_card.dart';
 import 'package:firka/ui/shared/firka_icon.dart';
+import 'package:firka/plugins/ui/plugin_view.dart';
 import 'package:firka/ui/theme/style.dart';
 
 const navAnim = Duration(milliseconds: 220);
 
 /// Icons and name of a page, the same in the bar and in "Több".
-({Uint8List solid, Uint8List line, String label}) navItemInfo(
+({Uint8List solid, Uint8List line, String label}) _coreItemInfo(
   NavItem item,
   AppLocalizations l10n,
 ) {
@@ -64,10 +65,49 @@ const navAnim = Duration(milliseconds: 220);
   };
 }
 
+/// Icons and name of a page, the same in the bar and in "Több": [solid] and
+/// [line] for the bar, [tile] for the panel. A plugin screen comes from the
+/// manifest, so it has one icon and its title is translated already.
+({Widget solid, Widget line, Widget tile, String label}) navEntryInfo(
+  NavEntry entry,
+  AppLocalizations l10n,
+) => switch (entry) {
+  CoreNav(:final item) => () {
+    final core = _coreItemInfo(item, l10n);
+    Widget icon(Uint8List bytes, Color color) =>
+        Majesticon(bytes, color: color, size: 24);
+    return (
+      solid: icon(core.solid, appStyle.colors.accent),
+      line: icon(core.line, appStyle.colors.secondary),
+      tile: icon(core.solid, appStyle.colors.accent),
+      label: core.label,
+    );
+  }(),
+  PluginNav(:final key) => () {
+    final screen = initData.plugins.screens.where((s) => s.navKey == key);
+    if (screen.isEmpty) {
+      return (
+        solid: SizedBox.shrink(),
+        line: SizedBox.shrink(),
+        tile: SizedBox.shrink(),
+        label: '',
+      );
+    }
+    Widget icon(Color color) =>
+        pluginIcon(screen.first.screen.icon, color: color, size: 24);
+    return (
+      solid: icon(appStyle.colors.accent),
+      line: icon(appStyle.colors.secondary),
+      tile: icon(appStyle.colors.accent),
+      label: screen.first.screen.title,
+    );
+  }(),
+};
+
 /// What the bar and the panel tell the shell while the user rearranges.
 class NavDragCallbacks {
-  final void Function(NavItem item) onStart;
-  final void Function(NavItem item, {required bool toBar, required int index})
+  final void Function(NavEntry item) onStart;
+  final void Function(NavEntry item, {required bool toBar, required int index})
   onHover;
   final VoidCallback onDrop;
   final VoidCallback onEnd;
@@ -180,7 +220,7 @@ class _AppearingIcon extends StatelessWidget {
 
 /// A page's tile in "Több".
 class MoreTileView extends StatelessWidget {
-  final Uint8List icon;
+  final Widget icon;
   final String label;
   final bool hidden;
   final bool editing;
@@ -219,12 +259,7 @@ class MoreTileView extends StatelessWidget {
             AnimatedOpacity(
               duration: navAnim,
               opacity: hidden ? 0.5 : 1,
-              child: FirkaIconWidget(
-                FirkaIconType.majesticons,
-                icon,
-                size: 24.0,
-                color: appStyle.colors.accent,
-              ),
+              child: icon,
             ),
             const SizedBox(width: 8),
             Expanded(
@@ -257,15 +292,22 @@ class MoreTileView extends StatelessWidget {
   }
 }
 
+/// The news tile's icon, the same in both of its states
+final _megaphone = Majesticon(
+  Majesticon.megaphoneSolid,
+  size: 24,
+  color: appStyle.colors.accent,
+);
+
 /// A drag that starts at once in edit mode, the dragged copy centered under
 /// the finger so the drop zones can read the finger's position.
 Widget _draggable({
-  required NavItem item,
+  required NavEntry item,
   required Size size,
   required Widget child,
   required NavDragCallbacks drag,
 }) {
-  return Draggable<NavItem>(
+  return Draggable<NavEntry>(
     data: item,
     dragAnchorStrategy: pointerDragAnchorStrategy,
     feedback: Transform.translate(
@@ -293,7 +335,7 @@ class MorePanel extends StatefulWidget {
   final bool editing;
   final VoidCallback onToggleEdit;
   final VoidCallback onClose;
-  final void Function(NavItem item) onOpen;
+  final void Function(NavEntry item) onOpen;
   final NavDragCallbacks drag;
 
   /// Pulling the handle or the title moves the whole panel
@@ -425,7 +467,7 @@ class _MorePanelState extends State<MorePanel> {
                   final cellCount = items.length + (showNewsTile ? 1 : 0);
                   final rows = max(1, (cellCount / 2).ceil());
                   final height = rows * _tileHeight + (rows - 1) * _gap;
-                  return DragTarget<NavItem>(
+                  return DragTarget<NavEntry>(
                     onWillAcceptWithDetails: (_) => widget.editing,
                     onMove: (d) => widget.drag.onHover(
                       d.data,
@@ -463,7 +505,7 @@ class _MorePanelState extends State<MorePanel> {
                               height: _tileHeight,
                               child: !widget.editing
                                   ? MoreTileView(
-                                      icon: Majesticon.megaphoneSolid,
+                                      icon: _megaphone,
                                       label: l10n.news_title,
                                       onTap: () {
                                         widget.onClose();
@@ -473,7 +515,7 @@ class _MorePanelState extends State<MorePanel> {
                                   : Wiggle(
                                       seed: items.length,
                                       child: MoreTileView(
-                                        icon: Majesticon.megaphoneSolid,
+                                        icon: _megaphone,
                                         label: l10n.news_title,
                                         hidden: newsHidden,
                                         editing: true,
@@ -523,24 +565,24 @@ class _MorePanelState extends State<MorePanel> {
     );
   }
 
-  Widget _tile(NavItem item, double tileWidth) {
-    final info = navItemInfo(item, widget.data.l10n);
+  Widget _tile(NavEntry item, double tileWidth) {
+    final info = navEntryInfo(item, widget.data.l10n);
     if (!widget.editing) {
       return MoreTileView(
-        icon: info.solid,
+        icon: info.tile,
         label: info.label,
         onTap: () => widget.onOpen(item),
       );
     }
     final view = MoreTileView(
-      icon: info.solid,
+      icon: info.tile,
       label: info.label,
       hidden: widget.layout.hidden.contains(item),
       editing: true,
       onTap: () => toggleNavItemHidden(item),
     );
     return Wiggle(
-      seed: item.index,
+      seed: item.key.hashCode,
       child: _draggable(
         item: item,
         size: Size(tileWidth, _tileHeight),
@@ -559,7 +601,7 @@ class NavBarRow extends StatefulWidget {
   final int currentIndex;
   final bool panelOpen;
   final bool editing;
-  final void Function(NavItem item) onOpen;
+  final void Function(NavEntry item) onOpen;
   final VoidCallback onMore;
   final VoidCallback? onMoreLongPress;
   final NavDragCallbacks drag;
@@ -610,7 +652,7 @@ class _NavBarRowState extends State<NavBarRow> {
         // Each item as wide as its label, 48 at least, 20 apart, centered
         final widths = [
           for (final i in bar)
-            max(48.0, _labelWidth(navItemInfo(i, l10n).label)),
+            max(48.0, _labelWidth(navEntryInfo(i, l10n).label)),
           max(48.0, _labelWidth(l10n.other)),
         ];
         final groupWidth =
@@ -630,7 +672,7 @@ class _NavBarRowState extends State<NavBarRow> {
           return bar.length;
         }
 
-        return DragTarget<NavItem>(
+        return DragTarget<NavEntry>(
           onWillAcceptWithDetails: (_) => widget.editing,
           onMove: (d) {
             final box =
@@ -691,8 +733,8 @@ class _NavBarRowState extends State<NavBarRow> {
     );
   }
 
-  Widget _item(NavItem item, double slot) {
-    final info = navItemInfo(item, widget.data.l10n);
+  Widget _item(NavEntry item, double slot) {
+    final info = navEntryInfo(item, widget.data.l10n);
     final active = !widget.panelOpen && item.branch == widget.currentIndex;
     final view = BottomNavIconWidget(
       widget.editing ? () {} : () => widget.onOpen(item),
@@ -702,7 +744,7 @@ class _NavBarRowState extends State<NavBarRow> {
     );
     if (!widget.editing) return view;
     return Wiggle(
-      seed: item.index,
+      seed: item.key.hashCode,
       child: _draggable(
         item: item,
         size: Size(slot, _height),

@@ -81,6 +81,7 @@ class ThemePreviewData {
 
     final student = StudentCacheModel()
       ..cacheKey = 1
+      ..uid = 'preview'
       ..createdAt = midnight
       ..name = "Kovács Ádám"
       ..birthday = DateTime(2008, 3, 15);
@@ -115,6 +116,7 @@ class ThemePreviewData {
 
     final testLektion = TestCacheModel()
       ..cacheKey = 201
+      ..uid = 'preview'
       ..createdAt = midnight
       ..topic = "Lektion 14"
       ..method = "Írásbeli"
@@ -122,6 +124,7 @@ class ThemePreviewData {
 
     final testBinaris = TestCacheModel()
       ..cacheKey = 202
+      ..uid = 'preview'
       ..createdAt = midnight
       ..topic = "Bináris fák"
       ..method = "Írásbeli"
@@ -177,6 +180,7 @@ class ThemePreviewData {
 
     final homeTest = TestCacheModel()
       ..cacheKey = 203
+      ..uid = 'preview'
       ..createdAt = midnight.subtract(const Duration(days: 1))
       ..topic = "Függvények"
       ..method = "Írásbeli"
@@ -186,12 +190,14 @@ class ThemePreviewData {
     final messages = [
       MessageCacheModel()
         ..cacheKey = 401
+        ..uid = 'preview'
         ..createdAt = midnight.subtract(const Duration(days: 2))
         ..author = "Pálfy Zoltán"
         ..title = "2023 novemberi programok"
         ..contentHtml = "",
       MessageCacheModel()
         ..cacheKey = 402
+        ..uid = 'preview'
         ..createdAt = midnight.subtract(const Duration(days: 2))
         ..author = ":3"
         ..title = "Mrrp mrrp meow meow"

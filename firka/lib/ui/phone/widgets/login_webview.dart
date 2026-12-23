@@ -16,12 +16,16 @@ import 'package:firka/ui/theme/style.dart';
 class LoginWebviewWidget extends StatefulWidget {
   final AppInitialization data;
   final WebLogin login;
+
+  /// The [LoginPlatform] leaf to log in on
+  final String platform;
   final String? username;
   final String? institution;
 
   const LoginWebviewWidget(
     this.data, {
     required this.login,
+    required this.platform,
     this.username,
     this.institution,
     super.key,
@@ -55,20 +59,11 @@ class _LoginWebviewWidgetState extends FirkaState<LoginWebviewWidget>
       end: 0.0,
     ).animate(_fadeAnimationController!);
 
-    final loginUrl = widget.login
-        .startUrl(username: widget.username, institution: widget.institution)
-        .toString();
-
-    final trimmed = loginUrl.replaceFirst(RegExp(r'^https?://'), '');
-    final parts = trimmed.split('/');
-    _displayHost = parts.isNotEmpty ? parts.first : trimmed;
-    _displayPath = parts.length > 1 ? '/${parts.sublist(1).join('/')}' : '';
-
-    logger.info("Using loginUrl: $loginUrl");
+    _displayHost = '';
+    _displayPath = '';
 
     _webViewController = WebViewController()
       ..setJavaScriptMode(JavaScriptMode.unrestricted)
-      ..loadRequest(Uri.parse(loginUrl))
       ..setNavigationDelegate(
         NavigationDelegate(
           onPageFinished: (String url) {
@@ -92,11 +87,15 @@ class _LoginWebviewWidgetState extends FirkaState<LoginWebviewWidget>
           onNavigationRequest: (NavigationRequest request) async {
             var uri = Uri.parse(request.url);
 
-            if (widget.login.isRedirect(uri)) {
+            if (await widget.login.isRedirect(uri)) {
+              if (!mounted) return NavigationDecision.prevent;
               setState(() => _completingLogin = true);
 
               try {
-                final session = await widget.login.complete(uri);
+                final session = await widget.login.complete(
+                  widget.platform,
+                  uri,
+                );
                 await completeLogin(widget.data, session);
 
                 if (!mounted) return NavigationDecision.prevent;
@@ -132,6 +131,25 @@ class _LoginWebviewWidgetState extends FirkaState<LoginWebviewWidget>
           },
         ),
       );
+    unawaited(_loadStartUrl());
+  }
+
+  Future<void> _loadStartUrl() async {
+    final loginUrl = await widget.login.startUrl(
+      widget.platform,
+      username: widget.username,
+      institution: widget.institution,
+    );
+    logger.info('Using loginUrl: $loginUrl');
+
+    final trimmed = loginUrl.toString().replaceFirst(RegExp(r'^https?://'), '');
+    final parts = trimmed.split('/');
+    if (!mounted) return;
+    setState(() {
+      _displayHost = parts.isNotEmpty ? parts.first : trimmed;
+      _displayPath = parts.length > 1 ? '/${parts.sublist(1).join('/')}' : '';
+    });
+    await _webViewController.loadRequest(loginUrl);
   }
 
   @override

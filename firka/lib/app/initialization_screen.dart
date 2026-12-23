@@ -5,6 +5,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_native_splash/flutter_native_splash.dart';
+import 'package:firka/services/local_notification_service.dart';
+import 'package:firka_plugin_core/firka_plugin_core.dart';
+import 'package:firka_plugin_core/wit.dart' as wit;
 import 'package:firka/ui/theme/scroll_behavior.dart';
 import 'package:firka/app/app_state.dart';
 import 'package:firka/app/initialization.dart';
@@ -55,8 +58,14 @@ class _InitializationScreenState extends State<InitializationScreen>
     if (_router == null) return;
     if (state == AppLifecycleState.resumed) {
       _shake.start();
+      unawaited(
+        initData.plugins.dispatch(const AppLifecycleHook(wit.AppState.resumed)),
+      );
     } else if (state == AppLifecycleState.paused) {
       _shake.stop();
+      unawaited(
+        initData.plugins.dispatch(const AppLifecycleHook(wit.AppState.paused)),
+      );
     }
   }
 
@@ -197,6 +206,11 @@ class _InitializationScreenState extends State<InitializationScreen>
             _router = createAppRouter();
             appRouter = _router;
             _shake.start();
+            unawaited(
+              WidgetsBinding.instance.endOfFrame.then(
+                (_) => LocalNotificationService.openLaunchLink(),
+              ),
+            );
           }
 
           final themeCubit = initData.themeCubit;

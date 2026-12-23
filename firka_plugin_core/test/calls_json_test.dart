@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:firka_plugin_core/firka_plugin_core.dart';
+import 'package:firka_plugin_core/wit.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

@@ -16,6 +16,8 @@ dependencies:
     path: ../firka_common
   firka_api:
     path: ../firka_api
+  firka_plugin_core:
+    path: ../firka_plugin_core
   kreta_api:
     path: ../kreta_api
   firka_calendar:
@@ -44,6 +46,7 @@ dependencies:
   image_picker: ^1.1.2
   image: ^4.5.4
   path: ^1.9.1
+  pub_semver: ^2.1.4
   flutter_screenutil: ^5.9.3
   flutter_arc_text: ^0.6.0
   flutter_svg: ^1.1.6

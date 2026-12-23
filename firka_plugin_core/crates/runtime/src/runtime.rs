@@ -374,6 +374,24 @@ impl Runtime {
         Ok(loaded.shared.text(&locale, key).unwrap_or(key).to_owned())
     }
 
+    /// The manifest of an extracted plugin and a resolver for its labels, without running it
+    pub fn inspect(&self, dir: &Path) -> anyhow::Result<(Manifest, impl Fn(&str) -> String + use<>)> {
+        let manifest = Manifest::parse(&std::fs::read_to_string(dir.join("firka-plugin.toml"))?)?;
+        let l10n = read_l10n(dir)?;
+        let locale = self.shared.locale.read().map(|l| l.clone()).unwrap_or_default();
+        let fallback = manifest.plugin.default_locale.clone();
+        let label = move |label: &str| {
+            let Some(key) = label.strip_prefix('@') else {
+                return label.to_owned();
+            };
+            [&locale, &fallback]
+                .into_iter()
+                .find_map(|l| l10n.get(l.as_str())?.get(key))
+                .map_or_else(|| key.to_owned(), Clone::clone)
+        };
+        Ok((manifest, label))
+    }
+
     pub fn manifest(&self, id: &str) -> Result<Arc<Manifest>, PluginError> {
         Ok(Arc::clone(&self.get(id)?.shared.manifest))
     }

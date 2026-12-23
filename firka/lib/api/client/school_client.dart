@@ -18,6 +18,8 @@ import 'package:firka_common/data/models/subject_cache_model.dart';
 import 'package:firka_common/data/models/test_cache_model.dart';
 import 'package:isar_community/isar.dart';
 import 'package:firka_api/firka_api.dart';
+import 'package:firka_plugin_core/firka_plugin_core.dart';
+import 'package:firka_plugin_core/wit.dart' as wit;
 
 import 'package:firka/app/app_state.dart';
 import 'package:firka/core/bloc/toast_cubit.dart';
@@ -436,6 +438,7 @@ class SchoolClient {
               makeCache()
                 ..createdAt = DateTime.now()
                 ..cacheKey = cache.genCacheKey(record)
+                ..uid = record.uid
                 ..apply(CacheContext(cache, record)),
             );
           } catch (ex) {
@@ -476,6 +479,37 @@ class SchoolClient {
 
   /// Upserts [caches]. Deletes stale rows in [staleScope]. Queued behind
   /// [_writeQueue] — see its doc comment.
+  final Set<wit.RecordKind> _syncedKinds = {};
+  Timer? _syncedTimer;
+
+  /// A sync saves each kind on its own; plugins hear about them together,
+  /// once the saves stop coming
+  void _synced(Type model) {
+    final kind = switch (model) {
+      const (StudentCacheModel) => wit.RecordKind.student,
+      const (ClassGroupCacheModel) => wit.RecordKind.classGroups,
+      const (GradeCacheModel) => wit.RecordKind.grades,
+      const (LessonCacheModel) => wit.RecordKind.lessons,
+      const (HomeworkCacheModel) => wit.RecordKind.homework,
+      const (TestCacheModel) => wit.RecordKind.tests,
+      const (OmissionCacheModel) => wit.RecordKind.omissions,
+      const (MessageCacheModel) => wit.RecordKind.messages,
+      const (SubjectCacheModel) => wit.RecordKind.subjects,
+      const (ClassAverageCacheModel) => wit.RecordKind.classAverages,
+      _ => null,
+    };
+    if (kind == null) return;
+    _syncedKinds.add(kind);
+    _syncedTimer?.cancel();
+    _syncedTimer = Timer(const Duration(seconds: 2), () {
+      final kinds = _syncedKinds.toList();
+      _syncedKinds.clear();
+      unawaited(
+        initData.plugins.dispatch(DataSyncedHook(cache.token.key, kinds)),
+      );
+    });
+  }
+
   Future<List<C>> _save<C extends GenericCacheModel<R>, R extends Identifiable>(
     List<C> caches, [
     QueryBuilder<C, C, QAfterFilterCondition>? staleScope,
@@ -505,6 +539,7 @@ class SchoolClient {
       });
     });
     initData.homeRefreshCubit.requestRefresh();
+    _synced(C);
     return caches;
   }
 
@@ -629,6 +664,7 @@ class SchoolClient {
         isarInit.lessonCacheModels.putAllSync(caches);
       });
     });
+    _synced(LessonCacheModel);
 
     logger.fine(
       "[RenewCache] _replaceTimetableRange $from..$to: "

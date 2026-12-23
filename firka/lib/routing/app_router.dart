@@ -30,6 +30,8 @@ import 'package:firka/ui/phone/screens/qr_reader/qr_reader_screen.dart';
 import 'package:firka/ui/phone/screens/themes/theme_screen.dart';
 import 'package:firka/ui/phone/screens/themes/themes_screen.dart';
 import 'package:firka/ui/phone/screens/themes/user_theme.dart';
+import 'package:firka/plugins/ui/plugin_view.dart';
+import 'package:firka/routing/nav_layout.dart';
 import 'package:firka/routing/chart_interaction_scope.dart';
 import 'package:firka/routing/shell_with_nav_bar.dart';
 import 'package:firka/routing/swipable_navigator_container.dart';
@@ -37,6 +39,9 @@ import 'package:firka/ui/theme/style.dart';
 import 'package:go_router/go_router.dart';
 
 GoRouter createAppRouter() {
+  final pluginBranches = initData.plugins.screens.map((s) => s.navKey).toList()
+    ..sort();
+  pluginBranchKeys = pluginBranches;
   final subjectRoute = GoRoute(
     path: 'subject',
     builder: (context, state) {
@@ -187,6 +192,21 @@ GoRouter createAppRouter() {
         builder: (context, state) => DefaultAssetBundle(
           bundle: FirkaBundle(),
           child: NewsScreen(initData, key: state.pageKey),
+        ),
+      ),
+      GoRoute(
+        path: '/plugin/:id/:screen',
+        builder: (context, state) => DefaultAssetBundle(
+          bundle: FirkaBundle(),
+          child: Scaffold(
+            backgroundColor: appStyle.colors.background,
+            body: SafeArea(
+              child: PluginScreenPage(
+                pluginId: state.pathParameters['id']!,
+                screenId: state.pathParameters['screen']!,
+              ),
+            ),
+          ),
         ),
       ),
       // A main page kept in "Több" opens over the whole screen
@@ -396,6 +416,27 @@ GoRouter createAppRouter() {
               ),
             ],
           ),
+          // One branch per plugin screen, so it can be a tab in the bar.
+          // Plugins installed later get one the next time the app starts.
+          for (final entry
+              in pluginBranches.map(NavEntry.parse).cast<PluginNav>())
+            StatefulShellBranch(
+              routes: [
+                GoRoute(
+                  path: entry.path,
+                  pageBuilder: (context, state) => NoTransitionPage(
+                    key: state.pageKey,
+                    child: DefaultAssetBundle(
+                      bundle: FirkaBundle(),
+                      child: PluginScreenPage(
+                        pluginId: entry.pluginId,
+                        screenId: entry.screenId,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
         ],
       ),
     ],

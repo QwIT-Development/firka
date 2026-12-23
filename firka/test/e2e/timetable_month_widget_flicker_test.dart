@@ -26,6 +26,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import '../helpers/plugin_core.dart';
 import 'package:kreta_api/kreta_api.dart';
 import 'package:logging/logging.dart';
 import 'package:plugin_platform_interface/plugin_platform_interface.dart';
@@ -283,6 +285,7 @@ List<String?> _badgeTexts(WidgetTester tester) {
 }
 
 void main() {
+  setUpAll(loadPluginCore);
   TestWidgetsFlutterBinding.ensureInitialized();
   HttpOverrides.global = _RealHttpOverrides();
   FlutterLocalNotificationsPlatform.instance = _MockNotificationsPlatform();

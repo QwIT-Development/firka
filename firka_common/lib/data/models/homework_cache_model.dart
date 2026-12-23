@@ -35,6 +35,7 @@ class HomeworkCacheModel extends GenericCacheModel<HomeworkRecord> {
       isarInit.writeTxnSync(() {
         subject.value = SubjectCacheModel()
           ..cacheKey = ctx.cacheManager.genCacheKey(ctx.data.subject)
+          ..uid = ctx.data.subject.uid
           ..name = ctx.data.subject.name
           ..createdAt = DateTime.now();
         isarInit.subjectCacheModels.putSync(subject.value!);

@@ -14,6 +14,8 @@ import 'package:firka_common/data/models/lesson_cache_model.dart';
 import 'package:firka_common/data/models/token_model.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import '../helpers/plugin_core.dart';
 import 'package:isar_community/isar.dart';
 import 'package:kreta_api/kreta_api.dart';
 import 'package:logging/logging.dart';
@@ -172,6 +174,7 @@ Map<String, dynamic> _lesson({
 }
 
 void main() {
+  setUpAll(loadPluginCore);
   TestWidgetsFlutterBinding.ensureInitialized();
   HttpOverrides.global = _RealHttpOverrides();
   FlutterLocalNotificationsPlatform.instance = MockNotificationsPlatform();

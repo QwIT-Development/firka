@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:firka_common/data/isar_writes.dart';
 import 'package:firka_common/data/models/token_model.dart';
+import 'package:firka_plugin_core/firka_plugin_core.dart';
 import 'package:isar_community/isar.dart';
 
 import 'package:firka/app/app_state.dart';
@@ -27,6 +28,7 @@ Future<void> logOut(AppInitialization data) async {
       () => data.isar.writeTxn(() => data.isar.tokenModels.delete(active)),
     );
     await data.settings.setSelectedAccountKey(0);
+    unawaited(data.plugins.dispatch(AccountRemovedHook(active)));
 
     final accounts = await data.isar.tokenModels.where().findAll();
 
