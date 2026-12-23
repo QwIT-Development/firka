@@ -1060,11 +1060,13 @@ final class Session {
 final class StudentRecord {
   const StudentRecord({
     required this.uid,
+    this.id,
     required this.name,
     required this.birthday,
   });
 
   final String uid;
+  final int? id;
   final String name;
   final int birthday;
 
@@ -1072,6 +1074,7 @@ final class StudentRecord {
     final m = json as Map<String, Object?>;
     return StudentRecord(
       uid: m['uid'] as String,
+      id: m['id'] as int?,
       name: m['name'] as String,
       birthday: m['birthday'] as int,
     );
@@ -1079,6 +1082,7 @@ final class StudentRecord {
 
   Map<String, Object?> toJson() => {
     'uid': uid,
+    'id': id,
     'name': name,
     'birthday': birthday,
   };
@@ -1087,16 +1091,18 @@ final class StudentRecord {
   bool operator ==(Object other) =>
       other is StudentRecord &&
       other.uid == uid &&
+      other.id == id &&
       other.name == name &&
       other.birthday == birthday;
 
   @override
-  int get hashCode => Object.hash(uid, name, birthday);
+  int get hashCode => Object.hash(uid, id, name, birthday);
 }
 
 final class ClassGroupRecord {
   const ClassGroupRecord({
     required this.uid,
+    this.id,
     required this.name,
     required this.isActive,
     required this.isClass,
@@ -1107,6 +1113,7 @@ final class ClassGroupRecord {
   });
 
   final String uid;
+  final int? id;
   final String name;
   final bool isActive;
   final bool isClass;
@@ -1119,6 +1126,7 @@ final class ClassGroupRecord {
     final m = json as Map<String, Object?>;
     return ClassGroupRecord(
       uid: m['uid'] as String,
+      id: m['id'] as int?,
       name: m['name'] as String,
       isActive: m['is_active'] as bool,
       isClass: m['is_class'] as bool,
@@ -1131,6 +1139,7 @@ final class ClassGroupRecord {
 
   Map<String, Object?> toJson() => {
     'uid': uid,
+    'id': id,
     'name': name,
     'is_active': isActive,
     'is_class': isClass,
@@ -1144,6 +1153,7 @@ final class ClassGroupRecord {
   bool operator ==(Object other) =>
       other is ClassGroupRecord &&
       other.uid == uid &&
+      other.id == id &&
       other.name == name &&
       other.isActive == isActive &&
       other.isClass == isClass &&
@@ -1155,6 +1165,7 @@ final class ClassGroupRecord {
   @override
   int get hashCode => Object.hash(
     uid,
+    id,
     name,
     isActive,
     isClass,
@@ -1168,6 +1179,7 @@ final class ClassGroupRecord {
 final class LessonRecord {
   const LessonRecord({
     required this.uid,
+    this.id,
     required this.start,
     required this.end,
     this.dailyNth,
@@ -1189,6 +1201,7 @@ final class LessonRecord {
   });
 
   final String uid;
+  final int? id;
   final int start;
   final int end;
   final int? dailyNth;
@@ -1212,6 +1225,7 @@ final class LessonRecord {
     final m = json as Map<String, Object?>;
     return LessonRecord(
       uid: m['uid'] as String,
+      id: m['id'] as int?,
       start: m['start'] as int,
       end: m['end'] as int,
       dailyNth: m['daily_nth'] as int?,
@@ -1239,6 +1253,7 @@ final class LessonRecord {
 
   Map<String, Object?> toJson() => {
     'uid': uid,
+    'id': id,
     'start': start,
     'end': end,
     'daily_nth': dailyNth,
@@ -1263,6 +1278,7 @@ final class LessonRecord {
   bool operator ==(Object other) =>
       other is LessonRecord &&
       other.uid == uid &&
+      other.id == id &&
       other.start == start &&
       other.end == end &&
       other.dailyNth == dailyNth &&
@@ -1285,6 +1301,7 @@ final class LessonRecord {
   @override
   int get hashCode => Object.hash(
     uid,
+    id,
     start,
     end,
     dailyNth,
@@ -1309,6 +1326,7 @@ final class LessonRecord {
 final class GradeRecord {
   const GradeRecord({
     required this.uid,
+    this.id,
     required this.recordedAt,
     required this.createdAt,
     required this.subject,
@@ -1326,6 +1344,7 @@ final class GradeRecord {
   });
 
   final String uid;
+  final int? id;
   final int recordedAt;
   final int createdAt;
   final EntityRef subject;
@@ -1345,6 +1364,7 @@ final class GradeRecord {
     final m = json as Map<String, Object?>;
     return GradeRecord(
       uid: m['uid'] as String,
+      id: m['id'] as int?,
       recordedAt: m['recorded_at'] as int,
       createdAt: m['created_at'] as int,
       subject: EntityRef.fromJson(m['subject']),
@@ -1364,6 +1384,7 @@ final class GradeRecord {
 
   Map<String, Object?> toJson() => {
     'uid': uid,
+    'id': id,
     'recorded_at': recordedAt,
     'created_at': createdAt,
     'subject': subject.toJson(),
@@ -1384,6 +1405,7 @@ final class GradeRecord {
   bool operator ==(Object other) =>
       other is GradeRecord &&
       other.uid == uid &&
+      other.id == id &&
       other.recordedAt == recordedAt &&
       other.createdAt == createdAt &&
       other.subject == subject &&
@@ -1402,6 +1424,7 @@ final class GradeRecord {
   @override
   int get hashCode => Object.hash(
     uid,
+    id,
     recordedAt,
     createdAt,
     subject,
@@ -1422,6 +1445,7 @@ final class GradeRecord {
 final class HomeworkRecord {
   const HomeworkRecord({
     required this.uid,
+    this.id,
     required this.teacherName,
     required this.dueDate,
     required this.startDate,
@@ -1432,6 +1456,7 @@ final class HomeworkRecord {
   });
 
   final String uid;
+  final int? id;
   final String teacherName;
   final int dueDate;
   final int startDate;
@@ -1444,6 +1469,7 @@ final class HomeworkRecord {
     final m = json as Map<String, Object?>;
     return HomeworkRecord(
       uid: m['uid'] as String,
+      id: m['id'] as int?,
       teacherName: m['teacher_name'] as String,
       dueDate: m['due_date'] as int,
       startDate: m['start_date'] as int,
@@ -1458,6 +1484,7 @@ final class HomeworkRecord {
 
   Map<String, Object?> toJson() => {
     'uid': uid,
+    'id': id,
     'teacher_name': teacherName,
     'due_date': dueDate,
     'start_date': startDate,
@@ -1471,6 +1498,7 @@ final class HomeworkRecord {
   bool operator ==(Object other) =>
       other is HomeworkRecord &&
       other.uid == uid &&
+      other.id == id &&
       other.teacherName == teacherName &&
       other.dueDate == dueDate &&
       other.startDate == startDate &&
@@ -1482,6 +1510,7 @@ final class HomeworkRecord {
   @override
   int get hashCode => Object.hash(
     uid,
+    id,
     teacherName,
     dueDate,
     startDate,
@@ -1495,6 +1524,7 @@ final class HomeworkRecord {
 final class TestRecord {
   const TestRecord({
     required this.uid,
+    this.id,
     this.topic,
     required this.methodLabel,
     required this.teacherName,
@@ -1503,6 +1533,7 @@ final class TestRecord {
   });
 
   final String uid;
+  final int? id;
   final String? topic;
   final String methodLabel;
   final String teacherName;
@@ -1513,6 +1544,7 @@ final class TestRecord {
     final m = json as Map<String, Object?>;
     return TestRecord(
       uid: m['uid'] as String,
+      id: m['id'] as int?,
       topic: m['topic'] as String?,
       methodLabel: m['method_label'] as String,
       teacherName: m['teacher_name'] as String,
@@ -1525,6 +1557,7 @@ final class TestRecord {
 
   Map<String, Object?> toJson() => {
     'uid': uid,
+    'id': id,
     'topic': topic,
     'method_label': methodLabel,
     'teacher_name': teacherName,
@@ -1536,6 +1569,7 @@ final class TestRecord {
   bool operator ==(Object other) =>
       other is TestRecord &&
       other.uid == uid &&
+      other.id == id &&
       other.topic == topic &&
       other.methodLabel == methodLabel &&
       other.teacherName == teacherName &&
@@ -1543,13 +1577,21 @@ final class TestRecord {
       other.classGroup == classGroup;
 
   @override
-  int get hashCode =>
-      Object.hash(uid, topic, methodLabel, teacherName, createdAt, classGroup);
+  int get hashCode => Object.hash(
+    uid,
+    id,
+    topic,
+    methodLabel,
+    teacherName,
+    createdAt,
+    classGroup,
+  );
 }
 
 final class OmissionRecord {
   const OmissionRecord({
     required this.uid,
+    this.id,
     this.lateMins,
     required this.state,
     required this.teacherName,
@@ -1561,6 +1603,7 @@ final class OmissionRecord {
   });
 
   final String uid;
+  final int? id;
   final int? lateMins;
   final OmissionState state;
   final String teacherName;
@@ -1574,6 +1617,7 @@ final class OmissionRecord {
     final m = json as Map<String, Object?>;
     return OmissionRecord(
       uid: m['uid'] as String,
+      id: m['id'] as int?,
       lateMins: m['late_mins'] as int?,
       state: OmissionState.fromJson(m['state']),
       teacherName: m['teacher_name'] as String,
@@ -1589,6 +1633,7 @@ final class OmissionRecord {
 
   Map<String, Object?> toJson() => {
     'uid': uid,
+    'id': id,
     'late_mins': lateMins,
     'state': state.toJson(),
     'teacher_name': teacherName,
@@ -1603,6 +1648,7 @@ final class OmissionRecord {
   bool operator ==(Object other) =>
       other is OmissionRecord &&
       other.uid == uid &&
+      other.id == id &&
       other.lateMins == lateMins &&
       other.state == state &&
       other.teacherName == teacherName &&
@@ -1615,6 +1661,7 @@ final class OmissionRecord {
   @override
   int get hashCode => Object.hash(
     uid,
+    id,
     lateMins,
     state,
     teacherName,
@@ -1629,6 +1676,7 @@ final class OmissionRecord {
 final class MessageRecord {
   const MessageRecord({
     required this.uid,
+    this.id,
     required this.author,
     required this.title,
     required this.contentHtml,
@@ -1642,6 +1690,7 @@ final class MessageRecord {
   });
 
   final String uid;
+  final int? id;
   final String author;
   final String title;
   final String contentHtml;
@@ -1657,6 +1706,7 @@ final class MessageRecord {
     final m = json as Map<String, Object?>;
     return MessageRecord(
       uid: m['uid'] as String,
+      id: m['id'] as int?,
       author: m['author'] as String,
       title: m['title'] as String,
       contentHtml: m['content_html'] as String,
@@ -1672,6 +1722,7 @@ final class MessageRecord {
 
   Map<String, Object?> toJson() => {
     'uid': uid,
+    'id': id,
     'author': author,
     'title': title,
     'content_html': contentHtml,
@@ -1688,6 +1739,7 @@ final class MessageRecord {
   bool operator ==(Object other) =>
       other is MessageRecord &&
       other.uid == uid &&
+      other.id == id &&
       other.author == author &&
       other.title == title &&
       other.contentHtml == contentHtml &&
@@ -1702,6 +1754,7 @@ final class MessageRecord {
   @override
   int get hashCode => Object.hash(
     uid,
+    id,
     author,
     title,
     contentHtml,
@@ -1716,35 +1769,45 @@ final class MessageRecord {
 }
 
 final class SubjectRecord {
-  const SubjectRecord({required this.uid, required this.name});
+  const SubjectRecord({required this.uid, this.id, required this.name});
 
   final String uid;
+  final int? id;
   final String name;
 
   factory SubjectRecord.fromJson(Object? json) {
     final m = json as Map<String, Object?>;
-    return SubjectRecord(uid: m['uid'] as String, name: m['name'] as String);
+    return SubjectRecord(
+      uid: m['uid'] as String,
+      id: m['id'] as int?,
+      name: m['name'] as String,
+    );
   }
 
-  Map<String, Object?> toJson() => {'uid': uid, 'name': name};
+  Map<String, Object?> toJson() => {'uid': uid, 'id': id, 'name': name};
 
   @override
   bool operator ==(Object other) =>
-      other is SubjectRecord && other.uid == uid && other.name == name;
+      other is SubjectRecord &&
+      other.uid == uid &&
+      other.id == id &&
+      other.name == name;
 
   @override
-  int get hashCode => Object.hash(uid, name);
+  int get hashCode => Object.hash(uid, id, name);
 }
 
 final class ClassAverageRecord {
   const ClassAverageRecord({
     required this.uid,
+    this.id,
     required this.subject,
     required this.classAverage,
     required this.studentAverage,
   });
 
   final String uid;
+  final int? id;
   final EntityRef subject;
   final double classAverage;
   final double studentAverage;
@@ -1753,6 +1816,7 @@ final class ClassAverageRecord {
     final m = json as Map<String, Object?>;
     return ClassAverageRecord(
       uid: m['uid'] as String,
+      id: m['id'] as int?,
       subject: EntityRef.fromJson(m['subject']),
       classAverage: m['class_average'] as double,
       studentAverage: m['student_average'] as double,
@@ -1761,6 +1825,7 @@ final class ClassAverageRecord {
 
   Map<String, Object?> toJson() => {
     'uid': uid,
+    'id': id,
     'subject': subject.toJson(),
     'class_average': classAverage,
     'student_average': studentAverage,
@@ -1770,12 +1835,14 @@ final class ClassAverageRecord {
   bool operator ==(Object other) =>
       other is ClassAverageRecord &&
       other.uid == uid &&
+      other.id == id &&
       other.subject == subject &&
       other.classAverage == classAverage &&
       other.studentAverage == studentAverage;
 
   @override
-  int get hashCode => Object.hash(uid, subject, classAverage, studentAverage);
+  int get hashCode =>
+      Object.hash(uid, id, subject, classAverage, studentAverage);
 }
 
 sealed class Value {

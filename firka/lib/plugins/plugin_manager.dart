@@ -1,6 +1,8 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:crypto/crypto.dart';
+
 import 'package:firka/app/app_state.dart';
 import 'package:firka/core/dev/mock_backend.dart';
 import 'package:firka/plugins/plugin_school_backend.dart';
@@ -103,7 +105,7 @@ class PluginManager extends ChangeNotifier {
       host,
     );
     final manager = PluginManager._(isar, runtime, headless);
-    if (!headless) await manager._installBundled(appVersion);
+    if (!headless) await manager._installBundled();
     await manager._loadAll();
     return manager;
   }
@@ -125,7 +127,7 @@ class PluginManager extends ChangeNotifier {
     }
   }
 
-  Future<void> _installBundled(String appVersion) async {
+  Future<void> _installBundled() async {
     final assets = await AssetManifest.loadFromAssetBundle(rootBundle);
     for (final asset in assets.listAssets()) {
       if (!asset.startsWith(_bundledDir) || !asset.endsWith('.fpk')) continue;
@@ -133,16 +135,17 @@ class PluginManager extends ChangeNotifier {
         final bytes = (await rootBundle.load(asset)).buffer.asUint8List();
         final id = p.basenameWithoutExtension(asset);
         final saved = await _state(id);
-        if (saved != null && saved.builtin) {
-          // the bundled package only changes with the app, and installing it
-          // again on every start would cost a verify and an extract
-          if (saved.bundledFor == appVersion) continue;
-        }
+        // installing on every start would cost a verify and an extract, and
+        // the package only changes with the app
+        final hash = sha256.convert(bytes).toString();
+        if (saved?.bundledHash == hash) continue;
         final info = await runtime.install(bytes);
+        // a downloaded update newer than what ships with the app stays; the
+        // same version is a rebuild and replaces the copy
         if (saved != null &&
-            Version.parse(saved.version) >= Version.parse(info.version)) {
+            Version.parse(saved.version) > Version.parse(info.version)) {
           await _write(() async {
-            await isar.pluginStateModels.put(saved..bundledFor = appVersion);
+            await isar.pluginStateModels.put(saved..bundledHash = hash);
           });
           continue;
         }
@@ -150,10 +153,10 @@ class PluginManager extends ChangeNotifier {
           info,
           builtin: true,
           grants: {...info.required_, ...info.optional},
-          bundledFor: appVersion,
+          bundledHash: hash,
         );
       } catch (e, st) {
-        logger.severe('[Plugins] bundled $asset failed to install', e, st);
+        logger.severe('[Plugins] bundled $asset failed to install: $e', e, st);
       }
     }
   }
@@ -169,6 +172,8 @@ class PluginManager extends ChangeNotifier {
   Future<void> _loadAll() async {
     final states = await isar.pluginStateModels.where().findAll();
     for (final state in states) {
+      // a bundled package installed a moment ago is running already
+      if (_plugins.containsKey(state.pluginId)) continue;
       await _promoteStaged(state);
       await _load(state);
     }
@@ -230,7 +235,7 @@ class PluginManager extends ChangeNotifier {
         });
       }
     } catch (e, st) {
-      logger.severe('[Plugins] ${state.pluginId} failed to load', e, st);
+      logger.severe('[Plugins] ${state.pluginId} failed to load: $e', e, st);
       if (await _rollBack(state)) return _load(state);
       _backends.remove(state.pluginId);
       _plugins[state.pluginId] = LoadedPlugin(
@@ -288,7 +293,7 @@ class PluginManager extends ChangeNotifier {
     PluginInfo info, {
     required bool builtin,
     required Set<String> grants,
-    String? bundledFor,
+    String? bundledHash,
   }) async {
     final state =
         await _state(info.id) ??
@@ -302,7 +307,7 @@ class PluginManager extends ChangeNotifier {
         ..version = info.version
         ..dir = info.dir
         ..builtin = builtin
-        ..bundledFor = bundledFor
+        ..bundledHash = bundledHash
         ..grants = builtin
             ? grants.toList()
             // a revoked optional permission stays revoked across updates
@@ -400,7 +405,7 @@ class PluginManager extends ChangeNotifier {
           cards.add((plugin, card));
         }
       } catch (e, st) {
-        logger.warning('[Plugins] ${plugin.id} home cards failed', e, st);
+        logger.warning('[Plugins] ${plugin.id} home cards failed: $e', e, st);
       }
     }
     return cards;

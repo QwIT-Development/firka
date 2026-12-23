@@ -1,7 +1,9 @@
 package firka:plugin@1.0.0;
 
 /// Shared types. Records mirror firka_api/lib/src/records field for field.
-/// The host recomputes Identifiable.id from uid, so it is not carried.
+/// `id` is the number cache keys are made of. Leave it none and the host
+/// derives it from `uid`; a backend that existed before plugins passes the
+/// ids it used then, so cached rows keep their keys.
 interface types {
   /// Milliseconds since the Unix epoch, UTC
   type timestamp = s64;
@@ -62,12 +64,14 @@ interface types {
 
   record student-record {
     uid: string,
+    id: option<s64>,
     name: string,
     birthday: timestamp,
   }
 
   record class-group-record {
     uid: string,
+    id: option<s64>,
     name: string,
     is-active: bool,
     is-class: bool,
@@ -79,6 +83,7 @@ interface types {
 
   record lesson-record {
     uid: string,
+    id: option<s64>,
     start: timestamp,
     end: timestamp,
     daily-nth: option<s64>,
@@ -101,6 +106,7 @@ interface types {
 
   record grade-record {
     uid: string,
+    id: option<s64>,
     recorded-at: timestamp,
     created-at: timestamp,
     subject: entity-ref,
@@ -119,6 +125,7 @@ interface types {
 
   record homework-record {
     uid: string,
+    id: option<s64>,
     teacher-name: string,
     due-date: timestamp,
     start-date: timestamp,
@@ -130,6 +137,7 @@ interface types {
 
   record test-record {
     uid: string,
+    id: option<s64>,
     topic: option<string>,
     method-label: string,
     teacher-name: string,
@@ -139,6 +147,7 @@ interface types {
 
   record omission-record {
     uid: string,
+    id: option<s64>,
     late-mins: option<s64>,
     state: omission-state,
     teacher-name: string,
@@ -151,6 +160,7 @@ interface types {
 
   record message-record {
     uid: string,
+    id: option<s64>,
     author: string,
     title: string,
     content-html: string,
@@ -165,11 +175,13 @@ interface types {
 
   record subject-record {
     uid: string,
+    id: option<s64>,
     name: string,
   }
 
   record class-average-record {
     uid: string,
+    id: option<s64>,
     subject: entity-ref,
     class-average: f64,
     student-average: f64,

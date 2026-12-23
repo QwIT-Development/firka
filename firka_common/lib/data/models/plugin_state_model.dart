@@ -31,8 +31,8 @@ class PluginStateModel {
   /// Shipped inside the app; gets every permission it lists
   bool builtin = false;
 
-  /// The app version whose bundled package was last checked
-  String? bundledFor;
+  /// SHA-256 of the package the app shipped when it was last checked
+  String? bundledHash;
 
   bool enabled = true;
 

@@ -9,18 +9,18 @@ import 'package:firka_common/data/models/class_group_cache_model.dart';
 import 'package:firka_common/data/models/token_model.dart';
 import 'package:flutter/foundation.dart';
 import 'package:isar_community/isar.dart';
-import 'package:kreta_api/kreta_api.dart';
 import 'package:logging/logging.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
+import 'package:firka/app/app_state.dart';
 import 'package:firka/core/settings/settings_repository.dart';
 import 'package:firka/core/settings/settings_schema.dart';
 
 /// Keeps grades on the phone after the backend drops them, and moves them
 /// between phones as a file. Grades are stored as [GradeRecord] JSON.
 /// Version 1 files and stores hold KRÉTA's own JSON, from before backends
-/// were pluggable, and are converted when read.
+/// were pluggable, which the account's backend converts when read.
 class GradeBackupService {
   static final _logger = Logger('GradeBackupService');
   static const _format = 'firka-grades';
@@ -121,7 +121,7 @@ class GradeBackupService {
     final bytes = result?.files.singleOrNull?.bytes;
     if (bytes == null) return null;
 
-    final grades = parseExport(utf8.decode(bytes));
+    final grades = await parseExport(utf8.decode(bytes), _legacy(token));
     await _locked(() async {
       final store = await _Store.load(token);
       for (final grade in grades) {
@@ -132,8 +132,14 @@ class GradeBackupService {
     return grades.length;
   }
 
+  static Future<List<GradeRecord>> Function(String) _legacy(TokenModel token) =>
+      initData.backends.byId(token.backendId).legacyGrades;
+
   @visibleForTesting
-  static List<GradeRecord> parseExport(String text) {
+  static Future<List<GradeRecord>> parseExport(
+    String text,
+    Future<List<GradeRecord>> Function(String json) legacy,
+  ) {
     final json = jsonDecode(text);
     if (json is! Map ||
         json['format'] != _format ||
@@ -141,27 +147,18 @@ class GradeBackupService {
         (json['version'] != 1 && json['version'] != _version)) {
       throw const FormatException('Not a Firka grade file');
     }
-    return _parseAll(
-      (json['grades'] as List).whereType<Map<String, dynamic>>(),
-      kreta: json['version'] == 1,
-    );
+    final grades = (json['grades'] as List).whereType<Map<String, dynamic>>();
+    return json['version'] == 1
+        ? legacy(jsonEncode(grades.toList()))
+        : Future.value(_parseAll(grades));
   }
 
-  /// Drops the grades that don't parse. [kreta] is for version 1, which held
-  /// KRÉTA's own JSON.
-  static List<GradeRecord> _parseAll(
-    Iterable<Map<String, dynamic>> grades, {
-    required bool kreta,
-  }) {
+  /// Drops the grades that don't parse
+  static List<GradeRecord> _parseAll(Iterable<Map<String, dynamic>> grades) {
     final records = <GradeRecord>[];
     for (final g in grades) {
       try {
-        if (kreta) {
-          if (g['Uid'] is! String) continue;
-          records.add(KretaMapper.grade(Grade.fromJson(g)));
-        } else {
-          records.add(GradeRecord.fromJson(g));
-        }
+        records.add(GradeRecord.fromJson(g));
       } catch (_) {
         continue;
       }
@@ -261,19 +258,18 @@ class _Store {
           jsonDecode(await file.readAsString()) as Map<String, dynamic>;
       final last = json['lastAutoSave'] as String?;
       // stores written before backends were pluggable have no version
-      final kreta = json['version'] == null;
-      final saved = GradeBackupService._parseAll(
-        (json['saved'] as List).cast<Map<String, dynamic>>(),
-        kreta: kreta,
-      );
-      return _Store(
-        last == null ? null : DateTime.parse(last),
-        {for (final g in saved) g.uid: g},
-        GradeBackupService._parseAll(
-          (json['latest'] as List).cast<Map<String, dynamic>>(),
-          kreta: kreta,
-        ),
-      );
+      final legacy = json['version'] == null;
+      Future<List<GradeRecord>> parse(String key) {
+        final grades = (json[key] as List).cast<Map<String, dynamic>>();
+        return legacy
+            ? GradeBackupService._legacy(token)(jsonEncode(grades))
+            : Future.value(GradeBackupService._parseAll(grades));
+      }
+
+      final saved = await parse('saved');
+      return _Store(last == null ? null : DateTime.parse(last), {
+        for (final g in saved) g.uid: g,
+      }, await parse('latest'));
     } catch (e, st) {
       // Kept aside rather than overwritten, so the grades in it can be
       // recovered by hand

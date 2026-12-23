@@ -1,6 +1,7 @@
 import 'package:firka/plugins/record_mapping.dart';
 import 'package:firka_plugin_core/firka_plugin_core.dart';
 import 'package:firka_plugin_core/wit.dart' as wit;
+import 'package:firka/core/dev/mock_backend.dart';
 import 'package:firka_api/firka_api.dart';
 import 'package:path/path.dart' as p;
 
@@ -81,7 +82,21 @@ class PluginSchoolBackend implements SchoolBackend {
   @override
   Future<BackendSession> refreshSession(BackendSession s) => _call(
     SessionCall(SessionCallKind.refreshSession, sessionToWit(s)),
-    (reply) => sessionFromWit(reply.value as wit.Session),
+    _session,
+  );
+
+  BackendSession _session(BackendReply reply) => sessionFromWit(
+    reply.value as wit.Session,
+    legacyCacheSalt: _backend.legacyCacheSalt,
+  );
+
+  @override
+  Future<List<GradeRecord>> legacyGrades(String json) => _call(
+    ImportLegacyCall(wit.RecordKind.grades, json),
+    (reply) => switch (reply.value) {
+      wit.LegacyRecordsGrades(:final value) => [for (final g in value) g.toApi],
+      _ => throw Exception('${info.id} answered grades with ${reply.value}'),
+    },
   );
 
   @override
@@ -170,7 +185,9 @@ class _WebLogin implements WebLogin {
       username: username,
       institution: institution,
     ),
-    (reply) => Uri.parse(reply.value as String),
+    // the plugin's own requests are rewritten by the runtime, the webview's
+    // are not
+    (reply) => Uri.parse(MockBackend.rewrite(reply.value as String)),
   );
 
   @override
@@ -183,7 +200,7 @@ class _WebLogin implements WebLogin {
   Future<BackendSession> complete(String platform, Uri redirect) =>
       _backend._call(
         WebLoginCompleteCall(platform, redirect.toString()),
-        (reply) => sessionFromWit(reply.value as wit.Session),
+        (reply) => _backend._session(reply),
       );
 }
 
@@ -199,6 +216,6 @@ class _PasswordLogin implements PasswordLogin {
     String password,
   ) => _backend._call(
     PasswordLoginCall(platform, username, password),
-    (reply) => sessionFromWit(reply.value as wit.Session),
+    (reply) => _backend._session(reply),
   );
 }

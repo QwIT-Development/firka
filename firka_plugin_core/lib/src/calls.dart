@@ -202,7 +202,7 @@ final class BackendReply {
       'IsRedirect' => v as bool,
       'Session' => Session.fromJson(v),
       'Legacy' => LegacyRecords.fromJson(v),
-      _ => Records.fromJson({entry.key: v}).rows,
+      _ => Records.fromJson({entry.key: v}),
     });
   }
 }

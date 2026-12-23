@@ -56,3 +56,6 @@ coverage
 libisar.so
 # Local iOS signing overrides
 ios/Flutter/Local.xcconfig
+
+# Built from the plugins repo by the Gradle build
+/assets/plugins/*.fpk

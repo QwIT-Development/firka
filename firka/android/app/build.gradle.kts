@@ -65,6 +65,54 @@ android {
         }
     }
 }
+// The built-in plugins are built from the plugins repo checked out next to
+// this one, and shipped as assets. Release builds trust only the real root, so
+// they must be signed with the real key.
+val pluginsRepo = File(projectDir, "../../../../plugins").canonicalFile
+val bundledPlugins = File(projectDir, "../../assets/plugins").canonicalFile
+
+fun bundlePlugins(release: Boolean) =
+    tasks.register<Exec>(if (release) "bundlePluginsRelease" else "bundlePluginsDebug") {
+        description = "Builds the built-in plugins into assets/plugins"
+        val key = System.getenv("FIRKA_PLUGIN_SIGNING_KEY")
+        val chain = System.getenv("FIRKA_PLUGIN_SIGNING_CHAIN")
+        inputs.files(
+            fileTree(pluginsRepo) { exclude("target/**", ".git/**") },
+            fileTree(File(projectDir, "../../../firka_plugin_api")),
+        )
+        inputs.property("release", release)
+        outputs.dir(bundledPlugins)
+        doFirst {
+            if (!File(pluginsRepo, "pack.sh").exists()) {
+                throw GradleException(
+                    "Clone https://git.firka.app/firka/plugins to $pluginsRepo, " +
+                        "it holds the built-in plugins",
+                )
+            }
+            if (release && (key == null || chain == null)) {
+                throw GradleException(
+                    "Release builds sign the built-in plugins: set " +
+                        "FIRKA_PLUGIN_SIGNING_KEY and FIRKA_PLUGIN_SIGNING_CHAIN",
+                )
+            }
+        }
+        val signing =
+            if (release && key != null && chain != null) {
+                listOf("--release-key", key, "--release-chain", chain)
+            } else {
+                emptyList()
+            }
+        commandLine(listOf(File(pluginsRepo, "pack.sh").path, bundledPlugins.path) + signing)
+    }
+
+val bundlePluginsDebug = bundlePlugins(release = false)
+val bundlePluginsRelease = bundlePlugins(release = true)
+
+// Flutter bundles the assets in compileFlutterBuild*
+tasks.matching { it.name.startsWith("compileFlutterBuild") }.configureEach {
+    dependsOn(if (name.endsWith("Debug")) bundlePluginsDebug else bundlePluginsRelease)
+}
+
 tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile>().configureEach {
     compilerOptions {
         jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)

@@ -13,12 +13,7 @@ T _enumByName<T extends Enum>(List<T> values, String name) =>
 
 wit.EntityRef? refToWit(EntityRef? r) {
   if (r == null) return null;
-  return wit.EntityRef(
-    uid: r.uid,
-    // only ids that differ from what the host would compute are worth sending
-    id: r.id == stableIdOf(r.uid) ? null : r.id,
-    name: r.name,
-  );
+  return wit.EntityRef(uid: r.uid, id: _witId(r.uid, r.id), name: r.name);
 }
 
 EntityRef? refFromWit(wit.EntityRef? r) =>
@@ -38,19 +33,23 @@ wit.Session sessionToWit(BackendSession s) => wit.Session(
   tokenVersion: s.tokenVersion,
 );
 
-BackendSession sessionFromWit(wit.Session s) => BackendSession(
-  backendId: s.backendId,
-  platform: s.platform,
-  accountKey: s.accountKey,
-  studentId: s.studentId,
-  username: s.username,
-  institution: s.institution,
-  idToken: s.idToken,
-  accessToken: s.accessToken,
-  refreshToken: s.refreshToken,
-  expiresAt: _fromMs(s.expiresAt),
-  tokenVersion: s.tokenVersion,
-);
+/// [legacyCacheSalt] comes from the backend's manifest, not the plugin's
+/// answer
+BackendSession sessionFromWit(wit.Session s, {required bool legacyCacheSalt}) =>
+    BackendSession(
+      backendId: s.backendId,
+      platform: s.platform,
+      accountKey: s.accountKey,
+      studentId: s.studentId,
+      username: s.username,
+      institution: s.institution,
+      idToken: s.idToken,
+      accessToken: s.accessToken,
+      refreshToken: s.refreshToken,
+      expiresAt: _fromMs(s.expiresAt),
+      tokenVersion: s.tokenVersion,
+      legacyCacheSalt: legacyCacheSalt,
+    );
 
 wit.TimeRange? rangeToWit(DateTime? from, DateTime? to) =>
     from == null || to == null
@@ -61,13 +60,18 @@ wit.TimeRange? rangeToWit(DateTime? from, DateTime? to) =>
       );
 
 extension StudentRecordToWit on StudentRecord {
-  wit.StudentRecord toWit() =>
-      wit.StudentRecord(uid: uid, name: name, birthday: _ms(birthday));
+  wit.StudentRecord toWit() => wit.StudentRecord(
+    uid: uid,
+    id: _witId(uid, id),
+    name: name,
+    birthday: _ms(birthday),
+  );
 }
 
 extension ClassGroupRecordToWit on ClassGroupRecord {
   wit.ClassGroupRecord toWit() => wit.ClassGroupRecord(
     uid: uid,
+    id: _witId(uid, id),
     name: name,
     isActive: isActive,
     isClass: isClass,
@@ -81,6 +85,7 @@ extension ClassGroupRecordToWit on ClassGroupRecord {
 extension LessonRecordToWit on LessonRecord {
   wit.LessonRecord toWit() => wit.LessonRecord(
     uid: uid,
+    id: _witId(uid, id),
     start: _ms(start),
     end: _ms(end),
     dailyNth: dailyNth,
@@ -105,6 +110,7 @@ extension LessonRecordToWit on LessonRecord {
 extension GradeRecordToWit on GradeRecord {
   wit.GradeRecord toWit() => wit.GradeRecord(
     uid: uid,
+    id: _witId(uid, id),
     recordedAt: _ms(recordedAt),
     createdAt: _ms(createdAt),
     subject: refToWit(subject)!,
@@ -125,6 +131,7 @@ extension GradeRecordToWit on GradeRecord {
 extension HomeworkRecordToWit on HomeworkRecord {
   wit.HomeworkRecord toWit() => wit.HomeworkRecord(
     uid: uid,
+    id: _witId(uid, id),
     teacherName: teacherName,
     dueDate: _ms(dueDate),
     startDate: _ms(startDate),
@@ -138,6 +145,7 @@ extension HomeworkRecordToWit on HomeworkRecord {
 extension TestRecordToWit on TestRecord {
   wit.TestRecord toWit() => wit.TestRecord(
     uid: uid,
+    id: _witId(uid, id),
     topic: topic,
     methodLabel: methodLabel,
     teacherName: teacherName,
@@ -149,6 +157,7 @@ extension TestRecordToWit on TestRecord {
 extension OmissionRecordToWit on OmissionRecord {
   wit.OmissionRecord toWit() => wit.OmissionRecord(
     uid: uid,
+    id: _witId(uid, id),
     lateMins: lateMins,
     state: wit.OmissionState.values.byName(state.name),
     teacherName: teacherName,
@@ -163,6 +172,7 @@ extension OmissionRecordToWit on OmissionRecord {
 extension MessageRecordToWit on MessageRecord {
   wit.MessageRecord toWit() => wit.MessageRecord(
     uid: uid,
+    id: _witId(uid, id),
     author: author,
     title: title,
     contentHtml: contentHtml,
@@ -177,12 +187,14 @@ extension MessageRecordToWit on MessageRecord {
 }
 
 extension SubjectRecordToWit on SubjectRecord {
-  wit.SubjectRecord toWit() => wit.SubjectRecord(uid: uid, name: name);
+  wit.SubjectRecord toWit() =>
+      wit.SubjectRecord(uid: uid, id: _witId(uid, id), name: name);
 }
 
 extension ClassAverageRecordToWit on ClassAverageRecord {
   wit.ClassAverageRecord toWit() => wit.ClassAverageRecord(
     uid: uid,
+    id: _witId(uid, id),
     subject: refToWit(subject)!,
     classAverage: classAverage,
     studentAverage: studentAverage,
@@ -191,17 +203,22 @@ extension ClassAverageRecordToWit on ClassAverageRecord {
 
 int _ms(DateTime t) => t.millisecondsSinceEpoch;
 
+/// Only ids a backend chose itself cross over; the rest the other side
+/// derives from the uid the same way
+int? _witId(String uid, int id) => id == stableIdOf(uid) ? null : id;
+
 wit.StudentRecord studentFromWit(wit.StudentRecord r) =>
     wit.StudentRecord.fromJson(r.toJson());
 
 extension WitStudentRecord on wit.StudentRecord {
   StudentRecord get toApi =>
-      StudentRecord(uid: uid, name: name, birthday: _fromMs(birthday));
+      StudentRecord(uid: uid, id: id, name: name, birthday: _fromMs(birthday));
 }
 
 extension WitClassGroupRecord on wit.ClassGroupRecord {
   ClassGroupRecord get toApi => ClassGroupRecord(
     uid: uid,
+    id: id,
     name: name,
     isActive: isActive,
     isClass: isClass,
@@ -215,6 +232,7 @@ extension WitClassGroupRecord on wit.ClassGroupRecord {
 extension WitLessonRecord on wit.LessonRecord {
   LessonRecord get toApi => LessonRecord(
     uid: uid,
+    id: id,
     start: _fromMs(start),
     end: _fromMs(end),
     dailyNth: dailyNth,
@@ -239,6 +257,7 @@ extension WitLessonRecord on wit.LessonRecord {
 extension WitGradeRecord on wit.GradeRecord {
   GradeRecord get toApi => GradeRecord(
     uid: uid,
+    id: id,
     recordedAt: _fromMs(recordedAt),
     createdAt: _fromMs(createdAt),
     subject: refFromWit(subject)!,
@@ -259,6 +278,7 @@ extension WitGradeRecord on wit.GradeRecord {
 extension WitHomeworkRecord on wit.HomeworkRecord {
   HomeworkRecord get toApi => HomeworkRecord(
     uid: uid,
+    id: id,
     teacherName: teacherName,
     dueDate: _fromMs(dueDate),
     startDate: _fromMs(startDate),
@@ -272,6 +292,7 @@ extension WitHomeworkRecord on wit.HomeworkRecord {
 extension WitTestRecord on wit.TestRecord {
   TestRecord get toApi => TestRecord(
     uid: uid,
+    id: id,
     topic: topic,
     methodLabel: methodLabel,
     teacherName: teacherName,
@@ -283,6 +304,7 @@ extension WitTestRecord on wit.TestRecord {
 extension WitOmissionRecord on wit.OmissionRecord {
   OmissionRecord get toApi => OmissionRecord(
     uid: uid,
+    id: id,
     lateMins: lateMins,
     state: _enumByName(OmissionState.values, state.name),
     teacherName: teacherName,
@@ -297,6 +319,7 @@ extension WitOmissionRecord on wit.OmissionRecord {
 extension WitMessageRecord on wit.MessageRecord {
   MessageRecord get toApi => MessageRecord(
     uid: uid,
+    id: id,
     author: author,
     title: title,
     contentHtml: contentHtml,
@@ -311,12 +334,13 @@ extension WitMessageRecord on wit.MessageRecord {
 }
 
 extension WitSubjectRecord on wit.SubjectRecord {
-  SubjectRecord get toApi => SubjectRecord(uid: uid, name: name);
+  SubjectRecord get toApi => SubjectRecord(uid: uid, id: id, name: name);
 }
 
 extension WitClassAverageRecord on wit.ClassAverageRecord {
   ClassAverageRecord get toApi => ClassAverageRecord(
     uid: uid,
+    id: id,
     subject: refFromWit(subject)!,
     classAverage: classAverage,
     studentAverage: studentAverage,

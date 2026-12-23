@@ -30,6 +30,10 @@ abstract class SchoolBackend {
 
   Future<BackendSession> refreshSession(BackendSession s);
 
+  /// Grades in the form Firka cached them from this backend before backends
+  /// were pluggable, as a JSON list. Grades that can't be read are left out.
+  Future<List<GradeRecord>> legacyGrades(String json);
+
   Future<List<StudentRecord>> fetchStudent(BackendSession s);
 
   Future<List<ClassGroupRecord>> fetchClassGroups(BackendSession s);

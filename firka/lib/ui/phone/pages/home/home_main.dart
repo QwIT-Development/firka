@@ -125,7 +125,7 @@ class _HomeMainScreen extends FirkaState<HomeMainScreen> {
         ];
       });
     } catch (e, st) {
-      logger.warning('[Plugins] ${plugin.id} card event failed', e, st);
+      logger.warning('[Plugins] ${plugin.id} card event failed: $e', e, st);
     }
   }
 

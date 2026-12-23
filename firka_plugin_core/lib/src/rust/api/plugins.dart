@@ -199,6 +199,9 @@ class PluginCallError implements FrbException {
   const PluginCallError({required this.kind, required this.message});
 
   @override
+  String toString() => 'PluginCallError(${kind.name}): $message';
+
+  @override
   int get hashCode => kind.hashCode ^ message.hashCode;
 
   @override

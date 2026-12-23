@@ -11,13 +11,12 @@ import 'package:firka_common/data/models/grade_cache_model.dart';
 import 'package:firka_common/data/models/homework_cache_model.dart';
 import 'package:firka_common/data/models/omission_cache_model.dart';
 import 'package:firka_common/data/models/test_cache_model.dart';
-import 'package:firka_common/data/models/token_model.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../helpers/kreta_plugin.dart';
 import '../helpers/plugin_core.dart';
 import 'package:isar_community/isar.dart';
-import 'package:kreta_api/kreta_api.dart';
 import 'package:logging/logging.dart';
 import 'package:plugin_platform_interface/plugin_platform_interface.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
@@ -38,45 +37,6 @@ class MockNotificationsPlatform extends FlutterLocalNotificationsPlatform
 
   @override
   Future<List<ActiveNotification>> getActiveNotifications() async => [];
-}
-
-Future<TokenGrantResponse> _authenticateMockServer(
-  HttpClient httpClient,
-) async {
-  final loginReq = await httpClient.getUrl(
-    Uri.parse('$_mockServerUrl/Account/Login'),
-  );
-  final loginResp = await loginReq.close();
-  final loginBody = await loginResp.transform(utf8.decoder).join();
-
-  final match = RegExp(r'name="code" value="([^"]+)"').firstMatch(loginBody);
-  if (match == null) {
-    throw Exception(
-      'Failed to extract code from mock server login: $loginBody',
-    );
-  }
-  final code = match.group(1)!;
-
-  final tokenReq = await httpClient.postUrl(
-    Uri.parse('$_mockServerUrl/connect/token'),
-  );
-  tokenReq.headers.contentType = ContentType(
-    'application',
-    'x-www-form-urlencoded',
-  );
-  tokenReq.write(
-    'grant_type=authorization_code&code=${Uri.encodeQueryComponent(code)}',
-  );
-  final tokenResp = await tokenReq.close();
-  final tokenBody = await tokenResp.transform(utf8.decoder).join();
-  if (tokenResp.statusCode != 200) {
-    throw Exception(
-      'Token request failed (${tokenResp.statusCode}): $tokenBody',
-    );
-  }
-  return TokenGrantResponse.fromJson(
-    jsonDecode(tokenBody) as Map<String, dynamic>,
-  );
 }
 
 Future<void> _resetMockServer(HttpClient httpClient) async {
@@ -198,7 +158,7 @@ void main() {
             (MethodCall methodCall) async => {
               'appName': 'firka',
               'packageName': 'app.firka.naplo',
-              'version': '1.0.0',
+              'version': '1.3.2',
               'buildNumber': '1',
             },
           );
@@ -229,17 +189,10 @@ void main() {
       final backups = Directory('${Directory.systemTemp.path}/grade_backup');
       if (backups.existsSync()) backups.deleteSync(recursive: true);
 
-      final tokenResp = await _authenticateMockServer(httpClient);
-      final tokenModel = TokenModel.fromSession(
-        KretaBackend.sessionFromTokenGrant(tokenResp),
-      );
-
-      await isar.writeTxn(() async {
-        await isar.tokenModels.clear();
-        await isar.tokenModels.put(tokenModel);
-      });
-
+      // no account yet, this opens the plugin runtime
       await initializeApp();
+      final tokenModel = await loginWithKretaPlugin();
+      await startWithToken(tokenModel);
       expect(initDone, isTrue);
 
       await initData.client!.init();

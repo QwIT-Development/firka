@@ -57,6 +57,7 @@ fn wit_json_matches_fixture() -> anyhow::Result<()> {
 fn samples() -> serde_json::Map<String, serde_json::Value> {
     let student = StudentRecord {
         uid: "student-1".to_owned(),
+        id: Some(12_345),
         name: "Kovács Anna".to_owned(),
         birthday: 1_104_537_600_000,
     };
@@ -85,6 +86,7 @@ fn samples() -> serde_json::Map<String, serde_json::Value> {
     };
     let grades = vec![GradeRecord {
         uid: "grade-1".to_owned(),
+        id: None,
         recorded_at: 1_767_225_600_000,
         created_at: 1_767_225_500_000,
         subject: math.clone(),
@@ -102,6 +104,7 @@ fn samples() -> serde_json::Map<String, serde_json::Value> {
     }];
     let lessons = vec![LessonRecord {
         uid: "lesson-7".to_owned(),
+        id: None,
         start: 1_767_331_200_000,
         end: 1_767_333_000_000,
         daily_nth: Some(3),
@@ -127,6 +130,7 @@ fn samples() -> serde_json::Map<String, serde_json::Value> {
     }];
     let homework = vec![HomeworkRecord {
         uid: "homework-9".to_owned(),
+        id: None,
         teacher_name: "Nagy Tanár".to_owned(),
         due_date: 1_767_488_400_000,
         start_date: 1_767_225_600_000,
@@ -137,6 +141,7 @@ fn samples() -> serde_json::Map<String, serde_json::Value> {
     }];
     let tests = vec![TestRecord {
         uid: "test-3".to_owned(),
+        id: None,
         topic: Some("Műveletek törtekkel".to_owned()),
         method_label: "Írásbeli".to_owned(),
         teacher_name: "Kis Tanár".to_owned(),
@@ -145,6 +150,7 @@ fn samples() -> serde_json::Map<String, serde_json::Value> {
     }];
     let omissions = vec![OmissionRecord {
         uid: "omission-1".to_owned(),
+        id: None,
         late_mins: Some(0),
         state: OmissionState::Pending,
         teacher_name: "Nagy Tanár".to_owned(),
@@ -156,6 +162,7 @@ fn samples() -> serde_json::Map<String, serde_json::Value> {
     }];
     let messages = vec![MessageRecord {
         uid: "message-1".to_owned(),
+        id: None,
         author: "Igazgató".to_owned(),
         title: "Fontos".to_owned(),
         content_html: "<p>Kérjük <i>elolvasni</i></p>".to_owned(),
@@ -169,6 +176,7 @@ fn samples() -> serde_json::Map<String, serde_json::Value> {
     }];
     let class_groups = vec![ClassGroupRecord {
         uid: "class-9a".to_owned(),
+        id: None,
         name: "9.A".to_owned(),
         is_active: true,
         is_class: true,
@@ -179,10 +187,12 @@ fn samples() -> serde_json::Map<String, serde_json::Value> {
     }];
     let subjects = SubjectRecord {
         uid: "subject-math".to_owned(),
+        id: None,
         name: "Matematika".to_owned(),
     };
     let class_averages = ClassAverageRecord {
         uid: "average-1".to_owned(),
+        id: None,
         subject: math.clone(),
         class_average: 3.75,
         student_average: 4.5,
@@ -500,6 +510,7 @@ fn samples() -> serde_json::Map<String, serde_json::Value> {
         "BackendError#other" => BackendError::Other("boom".to_owned()),
         "LegacyRecords#student" => LegacyRecords::Student(vec![StudentRecord {
             uid: "s".to_owned(),
+            id: Some(12_345),
             name: "Legacy".to_owned(),
             birthday: 0,
         }]),

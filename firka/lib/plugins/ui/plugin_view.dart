@@ -3,7 +3,6 @@ import 'package:firka/plugins/ui/majesticons_by_name.dart';
 import 'package:firka/plugins/ui/plugin_ui_bus.dart';
 import 'package:firka/ui/components/dave_refresh.dart';
 import 'package:firka/ui/components/firka_button.dart';
-import 'package:firka_plugin_core/firka_plugin_core.dart';
 import 'package:firka_plugin_core/wit.dart' as wit;
 import 'dart:io';
 import 'package:flutter/material.dart';
@@ -156,11 +155,7 @@ class _PluginError extends StatelessWidget {
               ),
             ),
             Text(
-              switch (error) {
-                PluginCallError(:final kind, :final message) =>
-                  '${kind.name}: $message',
-                _ => error.toString(),
-              },
+              error.toString(),
               textAlign: TextAlign.center,
               style: appStyle.fonts.B_12R.apply(
                 color: appStyle.colors.textSecondary,

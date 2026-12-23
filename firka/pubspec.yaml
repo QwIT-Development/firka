@@ -18,8 +18,6 @@ dependencies:
     path: ../firka_api
   firka_plugin_core:
     path: ../firka_plugin_core
-  kreta_api:
-    path: ../kreta_api
   firka_calendar:
     path: ../firka_calendar
 
@@ -100,6 +98,7 @@ flutter:
   uses-material-design: true
   assets:
     - .env
+    - assets/plugins/
     - assets/images/logos/colored_logo.webp
     - assets/images/logos/dave.svg
     - assets/images/logos/dave_loading_1.svg

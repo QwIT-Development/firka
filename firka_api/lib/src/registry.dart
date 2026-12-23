@@ -5,10 +5,11 @@ class BackendRegistry {
 
   BackendRegistry(this.all);
 
-  SchoolBackend byId(String id) => all.firstWhere(
-    (b) => b.id == id,
-    orElse: () => throw StateError('Unknown backend: $id'),
-  );
+  /// Null when no running plugin provides it
+  SchoolBackend? find(String id) => all.where((b) => b.id == id).firstOrNull;
+
+  SchoolBackend byId(String id) =>
+      find(id) ?? (throw StateError('Unknown backend: $id'));
 
   /// The backend accounts on the [platform] leaf log in with
   SchoolBackend forPlatform(String platform) => all.firstWhere(

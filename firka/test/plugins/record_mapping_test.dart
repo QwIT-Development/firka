@@ -258,6 +258,25 @@ void main() {
     expect(refToWit(EntityRef('plain'))!.id, isNull);
   });
 
+  test('a record whose id differs from the hash of its uid keeps that id', () {
+    // KRÉTA's student uid "100" is the account's student id 100, which the
+    // current student is looked up by
+    final student = StudentRecord(
+      uid: '100',
+      id: 100,
+      name: 'Kovács Anna',
+      birthday: t0,
+    );
+    final packed = jsonDecode(
+      jsonEncode(
+        Records(wit.RecordKind.student, [recordToWit(student)]).toJson(),
+      ),
+    );
+    final back = recordsFromWit<StudentRecord>(Records.fromJson(packed)).single;
+    expect(back.id, 100);
+    expect((recordToWit(samples.first) as wit.StudentRecord).id, isNull);
+  });
+
   test('Session survives a JSON round trip', () {
     final s = BackendSession(
       backendId: 'app.example.school',
@@ -273,8 +292,10 @@ void main() {
     );
     final back = sessionFromWit(
       wit.Session.fromJson(jsonDecode(jsonEncode(sessionToWit(s).toJson()))),
+      legacyCacheSalt: true,
     );
 
+    expect(back.legacyCacheSalt, isTrue);
     expect(back.backendId, 'app.example.school');
     expect(back.platform, 'school/main');
     expect(back.accountKey, 123456);
@@ -300,7 +321,10 @@ void main() {
       refreshToken: 'r',
       expiresAt: t0,
     );
-    expect(sessionFromWit(sessionToWit(s)).tokenVersion, isNull);
+    expect(
+      sessionFromWit(sessionToWit(s), legacyCacheSalt: false).tokenVersion,
+      isNull,
+    );
   });
 
   test('recordToWit rejects what is not a school record', () {

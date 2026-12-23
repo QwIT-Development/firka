@@ -31,13 +31,20 @@ class ErrorPage extends StatelessWidget {
                   ),
                   child: Column(
                     children: [
-                      Text(
-                        '${(initData.client?.backend ?? initData.backends.all.first).displayName}, te',
-                        style: appStyle.fonts.H_16px.copyWith(
-                          color: appStyle.colors.textSecondary,
+                      if ((initData.client == null
+                                  ? null
+                                  : initData.backends.find(
+                                      initData.client!.cache.token.backendId,
+                                    )) ??
+                              initData.backends.all.firstOrNull
+                          case final backend?)
+                        Text(
+                          '${backend.displayName}, te',
+                          style: appStyle.fonts.H_16px.copyWith(
+                            color: appStyle.colors.textSecondary,
+                          ),
+                          textAlign: TextAlign.center,
                         ),
-                        textAlign: TextAlign.center,
-                      ),
                       Text(
                         generateSwearSentence(),
                         style: appStyle.fonts.H_H2.copyWith(

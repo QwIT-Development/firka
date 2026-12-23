@@ -23,11 +23,13 @@ class TokenModel {
   /// before platforms existed.
   String? platform;
 
-  /// Mixed into every cache key of the account. KRÉTA accounts keep the salt
-  /// they had before other backends existed.
+  /// See [BackendSession.legacyCacheSalt]
+  bool legacyCacheSalt = false;
+
+  /// Mixed into every cache key of the account
   @ignore
   int get cacheSalt =>
-      backendId == 'kreta' ? iss.hashCode : '$backendId:$iss'.hashCode;
+      legacyCacheSalt ? iss.hashCode : '$backendId:$iss'.hashCode;
 
   TokenModel();
 
@@ -44,14 +46,15 @@ class TokenModel {
       ..refreshToken = s.refreshToken
       ..expiryDate = s.expiresAt
       ..tokenVersion = s.tokenVersion
+      ..legacyCacheSalt = s.legacyCacheSalt
       ..updatedAtMs = DateTime.now().millisecondsSinceEpoch;
   }
 
-  /// Every row without a [platform] predates platforms, when KRÉTA was the
-  /// only backend, until the one-time fill reaches it.
+  /// Rows from before platforms get theirs at startup, before any account
+  /// is used
   BackendSession toSession() => BackendSession(
     backendId: backendId,
-    platform: platform ?? (backendId == 'kreta' ? 'kreta_student' : platform!),
+    platform: platform!,
     accountKey: key,
     studentId: studentId,
     username: username,
@@ -61,5 +64,6 @@ class TokenModel {
     refreshToken: refreshToken,
     expiresAt: expiryDate,
     tokenVersion: tokenVersion,
+    legacyCacheSalt: legacyCacheSalt,
   );
 }

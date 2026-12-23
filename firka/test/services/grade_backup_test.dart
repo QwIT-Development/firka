@@ -36,44 +36,7 @@ void main() {
   });
 
   group('parseExport', () {
-    Map<String, dynamic> grade(String uid) => {
-      'Uid': uid,
-      'RogzitesDatuma': '2026-01-02T10:00:00Z',
-      'KeszitesDatuma': '2026-01-02T10:00:00Z',
-      'Tantargy': {
-        'Uid': '10,INF',
-        'Nev': 'Informatika',
-        'Kategoria': {'Uid': '1', 'Nev': 'Kötelező', 'Leiras': 'Kötelező'},
-        'SortIndex': 10,
-      },
-      'Tipus': {'Uid': '1', 'Nev': 'evkozi_jegy_ertekeles', 'Leiras': ''},
-      'ErtekFajta': {'Uid': '1', 'Nev': 'Osztalyzat', 'Leiras': ''},
-      'ErtekeloTanarNeve': 'Turing Alan',
-      'Jelleg': 'Ertekeles',
-      'SzamErtek': 5,
-      'SzovegesErtek': 'Jeles',
-      'SulySzazalekErteke': 100,
-      'OsztalyCsoport': {'Uid': '10'},
-      'SortIndex': 0,
-    };
-
-    test('reads version 1 files, which hold KRÉTA JSON', () {
-      final text = jsonEncode({
-        'format': 'firka-grades',
-        'version': 1,
-        'grades': [
-          grade('1'),
-          {'Uid': '2'},
-        ],
-      });
-      final grades = GradeBackupService.parseExport(text);
-      expect(grades.map((g) => g.uid), ['1']);
-      expect(grades.single.id, 1);
-      expect(grades.single.valueKind, GradeValueKind.numeric);
-      expect(grades.single.subject.name, 'Informatika');
-    });
-
-    test('keeps the version 2 grades that parse', () {
+    test('keeps the version 2 grades that parse', () async {
       final record = GradeRecord(
         uid: '3',
         id: 3,
@@ -98,22 +61,29 @@ void main() {
           {'uid': '4'},
         ],
       });
-      final grades = GradeBackupService.parseExport(text);
+      final grades = await GradeBackupService.parseExport(text, _noLegacy);
       expect(grades.map((g) => g.uid), ['3']);
       expect(grades.single.period, GradePeriod.yearEnd);
     });
 
     test('rejects other JSON', () {
       expect(
-        () => GradeBackupService.parseExport(jsonEncode({'grades': []})),
+        () => GradeBackupService.parseExport(
+          jsonEncode({'grades': []}),
+          _noLegacy,
+        ),
         throwsFormatException,
       );
       expect(
         () => GradeBackupService.parseExport(
           jsonEncode({'format': 'firka-grades', 'version': 3, 'grades': []}),
+          _noLegacy,
         ),
         throwsFormatException,
       );
     });
   });
 }
+
+Future<List<GradeRecord>> _noLegacy(String json) =>
+    throw StateError('only version 1 files are converted by the backend');

@@ -116,6 +116,7 @@
   },
   "ClassAverageRecord": {
     "class_average": 3.75,
+    "id": null,
     "student_average": 4.5,
     "subject": {
       "id": -4242,
@@ -128,6 +129,7 @@
     "educational_order_description": "",
     "educational_order_name": "9. évfolyam",
     "educational_order_uid": "order-1",
+    "id": null,
     "is_active": true,
     "is_class": true,
     "name": "9.A",
@@ -194,6 +196,7 @@
       "uid": "class-9a"
     },
     "created_at": 1767225500000,
+    "id": null,
     "mode_label": null,
     "numeric_value": 5,
     "period": "HalfYear",
@@ -562,6 +565,7 @@
     "created_at": 1767225600000,
     "description": "<p>Feladatok <b>42</b></p>",
     "due_date": 1767488400000,
+    "id": null,
     "start_date": 1767225600000,
     "subject": {
       "id": -4242,
@@ -656,6 +660,7 @@
         "educational_order_description": "",
         "educational_order_name": "9. évfolyam",
         "educational_order_uid": "order-1",
+        "id": null,
         "is_active": true,
         "is_class": true,
         "name": "9.A",
@@ -673,6 +678,7 @@
           "uid": "class-9a"
         },
         "created_at": 1767225500000,
+        "id": null,
         "mode_label": null,
         "numeric_value": 5,
         "period": "HalfYear",
@@ -700,6 +706,7 @@
         "created_at": 1767225600000,
         "description": "<p>Feladatok <b>42</b></p>",
         "due_date": 1767488400000,
+        "id": null,
         "start_date": 1767225600000,
         "subject": {
           "id": -4242,
@@ -727,6 +734,7 @@
           "name": "Feladatok",
           "uid": "homework-9"
         },
+        "id": null,
         "kind": "Lesson",
         "modified_at": 1767225600000,
         "name": "Matematika",
@@ -755,6 +763,7 @@
         "content_html": "<p>Kérjük <i>elolvasni</i></p>",
         "content_text": "Kérjük elolvasni",
         "created_at": 1767225600000,
+        "id": null,
         "item_created_at": null,
         "kind": "NoticeBoard",
         "raw_type": "Bejelentes",
@@ -770,6 +779,7 @@
       {
         "class_group": null,
         "created_at": 1767225600000,
+        "id": null,
         "late_mins": 0,
         "lesson_end": 1767333000000,
         "lesson_start": 1767331200000,
@@ -784,6 +794,7 @@
     "Student": [
       {
         "birthday": 0,
+        "id": 12345,
         "name": "Legacy",
         "uid": "s"
       }
@@ -798,6 +809,7 @@
           "uid": "class-9a"
         },
         "created_at": 1767225600000,
+        "id": null,
         "method_label": "Írásbeli",
         "teacher_name": "Kis Tanár",
         "topic": "Műveletek törtekkel",
@@ -820,6 +832,7 @@
       "name": "Feladatok",
       "uid": "homework-9"
     },
+    "id": null,
     "kind": "Lesson",
     "modified_at": 1767225600000,
     "name": "Matematika",
@@ -860,6 +873,7 @@
     "content_html": "<p>Kérjük <i>elolvasni</i></p>",
     "content_text": "Kérjük elolvasni",
     "created_at": 1767225600000,
+    "id": null,
     "item_created_at": null,
     "kind": "NoticeBoard",
     "raw_type": "Bejelentes",
@@ -1036,6 +1050,7 @@
   "OmissionRecord": {
     "class_group": null,
     "created_at": 1767225600000,
+    "id": null,
     "late_mins": 0,
     "lesson_end": 1767333000000,
     "lesson_start": 1767331200000,
@@ -1162,6 +1177,7 @@
               "name": "Feladatok",
               "uid": "homework-9"
             },
+            "id": null,
             "kind": "Lesson",
             "modified_at": 1767225600000,
             "name": "Matematika",
@@ -1207,10 +1223,12 @@
   },
   "StudentRecord": {
     "birthday": 1104537600000,
+    "id": 12345,
     "name": "Kovács Anna",
     "uid": "student-1"
   },
   "SubjectRecord": {
+    "id": null,
     "name": "Matematika",
     "uid": "subject-math"
   },
@@ -1224,6 +1242,7 @@
       "uid": "class-9a"
     },
     "created_at": 1767225600000,
+    "id": null,
     "method_label": "Írásbeli",
     "teacher_name": "Kis Tanár",
     "topic": "Műveletek törtekkel",

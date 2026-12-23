@@ -38,7 +38,11 @@ const backoffStep = 500;
 class SchoolClient {
   Future<TokenModel>? _tokenMutexCompleter;
   final CacheManager cache;
-  final SchoolBackend backend;
+
+  /// Looked up on each use: the plugin behind it can be turned off and on
+  /// while the client lives, and the cache stays readable meanwhile
+  SchoolBackend get backend => initData.backends.byId(cache.token.backendId);
+
   final ToastCubit _toastCubit = initData.toastCubit;
 
   // Serializes writes from independent call sites (renewCache,
@@ -57,9 +61,7 @@ class SchoolClient {
     return completer.future;
   }
 
-  SchoolClient(TokenModel model)
-    : cache = CacheManager(model),
-      backend = initData.backends.byId(model.backendId);
+  SchoolClient(TokenModel model) : cache = CacheManager(model);
 
   bool get needsReauth => _toastCubit.state.type == ActiveToastType.reauth;
 

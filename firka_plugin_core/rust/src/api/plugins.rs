@@ -55,6 +55,10 @@ pub enum PluginErrorKind {
 
 /// Raised to Dart as an exception
 #[derive(Debug)]
+#[frb(dart_code = "
+  @override
+  String toString() => 'PluginCallError(${kind.name}): $message';
+")]
 pub struct PluginCallError {
     pub kind: PluginErrorKind,
     pub message: String,

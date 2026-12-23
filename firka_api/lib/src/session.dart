@@ -18,6 +18,10 @@ class BackendSession {
   final DateTime expiresAt;
   final int? tokenVersion;
 
+  /// Cache keys use the salt from before backends were pluggable, so a
+  /// backend that existed then keeps its accounts' cached data
+  final bool legacyCacheSalt;
+
   BackendSession({
     required this.backendId,
     required this.platform,
@@ -30,5 +34,6 @@ class BackendSession {
     required this.refreshToken,
     required this.expiresAt,
     this.tokenVersion,
+    this.legacyCacheSalt = false,
   });
 }

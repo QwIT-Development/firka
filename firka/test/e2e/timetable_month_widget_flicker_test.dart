@@ -20,15 +20,14 @@ import 'package:firka_common/data/database.dart';
 import 'package:firka_common/data/models/lesson_cache_model.dart';
 import 'package:firka_common/data/util.dart';
 import 'package:isar_community/isar.dart';
-import 'package:firka_common/data/models/token_model.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../helpers/kreta_plugin.dart';
 import '../helpers/plugin_core.dart';
-import 'package:kreta_api/kreta_api.dart';
 import 'package:logging/logging.dart';
 import 'package:plugin_platform_interface/plugin_platform_interface.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
@@ -49,34 +48,6 @@ class _MockNotificationsPlatform extends FlutterLocalNotificationsPlatform
 
   @override
   Future<List<ActiveNotification>> getActiveNotifications() async => [];
-}
-
-Future<TokenGrantResponse> _authenticateMockServer(
-  HttpClient httpClient,
-) async {
-  final loginReq = await httpClient.getUrl(
-    Uri.parse('$_mockServerUrl/Account/Login'),
-  );
-  final loginResp = await loginReq.close();
-  final loginBody = await loginResp.transform(utf8.decoder).join();
-  final match = RegExp(r'name="code" value="([^"]+)"').firstMatch(loginBody);
-  final code = match!.group(1)!;
-
-  final tokenReq = await httpClient.postUrl(
-    Uri.parse('$_mockServerUrl/connect/token'),
-  );
-  tokenReq.headers.contentType = ContentType(
-    'application',
-    'x-www-form-urlencoded',
-  );
-  tokenReq.write(
-    'grant_type=authorization_code&code=${Uri.encodeQueryComponent(code)}',
-  );
-  final tokenResp = await tokenReq.close();
-  final tokenBody = await tokenResp.transform(utf8.decoder).join();
-  return TokenGrantResponse.fromJson(
-    jsonDecode(tokenBody) as Map<String, dynamic>,
-  );
 }
 
 Future<void> _resetMockServer(HttpClient httpClient) async {
@@ -163,7 +134,7 @@ Future<HttpClient> _seedAndPump(WidgetTester tester) async {
         (MethodCall methodCall) async => {
           'appName': 'firka',
           'packageName': 'app.firka.naplo',
-          'version': '1.0.0',
+          'version': '1.3.2',
           'buildNumber': '1',
         },
       );
@@ -214,14 +185,10 @@ Future<HttpClient> _seedAndPump(WidgetTester tester) async {
     final backups = Directory('${Directory.systemTemp.path}/grade_backup');
     if (backups.existsSync()) backups.deleteSync(recursive: true);
 
-    final tokenResp = await _authenticateMockServer(httpClient);
-    final tokenModel = TokenModel.fromSession(
-      KretaBackend.sessionFromTokenGrant(tokenResp),
-    );
-    await isar.writeTxn(() async {
-      await isar.tokenModels.clear();
-      await isar.tokenModels.put(tokenModel);
-    });
+    // no account yet, this opens the plugin runtime
+    await initializeApp();
+    final tokenModel = await loginWithKretaPlugin();
+    await startWithToken(tokenModel);
 
     await initializeApp();
     expect(initDone, isTrue);

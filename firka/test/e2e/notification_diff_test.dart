@@ -10,59 +10,20 @@ import 'package:firka/services/alarm_notification_service.dart';
 import 'package:firka/services/local_notification_service.dart';
 import 'package:firka/services/notification_diff_service.dart';
 import 'package:firka_common/data/database.dart';
-import 'package:firka_common/data/models/token_model.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_local_notifications_platform_interface/flutter_local_notifications_platform_interface.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import '../helpers/plugin_core.dart';
-import 'package:kreta_api/kreta_api.dart';
 import 'package:logging/logging.dart';
 import 'package:plugin_platform_interface/plugin_platform_interface.dart';
+
+import '../helpers/kreta_plugin.dart';
+import '../helpers/plugin_core.dart';
 
 const _mockServerUrl = 'http://127.0.0.1:8090';
 
 class _RealHttpOverrides extends HttpOverrides {}
-
-Future<TokenGrantResponse> _authenticateMockServer(
-  HttpClient httpClient,
-) async {
-  final loginReq = await httpClient.getUrl(
-    Uri.parse('$_mockServerUrl/Account/Login'),
-  );
-  final loginResp = await loginReq.close();
-  final loginBody = await loginResp.transform(utf8.decoder).join();
-
-  final match = RegExp(r'name="code" value="([^"]+)"').firstMatch(loginBody);
-  if (match == null) {
-    throw Exception(
-      'Failed to extract code from mock server login: $loginBody',
-    );
-  }
-  final code = match.group(1)!;
-
-  final tokenReq = await httpClient.postUrl(
-    Uri.parse('$_mockServerUrl/connect/token'),
-  );
-  tokenReq.headers.contentType = ContentType(
-    'application',
-    'x-www-form-urlencoded',
-  );
-  tokenReq.write(
-    'grant_type=authorization_code&code=${Uri.encodeQueryComponent(code)}',
-  );
-  final tokenResp = await tokenReq.close();
-  final tokenBody = await tokenResp.transform(utf8.decoder).join();
-  if (tokenResp.statusCode != 200) {
-    throw Exception(
-      'Token request failed (${tokenResp.statusCode}): $tokenBody',
-    );
-  }
-  return TokenGrantResponse.fromJson(
-    jsonDecode(tokenBody) as Map<String, dynamic>,
-  );
-}
 
 Future<void> _postItem(
   HttpClient httpClient,
@@ -139,7 +100,7 @@ void main() {
             (MethodCall methodCall) async => {
               'appName': 'firka',
               'packageName': 'app.firka.naplo',
-              'version': '1.0.0',
+              'version': '1.3.2',
               'buildNumber': '1',
             },
           );
@@ -186,17 +147,10 @@ void main() {
           await Settings.notifyMessages.set(true);
           await Settings.notifyMutedSubjects.set('[]');
 
-          final tokenResp = await _authenticateMockServer(httpClient);
-          final tokenModel = TokenModel.fromSession(
-            KretaBackend.sessionFromTokenGrant(tokenResp),
-          );
-
-          await isar.writeTxn(() async {
-            await isar.tokenModels.clear();
-            await isar.tokenModels.put(tokenModel);
-          });
-
+          // no account yet, this opens the plugin runtime
           await initializeApp();
+          final tokenModel = await loginWithKretaPlugin();
+          await startWithToken(tokenModel);
           expect(initDone, isTrue);
 
           if (initData.client != null) {

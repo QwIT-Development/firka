@@ -13,11 +13,13 @@ import 'package:firka_common/data/models/token_model.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import '../helpers/plugin_core.dart';
+import 'package:firka_api/firka_api.dart';
 import 'package:isar_community/isar.dart';
-import 'package:kreta_api/kreta_api.dart';
 import 'package:logging/logging.dart';
 import 'package:plugin_platform_interface/plugin_platform_interface.dart';
+
+import '../helpers/kreta_plugin.dart';
+import '../helpers/plugin_core.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_local_notifications_platform_interface/flutter_local_notifications_platform_interface.dart';
 
@@ -36,45 +38,6 @@ class MockNotificationsPlatform extends FlutterLocalNotificationsPlatform
 
   @override
   Future<List<ActiveNotification>> getActiveNotifications() async => [];
-}
-
-Future<TokenGrantResponse> _authenticateMockServer(
-  HttpClient httpClient,
-) async {
-  final loginReq = await httpClient.getUrl(
-    Uri.parse('$_mockServerUrl/Account/Login'),
-  );
-  final loginResp = await loginReq.close();
-  final loginBody = await loginResp.transform(utf8.decoder).join();
-
-  final match = RegExp(r'name="code" value="([^"]+)"').firstMatch(loginBody);
-  if (match == null) {
-    throw Exception(
-      'Failed to extract code from mock server login: $loginBody',
-    );
-  }
-  final code = match.group(1)!;
-
-  final tokenReq = await httpClient.postUrl(
-    Uri.parse('$_mockServerUrl/connect/token'),
-  );
-  tokenReq.headers.contentType = ContentType(
-    'application',
-    'x-www-form-urlencoded',
-  );
-  tokenReq.write(
-    'grant_type=authorization_code&code=${Uri.encodeQueryComponent(code)}',
-  );
-  final tokenResp = await tokenReq.close();
-  final tokenBody = await tokenResp.transform(utf8.decoder).join();
-  if (tokenResp.statusCode != 200) {
-    throw Exception(
-      'Token request failed (${tokenResp.statusCode}): $tokenBody',
-    );
-  }
-  return TokenGrantResponse.fromJson(
-    jsonDecode(tokenBody) as Map<String, dynamic>,
-  );
 }
 
 Future<void> _resetMockServer(HttpClient httpClient) async {
@@ -188,7 +151,7 @@ void main() {
             (MethodCall methodCall) async => {
               'appName': 'firka',
               'packageName': 'app.firka.naplo',
-              'version': '1.0.0',
+              'version': '1.3.2',
               'buildNumber': '1',
             },
           );
@@ -240,14 +203,16 @@ void main() {
           );
           if (backups.existsSync()) backups.deleteSync(recursive: true);
 
+          // no account yet, this opens the plugin runtime
+          await initializeApp();
+          final tokenA = await loginWithKretaPlugin();
+
           // mock server is single-tenant. a cloned token with a different iss gets its own cache.
-          final tokenResp = await _authenticateMockServer(httpClient);
-          final tokenA = TokenModel.fromSession(
-            KretaBackend.sessionFromTokenGrant(tokenResp),
-          );
           // studentId must match the server's real id. isCurrentStudent matches on it.
           final tokenB = TokenModel()
             ..backendId = tokenA.backendId
+            ..platform = tokenA.platform
+            ..legacyCacheSalt = tokenA.legacyCacheSalt
             ..key = tokenA.key + 1
             ..studentId = tokenA.studentId
             ..username = '${tokenA.username}-b'
@@ -351,7 +316,8 @@ void main() {
           );
           expect(
             bGrades.single.cacheKey,
-            clientB.cache.genCacheKey(UidObj(uid: 'g-1')),
+            // KRÉTA ids of uids that aren't numbers are their Dart hash
+            clientB.cache.genCacheKey(EntityRef('g-1', id: 'g-1'.hashCode)),
             reason:
                 "the surviving row must be account B's own copy of g-1, not "
                 "some row aliased in from account A",
