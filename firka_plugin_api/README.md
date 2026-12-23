@@ -10,4 +10,5 @@ permissions allow.
 - `spec/permissions.md`: what each permission unlocks
 - `spec/package.md`: the `.fpk` layout and its signature
 - `spec/index.md`: the update index on git.firka.app
+- `spec/dart-guests.md`: why plugins can't be written in Dart yet
 - `rust/firka-plugin/`: the Rust guest SDK
