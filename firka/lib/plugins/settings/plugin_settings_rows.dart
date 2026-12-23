@@ -124,7 +124,9 @@ class _PluginSettingsRowsState extends State<PluginSettingsRows> {
             width: 96,
             child: _Field(
               key: ValueKey('${setting.key}:${_number(setting)}'),
-              text: _number(setting).toString(),
+              text: setting.kind == 'int'
+                  ? _number(setting).round().toString()
+                  : _number(setting).toString(),
               format: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.-]'))],
               onSubmit: (t) => _set(setting, _numberValue(setting, t)),
             ),

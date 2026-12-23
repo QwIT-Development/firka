@@ -923,6 +923,7 @@ dependencies = [
  "firka_plugin_runtime",
  "flutter_rust_bridge",
  "futures",
+ "log",
  "semver",
  "serde",
  "serde_json",

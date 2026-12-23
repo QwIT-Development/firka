@@ -5,6 +5,7 @@ import 'package:firka/app/app_state.dart';
 import 'package:firka/core/dev/mock_backend.dart';
 import 'package:firka/plugins/plugin_school_backend.dart';
 import 'package:firka_api/firka_api.dart';
+import 'package:firka_common/data/isar_writes.dart';
 import 'package:firka_common/data/models/plugin_state_model.dart';
 import 'package:firka_plugin_core/firka_plugin_core.dart';
 import 'package:firka_plugin_core/wit.dart' as wit;
@@ -140,7 +141,7 @@ class PluginManager extends ChangeNotifier {
         final info = await runtime.install(bytes);
         if (saved != null &&
             Version.parse(saved.version) >= Version.parse(info.version)) {
-          await isar.writeTxn(() async {
+          await _write(() async {
             await isar.pluginStateModels.put(saved..bundledFor = appVersion);
           });
           continue;
@@ -156,6 +157,11 @@ class PluginManager extends ChangeNotifier {
       }
     }
   }
+
+  /// Through the app's write queue: Isar refuses a sync transaction while an
+  /// async one runs, and the school client writes synchronously
+  Future<T> _write<T>(Future<T> Function() body) =>
+      isarWrite(() => isar.writeTxn(body));
 
   Future<PluginStateModel?> _state(String id) =>
       isar.pluginStateModels.filter().pluginIdEqualTo(id).findFirst();
@@ -176,7 +182,7 @@ class PluginManager extends ChangeNotifier {
     final dir = state.stagedDir;
     if (staged == null || dir == null || state.stagedNeedsApproval) return;
     final previous = (state.version, state.dir);
-    await isar.writeTxn(() async {
+    await _write(() async {
       state
         ..previousVersion = previous.$1
         ..previousDir = previous.$2
@@ -216,7 +222,7 @@ class PluginManager extends ChangeNotifier {
         _backends.remove(info.id);
       }
       if (state.previousVersion != null) {
-        await isar.writeTxn(() async {
+        await _write(() async {
           state
             ..previousVersion = null
             ..previousDir = null;
@@ -240,7 +246,7 @@ class PluginManager extends ChangeNotifier {
     final version = state.previousVersion;
     final dir = state.previousDir;
     if (version == null || dir == null) return false;
-    await isar.writeTxn(() async {
+    await _write(() async {
       state
         ..badVersions = [...state.badVersions, state.version]
         ..version = version
@@ -291,7 +297,7 @@ class PluginManager extends ChangeNotifier {
           ..version = info.version
           ..dir = info.dir);
     final wasRunning = _plugins[info.id]?.running ?? false;
-    await isar.writeTxn(() async {
+    await _write(() async {
       state
         ..version = info.version
         ..dir = info.dir
@@ -315,7 +321,7 @@ class PluginManager extends ChangeNotifier {
     if (state == null || state.builtin) return;
     await runtime.forget(id);
     await runtime.removeInstalled(id, state.version);
-    await isar.writeTxn(() => isar.pluginStateModels.delete(state.id));
+    await _write(() => isar.pluginStateModels.delete(state.id));
     _plugins.remove(id);
     _backends.remove(id);
     notifyListeners();
@@ -324,7 +330,7 @@ class PluginManager extends ChangeNotifier {
   Future<void> setEnabled(String id, bool enabled) async {
     final plugin = _plugins[id];
     if (plugin == null || plugin.state.enabled == enabled) return;
-    await isar.writeTxn(() async {
+    await _write(() async {
       await isar.pluginStateModels.put(plugin.state..enabled = enabled);
     });
     await _load(plugin.state);
@@ -341,7 +347,7 @@ class PluginManager extends ChangeNotifier {
     }
     final grants = {...plugin.state.grants};
     if (!(granted ? grants.add(permission) : grants.remove(permission))) return;
-    await isar.writeTxn(() async {
+    await _write(() async {
       await isar.pluginStateModels.put(plugin.state..grants = grants.toList());
     });
     if (plugin.running) await runtime.setGrants(id, grants);
@@ -363,7 +369,7 @@ class PluginManager extends ChangeNotifier {
     if (state == null) return;
     final json = jsonDecode(state.settingsJson) as Map<String, Object?>;
     json[key] = value.toJson();
-    await isar.writeTxn(() async {
+    await _write(() async {
       await isar.pluginStateModels.put(state..settingsJson = jsonEncode(json));
     });
   }

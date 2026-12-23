@@ -76,14 +76,32 @@ class _HomeMainScreen extends FirkaState<HomeMainScreen> {
     super.dispose();
   }
 
-  Future<void> _loadPluginCards() async {
-    final token = widget.data.client?.cache.token;
-    if (token == null) return;
-    final cards = await widget.data.plugins.homeCards(
-      token.key,
-      token.toSession().platform,
-    );
-    if (mounted) setState(() => _pluginCards = cards);
+  Future<void>? _cardsLoading;
+  bool _cardsStale = false;
+
+  /// A sync asks for a refresh after every kind it saves; plugins are asked
+  /// once for all of them, plus once more if a request came in meanwhile
+  Future<void> _loadPluginCards() {
+    if (_cardsLoading != null) {
+      _cardsStale = true;
+      return _cardsLoading!;
+    }
+    return _cardsLoading = () async {
+      try {
+        do {
+          _cardsStale = false;
+          final token = widget.data.client?.cache.token;
+          if (token == null) break;
+          final cards = await widget.data.plugins.homeCards(
+            token.key,
+            token.toSession().platform,
+          );
+          if (mounted) setState(() => _pluginCards = cards);
+        } while (_cardsStale && mounted);
+      } finally {
+        _cardsLoading = null;
+      }
+    }();
   }
 
   Future<void> _onCardEvent(

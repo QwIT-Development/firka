@@ -468,4 +468,7 @@ fn info(m: &Manifest, dir: &str, label: impl Fn(&str) -> String) -> PluginInfo {
 #[frb(init)]
 pub fn init_app() {
     flutter_rust_bridge::setup_default_user_utils();
+    // the default lets wasmtime's per-call trace through, a few lines for
+    // every plugin call
+    log::set_max_level(log::LevelFilter::Info);
 }

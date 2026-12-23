@@ -127,68 +127,73 @@ class _PluginCard extends StatelessWidget {
       color: appStyle.colors.textSecondary,
     );
 
-    return FirkaCard(
+    // FirkaCard's left row has no width bound, so a name that has to
+    // ellipsize needs its own row
+    return FirkaCard.single(
       height: 72 * scale,
       rounding: settingsItemRounding * scale,
       padding: settingsItemPadding,
       margin: settingsItemMargin,
-      left: [
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisAlignment: MainAxisAlignment.center,
-            spacing: 2,
-            children: [
-              Row(
-                spacing: 8,
-                children: [
-                  Flexible(
-                    child: Text(
-                      plugin.info.name,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: appStyle.fonts.B_16SB.apply(
-                        color: appStyle.colors.textPrimary,
+      child: Row(
+        spacing: 12,
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.center,
+              spacing: 2,
+              children: [
+                Row(
+                  spacing: 8,
+                  children: [
+                    Flexible(
+                      child: Text(
+                        plugin.info.name,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: appStyle.fonts.B_16SB.apply(
+                          color: appStyle.colors.textPrimary,
+                        ),
                       ),
                     ),
-                  ),
-                  if (state.builtin)
-                    Text(
-                      l10n.pl_builtin,
-                      style: appStyle.fonts.B_12R.apply(
-                        color: appStyle.colors.textTertiary,
+                    if (state.builtin)
+                      Text(
+                        l10n.pl_builtin,
+                        style: appStyle.fonts.B_12R.apply(
+                          color: appStyle.colors.textTertiary,
+                        ),
                       ),
+                  ],
+                ),
+                Text(
+                  '${pluginCategoryLabel(l10n, plugin.info.category)} · '
+                  '${l10n.pl_version(plugin.info.version)}',
+                  style: secondary,
+                ),
+                if (plugin.error != null)
+                  Text(
+                    l10n.pl_error,
+                    style: secondary.apply(color: appStyle.colors.errorAccent),
+                  )
+                else if (state.stagedNeedsApproval)
+                  Text(
+                    l10n.pl_needs_approval,
+                    style: secondary.apply(
+                      color: appStyle.colors.warningAccent,
                     ),
-                ],
-              ),
-              Text(
-                '${pluginCategoryLabel(l10n, plugin.info.category)} · '
-                '${l10n.pl_version(plugin.info.version)}',
-                style: secondary,
-              ),
-              if (plugin.error != null)
-                Text(
-                  l10n.pl_error,
-                  style: secondary.apply(color: appStyle.colors.errorAccent),
-                )
-              else if (state.stagedNeedsApproval)
-                Text(
-                  l10n.pl_needs_approval,
-                  style: secondary.apply(color: appStyle.colors.warningAccent),
-                )
-              else if (state.stagedVersion != null)
-                Text(l10n.pl_staged(state.stagedVersion!), style: secondary),
-            ],
+                  )
+                else if (state.stagedVersion != null)
+                  Text(l10n.pl_staged(state.stagedVersion!), style: secondary),
+              ],
+            ),
           ),
-        ),
-      ],
-      right: [
-        SettingsToggle(
-          value: state.enabled,
-          scale: scale,
-          onChanged: (v) => initData.plugins.setEnabled(plugin.id, v),
-        ),
-      ],
+          SettingsToggle(
+            value: state.enabled,
+            scale: scale,
+            onChanged: (v) => initData.plugins.setEnabled(plugin.id, v),
+          ),
+        ],
+      ),
     );
   }
 }

@@ -17,6 +17,7 @@ anyhow.workspace = true
 firka_plugin_runtime = { path = "../crates/runtime" }
 flutter_rust_bridge.workspace = true
 futures.workspace = true
+log.workspace = true
 semver.workspace = true
 serde.workspace = true
 serde_json.workspace = true
