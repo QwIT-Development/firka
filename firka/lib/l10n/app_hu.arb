@@ -2,7 +2,7 @@
   "restart_title": "Alkalmazás újraindítása",
   "restart_body": "Kattints ide az alkalmazás megnyitásához.",
   "login_platform_title": "Válassz iskolai rendszert",
-  "loginBtn": "Bejelentkezés E-Kréta fiókkal",
+  "loginBtn": "Bejelentkezés",
   "privacyLabel": "Adatvédelmi tájékoztató",
   "login_privacy_before": "A bejelentkezés gombra kattintva elfogadod az ",
   "login_privacy_link": "adatvédelmi tájékoztatót",

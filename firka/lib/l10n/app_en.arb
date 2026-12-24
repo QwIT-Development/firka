@@ -2,7 +2,7 @@
   "restart_title": "Restart application",
   "restart_body": "Click here to open the app again.",
   "login_platform_title": "Choose your school system",
-  "loginBtn": "Login with E-Kréta",
+  "loginBtn": "Login",
   "privacyLabel": "Privacy policy",
   "login_privacy_before": "By tapping the login button, you accept the ",
   "login_privacy_link": "privacy policy",

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:firka/api/login_finish.dart';
 import 'package:firka/app/app_state.dart';
 import 'package:firka/core/state/firka_state.dart';
@@ -51,7 +53,15 @@ class _PasswordLoginFormState extends FirkaState<PasswordLoginForm> {
       );
       await completeLogin(widget.data, session);
       if (!mounted) return;
-      appRouter?.go('/home');
+      final router = appRouter;
+      Navigator.of(context).pop();
+      // swapping the pages while the sheet is still closing trips a debug-only navigator assertion
+      unawaited(
+        Future<void>.delayed(
+          const Duration(milliseconds: 400),
+          () => router?.go('/home'),
+        ),
+      );
     } catch (ex) {
       if (!mounted) return;
       setState(() {
