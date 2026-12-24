@@ -258,25 +258,40 @@ class SchoolClient {
       }
       final currentFrom = timeNow().getMonday();
       final currentTo = currentFrom.add(const Duration(days: 14));
-      await Future.wait([
-        getTests(),
-        getHomework(),
-        renewMessages(),
-        getGrades(),
-        getLessons(currentFrom, currentTo),
+      await _runAll([
+        () => Future.wait([
+          getTests(),
+          getHomework(),
+          renewMessages(),
+          getGrades(),
+          getLessons(currentFrom, currentTo),
+        ]),
+        () => renewTimetable(skipFrom: currentFrom, skipTo: currentTo),
+        // manual link
+        getOmissions,
+        () => isarWrite(() => cache.resolveTeachers()),
       ]);
-      await renewTimetable(skipFrom: currentFrom, skipTo: currentTo);
-
-      // manual link
-      await getOmissions();
-
-      await isarWrite(() => cache.resolveTeachers());
       _toastCubit.setActiveToast(.none);
     } catch (e) {
       if (!isSessionExpired(e)) {
         _toastCubit.setActiveToast(.error, e);
       }
     }
+  }
+
+  /// Runs every step even if one fails, so one broken list doesn't stop the
+  /// rest from refreshing. Throws the first error at the end.
+  Future<void> _runAll(List<Future<void> Function()> steps) async {
+    (Object, StackTrace)? first;
+    for (final step in steps) {
+      try {
+        await step();
+      } catch (e, s) {
+        if (isSessionExpired(e)) rethrow;
+        first ??= (e, s);
+      }
+    }
+    if (first != null) Error.throwWithStackTrace(first.$1, first.$2);
   }
 
   /// Runs [action] without the fetching toast. Sets the error toast on failure.
@@ -295,17 +310,19 @@ class SchoolClient {
     await pullRefresh(() async {
       final weekFrom = timeNow().getMonday();
       final weekTo = weekFrom.add(const Duration(days: 7));
-      await Future.wait([
-        getStudent(),
-        getTests(),
-        getHomework(),
-        renewMessages(),
-        getGrades(),
-        getLessons(weekFrom, weekTo),
+      await _runAll([
+        () => Future.wait([
+          getStudent(),
+          getTests(),
+          getHomework(),
+          renewMessages(),
+          getGrades(),
+          getLessons(weekFrom, weekTo),
+        ]),
+        // manual link
+        getOmissions,
+        () => isarWrite(() => cache.resolveTeachers()),
       ]);
-      // manual link
-      await getOmissions();
-      await isarWrite(() => cache.resolveTeachers());
     });
   }
 
