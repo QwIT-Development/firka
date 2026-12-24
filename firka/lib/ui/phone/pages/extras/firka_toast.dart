@@ -183,10 +183,61 @@ void showInfoToast(BuildContext context, String text) {
     ),
   );
   overlay.insert(entry);
-  // Long enough to read: a second and a half plus a bit per word
-  final words = text.split(' ').length;
-  final shown = Duration(milliseconds: (1500 + words * 350).clamp(2500, 7000));
-  Future.delayed(shown, () {
+  Future.delayed(_readTime(text), () {
     if (entry.mounted) entry.remove();
   });
+}
+
+/// The refreshing toast's spinner with [text] while [work] runs, then the
+/// text [work] returns in the same toast
+Future<void> showWorkToast(
+  BuildContext context,
+  String text,
+  Future<String> Function() work,
+) async {
+  final overlay = Overlay.of(context);
+  String? result;
+  late final OverlayEntry entry;
+  entry = OverlayEntry(
+    builder: (context) => FirkaToastWidget(
+      backgroundColor: appStyle.colors.card,
+      onTap: result == null ? null : () => entry.remove(),
+      children: [
+        if (result == null) ...[
+          SizedBox(
+            width: 20,
+            height: 20,
+            child: CircularProgressIndicator(color: appStyle.colors.accent),
+          ),
+          SizedBox(width: 8),
+        ],
+        Flexible(
+          child: Text(
+            result ?? text,
+            textAlign: TextAlign.center,
+            style: appStyle.fonts.B_16SB.copyWith(
+              color: appStyle.colors.textPrimary,
+            ),
+          ),
+        ),
+      ],
+    ),
+  );
+  overlay.insert(entry);
+  try {
+    result = await work();
+  } catch (_) {
+    entry.remove();
+    rethrow;
+  }
+  if (!entry.mounted) return;
+  entry.markNeedsBuild();
+  await Future<void>.delayed(_readTime(result));
+  if (entry.mounted) entry.remove();
+}
+
+/// Long enough to read: a second and a half plus a bit per word
+Duration _readTime(String text) {
+  final words = text.split(' ').length;
+  return Duration(milliseconds: (1500 + words * 350).clamp(2500, 7000));
 }

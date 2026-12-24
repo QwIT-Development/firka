@@ -126,15 +126,16 @@ class _CheckUpdatesCardState extends State<_CheckUpdatesCard> {
   bool _busy = false;
 
   Future<void> _check() async {
-    setState(() => _busy = true);
-    final count = await PluginUpdater(initData.plugins).check(force: true);
-    if (!mounted) return;
-    setState(() => _busy = false);
     final l10n = AppLocalizations.of(context)!;
-    showInfoToast(
-      context,
-      count == 0 ? l10n.pl_up_to_date : l10n.pl_updates_staged(count),
-    );
+    setState(() => _busy = true);
+    await showWorkToast(context, l10n.pl_checking_updates, () async {
+      try {
+        final count = await PluginUpdater(initData.plugins).check(force: true);
+        return count == 0 ? l10n.pl_up_to_date : l10n.pl_updates_staged(count);
+      } finally {
+        if (mounted) setState(() => _busy = false);
+      }
+    });
   }
 
   @override
@@ -160,14 +161,6 @@ class _CheckUpdatesCardState extends State<_CheckUpdatesCard> {
               color: appStyle.colors.textPrimary,
             ),
           ),
-          if (_busy) ...[
-            SizedBox(width: 12),
-            SizedBox(
-              width: 20,
-              height: 20,
-              child: CircularProgressIndicator(strokeWidth: 2),
-            ),
-          ],
         ],
       ),
     );

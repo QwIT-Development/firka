@@ -834,6 +834,7 @@
   "@pl_staged": {"placeholders": {"version": {"type": "String"}}},
 
   "pl_check_updates": "Frissítések keresése",
+  "pl_checking_updates": "Frissítések keresése...",
   "pl_up_to_date": "Minden naprakész.",
   "pl_updates_staged": "{count, plural, one{1 frissítés a következő indítás után lép életbe.} other{{count} frissítés a következő indítás után lép életbe.}}",
   "@pl_updates_staged": {"placeholders": {"count": {"type": "int"}}},

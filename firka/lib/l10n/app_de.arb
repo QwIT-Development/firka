@@ -748,6 +748,7 @@
   "@pl_staged": {"placeholders": {"version": {"type": "String"}}},
 
   "pl_check_updates": "Nach Updates suchen",
+  "pl_checking_updates": "Suche nach Updates...",
   "pl_up_to_date": "Alles ist auf dem neuesten Stand.",
   "pl_updates_staged": "{count, plural, one{1 Update startet beim nächsten App-Start.} other{{count} Updates starten beim nächsten App-Start.}}",
   "@pl_updates_staged": {"placeholders": {"count": {"type": "int"}}},

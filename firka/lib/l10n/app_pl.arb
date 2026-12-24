@@ -741,6 +741,7 @@
   "@pl_staged": {"placeholders": {"version": {"type": "String"}}},
 
   "pl_check_updates": "Sprawdź aktualizacje",
+  "pl_checking_updates": "Sprawdzanie aktualizacji...",
   "pl_up_to_date": "Wszystko jest aktualne.",
   "pl_updates_staged": "{count, plural, one{1 aktualizacja wystartuje przy następnym uruchomieniu aplikacji.} few{{count} aktualizacje wystartują przy następnym uruchomieniu aplikacji.} other{{count} aktualizacji wystartuje przy następnym uruchomieniu aplikacji.}}",
   "@pl_updates_staged": {"placeholders": {"count": {"type": "int"}}},

@@ -834,6 +834,7 @@
   "@pl_staged": {"placeholders": {"version": {"type": "String"}}},
 
   "pl_check_updates": "Check for updates",
+  "pl_checking_updates": "Checking for updates...",
   "pl_up_to_date": "Everything is up to date.",
   "pl_updates_staged": "{count, plural, =1{1 update starts after the next app start.} other{{count} updates start after the next app start.}}",
   "@pl_updates_staged": {"placeholders": {"count": {"type": "int"}}},
