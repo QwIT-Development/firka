@@ -129,7 +129,7 @@ List<SettingsUiNode> gradesSheetTree(AppLocalizations l10n) => [
     l10n.gb_import,
     const [],
     always,
-    "grade_import",
+    redirectTo: "grade_import",
   ),
 ];
 
@@ -143,12 +143,12 @@ SettingsUiGroup buildSettingsTree(AppLocalizations l10n) {
   );
 
   final appIconPickerTree = <SettingsUiNode>[
-    SettingsUiBackHeader(l10n.s_ci_icon_header, always),
-    SettingsUiPadding(20, always),
-    SettingsUiSubtitle(l10n.s_ci_icon_subtitle, always),
-    SettingsUiPadding(20, always),
-    SettingsUiAppIconPreview(always),
-    SettingsUiPadding(20, always),
+    SettingsUiBackHeader(l10n.s_ci_icon_header, always, needsUser: false),
+    SettingsUiPadding(20, always, needsUser: false),
+    SettingsUiSubtitle(l10n.s_ci_icon_subtitle, always, needsUser: false),
+    SettingsUiPadding(20, always, needsUser: false),
+    SettingsUiAppIconPreview(always, needsUser: false),
+    SettingsUiPadding(20, always, needsUser: false),
     childProtection,
     SettingsUiAppIconPicker(
       {
@@ -199,19 +199,20 @@ SettingsUiGroup buildSettingsTree(AppLocalizations l10n) {
       },
       childProtection,
       always,
+      needsUser: false,
     ),
   ];
 
   return SettingsUiGroup([
-    SettingsUiBackHeader(l10n.s_settings, always),
-    SettingsUiPadding(20, always),
+    SettingsUiBackHeader(l10n.s_settings, always, needsUser: false),
+    SettingsUiPadding(20, always, needsUser: false),
     SettingsUiSubGroup(
       FirkaIconType.majesticons,
       Majesticon.settingsCogSolid,
       l10n.s_ag,
       [
-        SettingsUiBackHeader(l10n.s_ag, always),
-        SettingsUiPadding(20, always),
+        SettingsUiBackHeader(l10n.s_ag, always, needsUser: false),
+        SettingsUiPadding(20, always, needsUser: false),
         SettingsUiDouble(
           FirkaIconType.majesticons,
           Majesticon.bellSolid,
@@ -271,6 +272,7 @@ SettingsUiGroup buildSettingsTree(AppLocalizations l10n) {
           l10n.s_ag_left_handed_mode,
           SettingsRegistry.leftHandedMode,
           always,
+          needsUser: false,
         ),
         SettingsUiBoolean(
           null,
@@ -278,6 +280,7 @@ SettingsUiGroup buildSettingsTree(AppLocalizations l10n) {
           l10n.s_usage_stats,
           SettingsRegistry.usageStats,
           always,
+          needsUser: false,
         ),
         // hides names, the school and personal data for screen sharing
         SettingsUiBoolean(
@@ -287,26 +290,35 @@ SettingsUiGroup buildSettingsTree(AppLocalizations l10n) {
           SettingsRegistry.demoMode,
           always,
         ),
-        SettingsUiHeaderSmall(l10n.s_ag_language_header, always),
-        SettingsUiEnum(SettingsRegistry.language, [
-          l10n.s_ag_language_auto,
-          l10n.s_ag_language_hu,
-          l10n.s_ag_language_en,
-          l10n.s_ag_language_de,
-        ], always),
+        SettingsUiHeaderSmall(
+          l10n.s_ag_language_header,
+          always,
+          needsUser: false,
+        ),
+        SettingsUiEnum(
+          SettingsRegistry.language,
+          [
+            l10n.s_ag_language_auto,
+            l10n.s_ag_language_hu,
+            l10n.s_ag_language_en,
+            l10n.s_ag_language_de,
+          ],
+          always,
+          needsUser: false,
+        ),
       ],
       always,
-      null,
-      l10n.s_a_desc,
+      subtitle: l10n.s_a_desc,
+      needsUser: false,
     ),
     SettingsUiSubGroup(
       FirkaIconType.majesticons,
       Majesticon.flower2Solid,
       l10n.s_c,
-      [SettingsUiPersonalization(appIconPickerTree, always)],
+      [SettingsUiPersonalization(appIconPickerTree, always, needsUser: false)],
       always,
-      null,
-      l10n.s_c_desc,
+      subtitle: l10n.s_c_desc,
+      needsUser: false,
     ),
     SettingsUiSubGroup(
       FirkaIconType.majesticons,
@@ -390,8 +402,7 @@ SettingsUiGroup buildSettingsTree(AppLocalizations l10n) {
         ], isPushNotificationsEnabled),
       ],
       isAndroid,
-      null,
-      l10n.s_notifications_desc,
+      subtitle: l10n.s_notifications_desc,
     ),
     SettingsUiSubGroup(
       FirkaIconType.majesticons,
@@ -415,8 +426,8 @@ SettingsUiGroup buildSettingsTree(AppLocalizations l10n) {
       Majesticon.lightningBoltSolid,
       l10n.s_extras,
       [
-        SettingsUiBackHeader(l10n.s_extras, always),
-        SettingsUiPadding(20, always),
+        SettingsUiBackHeader(l10n.s_extras, always, needsUser: false),
+        SettingsUiPadding(20, always, needsUser: false),
         SettingsUiBoolean(
           FirkaIconType.majesticons,
           Majesticon.questionCircleSolid,
@@ -430,6 +441,7 @@ SettingsUiGroup buildSettingsTree(AppLocalizations l10n) {
           l10n.s_seasonal_icons,
           SettingsRegistry.seasonalAppIcons,
           always,
+          needsUser: false,
         ),
         SettingsUiBoolean(
           FirkaIconType.majesticons,
@@ -437,6 +449,7 @@ SettingsUiGroup buildSettingsTree(AppLocalizations l10n) {
           l10n.s_uwu_mode,
           SettingsRegistry.uwuMode,
           always,
+          needsUser: false,
         ),
         SettingsUiSubGroup(
           FirkaIconType.majesticons,
@@ -444,7 +457,7 @@ SettingsUiGroup buildSettingsTree(AppLocalizations l10n) {
           l10n.s_calendar_sync,
           const [],
           isAndroid,
-          "calendar_sync",
+          redirectTo: "calendar_sync",
         ),
         SettingsUiSubGroup(
           FirkaIconType.majesticons,
@@ -452,7 +465,7 @@ SettingsUiGroup buildSettingsTree(AppLocalizations l10n) {
           l10n.s_save_grades,
           const [],
           always,
-          "grade_backup",
+          redirectTo: "grade_backup",
         ),
         SettingsUiHeaderSmall(l10n.s_welcome_msg, always),
         SettingsUiSubGroup(
@@ -461,23 +474,24 @@ SettingsUiGroup buildSettingsTree(AppLocalizations l10n) {
           l10n.s_welcome_msg,
           const [],
           always,
-          "welcome_message",
+          redirectTo: "welcome_message",
         ),
       ],
       always,
-      null,
-      l10n.s_extras_desc,
+      subtitle: l10n.s_extras_desc,
+      needsUser: false,
     ),
-    SettingsUiPlugins(always),
-    SettingsUiHeaderSmall(l10n.s_other, always),
+    SettingsUiPlugins(always, needsUser: false),
+    SettingsUiHeaderSmall(l10n.s_other, always, needsUser: false),
     SettingsUiSubGroup(
       FirkaIconType.majesticons,
       Majesticon.mapSimpleDestinationSolid,
       l10n.s_sticker_map,
       const [],
       always,
-      "seasonal",
-      l10n.s_seasonal_only,
+      redirectTo: "seasonal",
+      subtitle: l10n.s_seasonal_only,
+      needsUser: false,
     ),
     SettingsUiSubGroup(
       FirkaIconType.majesticons,
@@ -485,21 +499,23 @@ SettingsUiGroup buildSettingsTree(AppLocalizations l10n) {
       l10n.s_qr_reader,
       const [],
       always,
-      "qr_reader",
+      redirectTo: "qr_reader",
+      needsUser: false,
     ),
     SettingsUiSubGroup(
       FirkaIconType.majesticonsLocal,
       "wrenchSolid",
       l10n.s_developer,
       [
-        SettingsUiBackHeader(l10n.s_developer, always),
-        SettingsUiPadding(20, always),
+        SettingsUiBackHeader(l10n.s_developer, always, needsUser: false),
+        SettingsUiPadding(20, always, needsUser: false),
         SettingsUiBoolean(
           FirkaIconType.majesticonsLocal,
           "wrenchSolid",
           l10n.s_stats_for_nerds,
           SettingsRegistry.statsForNerds,
           always,
+          needsUser: false,
         ),
         SettingsUiHeaderSmall(l10n.s_fcm_status_title, always),
         SettingsUiFcmStatus(always),
@@ -532,9 +548,10 @@ SettingsUiGroup buildSettingsTree(AppLocalizations l10n) {
           SettingsRegistry.calendarSyncRenames,
           isAndroid,
         ),
-        SettingsUiLogs(always),
+        SettingsUiLogs(always, needsUser: false),
       ],
       isDeveloper,
+      needsUser: false,
     ),
     SettingsUiSubGroup(
       null,
@@ -543,14 +560,15 @@ SettingsUiGroup buildSettingsTree(AppLocalizations l10n) {
       timetableToastTree(l10n),
       never,
     ),
-    SettingsUiHeaderSmall(l10n.s_about, always),
+    SettingsUiHeaderSmall(l10n.s_about, always, needsUser: false),
     SettingsUiSubGroup(
       FirkaIconType.majesticons,
       Majesticon.chatSolid,
       "Discord",
       const [],
       always,
-      "discord",
+      redirectTo: "discord",
+      needsUser: false,
     ),
     SettingsUiSubGroup(
       FirkaIconType.majesticons,
@@ -558,19 +576,25 @@ SettingsUiGroup buildSettingsTree(AppLocalizations l10n) {
       l10n.privacyLabel,
       const [],
       always,
-      "privacy",
+      redirectTo: "privacy",
+      needsUser: false,
     ),
     SettingsUiSubGroup(
       FirkaIconType.majesticons,
       Majesticon.awardSolid,
       l10n.licensesLabel,
       [
-        SettingsUiBackHeader(l10n.licensesLabel, always),
-        SettingsUiPadding(10, always),
-        SettingsUiHeaderSmall(l10n.licenseDescription, always),
-        SettingsUiLicensePage(always),
+        SettingsUiBackHeader(l10n.licensesLabel, always, needsUser: false),
+        SettingsUiPadding(10, always, needsUser: false),
+        SettingsUiHeaderSmall(
+          l10n.licenseDescription,
+          always,
+          needsUser: false,
+        ),
+        SettingsUiLicensePage(always, needsUser: false),
       ],
       always,
+      needsUser: false,
     ),
     SettingsUiSubGroup(
       FirkaIconType.majesticons,
@@ -578,7 +602,8 @@ SettingsUiGroup buildSettingsTree(AppLocalizations l10n) {
       l10n.s_feedback,
       const [],
       always,
-      "feedback",
+      redirectTo: "feedback",
+      needsUser: false,
     ),
     SettingsUiBoolean(
       null,

@@ -640,6 +640,9 @@ class _SettingsPersonalizationViewState
       child: BlocBuilder<ThemeCubit, ThemeState>(
         builder: (context, _) {
           final selectedFont = _settings.get(SettingsRegistry.titleFont);
+          // subjects and theme sync belong to an account
+          final hasUser = widget.data.client != null;
+          final tabs = [0, if (hasUser) 1, 2];
 
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -648,12 +651,15 @@ class _SettingsPersonalizationViewState
               BackHeader(_l10n.s_customization),
               TabChips(
                 labels: [
-                  _l10n.s_c_tab_appearance,
-                  _l10n.s_c_tab_subjects,
-                  _l10n.s_c_tab_fonts,
+                  for (final tab in tabs)
+                    [
+                      _l10n.s_c_tab_appearance,
+                      _l10n.s_c_tab_subjects,
+                      _l10n.s_c_tab_fonts,
+                    ][tab],
                 ],
-                selected: _tab,
-                onSelected: (tab) => setState(() => _tab = tab),
+                selected: tabs.indexOf(_tab),
+                onSelected: (i) => setState(() => _tab = tabs[i]),
               ),
               TabPage(
                 index: _tab,
@@ -672,7 +678,7 @@ class _SettingsPersonalizationViewState
                             iconData: Majesticon.editPen4Solid,
                             onTap: () => context.push("/themes"),
                           ),
-                          _syncThemeRow(),
+                          if (hasUser) _syncThemeRow(),
                           _shortcutRow(
                             title: _l10n.s_c_change_app_icon,
                             onTap: () {

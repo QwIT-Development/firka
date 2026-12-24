@@ -8,6 +8,10 @@ import 'package:firka/app/app_state.dart';
 import 'package:flutter/foundation.dart';
 import 'package:firka/ui/phone/widgets/domain_browser_webview.dart';
 import 'package:firka/ui/phone/widgets/start_login.dart';
+import 'package:firka/ui/shared/firka_icon.dart';
+import 'package:firka_common/ui/components/firka_icon_button.dart';
+import 'package:go_router/go_router.dart';
+import 'package:majesticons_flutter/majesticons_flutter.dart';
 import 'package:firka/ui/shared/dave_mascot.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
@@ -294,44 +298,58 @@ class _LoginScreenState extends FirkaState<LoginScreen> {
                 children: [
                   const SizedBox(height: 10),
                   Padding(
-                    padding: const EdgeInsets.only(
-                      left: paddingWidthHorizontal,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: paddingWidthHorizontal,
                     ),
-                    child: GestureDetector(
-                      onLongPress: _showMockModeDialog,
-                      behavior: HitTestBehavior.opaque,
-                      child: Padding(
-                        padding: EdgeInsets.zero,
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Container(
-                              width: 32,
-                              height: 32,
-                              clipBehavior: Clip.antiAlias,
-                              decoration: ShapeDecoration(
-                                image: DecorationImage(
-                                  image: PreloadedImageProvider(
-                                    DefaultAssetBundle.of(context),
-                                    'assets/images/logos/colored_logo.webp',
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        GestureDetector(
+                          onLongPress: _showMockModeDialog,
+                          behavior: HitTestBehavior.opaque,
+                          child: Padding(
+                            padding: EdgeInsets.zero,
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Container(
+                                  width: 32,
+                                  height: 32,
+                                  clipBehavior: Clip.antiAlias,
+                                  decoration: ShapeDecoration(
+                                    image: DecorationImage(
+                                      image: PreloadedImageProvider(
+                                        DefaultAssetBundle.of(context),
+                                        'assets/images/logos/colored_logo.webp',
+                                      ),
+                                      fit: BoxFit.cover,
+                                    ),
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(10),
+                                    ),
                                   ),
-                                  fit: BoxFit.cover,
                                 ),
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(10),
+                                const SizedBox(width: 8),
+                                Text(
+                                  'Firka Napló',
+                                  style: appStyle.fonts.H_18px.copyWith(
+                                    color: appStyle.colors.textPrimary,
+                                  ),
                                 ),
-                              ),
+                              ],
                             ),
-                            const SizedBox(width: 8),
-                            Text(
-                              'Firka Napló',
-                              style: appStyle.fonts.H_18px.copyWith(
-                                color: appStyle.colors.textPrimary,
-                              ),
-                            ),
-                          ],
+                          ),
                         ),
-                      ),
+                        FirkaIconButton(
+                          onTap: () => context.push('/settings'),
+                          child: FirkaIconWidget(
+                            FirkaIconType.majesticons,
+                            Majesticon.settingsCogSolid,
+                            size: 20.0,
+                            color: appStyle.colors.accent,
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                   const SizedBox(height: 24),

@@ -449,6 +449,15 @@ String get _initialLocation {
   return '/home';
 }
 
+/// What the settings link to when no account is logged in
+const _noUserRoutes = {
+  '/settings',
+  '/themes',
+  '/theme-editor',
+  '/grade-colors',
+  '/qr_reader',
+};
+
 /// Share link opened before the user could see it (init, login)
 Map<String, String>? _pendingThemeLink;
 
@@ -461,6 +470,8 @@ String? _redirect(BuildContext context, GoRouterState state) {
   // people who can not log in need it the most
   if (location == '/feedback') return null;
   final hasTokens = initData.client != null;
+  // the login screen's settings only show what works without an account
+  if (!hasTokens && _noUserRoutes.contains(location)) return null;
 
   if (!hasTokens) {
     if (location != '/login') return '/login';

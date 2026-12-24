@@ -114,6 +114,7 @@ class _SettingsScreenState extends FirkaState<SettingsScreen> {
 
     for (var item in items) {
       if (!forceRender && !item.visible()) continue;
+      if (item.needsUser && widget.data.client == null) continue;
       if (item is SettingsUiGroup) {
         widgets.addAll(createWidgetTree(item.children, settings));
 

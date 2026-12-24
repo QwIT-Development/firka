@@ -9,56 +9,78 @@ import "setting.dart";
 sealed class SettingsUiNode {
   final bool Function() visible;
 
-  const SettingsUiNode(this.visible);
+  /// Hidden while no account is logged in, e.g. from the login screen
+  final bool needsUser;
+
+  const SettingsUiNode(this.visible, {this.needsUser = true});
 }
 
 class SettingsUiGroup extends SettingsUiNode {
   final List<SettingsUiNode> children;
 
-  const SettingsUiGroup(this.children, bool Function() visible)
-    : super(visible);
+  const SettingsUiGroup(
+    this.children,
+    bool Function() visible, {
+    super.needsUser,
+  }) : super(visible);
 }
 
 class SettingsUiPadding extends SettingsUiNode {
   final double padding;
 
-  const SettingsUiPadding(this.padding, bool Function() visible)
-    : super(visible);
+  const SettingsUiPadding(
+    this.padding,
+    bool Function() visible, {
+    super.needsUser,
+  }) : super(visible);
 }
 
 class SettingsUiBackHeader extends SettingsUiNode {
   final String title;
 
-  const SettingsUiBackHeader(this.title, bool Function() visible)
-    : super(visible);
+  const SettingsUiBackHeader(
+    this.title,
+    bool Function() visible, {
+    super.needsUser,
+  }) : super(visible);
 }
 
 class SettingsUiHeader extends SettingsUiNode {
   final String title;
 
-  const SettingsUiHeader(this.title, bool Function() visible) : super(visible);
+  const SettingsUiHeader(this.title, bool Function() visible, {super.needsUser})
+    : super(visible);
 }
 
 class SettingsUiMediumHeader extends SettingsUiNode {
   final String title;
 
-  const SettingsUiMediumHeader(this.title, bool Function() visible)
-    : super(visible);
+  const SettingsUiMediumHeader(
+    this.title,
+    bool Function() visible, {
+    super.needsUser,
+  }) : super(visible);
 }
 
 class SettingsUiHeaderSmall extends SettingsUiNode {
   final String title;
 
-  const SettingsUiHeaderSmall(this.title, bool Function() visible)
-    : super(visible);
+  const SettingsUiHeaderSmall(
+    this.title,
+    bool Function() visible, {
+    super.needsUser,
+  }) : super(visible);
 }
 
 /// A line of body text under a page's header
 class SettingsUiSubtitle extends SettingsUiNode {
   final String title;
 
-  const SettingsUiSubtitle(this.title, bool Function() visible)
-    : super(visible);
+  const SettingsUiSubtitle(
+    this.title,
+    bool Function() visible, {
+    super.needsUser,
+  }) : super(visible);
 }
 
 /// A line of small text that opens [children] on a page of their own, for
@@ -67,8 +89,12 @@ class SettingsUiLink extends SettingsUiNode {
   final String title;
   final List<SettingsUiNode> children;
 
-  const SettingsUiLink(this.title, this.children, bool Function() visible)
-    : super(visible);
+  const SettingsUiLink(
+    this.title,
+    this.children,
+    bool Function() visible, {
+    super.needsUser,
+  }) : super(visible);
 }
 
 class SettingsUiSubGroup extends SettingsUiNode {
@@ -84,10 +110,11 @@ class SettingsUiSubGroup extends SettingsUiNode {
     this.iconData,
     this.title,
     this.children,
-    bool Function() visible, [
+    bool Function() visible, {
     this.redirectTo,
     this.subtitle,
-  ]) : super(visible);
+    super.needsUser,
+  }) : super(visible);
 }
 
 class SettingsUiBoolean extends SettingsUiNode {
@@ -101,8 +128,9 @@ class SettingsUiBoolean extends SettingsUiNode {
     this.iconData,
     this.title,
     this.setting,
-    bool Function() visible,
-  ) : super(visible);
+    bool Function() visible, {
+    super.needsUser,
+  }) : super(visible);
 }
 
 class SettingsUiDouble extends SettingsUiNode {
@@ -116,16 +144,21 @@ class SettingsUiDouble extends SettingsUiNode {
     this.iconData,
     this.title,
     this.setting,
-    bool Function() visible,
-  ) : super(visible);
+    bool Function() visible, {
+    super.needsUser,
+  }) : super(visible);
 }
 
 class SettingsUiEnum extends SettingsUiNode {
   final EnumSetting setting;
   final List<String> optionLabels;
 
-  const SettingsUiEnum(this.setting, this.optionLabels, bool Function() visible)
-    : super(visible);
+  const SettingsUiEnum(
+    this.setting,
+    this.optionLabels,
+    bool Function() visible, {
+    super.needsUser,
+  }) : super(visible);
 }
 
 class SettingsUiButton extends SettingsUiNode {
@@ -139,12 +172,13 @@ class SettingsUiButton extends SettingsUiNode {
     this.iconData,
     this.title,
     bool Function() visible,
-    this.onTap,
-  ) : super(visible);
+    this.onTap, {
+    super.needsUser,
+  }) : super(visible);
 }
 
 class SettingsUiAppIconPreview extends SettingsUiNode {
-  const SettingsUiAppIconPreview(super.visible);
+  const SettingsUiAppIconPreview(super.visible, {super.needsUser});
 }
 
 class SettingsUiPersonalization extends SettingsUiNode {
@@ -152,8 +186,9 @@ class SettingsUiPersonalization extends SettingsUiNode {
 
   const SettingsUiPersonalization(
     this.appIconPickerChildren,
-    bool Function() visible,
-  ) : super(visible);
+    bool Function() visible, {
+    super.needsUser,
+  }) : super(visible);
 }
 
 class SettingsUiAppIconPicker extends SettingsUiNode {
@@ -163,31 +198,32 @@ class SettingsUiAppIconPicker extends SettingsUiNode {
   const SettingsUiAppIconPicker(
     this.iconGroups,
     this.childProtection,
-    bool Function() visible,
-  ) : super(visible);
+    bool Function() visible, {
+    super.needsUser,
+  }) : super(visible);
 }
 
 class SettingsUiKretaAccountPicker extends SettingsUiNode {
-  const SettingsUiKretaAccountPicker(super.visible);
+  const SettingsUiKretaAccountPicker(super.visible, {super.needsUser});
 }
 
 class SettingsUiLogs extends SettingsUiNode {
-  const SettingsUiLogs(super.visible);
+  const SettingsUiLogs(super.visible, {super.needsUser});
 }
 
 class SettingsUiFcmStatus extends SettingsUiNode {
-  const SettingsUiFcmStatus(super.visible);
+  const SettingsUiFcmStatus(super.visible, {super.needsUser});
 }
 
 class SettingsUiLicensePage extends SettingsUiNode {
-  const SettingsUiLicensePage(super.visible);
+  const SettingsUiLicensePage(super.visible, {super.needsUser});
 }
 
 class SettingsUiSubjectNotifications extends SettingsUiNode {
-  const SettingsUiSubjectNotifications(super.visible);
+  const SettingsUiSubjectNotifications(super.visible, {super.needsUser});
 }
 
 /// The list of installed plugins; the renderer opens [PluginsPage]
 class SettingsUiPlugins extends SettingsUiNode {
-  const SettingsUiPlugins(super.visible);
+  const SettingsUiPlugins(super.visible, {super.needsUser});
 }
