@@ -948,14 +948,14 @@ enum RecordKind {
 }
 
 final class TimeRange {
-  const TimeRange({required this.start, required this.end});
+  const TimeRange({required this.start, this.end});
 
   final int start;
-  final int end;
+  final int? end;
 
   factory TimeRange.fromJson(Object? json) {
     final m = json as Map<String, Object?>;
-    return TimeRange(start: m['start'] as int, end: m['end'] as int);
+    return TimeRange(start: m['start'] as int, end: m['end'] as int?);
   }
 
   Map<String, Object?> toJson() => {'start': start, 'end': end};

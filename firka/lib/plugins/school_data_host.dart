@@ -80,10 +80,11 @@ Iterable<T> _inRange<T>(
 ) {
   if (r == null) return rows;
   final from = DateTime.fromMillisecondsSinceEpoch(r.start);
-  final to = DateTime.fromMillisecondsSinceEpoch(r.end);
+  final end = r.end;
+  final to = end == null ? null : DateTime.fromMillisecondsSinceEpoch(end);
   return rows.where((row) {
     final t = at(row);
-    return !t.isBefore(from) && t.isBefore(to);
+    return !t.isBefore(from) && (to == null || t.isBefore(to));
   });
 }
 

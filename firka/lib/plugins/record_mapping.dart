@@ -51,12 +51,12 @@ BackendSession sessionFromWit(wit.Session s, {required bool legacyCacheSalt}) =>
       legacyCacheSalt: legacyCacheSalt,
     );
 
-wit.TimeRange? rangeToWit(DateTime? from, DateTime? to) =>
-    from == null || to == null
+/// No [from] means no range. No [to] means no upper bound.
+wit.TimeRange? rangeToWit(DateTime? from, DateTime? to) => from == null
     ? null
     : wit.TimeRange(
         start: from.millisecondsSinceEpoch,
-        end: to.millisecondsSinceEpoch,
+        end: to?.millisecondsSinceEpoch,
       );
 
 extension StudentRecordToWit on StudentRecord {

@@ -245,6 +245,16 @@ void main() {
     );
   }
 
+  test('a start without an end is an open range, not no range', () {
+    final from = DateTime.utc(2026, 9, 1);
+    final range = wit.TimeRange.fromJson(
+      jsonDecode(jsonEncode(rangeToWit(from, null)!.toJson())),
+    );
+    expect(range.start, from.millisecondsSinceEpoch);
+    expect(range.end, isNull);
+    expect(rangeToWit(null, from), isNull);
+  });
+
   test('a ref whose id differs from the hash of its uid keeps that id', () {
     final legacy = EntityRef('legacy', id: 7, name: 'x');
     final back = refFromWit(

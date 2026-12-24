@@ -42,9 +42,10 @@ interface types {
     class-averages,
   }
 
+  /// From `start` up to but not including `end`. Without `end` it has no upper bound.
   record time-range {
     start: timestamp,
-    end: timestamp,
+    end: option<timestamp>,
   }
 
   record session {

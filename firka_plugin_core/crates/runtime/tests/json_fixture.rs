@@ -400,7 +400,7 @@ fn samples() -> serde_json::Map<String, serde_json::Value> {
         "HostError#io" => HostError::Io("disk full".to_owned()),
         "HostError#timeout" => HostError::Timeout,
         "EntityRef" => math.clone(),
-        "TimeRange" => TimeRange { start: 1_767_225_600_000, end: 1_767_488_400_000 },
+        "TimeRange" => TimeRange { start: 1_767_225_600_000, end: Some(1_767_488_400_000) },
         "Session" => session.clone(),
         "StudentRecord" => student,
         "ClassGroupRecord" => class_groups[0],
@@ -615,7 +615,7 @@ fn samples() -> serde_json::Map<String, serde_json::Value> {
         },
         "BackendCall#fetch-lessons" => BackendCall::FetchLessons(
             session.clone(),
-            TimeRange { start: 0, end: 1 },
+            TimeRange { start: 0, end: Some(1) },
         ),
         "BackendCall#import-legacy" => BackendCall::ImportLegacy(RecordKind::Grades, "{}".to_owned()),
         "BackendReply#is-redirect" => BackendReply::IsRedirect(true),
