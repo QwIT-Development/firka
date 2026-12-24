@@ -267,11 +267,11 @@ steps:
       - mkdir -p index
       - curl -fsS -o index/index.json "$REGISTRY/firka-plugins/index/index.json" || rm -f index/index.json
       - |
-        published() { curl -fsI "$1" > /dev/null 2>&1; }
-        # a re-run replaces the index files, a plugin version only once
+        # a version counts as published once the index lists it, so a failed run can upload it again
+        published() { grep -qF "\"url\": \"$1\"" index/index.json 2> /dev/null; }
         publish() { curl -sS -o /dev/null -X DELETE -u "$GITEA_USERNAME:$GITEA_TOKEN" "$2" || true
           curl -fsS -u "$GITEA_USERNAME:$GITEA_TOKEN" --upload-file "$1" "$2"; }
-        tool() { cargo run --release --quiet --manifest-path firka/Cargo.toml -p firka-plugin-tool -- "$@"; }
+        tool() { cargo run --release --quiet -p firka-plugin-tool -- "$@"; }
         CHANGED=0
         for MANIFEST in ../plugins/*/firka-plugin.toml; do
           # [plugin] comes first, [backend] has an id too
@@ -281,8 +281,8 @@ steps:
           [ -f "$FPK" ] || { echo "missing release-signed $FPK"; exit 1; }
           URL="$REGISTRY/plugin-$ID/$VERSION/$ID-$VERSION.fpk"
           if published "$URL"; then echo "$ID $VERSION is already published"; continue; fi
-          publish "$FPK" "$URL"
           tool index add --index index/index.json --fpk "$FPK" --url "$URL"
+          publish "$FPK" "$URL"
           CHANGED=1
         done
         [ "$CHANGED" = 1 ] || { echo "no new plugin versions, index left alone"; exit 0; }
