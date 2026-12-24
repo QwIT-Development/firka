@@ -11,6 +11,7 @@ import 'package:firka/core/bloc/toast_cubit.dart';
 import 'package:firka/core/bloc/settings_cubit.dart';
 import 'package:firka/core/bloc/theme_cubit.dart';
 import 'package:firka/core/settings/settings_repository.dart';
+import 'package:firka_common/data/models/token_model.dart';
 import 'package:firka/l10n/app_localizations.dart';
 import 'package:logging/logging.dart';
 import 'package:package_info_plus/package_info_plus.dart';
@@ -69,6 +70,9 @@ class AppInitialization {
 
   /// Plugins can be turned on and off while the app runs
   BackendRegistry get backends => BackendRegistry(plugins.backends);
+
+  /// An account is disabled while no running plugin provides its backend
+  bool usable(TokenModel token) => backends.find(token.backendId) != null;
 
   AppInitialization({
     required this.isar,

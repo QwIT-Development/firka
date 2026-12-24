@@ -132,6 +132,10 @@ class PluginManager extends ChangeNotifier {
 
   LoadedPlugin? byId(String id) => _plugins[id];
 
+  /// The plugin that provides [backendId], whether it runs or not
+  LoadedPlugin? providerOf(String backendId) =>
+      _plugins.values.where((p) => p.info.backend?.id == backendId).firstOrNull;
+
   /// Backends of running platform plugins
   List<SchoolBackend> get backends => List.unmodifiable(_backends.values);
 

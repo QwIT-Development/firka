@@ -849,5 +849,16 @@
   "@pl_perm_share_write": {"placeholders": {"plugin": {"type": "String"}, "collection": {"type": "String"}}},
   "@pl_perm_share_write_desc": {"placeholders": {"plugin": {"type": "String"}, "collection": {"type": "String"}}},
   "pluginNotAvailable": "Ez a bővítmény most nem érhető el",
-  "pluginLoadFailed": "A bővítmény tartalma nem tölthető be"
+  "pluginLoadFailed": "A bővítmény tartalma nem tölthető be",
+  "pl_off_title": "Kikapcsolod a(z) {name} bővítményt?",
+  "@pl_off_title": {"placeholders": {"name": {"type": "String"}}},
+  "pl_off_body": "{count, plural, one{1 fiók még mindig használja.} other{{count} fiók még mindig használja.}}",
+  "@pl_off_body": {"placeholders": {"count": {"type": "int"}}},
+  "pl_off": "Kikapcsolás",
+  "acc_disabled": "Kikapcsolva",
+  "acc_disabled_body": "A(z) {name} bővítmény ki van kapcsolva, ezért ez a fiók nem használható. A Bővítményeknél kapcsolhatod vissza.",
+  "@acc_disabled_body": {"placeholders": {"name": {"type": "String"}}},
+  "pl_open": "Bővítmények megnyitása",
+  "login_no_platform": "Nincs bekapcsolt iskolai rendszer",
+  "login_no_platform_body": "A bejelentkezéshez kapcsolj be egy iskolai rendszer bővítményt."
 }

@@ -763,5 +763,16 @@
   "@pl_perm_share_write": {"placeholders": {"plugin": {"type": "String"}, "collection": {"type": "String"}}},
   "@pl_perm_share_write_desc": {"placeholders": {"plugin": {"type": "String"}, "collection": {"type": "String"}}},
   "pluginNotAvailable": "Dieses Plugin ist gerade nicht verfügbar",
-  "pluginLoadFailed": "Der Plugin-Inhalt konnte nicht geladen werden"
+  "pluginLoadFailed": "Der Plugin-Inhalt konnte nicht geladen werden",
+  "pl_off_title": "{name} ausschalten?",
+  "@pl_off_title": {"placeholders": {"name": {"type": "String"}}},
+  "pl_off_body": "{count, plural, one{1 Konto nutzt es noch.} other{{count} Konten nutzen es noch.}}",
+  "@pl_off_body": {"placeholders": {"count": {"type": "int"}}},
+  "pl_off": "Ausschalten",
+  "acc_disabled": "Deaktiviert",
+  "acc_disabled_body": "{name} ist ausgeschaltet, deshalb kann dieses Konto nicht genutzt werden. Schalte es unter Plugins wieder ein.",
+  "@acc_disabled_body": {"placeholders": {"name": {"type": "String"}}},
+  "pl_open": "Plugins öffnen",
+  "login_no_platform": "Kein Schulsystem eingeschaltet",
+  "login_no_platform_body": "Schalte ein Schulsystem-Plugin ein, um dich anzumelden."
 }

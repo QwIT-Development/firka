@@ -6,6 +6,7 @@ import 'package:flutter/widgets.dart';
 import 'package:watch_connectivity/watch_connectivity.dart';
 
 import 'package:firka/api/client/school_client.dart';
+import 'package:firka/app/app_state.dart';
 import 'package:firka/core/settings/settings_repository.dart';
 import 'package:firka/core/settings/settings_schema.dart';
 import 'package:firka/services/fcm_headless_bootstrap.dart';
@@ -34,7 +35,7 @@ void wearSyncBackgroundEntrypoint() {
       // The lessons go to the watch with the student's renames and excusals
       loadSubjectOverrides(Settings.subjectOverrides.value);
       final token = Settings.getSelectedToken();
-      if (token == null) return null;
+      if (token == null || !initData.usable(token)) return null;
       final client = SchoolClient(token);
       final payload = await buildWearSyncPayload(client);
       if (payload == null) return null;

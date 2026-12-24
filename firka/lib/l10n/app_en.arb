@@ -849,5 +849,16 @@
   "@pl_perm_share_write": {"placeholders": {"plugin": {"type": "String"}, "collection": {"type": "String"}}},
   "@pl_perm_share_write_desc": {"placeholders": {"plugin": {"type": "String"}, "collection": {"type": "String"}}},
   "pluginNotAvailable": "This plugin is not available right now",
-  "pluginLoadFailed": "The plugin content could not be loaded"
+  "pluginLoadFailed": "The plugin content could not be loaded",
+  "pl_off_title": "Turn off {name}?",
+  "@pl_off_title": {"placeholders": {"name": {"type": "String"}}},
+  "pl_off_body": "{count, plural, =1{1 account is still using it.} other{{count} accounts are still using it.}}",
+  "@pl_off_body": {"placeholders": {"count": {"type": "int"}}},
+  "pl_off": "Turn off",
+  "acc_disabled": "Disabled",
+  "acc_disabled_body": "{name} is turned off, so this account can't be used. Turn it back on in Plugins.",
+  "@acc_disabled_body": {"placeholders": {"name": {"type": "String"}}},
+  "pl_open": "Open plugins",
+  "login_no_platform": "No school system is turned on",
+  "login_no_platform_body": "Turn on a school system plugin to log in."
 }

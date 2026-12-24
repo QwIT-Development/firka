@@ -45,7 +45,9 @@ class NotificationDiffService {
       return;
     }
 
-    final tokens = await isarInit.tokenModels.where().findAll();
+    final tokens = (await isarInit.tokenModels.where().findAll())
+        .where(initData.usable)
+        .toList();
     for (final token in tokens) {
       try {
         final client = SchoolClient(token);

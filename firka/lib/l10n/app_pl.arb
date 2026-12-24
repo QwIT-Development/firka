@@ -756,5 +756,16 @@
   "@pl_perm_share_write": {"placeholders": {"plugin": {"type": "String"}, "collection": {"type": "String"}}},
   "@pl_perm_share_write_desc": {"placeholders": {"plugin": {"type": "String"}, "collection": {"type": "String"}}},
   "pluginNotAvailable": "Ta wtyczka jest teraz niedostępna",
-  "pluginLoadFailed": "Nie udało się wczytać zawartości wtyczki"
+  "pluginLoadFailed": "Nie udało się wczytać zawartości wtyczki",
+  "pl_off_title": "Wyłączyć wtyczkę {name}?",
+  "@pl_off_title": {"placeholders": {"name": {"type": "String"}}},
+  "pl_off_body": "{count, plural, one{1 konto nadal z niej korzysta.} few{{count} konta nadal z niej korzystają.} other{{count} kont nadal z niej korzysta.}}",
+  "@pl_off_body": {"placeholders": {"count": {"type": "int"}}},
+  "pl_off": "Wyłącz",
+  "acc_disabled": "Wyłączone",
+  "acc_disabled_body": "Wtyczka {name} jest wyłączona, więc tego konta nie można używać. Włącz ją ponownie w Wtyczkach.",
+  "@acc_disabled_body": {"placeholders": {"name": {"type": "String"}}},
+  "pl_open": "Otwórz wtyczki",
+  "login_no_platform": "Żaden system szkolny nie jest włączony",
+  "login_no_platform_body": "Aby się zalogować, włącz wtyczkę systemu szkolnego."
 }

@@ -393,7 +393,13 @@ Future<void> _initData(AppInitialization init) async {
     }());
   };
 
-  final token = init.settings.getSelectedToken();
+  var token = init.settings.getSelectedToken();
+  if (token != null && !init.usable(token)) {
+    // its plugin is off, so move to an account that still works
+    final tokens = await init.isar.tokenModels.where().findAll();
+    token = tokens.where(init.usable).firstOrNull;
+    if (token != null) await init.settings.setSelectedAccountKey(token.key);
+  }
   if (token == null) {
     logger.warning("[Init] No token available!");
     init.client = null;

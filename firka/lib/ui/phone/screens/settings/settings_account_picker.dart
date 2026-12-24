@@ -8,6 +8,8 @@ import "package:firka/ui/phone/screens/settings/settings_metrics.dart";
 import "package:firka/ui/shared/firka_icon.dart";
 import "package:firka/ui/theme/style.dart";
 import "package:firka/ui/phone/widgets/start_login.dart";
+import "package:firka/plugins/settings/plugin_toggle.dart";
+import "package:firka_common/ui/components/firka_popup.dart";
 import "package:firka_common/data/models/token_model.dart";
 import "package:firka_common/ui/components/firka_card.dart";
 import "package:flutter/material.dart";
@@ -31,7 +33,12 @@ class SettingsAccountPickerView extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: settingsItemGap,
       children: [
-        for (final token in tokens) _accountRow(context, token),
+        // a plugin turned on or off disables or enables its accounts
+        for (final token in tokens)
+          ListenableBuilder(
+            listenable: data.plugins,
+            builder: (context, _) => _accountRow(context, token),
+          ),
         GestureDetector(
           child: FirkaCard(
             height: 52,
@@ -90,6 +97,7 @@ class SettingsAccountPickerView extends StatelessWidget {
       studentRole = "Gondviselő";
     }
     final active = token.key == data.settings.selectedAccountKey;
+    final usable = data.usable(token);
 
     return GestureDetector(
       child: FirkaCard(
@@ -101,7 +109,11 @@ class SettingsAccountPickerView extends StatelessWidget {
           Text(
             shownName(payload["name"]),
             style: (active ? appStyle.fonts.B_16SB : appStyle.fonts.B_16R)
-                .apply(color: appStyle.colors.textPrimary),
+                .apply(
+                  color: usable
+                      ? appStyle.colors.textPrimary
+                      : appStyle.colors.textTertiary,
+                ),
           ),
           const SizedBox(width: 8),
           Text(
@@ -112,7 +124,14 @@ class SettingsAccountPickerView extends StatelessWidget {
           ),
         ],
         right: [
-          if (active)
+          if (!usable)
+            Text(
+              data.l10n.acc_disabled,
+              style: appStyle.fonts.B_14R.apply(
+                color: appStyle.colors.textTertiary,
+              ),
+            )
+          else if (active)
             FirkaIconWidget(
               FirkaIconType.majesticonsLocal,
               "check",
@@ -121,8 +140,41 @@ class SettingsAccountPickerView extends StatelessWidget {
             ),
         ],
       ),
-      onTap: () => _switchAccount(context, token),
+      onTap: () => usable
+          ? _switchAccount(context, token)
+          : _explainDisabled(context, token),
     );
+  }
+
+  Future<void> _explainDisabled(BuildContext context, TokenModel token) async {
+    final l10n = data.l10n;
+    final plugin = data.plugins.providerOf(token.backendId);
+    final open = await showFirkaPopup<bool>(
+      context,
+      icon: Majesticon.puzzleSolid,
+      title: l10n.acc_disabled,
+      subtitle: l10n.acc_disabled_body(plugin?.info.name ?? token.backendId),
+      children: [
+        Builder(
+          builder: (context) => Column(
+            spacing: 8,
+            children: [
+              popupButton(
+                label: l10n.pl_open,
+                color: appStyle.colors.accent,
+                onTap: () => Navigator.of(context).pop(true),
+              ),
+              popupButton(
+                label: l10n.cancel,
+                color: appStyle.colors.buttonSecondaryFill,
+                onTap: () => Navigator.of(context).pop(false),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+    if (open == true && context.mounted) await openPluginsPage(context);
   }
 
   Future<void> _switchAccount(BuildContext context, TokenModel token) async {

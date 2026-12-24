@@ -4,6 +4,7 @@ import 'package:firka/plugins/settings/install_sheet.dart';
 import 'package:firka/plugins/settings/permission_row.dart';
 import 'package:firka/plugins/settings/permission_text.dart';
 import 'package:firka/plugins/settings/plugin_settings_rows.dart';
+import 'package:firka/plugins/settings/plugin_toggle.dart';
 import 'package:firka/ui/components/firka_button.dart';
 import 'package:firka/ui/phone/pages/extras/firka_toast.dart';
 import 'package:firka/ui/phone/screens/settings/settings_metrics.dart';
@@ -250,7 +251,7 @@ class _PluginCard extends StatelessWidget {
           SettingsToggle(
             value: state.enabled,
             scale: scale,
-            onChanged: (v) => initData.plugins.setEnabled(plugin.id, v),
+            onChanged: (v) => setPluginEnabled(context, plugin, v),
           ),
         ],
       ),
@@ -330,7 +331,7 @@ class _Detail extends StatelessWidget {
               ),
               SettingsToggle(
                 value: state.enabled,
-                onChanged: (v) => manager.setEnabled(plugin.id, v),
+                onChanged: (v) => setPluginEnabled(context, plugin, v),
               ),
             ],
           ),
