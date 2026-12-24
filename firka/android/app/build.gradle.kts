@@ -72,12 +72,12 @@ val pluginsRepo = File(projectDir, "../../../../plugins").canonicalFile
 // the KRÉTA client the KRÉTA plugin is built on, cloned next to it
 val kretaApiRepo = File(projectDir, "../../../../kreta_api").canonicalFile
 val bundledPlugins = File(projectDir, "../../assets/plugins").canonicalFile
+val pluginSigningKey = File(projectDir, "../../../secrets/plugin-signer.key.pem").canonicalFile
+val pluginSigningChain = File(projectDir, "../../../secrets/plugin-chain.pem").canonicalFile
 
 fun bundlePlugins(release: Boolean) =
     tasks.register<Exec>(if (release) "bundlePluginsRelease" else "bundlePluginsDebug") {
         description = "Builds the built-in plugins into assets/plugins"
-        val key = System.getenv("FIRKA_PLUGIN_SIGNING_KEY")
-        val chain = System.getenv("FIRKA_PLUGIN_SIGNING_CHAIN")
         inputs.files(
             fileTree(pluginsRepo) { exclude("target/**", ".git/**") },
             fileTree(kretaApiRepo) { exclude("target/**", ".git/**") },
@@ -93,16 +93,16 @@ fun bundlePlugins(release: Boolean) =
                         "they hold the built-in plugins",
                 )
             }
-            if (release && (key == null || chain == null)) {
+            if (release && !(pluginSigningKey.exists() && pluginSigningChain.exists())) {
                 throw GradleException(
-                    "Release builds sign the built-in plugins: set " +
-                        "FIRKA_PLUGIN_SIGNING_KEY and FIRKA_PLUGIN_SIGNING_CHAIN",
+                    "Release builds sign the built-in plugins: put the signer key in " +
+                        "$pluginSigningKey and its chain in $pluginSigningChain",
                 )
             }
         }
         val signing =
-            if (release && key != null && chain != null) {
-                listOf("--release-key", key, "--release-chain", chain)
+            if (release) {
+                listOf("--release-key", pluginSigningKey.path, "--release-chain", pluginSigningChain.path)
             } else {
                 emptyList()
             }

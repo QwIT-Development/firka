@@ -50,7 +50,8 @@ release signer. It then rebuilds the update index and replaces the three files o
 `firka-plugins`, version `index`. A version's files cannot be replaced on the registry, so a
 fixed build needs a new version.
 
-CI needs two secrets, both the file's content in base64:
+Release builds read the signer from `secrets/plugin-signer.key.pem` and `secrets/plugin-chain.pem`,
+which git ignores. CI writes both files from two secrets, each the file's content in base64:
 
 | secret | content |
 |---|---|

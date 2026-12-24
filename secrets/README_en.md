@@ -32,3 +32,22 @@ keyAlias=upload
 ```
 
 Replace the `password` values with your chosen password(s).
+## Plugin signing key
+
+Release builds sign the built-in plugins. Put the signer's files here; git ignores them:
+
+| file | content |
+|---|---|
+| `plugin-signer.key.pem` | the signer's private key |
+| `plugin-chain.pem` | the signer's certificate and the intermediates, without the root |
+
+The chain must end at the Firka Root CA (`firka_plugin_core/crates/runtime/certs/root.pem`).
+Ask the maintainers for the files. Debug builds don't need them.
+
+CI writes both files from the `plugin_signing_key` and `plugin_signing_chain` secrets.
+To set a secret, paste the file's content in base64:
+
+```sh
+base64 -w0 plugin-signer.key.pem
+base64 -w0 plugin-chain.pem
+```

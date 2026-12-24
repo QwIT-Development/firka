@@ -141,10 +141,8 @@ steps:
     commands:
       - export PUB_CACHE="$CI_WORKSPACE/.pub-cache"
       - . tools/ci/rust.sh
-      - echo "$PLUGIN_SIGNING_KEY_B64" | base64 -d > plugin-signing.key.pem
-      - echo "$PLUGIN_SIGNING_CHAIN_B64" | base64 -d > plugin-signing.chain.pem
-      - export FIRKA_PLUGIN_SIGNING_KEY="$CI_WORKSPACE/plugin-signing.key.pem"
-      - export FIRKA_PLUGIN_SIGNING_CHAIN="$CI_WORKSPACE/plugin-signing.chain.pem"
+      - echo "$PLUGIN_SIGNING_KEY_B64" | base64 -d > secrets/plugin-signer.key.pem
+      - echo "$PLUGIN_SIGNING_CHAIN_B64" | base64 -d > secrets/plugin-chain.pem
       - cd firka
       - '[ -f "$(git rev-parse --git-dir)/shallow" ] && git fetch --unshallow 2>/dev/null || true'
       - SHA=$(git rev-parse --short HEAD)
@@ -262,10 +260,8 @@ steps:
         from_secret: plugin_signing_chain
     commands:
       - . tools/ci/rust.sh
-      - echo "$PLUGIN_SIGNING_KEY_B64" | base64 -d > plugin-signing.key.pem
-      - echo "$PLUGIN_SIGNING_CHAIN_B64" | base64 -d > plugin-signing.chain.pem
-      - KEY="$CI_WORKSPACE/plugin-signing.key.pem"
-      - CHAIN="$CI_WORKSPACE/plugin-signing.chain.pem"
+      - echo "$PLUGIN_SIGNING_KEY_B64" | base64 -d > secrets/plugin-signer.key.pem
+      - echo "$PLUGIN_SIGNING_CHAIN_B64" | base64 -d > secrets/plugin-chain.pem
       - REGISTRY=https://git.firka.app/api/packages/firka/generic
       # the current index is public; the tool starts a fresh one when it is missing
       - mkdir -p index
@@ -290,7 +286,7 @@ steps:
           CHANGED=1
         done
         [ "$CHANGED" = 1 ] || { echo "no new plugin versions, index left alone"; exit 0; }
-        "$${TOOL[@]}" index sign --index index/index.json --key "$KEY" --chain "$CHAIN"
+        "$${TOOL[@]}" index sign --index index/index.json --key secrets/plugin-signer.key.pem --chain secrets/plugin-chain.pem
         for FILE in index.json index.json.sig index.pem; do
           publish "index/$FILE" "$REGISTRY/firka-plugins/index/$FILE"
         done

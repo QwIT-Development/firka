@@ -32,3 +32,22 @@ keyAlias=upload
 ```
 
 cseréld ki a `password` részeket, természetesen a választott jelszavadra.
+## plugin aláíró kulcs
+
+a release build aláírja a beépített pluginokat. az aláíró fájljait tedd ide, a git nem követi őket:
+
+| fájl | tartalom |
+|---|---|
+| `plugin-signer.key.pem` | az aláíró privát kulcsa |
+| `plugin-chain.pem` | az aláíró tanúsítványa és a köztes tanúsítványok, a gyökér nélkül |
+
+a láncnak a Firka Root CA-nál kell végződnie (`firka_plugin_core/crates/runtime/certs/root.pem`).
+a fájlokat a fejlesztőktől kérd el. a debug buildhez nem kellenek.
+
+a CI a `plugin_signing_key` és `plugin_signing_chain` secretekből írja meg a két fájlt.
+a secret értéke a fájl tartalma base64-ben:
+
+```sh
+base64 -w0 plugin-signer.key.pem
+base64 -w0 plugin-chain.pem
+```

@@ -19,7 +19,7 @@ $ git clone https://git.firka.app/firka/plugins.git
 $ git clone https://git.firka.app/firka/kreta_api.git
 ```
 
-The Android build packs the plugins on its own. A release build signs them too and needs `FIRKA_PLUGIN_SIGNING_KEY` and `FIRKA_PLUGIN_SIGNING_CHAIN`; a debug build signs them with the dev key.
+The Android build packs the plugins on its own. A release build signs them too and needs the plugin signing key in `secrets/` (see [secrets/README_en.md](secrets/README_en.md)); a debug build signs them with the dev key.
 
 # Keystore
 
