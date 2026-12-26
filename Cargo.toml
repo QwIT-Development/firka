@@ -39,9 +39,18 @@ toml = "1.2.3"
 tracing = "0.1.45"
 log = "0.4"
 ureq = "3.6.0"
-wasmtime = { version = "52.0.1", default-features = false, features = ["anyhow", "component-model", "cranelift", "pulley", "runtime", "std", "parallel-compilation", "cache", "addr2line", "demangle", "gc", "gc-drc"] }
-wasmtime-wasi = "52.0.1"
+wasmtime = { version = "52.0.1", default-features = false, features = ["anyhow", "component-model", "cranelift", "runtime", "std", "parallel-compilation", "demangle", "gc", "gc-drc"] }
+wasmtime-wasi = { version = "52.0.1", default-features = false, features = ["p2"] }
 wit-bindgen = "0.64.1"
 wit-parser = { version = "0.264.0", default-features = false, features = ["std"] }
 x509-cert = "0.3.2"
 zip = { version = "9.10.1", default-features = false, features = ["deflate"] }
+
+[profile.release]
+codegen-units = 1
+lto = "fat"
+opt-level = "s"
+
+# 32-bit phones run plugins in this interpreter
+[profile.release.package.pulley-interpreter]
+opt-level = 3

@@ -32,5 +32,9 @@ wasmtime-wasi.workspace = true
 x509-cert.workspace = true
 zip.workspace = true
 
+# Cranelift has no 32-bit backends
+[target.'cfg(target_pointer_width = "32")'.dependencies]
+wasmtime = { workspace = true, features = ["pulley"] }
+
 [dev-dependencies]
 tempfile = "3"
