@@ -33,6 +33,9 @@ fn build() -> anyhow::Result<Engine> {
     // iOS does not let an app run code it generated itself
     if cfg!(target_os = "ios") {
         config.target("pulley64")?;
+        // iOS refuses the 4 GB wasmtime reserves per memory, so use its 32-bit defaults
+        config.memory_reservation(10 << 20);
+        config.memory_reservation_for_growth(1 << 20);
     }
     let engine = Engine::new(&config)?;
     let ticker = engine.clone();
