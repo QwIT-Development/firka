@@ -20,17 +20,6 @@ Don't narrate the checks or what you are about to read, install or confirm, e.g.
 
 If everything is already there, skip the message and go straight to the request. Record in `claude_user.md` that setup is done, so the next session doesn't ask.
 
-## Latest code
-
-Before any work, reset the checkout to the remote branch, pull, and update the submodules, in this order:
-
-```sh
-git fetch origin
-git reset --hard "origin/$(git branch --show-current)"
-git pull --ff-only
-git submodule update --init --recursive --filter=blob:none
-```
-
 ## Style guide
 
 Before you change code, write a comment or make a commit in this repo, get the Firka style guide and follow it. It is in a separate repo so it stays the same across all Firka projects.
