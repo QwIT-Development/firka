@@ -23,6 +23,10 @@ android {
     buildFeatures {
         compose = true
     }
+    // The app's languages; drops the other translations libraries bring along.
+    androidResources {
+        localeFilters += listOf("en", "hu", "de", "pl")
+    }
     defaultConfig {
         applicationId = "app.firka.naplo"
         // You can update the following values to match your application needs.
