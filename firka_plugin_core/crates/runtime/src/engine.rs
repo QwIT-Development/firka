@@ -30,6 +30,10 @@ fn build() -> anyhow::Result<Engine> {
     if cfg!(target_arch = "arm") {
         config.target("pulley32")?;
     }
+    // iOS does not let an app run code it generated itself
+    if cfg!(target_os = "ios") {
+        config.target("pulley64")?;
+    }
     let engine = Engine::new(&config)?;
     let ticker = engine.clone();
     thread::Builder::new()
