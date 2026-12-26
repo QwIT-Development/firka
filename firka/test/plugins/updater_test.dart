@@ -387,4 +387,25 @@ void main() {
     expect(Directory(dir('0.4.0')).existsSync(), isFalse);
     expect(Directory(dir('0.6.0')).existsSync(), isFalse);
   });
+
+  test('an installed plugin still loads after the app data moved', () async {
+    final installed = await manager.preview(registry.files['v1.fpk']!);
+    await manager.install(installed, installed.optional.toSet());
+
+    final moved = Directory(p.join(tmp.path, 'moved'))..createSync();
+    Directory(
+      p.join(tmp.path, 'plugins'),
+    ).renameSync(p.join(moved.path, 'plugins'));
+    manager = await PluginManager.open(
+      isar: isar,
+      appDir: moved,
+      cacheDir: tmp,
+      devInfo: DeviceInfo('test', '1', '1'),
+      appVersion: '1.4.0',
+      locale: 'en',
+      headless: true,
+      host: _Host(),
+    );
+    expect(manager.byId(_echo)!.running, isTrue);
+  });
 }

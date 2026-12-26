@@ -108,6 +108,7 @@ class PluginManager extends ChangeNotifier {
       host,
     );
     final manager = PluginManager._(isar, runtime, headless, appVersion);
+    await manager._relocate(p.join(root, 'installed'));
     if (!headless) await manager._installBundled();
     await manager._loadAll();
     return manager;
@@ -147,6 +148,23 @@ class PluginManager extends ChangeNotifier {
       }
     }
   }
+
+  /// iOS moves the app's data to a new path on every install, which breaks the
+  /// saved ones
+  Future<void> _relocate(String installedDir) => _write(() async {
+    final states = await isar.pluginStateModels.where().findAll();
+    for (final state in states) {
+      String dirOf(String version) =>
+          p.join(installedDir, state.pluginId, version);
+      final staged = state.stagedVersion;
+      final previous = state.previousVersion;
+      state
+        ..dir = dirOf(state.version)
+        ..stagedDir = staged == null ? null : dirOf(staged)
+        ..previousDir = previous == null ? null : dirOf(previous);
+    }
+    await isar.pluginStateModels.putAll(states);
+  });
 
   Future<void> _installBundled() async {
     final assets = await AssetManifest.loadFromAssetBundle(rootBundle);
