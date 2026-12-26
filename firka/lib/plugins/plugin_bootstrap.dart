@@ -3,6 +3,8 @@ import 'dart:ui';
 import 'package:firka/app/app_state.dart';
 import 'package:firka/plugins/dart_host.dart';
 import 'package:firka/plugins/plugin_manager.dart';
+import 'package:firka_plugin_core/firka_plugin_core.dart';
+import 'package:flutter_brotli/flutter_brotli.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:pub_semver/pub_semver.dart';
 
@@ -12,6 +14,14 @@ Future<void> openPlugins(
   AppInitialization init, {
   required bool headless,
 }) async {
+  // Release builds ship the library compressed and without a soname, so the
+  // unpacked copy has to be opened by its full path.
+  final library = await FlutterBrotli.nativeLibraryPath(
+    'libfirka_plugin_core.so',
+  );
+  await Plugins.loadLibrary(
+    library == null ? null : ExternalLibrary.open(library),
+  );
   final host = FirkaPluginHost(init.isar, headless: headless);
   final manager = await PluginManager.open(
     isar: init.isar,

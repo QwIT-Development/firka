@@ -190,6 +190,8 @@ flutterBrotli {
     )
     // No DT_SONAME, firka_common's useUnpackedIsarCore opens it by path.
     loadedByPath.add("libisar.so")
+    // No DT_SONAME either, openPlugins opens it by path.
+    loadedByPath.add("libfirka_plugin_core.so")
     // The icon picker draws these from the launcher icons in res/mipmap instead.
     excludedAssets.add("assets/images/icons/")
     images {
