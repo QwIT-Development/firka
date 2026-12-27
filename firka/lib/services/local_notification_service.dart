@@ -45,6 +45,17 @@ class LocalNotificationService {
     _initialized = true;
   }
 
+  /// iOS only shows the prompt the first time, later calls return the answer.
+  /// Android asks in FcmService.
+  static Future<bool> _requestIosPermission() async {
+    final granted = await _plugin
+        .resolvePlatformSpecificImplementation<
+          IOSFlutterLocalNotificationsPlugin
+        >()
+        ?.requestPermissions(alert: true, sound: true);
+    return granted ?? true;
+  }
+
   /// Only in-app routes; a plugin must not open arbitrary urls
   static void _open(String? link) {
     if (link == null || !link.startsWith('/')) return;
@@ -82,6 +93,7 @@ class LocalNotificationService {
     String? deepLink,
   }) async {
     await init();
+    if (!await _requestIosPermission()) return;
     await _plugin.show(
       _pluginNotificationId(plugin, id),
       title,
@@ -120,6 +132,7 @@ class LocalNotificationService {
     postedNotifications.add((id: id, title: title, body: body));
 
     await init();
+    if (!await _requestIosPermission()) return;
     await _plugin.show(
       id,
       title,
