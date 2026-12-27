@@ -13,6 +13,24 @@ import 'package:firka/api/login_finish.dart';
 import 'package:firka/core/state/firka_state.dart';
 import 'package:firka/ui/theme/style.dart';
 
+/// KRÉTA's two-factor page only moves between its one-digit boxes on keydown
+/// and paste. Code autofill and some keyboards send neither, so the whole code
+/// ends up in one box. This spreads it over the boxes.
+const _spreadOtpScript = r'''
+document.oninput = (event) => {
+  const boxes = [...document.querySelectorAll('.otp input[id]:not(:disabled)')];
+  const index = boxes.indexOf(event.target);
+  if (index < 0) return;
+  const chars = event.target.value.replace(/[^a-z0-9]/gi, '');
+  if (!chars) return;
+  const start = chars.length >= boxes.length ? 0 : index;
+  boxes.slice(start).forEach((box, i) => {
+    if (i < chars.length) box.value = chars[i];
+  });
+  boxes[Math.min(start + chars.length, boxes.length - 1)].focus();
+};
+''';
+
 class LoginWebviewWidget extends StatefulWidget {
   final AppInitialization data;
   final WebLogin login;
@@ -67,6 +85,7 @@ class _LoginWebviewWidgetState extends FirkaState<LoginWebviewWidget>
       ..setNavigationDelegate(
         NavigationDelegate(
           onPageFinished: (String url) {
+            unawaited(_webViewController.runJavaScript(_spreadOtpScript));
             Timer(Duration.zero, () {
               if (mounted) {
                 setState(() {
