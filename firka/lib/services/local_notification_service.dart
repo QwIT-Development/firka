@@ -23,8 +23,10 @@ class LocalNotificationService {
     if (_initialized) return;
 
     const androidInit = AndroidInitializationSettings('ic_notification');
+    // shows the permission prompt on the first launch; badges are never used
+    const iosInit = DarwinInitializationSettings(requestBadgePermission: false);
     await _plugin.initialize(
-      const InitializationSettings(android: androidInit),
+      const InitializationSettings(android: androidInit, iOS: iosInit),
       onDidReceiveNotificationResponse: (r) => _open(r.payload),
     );
 
