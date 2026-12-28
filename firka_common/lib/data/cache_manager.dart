@@ -133,25 +133,38 @@ class CacheManager {
   void resolveTeachers() {
     Set<TeacherModel> teachers = HashSet<TeacherModel>(
       equals: (t, t2) =>
-          t.name == t2.name &&
-          t.subject.value!.cacheKey == t2.subject.value!.cacheKey &&
-          t.classGroup.value!.cacheKey == t2.classGroup.value!.cacheKey,
-      hashCode: (t) =>
-          t.name.hashCode ^
-          t.subject.value!.cacheKey ^
-          t.classGroup.value!.cacheKey,
+          (t.name, t.subject.value!.cacheKey, t.classGroup.value!.cacheKey) ==
+          (t2.name, t2.subject.value!.cacheKey, t2.classGroup.value!.cacheKey),
+      hashCode: (t) => (
+        t.name.hashCode,
+        t.subject.value!.cacheKey,
+        t.classGroup.value!.cacheKey,
+      ).hashCode,
     );
     List<LessonCacheModel> lessons = getClassLessons()
         .sortByStart()
         .findAllSync();
+    List<GradeCacheModel> grade = getGrades().sortByWrittenAt().findAllSync();
     teachers.addAll(
-      lessons.map(
-        (l) => TeacherModel()
-          ..name = l.teacher!
-          ..since = l.start
-          ..subject.value = l.subject.loadAndGet()!
-          ..classGroup.value = l.classGroup.loadAndGet()!,
-      ),
+      Iterable<TeacherModel>.empty()
+          .followedBy(
+            lessons.map(
+              (l) => TeacherModel()
+                ..name = l.teacher!
+                ..since = l.start
+                ..subject.value = l.subject.loadAndGet()!
+                ..classGroup.value = l.classGroup.loadAndGet()!,
+            ),
+          )
+          .followedBy(
+            grade.map(
+              (g) => TeacherModel()
+                ..name = g.teacherName
+                ..since = g.writtenAt
+                ..subject.value = g.subject.loadAndGet()!
+                ..classGroup.value = g.classGroup.loadAndGet()!,
+            ),
+          ),
     );
 
     isarInit.writeTxnSync(() {
