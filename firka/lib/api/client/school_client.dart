@@ -265,6 +265,7 @@ class SchoolClient {
           renewMessages(),
           getGrades(),
           getLessons(currentFrom, currentTo),
+          getClassAverages(),
         ]),
         () => renewTimetable(skipFrom: currentFrom, skipTo: currentTo),
         // manual link
@@ -562,12 +563,21 @@ class SchoolClient {
     return caches;
   }
 
-  Future<List<ClassAverageCacheModel>> getClassAverages(
-    ClassGroupCacheModel group,
-  ) async {
+  Future<List<ClassAverageCacheModel>> getClassAverages() async {
+    String? educationalOrderUid = isarInit.classGroupCacheModels
+        .filter()
+        .group(cache.isCurrentClassGroup)
+        .findFirstSync()
+        ?.educationalOrderUid;
+
+    if (educationalOrderUid == null) {
+      logger.warning("Not found class group for current student");
+      return [];
+    }
+
     return await _renewCache(
       'class averages',
-      (s) => backend.fetchClassAverages(s, group.educationalOrderUid),
+      (s) => backend.fetchClassAverages(s, educationalOrderUid),
       ClassAverageCacheModel.new,
     ).then(_save);
   }
