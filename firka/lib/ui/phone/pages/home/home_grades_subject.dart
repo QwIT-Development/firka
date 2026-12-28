@@ -131,7 +131,12 @@ class _HomeGradesSubjectScreen extends FirkaState<HomeGradesSubjectScreen> {
                   Heading(widget.subject.displayName),
                   SizedBox(height: 4),
                   Text(
-                    initData.l10n.unknown_teacher,
+                    // the teachers are already hidden, a rename of them
+                    // is the user's own text about the same person
+                    widget.subject.override?.teacher == null
+                        ? widget.teacherName
+                        : shownName(widget.subject.override!.teacher!),
+                    textAlign: TextAlign.center,
                     style: appStyle.fonts.B_16R.apply(
                       color: appStyle.colors.textSecondary,
                     ),
