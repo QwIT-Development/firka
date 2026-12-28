@@ -6,6 +6,9 @@ import 'package:firka/ui/theme/scroll_behavior.dart';
 import 'package:firka/core/firka_bundle.dart';
 import 'package:firka/app/app_state.dart';
 import 'package:flutter/foundation.dart';
+import 'package:firka/ui/phone/screens/themes/preview/theme_page_preview.dart';
+import 'package:firka/ui/phone/screens/themes/preview/theme_preview_data.dart';
+import 'package:firka/ui/phone/screens/themes/preview/theme_preview_pages.dart';
 import 'package:firka/ui/phone/widgets/domain_browser_webview.dart';
 import 'package:firka/ui/phone/widgets/start_login.dart';
 import 'package:firka/ui/shared/firka_icon.dart';
@@ -22,6 +25,7 @@ import 'package:sensors_plus/sensors_plus.dart';
 import 'package:vibration/vibration.dart';
 
 import 'package:firka/core/bloc/theme_cubit.dart';
+import 'package:firka/core/extensions.dart';
 import 'package:firka/core/settings/settings_repository.dart';
 import 'package:firka/core/settings/settings_schema.dart';
 import 'package:firka/core/state/firka_state.dart';
@@ -37,6 +41,7 @@ class LoginScreen extends StatefulWidget {
 
 class _LoginScreenState extends FirkaState<LoginScreen> {
   bool _preloadDone = false;
+  late final _preview = ThemePreviewData.build();
 
   @override
   void initState() {
@@ -130,17 +135,7 @@ class _LoginScreenState extends FirkaState<LoginScreen> {
   }
 
   Future<void> _preloadImages() async {
-    final imagePaths = [
-      "assets/images/carousel/slide1.webp",
-      "assets/images/carousel/slide2.webp",
-      "assets/images/carousel/slide3.webp",
-      "assets/images/carousel/slide4.webp",
-      "assets/images/carousel_dark/slide1.webp",
-      "assets/images/carousel_dark/slide2.webp",
-      "assets/images/carousel_dark/slide3.webp",
-      "assets/images/carousel_dark/slide4.webp",
-      "assets/images/logos/colored_logo.webp",
-    ];
+    final imagePaths = ["assets/images/logos/colored_logo.webp"];
     try {
       await ImagePreloader.preloadMultipleAssets(FirkaBundle(), imagePaths);
       setState(() {
@@ -231,9 +226,17 @@ class _LoginScreenState extends FirkaState<LoginScreen> {
       );
     }
 
-    final carousel = context.watch<ThemeCubit>().state.isLightMode
-        ? "carousel"
-        : "carousel_dark";
+    // appStyle is a plain global, this rebuilds the screen when it changes
+    context.watch<ThemeCubit>();
+
+    final [home, grades, timetable, ...] = buildThemePreviewCarouselItems(
+      data: widget.data,
+      preview: _preview,
+      style: appStyle,
+      margin: EdgeInsets.zero,
+    );
+    final fadeColor =
+        appStyle.colors.backgroundGradient?.last ?? appStyle.colors.background;
 
     // Text sits 24 in from the edges, the buttons 16
     const paddingWidthHorizontal = 24.0;
@@ -242,7 +245,7 @@ class _LoginScreenState extends FirkaState<LoginScreen> {
       {
         'title': widget.data.l10n.title1,
         'subtitle': widget.data.l10n.subtitle1,
-        'picture': 'assets/images/$carousel/slide1.webp',
+        'picture': home,
         'background': 'assets/images/carousel/slide1_background.webp',
         'foreground': '',
         'rotation': 180.00,
@@ -253,7 +256,7 @@ class _LoginScreenState extends FirkaState<LoginScreen> {
       {
         'title': widget.data.l10n.title2,
         'subtitle': widget.data.l10n.subtitle2,
-        'picture': 'assets/images/$carousel/slide2.webp',
+        'picture': grades,
         'background': 'assets/images/carousel/slide2_background.webp',
         'foreground': '',
         'rotation': 180.00,
@@ -264,7 +267,7 @@ class _LoginScreenState extends FirkaState<LoginScreen> {
       {
         'title': widget.data.l10n.title3,
         'subtitle': widget.data.l10n.subtitle3,
-        'picture': 'assets/images/$carousel/slide3.webp',
+        'picture': timetable,
         'background': '',
         'foreground': 'assets/images/carousel/slide3_foreground.webp',
         'rotation': 180.0,
@@ -275,7 +278,6 @@ class _LoginScreenState extends FirkaState<LoginScreen> {
       {
         'title': widget.data.l10n.title4,
         'subtitle': widget.data.l10n.subtitle4,
-        'picture': '',
         'background': 'assets/images/carousel/slide4_background.webp',
         'foreground': '',
         'rotation': 180.00,
@@ -290,110 +292,175 @@ class _LoginScreenState extends FirkaState<LoginScreen> {
       scrollBehavior: const FirkaScrollBehavior(),
       home: Scaffold(
         backgroundColor: appStyle.colors.background,
-        body: SafeArea(
-          child: Stack(
-            children: [
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const SizedBox(height: 10),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: paddingWidthHorizontal,
-                    ),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        GestureDetector(
-                          onLongPress: _showMockModeDialog,
-                          behavior: HitTestBehavior.opaque,
-                          child: Padding(
-                            padding: EdgeInsets.zero,
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Container(
-                                  width: 32,
-                                  height: 32,
-                                  clipBehavior: Clip.antiAlias,
-                                  decoration: ShapeDecoration(
-                                    image: DecorationImage(
-                                      image: PreloadedImageProvider(
-                                        DefaultAssetBundle.of(context),
-                                        'assets/images/logos/colored_logo.webp',
-                                      ),
-                                      fit: BoxFit.cover,
-                                    ),
-                                    shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(10),
-                                    ),
-                                  ),
-                                ),
-                                const SizedBox(width: 8),
-                                Text(
-                                  'Firka Napló',
-                                  style: appStyle.fonts.H_18px.copyWith(
-                                    color: appStyle.colors.textPrimary,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                        FirkaIconButton(
-                          onTap: () => context.push('/settings'),
-                          child: FirkaIconWidget(
-                            FirkaIconType.majesticons,
-                            Majesticon.settingsCogSolid,
-                            size: 20.0,
-                            color: appStyle.colors.accent,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 24),
-                  Expanded(
-                    child: CarouselSlider.builder(
-                      itemCount: slides.length,
-                      itemBuilder: (context, index, realIndex) {
-                        final isCards = slides[index]['cards'] == true;
-
-                        return Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          mainAxisAlignment: MainAxisAlignment.start,
-                          children: [
-                            Padding(
-                              padding: const EdgeInsetsGeometry.symmetric(
-                                horizontal: paddingWidthHorizontal,
-                              ),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                mainAxisAlignment: MainAxisAlignment.start,
+        body: Container(
+          decoration: BoxDecoration(
+            gradient: appStyle.colors.backgroundLinearGradient,
+          ),
+          child: SafeArea(
+            child: Stack(
+              children: [
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const SizedBox(height: 10),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: paddingWidthHorizontal,
+                      ),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          GestureDetector(
+                            onLongPress: _showMockModeDialog,
+                            behavior: HitTestBehavior.opaque,
+                            child: Padding(
+                              padding: EdgeInsets.zero,
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
                                 children: [
+                                  Container(
+                                    width: 32,
+                                    height: 32,
+                                    clipBehavior: Clip.antiAlias,
+                                    decoration: ShapeDecoration(
+                                      image: DecorationImage(
+                                        image: PreloadedImageProvider(
+                                          DefaultAssetBundle.of(context),
+                                          'assets/images/logos/colored_logo.webp',
+                                        ),
+                                        fit: BoxFit.cover,
+                                      ),
+                                      shape: RoundedRectangleBorder(
+                                        borderRadius: BorderRadius.circular(10),
+                                      ),
+                                    ),
+                                  ),
+                                  const SizedBox(width: 8),
                                   Text(
-                                    slides[index]['title']! as String,
+                                    'Firka Napló',
                                     style: appStyle.fonts.H_18px.copyWith(
                                       color: appStyle.colors.textPrimary,
                                     ),
-                                    softWrap: true,
-                                    overflow: TextOverflow.visible,
-                                  ),
-                                  const SizedBox(height: 12),
-                                  Text(
-                                    slides[index]['subtitle']! as String,
-                                    style: appStyle.fonts.B_14R.copyWith(
-                                      color: appStyle.colors.textSecondary,
-                                    ),
-                                    softWrap: true,
-                                    overflow: TextOverflow.visible,
                                   ),
                                 ],
                               ),
                             ),
-                            if (isCards)
-                              Expanded(
-                                child: Stack(
+                          ),
+                          FirkaIconButton(
+                            onTap: () => context.push('/settings'),
+                            child: FirkaIconWidget(
+                              FirkaIconType.majesticons,
+                              Majesticon.settingsCogSolid,
+                              size: 20.0,
+                              color: appStyle.colors.accent,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 24),
+                    Expanded(
+                      child: CarouselSlider.builder(
+                        itemCount: slides.length,
+                        itemBuilder: (context, index, realIndex) {
+                          final isCards = slides[index]['cards'] == true;
+
+                          return Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            mainAxisAlignment: MainAxisAlignment.start,
+                            children: [
+                              Padding(
+                                padding: const EdgeInsetsGeometry.symmetric(
+                                  horizontal: paddingWidthHorizontal,
+                                ),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  mainAxisAlignment: MainAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      slides[index]['title']! as String,
+                                      style: appStyle.fonts.H_18px.copyWith(
+                                        color: appStyle.colors.textPrimary,
+                                      ),
+                                      softWrap: true,
+                                      overflow: TextOverflow.visible,
+                                    ),
+                                    const SizedBox(height: 12),
+                                    Text(
+                                      slides[index]['subtitle']! as String,
+                                      style: appStyle.fonts.B_14R.copyWith(
+                                        color: appStyle.colors.textSecondary,
+                                      ),
+                                      softWrap: true,
+                                      overflow: TextOverflow.visible,
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              if (isCards)
+                                Expanded(
+                                  child: Stack(
+                                    children: [
+                                      if ((slides[index]['background'] ?? '')
+                                          .toString()
+                                          .isNotEmpty)
+                                        ClipRect(
+                                          clipper: ImageClipper(
+                                            MediaQuery.of(context),
+                                          ),
+                                          child: Transform.rotate(
+                                            angle:
+                                                -math.pi /
+                                                (slides[index]['rotation']!
+                                                    as double),
+                                            child: Transform.translate(
+                                              offset: Offset(
+                                                slides[index]['x'] as double,
+                                                slides[index]['y'] as double,
+                                              ),
+                                              child: SizedBox(
+                                                width: MediaQuery.of(
+                                                  context,
+                                                ).size.width,
+                                                child: Transform.scale(
+                                                  scale:
+                                                      slides[index]['scale']
+                                                          as double,
+                                                  child: Image.asset(
+                                                    slides[index]['background']!
+                                                        as String,
+                                                    bundle:
+                                                        DefaultAssetBundle.of(
+                                                          context,
+                                                        ),
+                                                    color:
+                                                        appStyle.colors.accent,
+                                                    fit: BoxFit.contain,
+                                                    width: double.infinity,
+                                                  ),
+                                                ),
+                                              ),
+                                            ),
+                                          ),
+                                        ),
+                                      Padding(
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 8,
+                                        ),
+                                        child: LayoutBuilder(
+                                          builder: (ctx, constraints) =>
+                                              _FloatingCardsSlide(
+                                                width: constraints.maxWidth,
+                                                height: constraints.maxHeight,
+                                                topPadding: 30,
+                                              ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                )
+                              else
+                                Stack(
                                   children: [
                                     if ((slides[index]['background'] ?? '')
                                         .toString()
@@ -426,6 +493,7 @@ class _LoginScreenState extends FirkaState<LoginScreen> {
                                                   bundle: DefaultAssetBundle.of(
                                                     context,
                                                   ),
+                                                  color: appStyle.colors.accent,
                                                   fit: BoxFit.contain,
                                                   width: double.infinity,
                                                 ),
@@ -434,221 +502,155 @@ class _LoginScreenState extends FirkaState<LoginScreen> {
                                           ),
                                         ),
                                       ),
-                                    Padding(
-                                      padding: const EdgeInsets.symmetric(
-                                        horizontal: 8,
-                                      ),
-                                      child: LayoutBuilder(
-                                        builder: (ctx, constraints) =>
-                                            _FloatingCardsSlide(
-                                              width: constraints.maxWidth,
-                                              height: constraints.maxHeight,
-                                              topPadding: 30,
-                                            ),
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              )
-                            else
-                              Stack(
-                                children: [
-                                  if ((slides[index]['background'] ?? '')
-                                      .toString()
-                                      .isNotEmpty)
-                                    ClipRect(
-                                      clipper: ImageClipper(
-                                        MediaQuery.of(context),
-                                      ),
-                                      child: Transform.rotate(
-                                        angle:
-                                            -math.pi /
-                                            (slides[index]['rotation']!
-                                                as double),
-                                        child: Transform.translate(
-                                          offset: Offset(
-                                            slides[index]['x'] as double,
-                                            slides[index]['y'] as double,
+                                    Column(
+                                      children: [
+                                        const SizedBox(height: 73),
+                                        Padding(
+                                          padding: const EdgeInsets.symmetric(
+                                            horizontal: 10,
+                                            // 10 padding each side
+                                            // LayoutBuilder receives the inset width so the physics walls match the edges
                                           ),
                                           child: SizedBox(
                                             width: MediaQuery.of(
                                               context,
                                             ).size.width,
-                                            child: Transform.scale(
-                                              scale:
-                                                  slides[index]['scale']
-                                                      as double,
-                                              child: Image.asset(
-                                                slides[index]['background']!
-                                                    as String,
-                                                bundle: DefaultAssetBundle.of(
-                                                  context,
-                                                ),
-                                                fit: BoxFit.contain,
-                                                width: double.infinity,
-                                              ),
+                                            child: AspectRatio(
+                                              aspectRatio:
+                                                  ThemePagePreview.designWidth /
+                                                  ThemePagePreview.designHeight,
+                                              child:
+                                                  slides[index]['picture']!
+                                                      as Widget,
                                             ),
                                           ),
                                         ),
-                                      ),
+                                      ],
                                     ),
-                                  Column(
-                                    children: [
-                                      const SizedBox(height: 73),
-                                      Padding(
-                                        padding: const EdgeInsets.symmetric(
-                                          horizontal: 10,
-                                          // 10 padding each side
-                                          // LayoutBuilder receives the inset width so the physics walls match the edges
-                                        ),
-                                        child: SizedBox(
-                                          width: MediaQuery.of(
-                                            context,
-                                          ).size.width,
-                                          child:
-                                              (slides[index]['picture'] ?? '')
-                                                  .toString()
-                                                  .isNotEmpty
-                                              ? Image(
-                                                  image: PreloadedImageProvider(
-                                                    DefaultAssetBundle.of(
-                                                      context,
-                                                    ),
-                                                    slides[index]['picture']!
-                                                        as String,
+                                    if ((slides[index]['foreground'] ?? '')
+                                        .toString()
+                                        .isNotEmpty)
+                                      SizedBox(
+                                        width: MediaQuery.of(
+                                          context,
+                                        ).size.width,
+                                        child: ClipRect(
+                                          clipBehavior: Clip.none,
+                                          child: Transform.rotate(
+                                            angle:
+                                                -math.pi /
+                                                (slides[index]['rotation']!
+                                                    as double),
+                                            child: Transform.translate(
+                                              offset: Offset(
+                                                slides[index]['x'] as double,
+                                                slides[index]['y'] as double,
+                                              ),
+                                              child: Transform.scale(
+                                                scale:
+                                                    slides[index]['scale']
+                                                        as double,
+                                                child: Image.asset(
+                                                  slides[index]['foreground']!
+                                                      as String,
+                                                  bundle: DefaultAssetBundle.of(
+                                                    context,
                                                   ),
+                                                  color: appStyle.colors.accent,
                                                   fit: BoxFit.cover,
-                                                  width: double.infinity,
+                                                  width: MediaQuery.of(
+                                                    context,
+                                                  ).size.width,
                                                   alignment: Alignment.center,
-                                                )
-                                              : const SizedBox.shrink(),
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                  if ((slides[index]['foreground'] ?? '')
-                                      .toString()
-                                      .isNotEmpty)
-                                    SizedBox(
-                                      width: MediaQuery.of(context).size.width,
-                                      child: ClipRect(
-                                        clipBehavior: Clip.none,
-                                        child: Transform.rotate(
-                                          angle:
-                                              -math.pi /
-                                              (slides[index]['rotation']!
-                                                  as double),
-                                          child: Transform.translate(
-                                            offset: Offset(
-                                              slides[index]['x'] as double,
-                                              slides[index]['y'] as double,
-                                            ),
-                                            child: Transform.scale(
-                                              scale:
-                                                  slides[index]['scale']
-                                                      as double,
-                                              child: Image.asset(
-                                                slides[index]['foreground']!
-                                                    as String,
-                                                bundle: DefaultAssetBundle.of(
-                                                  context,
                                                 ),
-                                                fit: BoxFit.cover,
-                                                width: MediaQuery.of(
-                                                  context,
-                                                ).size.width,
-                                                alignment: Alignment.center,
                                               ),
                                             ),
                                           ),
                                         ),
                                       ),
-                                    ),
-                                ],
-                              ),
-                          ],
-                        );
-                      },
-                      options: CarouselOptions(
-                        height: double.infinity,
-                        autoPlay: false,
-                        autoPlayInterval: const Duration(milliseconds: 3000),
-                        viewportFraction: 1.0,
-                        enableInfiniteScroll: true,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-              Column(
-                mainAxisAlignment: MainAxisAlignment.end,
-                children: [
-                  Container(
-                    width: double.infinity,
-                    height: 200,
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        colors: [
-                          appStyle.colors.background.withAlpha(0),
-                          appStyle.colors.background,
-                        ],
-                        stops: const [0.0, 0.5],
-                        begin: Alignment.topCenter,
-                        end: Alignment.bottomCenter,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-              Positioned(
-                bottom: 10,
-                left: 0,
-                right: 0,
-                child: Column(
-                  children: [
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 16),
-                      child: _buildLogin(),
-                    ),
-                    const SizedBox(height: 8),
-                    GestureDetector(
-                      onTap: () => showPrivacyPolicy(context, widget.data),
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 24,
-                          vertical: 6,
-                        ),
-                        child: Text.rich(
-                          TextSpan(
-                            children: [
-                              TextSpan(
-                                text: widget.data.l10n.login_privacy_before,
-                              ),
-                              TextSpan(
-                                text: widget.data.l10n.login_privacy_link,
-                                style: TextStyle(
-                                  color: appStyle.colors.textSecondary,
-                                  decoration: TextDecoration.underline,
-                                  decorationColor:
-                                      appStyle.colors.textSecondary,
+                                  ],
                                 ),
-                              ),
-                              TextSpan(
-                                text: widget.data.l10n.login_privacy_after,
-                              ),
                             ],
-                          ),
-                          textAlign: TextAlign.center,
-                          style: appStyle.fonts.B_14R.copyWith(
-                            color: appStyle.colors.textTertiary,
-                          ),
+                          );
+                        },
+                        options: CarouselOptions(
+                          height: double.infinity,
+                          autoPlay: false,
+                          autoPlayInterval: const Duration(milliseconds: 3000),
+                          viewportFraction: 1.0,
+                          enableInfiniteScroll: true,
                         ),
                       ),
                     ),
                   ],
                 ),
-              ),
-            ],
+                Column(
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  children: [
+                    Container(
+                      width: double.infinity,
+                      height: 200,
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          colors: [fadeColor.withAlpha(0), fadeColor],
+                          stops: const [0.0, 0.5],
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                Positioned(
+                  bottom: 10,
+                  left: 0,
+                  right: 0,
+                  child: Column(
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 16),
+                        child: _buildLogin(),
+                      ),
+                      const SizedBox(height: 8),
+                      GestureDetector(
+                        onTap: () => showPrivacyPolicy(context, widget.data),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 24,
+                            vertical: 6,
+                          ),
+                          child: Text.rich(
+                            TextSpan(
+                              children: [
+                                TextSpan(
+                                  text: widget.data.l10n.login_privacy_before,
+                                ),
+                                TextSpan(
+                                  text: widget.data.l10n.login_privacy_link,
+                                  style: TextStyle(
+                                    color: appStyle.colors.textSecondary,
+                                    decoration: TextDecoration.underline,
+                                    decorationColor:
+                                        appStyle.colors.textSecondary,
+                                  ),
+                                ),
+                                TextSpan(
+                                  text: widget.data.l10n.login_privacy_after,
+                                ),
+                              ],
+                            ),
+                            textAlign: TextAlign.center,
+                            style: appStyle.fonts.B_14R.copyWith(
+                              color: appStyle.colors.textTertiary,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -763,6 +765,8 @@ class _FloatingCardsSlideState extends State<_FloatingCardsSlide>
   ];
 
   late Ticker _ticker;
+  List<String> _svgs = [];
+  List<String> _themedSvgs = [];
   List<Offset> _positions = [];
   List<Offset> _velocities = [];
 
@@ -811,6 +815,37 @@ class _FloatingCardsSlideState extends State<_FloatingCardsSlide>
     _accelerometerSub = accelerometerEventStream(
       samplingPeriod: SensorInterval.gameInterval,
     ).listen(_handleTilt);
+
+    _loadCards();
+  }
+
+  @override
+  void didUpdateWidget(_FloatingCardsSlide oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    _themeCards();
+  }
+
+  Future<void> _loadCards() async {
+    final bundle = FirkaBundle();
+    _svgs = await Future.wait(_cards.map((c) => bundle.loadString(c.asset)));
+    if (mounted) setState(_themeCards);
+  }
+
+  /// The svgs are drawn in the light Firka colors, flutter_svg can only tint a
+  /// whole picture, so the three colors are swapped in the source.
+  void _themeCards() {
+    String hex(Color color) => color.toHexSetting().replaceFirst('0x', '#');
+
+    final card = hex(appStyle.colors.card);
+    final accent = hex(appStyle.colors.accent);
+    final text = hex(appStyle.colors.textPrimary);
+    _themedSvgs = [
+      for (final svg in _svgs)
+        svg
+            .replaceAll('#F3FBDE', card)
+            .replaceAll('#A7DC22', accent)
+            .replaceAll('#394C0A', text),
+    ];
   }
 
   void _handleTilt(AccelerometerEvent event) {
@@ -1026,7 +1061,7 @@ class _FloatingCardsSlideState extends State<_FloatingCardsSlide>
               ),
             ),
           ),
-          ...List.generate(_cards.length, (i) {
+          ...List.generate(_themedSvgs.length, (i) {
             final card = _cards[i];
             final double cardWidth = card.size * card.aspect;
             final double cardHeight = card.size;
@@ -1037,8 +1072,8 @@ class _FloatingCardsSlideState extends State<_FloatingCardsSlide>
               top: pos.dy,
               width: cardWidth,
               height: cardHeight,
-              child: SvgPicture.asset(
-                card.asset,
+              child: SvgPicture.string(
+                _themedSvgs[i],
                 width: cardWidth,
                 height: cardHeight,
                 fit: BoxFit.contain,

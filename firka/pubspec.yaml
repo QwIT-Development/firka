@@ -106,7 +106,6 @@ flutter:
     - assets/images/logos/dave_loading_3.svg
     - assets/images/logos/dave_loading_4.svg
     - assets/images/carousel/
-    - assets/images/carousel_dark/
     - assets/images/icons/
     - assets/images/background.webp
     - assets/images/wear_pair.svg
