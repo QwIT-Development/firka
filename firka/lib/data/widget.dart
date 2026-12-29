@@ -198,6 +198,7 @@ class WidgetCacheHelper {
       switch (defaultTargetPlatform) {
         case TargetPlatform.iOS:
           await HomeWidget.updateWidget(iOSName: 'TimetableWidget');
+          break;
         case TargetPlatform.android:
           final placed = await HomeWidget.getInstalledWidgets();
           final receivers = {
@@ -207,6 +208,7 @@ class WidgetCacheHelper {
             if (receiver == null) continue;
             await HomeWidget.updateWidget(qualifiedAndroidName: receiver);
           }
+          break;
         default:
           // no home screen widgets on other platforms
           return;
