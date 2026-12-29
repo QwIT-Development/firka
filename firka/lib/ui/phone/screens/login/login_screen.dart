@@ -814,7 +814,7 @@ class _FloatingCardsSlideState extends State<_FloatingCardsSlide>
 
     _accelerometerSub = accelerometerEventStream(
       samplingPeriod: SensorInterval.gameInterval,
-    ).listen(_handleTilt);
+    ).listen(_handleTilt, onError: (_) {});
 
     _loadCards();
   }

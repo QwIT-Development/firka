@@ -25,9 +25,13 @@ class ShakeDetector {
   ShakeDetector(this.onShake);
 
   void start() {
-    _subscription ??= accelerometerEventStream(
-      samplingPeriod: SensorInterval.gameInterval,
-    ).listen((event) => handle(event.x, event.y, event.z, DateTime.now()));
+    _subscription ??=
+        accelerometerEventStream(
+          samplingPeriod: SensorInterval.gameInterval,
+        ).listen(
+          (event) => handle(event.x, event.y, event.z, DateTime.now()),
+          onError: (_) {},
+        );
   }
 
   void stop() {
