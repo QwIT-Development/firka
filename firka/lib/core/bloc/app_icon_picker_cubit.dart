@@ -35,8 +35,6 @@ class AppIconPickerCubit extends Cubit<AppIconPickerState> {
     emit(state.copyWith(saving: true));
 
     try {
-      await Settings.appIcon.set(state.activeIcon);
-
       await Future.delayed(Duration(seconds: 1));
 
       _logger.info(allIconKeys.join(","));
@@ -49,6 +47,9 @@ class AppIconPickerCubit extends Cubit<AppIconPickerState> {
           "icons": allIconKeys.join(","),
         }),
       );
+      await Settings.appIcon.set(state.activeIcon);
+    } catch (e, st) {
+      _logger.warning('Changing the app icon failed', e, st);
     } finally {
       if (!isClosed) emit(state.copyWith(saving: false));
     }
