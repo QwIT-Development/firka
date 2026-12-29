@@ -60,12 +60,12 @@ class TimeTableDayWidget extends StatelessWidget {
           initData.l10n.tt_first_instructional_day,
         )
         .replaceAll(
-          "Utolsó tanítási nap",
-          initData.l10n.tt_last_instructional_day,
-        )
-        .replaceAll(
           "Utolsó tanítási nap a végzős évfolyamokon",
           initData.l10n.tt_last_instructional_day_graduates,
+        )
+        .replaceAll(
+          "Utolsó tanítási nap",
+          initData.l10n.tt_last_instructional_day,
         )
         .replaceAll("Egész napos kirándulás", initData.l10n.tt_full_day_trip)
         .replaceAll("negyedév vége", initData.l10n.tt_quarter_end);
