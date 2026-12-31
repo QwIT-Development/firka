@@ -89,7 +89,13 @@ steps:
   - name: clone-plugins
     image: git.firka.app/firka/firka-builder:latest
     commands:
-      - git clone --depth 1 https://git.firka.app/firka/plugins.git "$CI_WORKSPACE/../plugins"
+      # its dev, beta and main match this repo's
+      - |
+        case "$CI_COMMIT_BRANCH" in
+          main|beta) PLUGINS_BRANCH=$CI_COMMIT_BRANCH ;;
+          *) PLUGINS_BRANCH=dev ;;
+        esac
+      - git clone --depth 1 --branch "$PLUGINS_BRANCH" https://git.firka.app/firka/plugins.git "$CI_WORKSPACE/../plugins"
       # the KRÉTA plugin is built on it, by path from the plugins repo
       - git clone --depth 1 https://git.firka.app/firka/kreta_api.git "$CI_WORKSPACE/../kreta_api"
 
@@ -126,8 +132,9 @@ steps:
       - '[ -f .env ] || cp .env.example .env 2>/dev/null || touch .env'
       - flutter test integration_test/widget_e2e_test.dart
 
-  # Every channel ships the same version name and code, only the file names
-  # differ: dev is bleeding-edge, beta is beta, main is release.
+  # Every branch ships the same version name and code. The release type differs
+  # and picks the plugin updates the app takes: dev is bleeding-edge, beta is
+  # beta, main is stable.
   - name: build-release
     image: git.firka.app/firka/firka-builder:latest
     when:
@@ -150,9 +157,15 @@ steps:
       - 'BASE_VERSION=$(grep "^version:" pubspec.yaml | cut -d: -f2 | cut -d+ -f1 | tr -d " ")'
       - BUILD_NAME="$BASE_VERSION-$SHA"
       - VERSION_CODE=$((2000 + COMMIT_COUNT))
+      - |
+        case "$CI_COMMIT_BRANCH" in
+          dev) RELEASE_TYPE=bleeding-edge ;;
+          beta) RELEASE_TYPE=beta ;;
+          main) RELEASE_TYPE=stable ;;
+        esac
       # the .aab is only needed for the play upload
-      - 'if [ "$CI_COMMIT_BRANCH" != dev ]; then flutter build appbundle --release --obfuscate --split-debug-info=debug-info --build-name="$BUILD_NAME" --build-number="$VERSION_CODE"; fi'
-      - flutter build apk --release --split-per-abi --obfuscate --split-debug-info=debug-info --build-name="$BUILD_NAME" --build-number="$VERSION_CODE"
+      - 'if [ "$CI_COMMIT_BRANCH" != dev ]; then flutter build appbundle --release --obfuscate --split-debug-info=debug-info --build-name="$BUILD_NAME" --build-number="$VERSION_CODE" --dart-define=FIRKA_RELEASE_TYPE="$RELEASE_TYPE"; fi'
+      - flutter build apk --release --split-per-abi --obfuscate --split-debug-info=debug-info --build-name="$BUILD_NAME" --build-number="$VERSION_CODE" --dart-define=FIRKA_RELEASE_TYPE="$RELEASE_TYPE"
       # the watch shares the package name, so it needs its own version code
       - |
         if [ "$CI_COMMIT_BRANCH" != dev ]; then
@@ -241,9 +254,10 @@ steps:
         done
 
   # Publishes every built-in plugin version the registry doesn't have yet (a
-  # version's files can't be replaced there, so each is uploaded once), then
-  # rebuilds and re-signs the update index from it. A re-run with nothing new
-  # leaves the index alone.
+  # version's files can't be replaced there, so each is uploaded once) on the
+  # branch's release line, then rebuilds and re-signs the update index from it.
+  # A version already published from a less stable branch only moves to this
+  # line. A re-run with nothing new leaves the index alone.
   - name: publish-plugins
     image: git.firka.app/firka/firka-builder:latest
     when:
@@ -266,13 +280,18 @@ steps:
       # the current index is public; the tool starts a fresh one when it is missing
       - mkdir -p index
       - curl -fsS -o index/index.json "$REGISTRY/firka-plugins/index/index.json" || rm -f index/index.json
+      - cp index/index.json index/before.json 2>/dev/null || true
       - |
+        case "$CI_COMMIT_BRANCH" in
+          dev) RELEASE_TYPE=bleeding-edge ;;
+          beta) RELEASE_TYPE=beta ;;
+          main) RELEASE_TYPE=stable ;;
+        esac
         # a version counts as published once the index lists it, so a failed run can upload it again
         published() { grep -qF "\"url\": \"$1\"" index/index.json 2> /dev/null; }
         publish() { curl -sS -o /dev/null -X DELETE -u "$GITEA_USERNAME:$GITEA_TOKEN" "$2" || true
           curl -fsS -u "$GITEA_USERNAME:$GITEA_TOKEN" --upload-file "$1" "$2"; }
         tool() { cargo run --release --quiet -p firka-plugin-tool -- "$@"; }
-        CHANGED=0
         for MANIFEST in ../plugins/*/firka-plugin.toml; do
           # [plugin] comes first, [backend] has an id too
           ID=$(sed -n 's/^id *= *"\(.*\)"$/\1/p' "$MANIFEST" | head -n 1)
@@ -280,12 +299,15 @@ steps:
           FPK="firka/assets/plugins/$ID.fpk"
           [ -f "$FPK" ] || { echo "missing release-signed $FPK"; exit 1; }
           URL="$REGISTRY/plugin-$ID/$VERSION/$ID-$VERSION.fpk"
-          if published "$URL"; then echo "$ID $VERSION is already published"; continue; fi
-          tool index add --index index/index.json --fpk "$FPK" --url "$URL"
+          if published "$URL"; then
+            echo "$ID $VERSION is already published"
+            tool index promote --index index/index.json --url "$URL" --release "$RELEASE_TYPE" || exit 1
+            continue
+          fi
+          tool index add --index index/index.json --fpk "$FPK" --url "$URL" --release "$RELEASE_TYPE" || exit 1
           publish "$FPK" "$URL"
-          CHANGED=1
         done
-        [ "$CHANGED" = 1 ] || { echo "no new plugin versions, index left alone"; exit 0; }
+        if cmp -s index/before.json index/index.json; then echo "no new plugin versions, index left alone"; exit 0; fi
         tool index sign --index index/index.json --key secrets/plugin-signer.key.pem --chain secrets/plugin-chain.pem
         for FILE in index.json index.json.sig index.pem; do
           publish "index/$FILE" "$REGISTRY/firka-plugins/index/$FILE"

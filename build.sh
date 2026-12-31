@@ -6,6 +6,11 @@ ROOT="$(cd "$(dirname "$0")" && pwd)"
 export PATH="$ROOT/.flutter/bin:$PATH"
 SHA=$(git -C "$ROOT" rev-parse --short HEAD)
 COMMIT_COUNT=$(git -C "$ROOT" rev-list --count HEAD)
+case "$(git -C "$ROOT" branch --show-current)" in
+  main) RELEASE_TYPE=stable ;;
+  beta) RELEASE_TYPE=beta ;;
+  *)    RELEASE_TYPE=bleeding-edge ;;
+esac
 
 build_app() {
   local APP="$1"
@@ -30,6 +35,7 @@ build_app() {
   dart run scripts/codegen.dart
 
   flutter build appbundle --build-name="$BUILD_NAME" --build-number="$VERSION_CODE" \
+    --dart-define=FIRKA_RELEASE_TYPE="$RELEASE_TYPE" \
     --obfuscate --split-debug-info=debug-info --verbose
 }
 

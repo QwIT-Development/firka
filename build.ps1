@@ -5,6 +5,11 @@ $ROOT = $PSScriptRoot
 $env:PATH = "$(Join-Path $ROOT '.flutter' 'bin')$([IO.Path]::PathSeparator)$env:PATH"
 $SHA = (git -C $ROOT rev-parse --short HEAD)
 $COMMIT_COUNT = [int](git -C $ROOT rev-list --count HEAD)
+$RELEASE_TYPE = switch (git -C $ROOT branch --show-current) {
+  "main"  { "stable" }
+  "beta"  { "beta" }
+  default { "bleeding-edge" }
+}
 
 function Build-App {
   param([string]$App)
@@ -36,7 +41,7 @@ function Build-App {
   try {
     flutter pub get
     dart run scripts/codegen.dart
-    flutter build appbundle --build-name="$buildName" --build-number="$versionCode" --obfuscate --split-debug-info=debug-info --verbose
+    flutter build appbundle --build-name="$buildName" --build-number="$versionCode" --dart-define=FIRKA_RELEASE_TYPE="$RELEASE_TYPE" --obfuscate --split-debug-info=debug-info --verbose
   } finally {
     Pop-Location
   }

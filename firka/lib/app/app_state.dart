@@ -28,7 +28,6 @@ bool initDone = false;
 GoRouter? appRouter;
 
 final dio = Dio();
-final isBeta = true;
 
 class DeviceInfo {
   String model;

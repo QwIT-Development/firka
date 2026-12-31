@@ -31,6 +31,16 @@ pub struct PluginEntry {
     pub versions: Vec<VersionEntry>,
 }
 
+/// The release line a version is published on, least stable first
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum Release {
+    #[default]
+    BleedingEdge,
+    Beta,
+    Stable,
+}
+
 /// One published `.fpk`
 #[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(deny_unknown_fields, rename_all = "kebab-case")]
@@ -38,6 +48,9 @@ pub struct VersionEntry {
     pub version: Version,
     pub api: String,
     pub min_app: Version,
+    /// Entries from before release lines were all published from dev
+    #[serde(default)]
+    pub release: Release,
     pub size: u64,
     /// hex
     pub sha512: String,
@@ -115,6 +128,7 @@ mod tests {
                     version: "1.0.1".parse().expect("semver"),
                     api: "1.0".into(),
                     min_app: "1.4.0".parse().expect("semver"),
+                    release: Release::Stable,
                     size: 812_345,
                     sha512: "ab".into(),
                     url: "https://git.firka.app/x.fpk".into(),
@@ -129,6 +143,15 @@ mod tests {
         let index =
             verify_index(&json, &sig, &chain, &anchors, SystemTime::now(), 42).expect("verified");
         assert_eq!(index.plugins[0].versions[0].version.to_string(), "1.0.1");
+    }
+
+    #[test]
+    fn a_version_without_a_release_is_bleeding_edge() {
+        let version: VersionEntry = serde_json::from_str(
+            r#"{"version":"1.0.0","api":"1.0","min-app":"1.3.2","size":1,"sha512":"ab","url":"x"}"#,
+        )
+        .expect("parsed");
+        assert_eq!(version.release, Release::BleedingEdge);
     }
 
     #[test]

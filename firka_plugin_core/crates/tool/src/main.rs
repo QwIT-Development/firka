@@ -5,7 +5,7 @@ use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 use anyhow::{Context, bail};
 use clap::{Args, Parser, Subcommand};
-use firka_plugin_runtime::index::{FORMAT, Index, PluginEntry, VersionEntry};
+use firka_plugin_runtime::index::{FORMAT, Index, PluginEntry, Release, VersionEntry};
 use firka_plugin_runtime::package::{self, Package};
 use firka_plugin_runtime::signature::{self, SigningKey, TrustAnchors};
 
@@ -115,6 +115,19 @@ enum IndexCommand {
         fpk: PathBuf,
         #[arg(long)]
         url: String,
+        /// Release line: bleeding-edge, beta or stable
+        #[arg(long, value_parser = parse_release)]
+        release: Release,
+    },
+    /// Move a published version to a more stable line; does nothing if it is already there
+    Promote {
+        #[arg(long)]
+        index: PathBuf,
+        /// The version's url in the index
+        #[arg(long)]
+        url: String,
+        #[arg(long, value_parser = parse_release)]
+        release: Release,
     },
     /// Write index.json.sig and index.pem next to the index
     Sign {
@@ -125,6 +138,10 @@ enum IndexCommand {
         #[arg(long)]
         chain: PathBuf,
     },
+}
+
+fn parse_release(s: &str) -> Result<Release, serde_json::Error> {
+    serde_json::from_value(s.into())
 }
 
 fn main() -> anyhow::Result<()> {
@@ -150,7 +167,17 @@ fn main() -> anyhow::Result<()> {
             write_new(&args.out, source.as_bytes())
         }
         Command::Index(args) => match args.command {
-            IndexCommand::Add { index, fpk, url } => index_add(&index, &fpk, &url),
+            IndexCommand::Add {
+                index,
+                fpk,
+                url,
+                release,
+            } => index_add(&index, &fpk, &url, release),
+            IndexCommand::Promote {
+                index,
+                url,
+                release,
+            } => index_promote(&index, &url, release),
             IndexCommand::Sign { index, key, chain } => index_sign(&index, &key, &chain),
         },
     }
@@ -225,7 +252,7 @@ fn verify(args: &VerifyArgs) -> anyhow::Result<()> {
     Ok(())
 }
 
-fn index_add(index: &Path, fpk: &Path, url: &str) -> anyhow::Result<()> {
+fn index_add(index: &Path, fpk: &Path, url: &str, release: Release) -> anyhow::Result<()> {
     let mut doc: Index = match std::fs::read(index) {
         Ok(bytes) => {
             serde_json::from_slice(&bytes).with_context(|| format!("parse {}", index.display()))?
@@ -244,6 +271,7 @@ fn index_add(index: &Path, fpk: &Path, url: &str) -> anyhow::Result<()> {
         version: manifest.plugin.version.clone(),
         api: manifest.plugin.api.to_string(),
         min_app: manifest.plugin.min_app.clone(),
+        release,
         size: std::fs::metadata(fpk)?.len(),
         sha512: sha512_hex(&std::fs::read(fpk)?),
         url: url.to_owned(),
@@ -267,6 +295,28 @@ fn index_add(index: &Path, fpk: &Path, url: &str) -> anyhow::Result<()> {
         Some(old) => *old = entry,
         None => plugin.versions.push(entry),
     }
+    index_save(index, doc)
+}
+
+fn index_promote(index: &Path, url: &str, release: Release) -> anyhow::Result<()> {
+    let mut doc: Index = serde_json::from_str(&read_string(index)?)
+        .with_context(|| format!("parse {}", index.display()))?;
+    let Some(entry) = doc
+        .plugins
+        .iter_mut()
+        .flat_map(|p| &mut p.versions)
+        .find(|v| v.url == url)
+    else {
+        bail!("{url} is not in {}", index.display());
+    };
+    if entry.release >= release {
+        return Ok(());
+    }
+    entry.release = release;
+    index_save(index, doc)
+}
+
+fn index_save(index: &Path, mut doc: Index) -> anyhow::Result<()> {
     doc.sequence += 1;
     doc.generated = rfc3339_now();
     let json = serde_json::to_string_pretty(&doc)?;

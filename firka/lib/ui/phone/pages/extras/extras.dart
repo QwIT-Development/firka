@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import 'package:majesticons_flutter/majesticons_flutter.dart';
 
 import 'package:firka/app/app_state.dart';
+import 'package:firka/core/release_type.dart';
 import 'package:firka/core/settings.dart';
 import 'package:firka/core/settings/settings_repository.dart';
 import 'package:firka/core/settings/settings_schema.dart';
@@ -538,7 +539,8 @@ class _MorePanelState extends State<MorePanel> {
                 alignment: Alignment.centerLeft,
                 child: GestureDetector(
                   child: Text(
-                    "v${widget.data.packageInfo.version} ${isBeta ? "beta" : ""}",
+                    'v${widget.data.packageInfo.version}'
+                    '${releaseType == ReleaseType.stable ? '' : ' ${releaseType.id}'}',
                     style: appStyle.fonts.B_14R.apply(
                       color: appStyle.colors.textTertiary,
                     ),

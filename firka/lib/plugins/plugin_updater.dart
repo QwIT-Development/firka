@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:crypto/crypto.dart';
 import 'package:dio/dio.dart';
 import 'package:firka/app/app_state.dart';
+import 'package:firka/core/release_type.dart';
 import 'package:firka/core/settings/settings_repository.dart';
 import 'package:firka/core/settings/settings_schema.dart';
 import 'package:firka/plugins/plugin_manager.dart';
@@ -39,16 +40,19 @@ class PluginUpdater {
     Dio? client,
     SettingsRepository? settings,
     String? baseUrl,
+    ReleaseType? release,
     DateTime Function()? now,
   }) : client = client ?? dio,
        settings = settings ?? Settings,
        baseUrl = _baseUrl(baseUrl),
+       release = release ?? releaseType,
        now = now ?? DateTime.now;
 
   final PluginManager manager;
   final Dio client;
   final SettingsRepository settings;
   final String baseUrl;
+  final ReleaseType release;
   final DateTime Function() now;
 
   /// Returns how many updates were staged. Skipped unless [force] when the
@@ -110,8 +114,9 @@ class PluginUpdater {
     );
   }
 
-  /// The highest published version that runs on this host and app and is
-  /// newer than everything already installed or staged
+  /// The highest version on the app's release line or a more stable one that
+  /// runs on this host and app and is newer than everything already installed
+  /// or staged
   Map<String, Object?>? _newest(
     Map<String, Object?> index,
     LoadedPlugin plugin,
@@ -143,6 +148,9 @@ class PluginUpdater {
   }
 
   bool _runsHere(Map<String, Object?> version, Version app) {
+    if (!release.accepts(ReleaseType.parse(version['release'] as String))) {
+      return false;
+    }
     final api = _version(version['api'] as String);
     if (api.major != _hostApi.major || api.minor > _hostApi.minor) return false;
     return Version.parse(version['min-app'] as String) <= app;

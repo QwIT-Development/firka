@@ -50,6 +50,11 @@ release signer. It then rebuilds the update index and replaces the three files o
 `firka-plugins`, version `index`. A version's files cannot be replaced on the registry, so a
 fixed build needs a new version.
 
+The plugins repo's `dev`, `beta` and `main` branches match the app's, and the app's CI builds
+the plugins from the branch with its own name. That branch sets the version's release line in
+the index (see [index.md](index.md)). To release a version to a more stable line, merge the
+plugins repo first, then the app.
+
 Release builds read the signer from `secrets/plugin-signer.key.pem` and `secrets/plugin-chain.pem`,
 which git ignores. CI writes both files from two secrets, each the file's content in base64:
 

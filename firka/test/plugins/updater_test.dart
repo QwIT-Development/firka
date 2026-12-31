@@ -6,6 +6,7 @@ import 'dart:io';
 import 'package:crypto/crypto.dart';
 import 'package:dio/dio.dart';
 import 'package:firka/app/app_state.dart';
+import 'package:firka/core/release_type.dart';
 import 'package:firka/core/settings/settings_repository.dart';
 import 'package:firka/core/settings/settings_schema.dart';
 import 'package:firka/plugins/plugin_manager.dart';
@@ -171,6 +172,7 @@ void main() {
                   'version': v['version'],
                   'api': '1.0',
                   'min-app': '1.0.0',
+                  'release': ?v['release'],
                   'size': v['size'],
                   'sha512': v['sha512'],
                   'url': '${registry.base}${v['file']}',
@@ -200,7 +202,7 @@ void main() {
     }
   }
 
-  Map<String, Object?> entry(String version, {String? sha}) {
+  Map<String, Object?> entry(String version, {String? sha, String? release}) {
     final file = 'v$version.fpk';
     final bytes = registry.files[file]!;
     return {
@@ -208,16 +210,19 @@ void main() {
       'file': file,
       'size': bytes.length,
       'sha512': sha ?? sha512.convert(bytes).toString(),
+      'release': ?release,
     };
   }
 
-  PluginUpdater updater({DateTime Function()? now}) => PluginUpdater(
-    manager,
-    client: Dio(),
-    settings: settings,
-    baseUrl: registry.base,
-    now: now,
-  );
+  PluginUpdater updater({DateTime Function()? now, ReleaseType? release}) =>
+      PluginUpdater(
+        manager,
+        client: Dio(),
+        settings: settings,
+        baseUrl: registry.base,
+        release: release,
+        now: now,
+      );
 
   String dir(String version) =>
       p.join(tmp.path, 'plugins', 'installed', _echo, version);
@@ -408,4 +413,25 @@ void main() {
     );
     expect(manager.byId(_echo)!.running, isTrue);
   });
+
+  test(
+    'an app takes versions from its own line and more stable ones',
+    () async {
+      await publish(16, [
+        entry('2', release: 'stable'),
+        entry('3', release: 'beta'),
+        entry('4', release: 'bleeding-edge'),
+      ]);
+      Future<(int, String?)> checkOn(ReleaseType release) async {
+        final staged = await updater(release: release).check(force: true);
+        return (staged, manager.byId(_echo)!.state.stagedVersion);
+      }
+
+      expect(await checkOn(ReleaseType.stable), (1, '0.2.0'));
+      expect(await checkOn(ReleaseType.beta), (1, '0.3.0'));
+      expect(await checkOn(ReleaseType.bleedingEdge), (1, '0.4.0'));
+      // a newer version from a less stable line stays
+      expect(await checkOn(ReleaseType.stable), (0, '0.4.0'));
+    },
+  );
 }
