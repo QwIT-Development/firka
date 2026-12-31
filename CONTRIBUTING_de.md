@@ -11,7 +11,7 @@ Die Plugin-Laufzeit ist in Rust geschrieben, und die eingebauten Plugins (KRÉTA
 $ rustup target add aarch64-linux-android armv7-linux-androideabi x86_64-linux-android i686-linux-android wasm32-wasip2
 $ cargo install cargo-ndk
 $ cd ..
-$ git clone https://git.firka.app/firka/plugins.git
+$ git clone --branch dev https://git.firka.app/firka/plugins.git
 $ git clone https://git.firka.app/firka/kreta_api.git
 ```
 
